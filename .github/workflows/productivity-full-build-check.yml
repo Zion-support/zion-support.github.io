@@ -35,7 +35,7 @@ jobs:
       - name: Verify operational tools after every publication renderer
         run: node scripts/test-operational-tools.cjs out --artifact-only
       - name: Fetch catalog source (bytes checked before staging)
-        run: curl --fail --silent --show-error --location --max-time 30 https://raw.githubusercontent.com/Zion-support/zion-app-network/main/CATALOG-PRODUCTIVITY-REVIEW.md -o _productivity-catalog.md
+        run: curl --fail --silent --show-error --location --max-time 30 https://raw.githubusercontent.com/Zion-support/zion-app-network/8264ed7260285180706f7358057be0d802b5dd18/CATALOG-PRODUCTIVITY-REVIEW.md -o _productivity-catalog.md
       - name: Test scoped artifact staging
         run: node scripts/test-productivity-qa.cjs _productivity-catalog.md
       - name: Validate final exact-head artifact
