@@ -71,12 +71,15 @@ jobs:
         run: npm run content:services-and-content
 
       - name: Validate build
+        env:
+          NODE_OPTIONS: '--max-old-space-size=8192'
         run: |
           set -euo pipefail
           npm run rsc:guard
           npm run build
 
       - name: Commit, push, and deploy
+        if: github.ref == 'refs/heads/main'
         env:
           TRIGGER_DEPLOY: ${{ github.event.inputs.trigger_deploy != 'false' && '1' || '' }}
 #           NETLIFY_BUILD_HOOK removed (Netlify decommissioned → GitHub Pages)
