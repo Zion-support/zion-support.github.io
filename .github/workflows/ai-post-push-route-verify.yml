@@ -34,7 +34,18 @@ jobs:
             if [ -z "$path" ] || [[ "$path" == \#* ]]; then
               continue
             fi
-            code=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code}" "https://ziontechgroup.com$path" || echo "000")
+            url="https://ziontechgroup.com$path"
+            if ! response=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code} %{redirect_url}" "$url"); then
+              response="000 "
+            fi
+            read -r code redirect <<< "$response"
+
+            # Pages redirects directory routes to the same path with a trailing slash.
+            if [[ "$code" == "301" && "$path" != */ && "$redirect" == "$url/" ]]; then
+              if ! code=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code}" "$redirect"); then
+                code="000"
+              fi
+            fi
             if [ "$code" = "200" ]; then
               echo "OK $path ($code)"
             else
@@ -75,3 +86,8 @@ jobs:
           export ISSUE_FINGERPRINT="post-push-route-verify"
           node scripts/automation/gh-issue-dedupe-or-create.cjs || true
 
+      - name: Fail when critical Apps routes fail verification
+        if: always() && steps.verify.outputs.has_failures == 'true'
+        run: |
+          echo "::error::Critical Apps routes failed verification. See the route probe and failure report."
+          exit 1
