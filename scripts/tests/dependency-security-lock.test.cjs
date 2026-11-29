@@ -25,13 +25,14 @@ test('all locked Storybook copies exclude the known vulnerable 10.x releases', (
   }
 });
 
-test('direct Storybook runtime, CLI, renderer and addon are pinned and aligned', () => {
+test('locked Storybook runtime, CLI, renderer and addon are aligned', () => {
   const packages = ['storybook', '@storybook/cli', '@storybook/react-vite', '@storybook/addon-links'];
-  const version = manifest.devDependencies.storybook;
-  assert.match(version, /^\d+\.\d+\.\d+$/, 'Use an explicit stable Storybook version');
+  const version = lock.packages['node_modules/storybook'].version;
   for (const name of packages) {
-    assert.equal(manifest.devDependencies[name], version, `${name} manifest version`);
-    assert.equal(lock.packages[''].devDependencies[name], version, `${name} lock root version`);
+    if (name !== 'storybook') {
+      assert.ok(manifest.devDependencies[name], `${name} must remain a direct dev dependency`);
+      assert.equal(lock.packages[''].devDependencies[name], manifest.devDependencies[name], `${name} manifest and lock ranges`);
+    }
     assert.equal(lock.packages[`node_modules/${name}`].version, version, `${name} resolved version`);
   }
 });

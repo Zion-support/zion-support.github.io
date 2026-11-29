@@ -5,6 +5,32 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../public/discovery/index.html'), 'utf8');
+assert.equal((html.match(/<form\b[^>]*\bid=["']dq["']/gi) || []).length, 1,
+  'Exactly one current questionnaire is required');
+assert.match(html, /<form\b[^>]*\bid="dq"[^>]*\bmethod="post"/i,
+  'Native fallback must never place participant data in a GET URL');
+assert.match(html, /<button\b[^>]*\btype="submit"[^>]*\bdisabled/i,
+  'Sending starts disabled until the reviewed handler is installed');
+assert.match(html, /<noscript>[\s\S]*?commercial@ziontechgroup\.com[\s\S]*?<\/noscript>/i,
+  'No-JavaScript users get an explicit manual contact path');
+assert.equal((html.match(/\bid=["']dq-results["']/gi) || []).length, 1,
+  'Exactly one results region is required');
+const schemas = [...html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+  .map(match => JSON.parse(match[1]));
+const discovery = schemas.find(schema => schema['@type'] === 'Service' &&
+  schema.url === 'https://ziontechgroup.com/discovery/');
+assert.ok(discovery, 'The Discovery service must have structured data');
+assert.equal(String(discovery.offers?.price), '0', 'Discovery must remain free');
+assert.equal(discovery.offers?.url, 'https://ziontechgroup.com/discovery/',
+  'The free offer must lead to the online questionnaire');
+assert.match(html, /<a\b[^>]*\bhref=["']#dq["'][^>]*>/i,
+  'The page must link directly to its free online questionnaire');
+for (const checkout of [
+  'https://buy.stripe.com/9B69AU8NW5dt71t8BG4ZG09',
+  'https://buy.stripe.com/8x214o8NW35l5Xp3hm4ZG0b',
+]) {
+  assert.ok(!html.includes(checkout), 'Legacy paid Discovery checkouts must not return');
+}
 function questionnaireSource(markup) {
   return [...markup.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes("var MAP="));
 }
@@ -47,6 +73,73 @@ function fixture(mode = 'accepted', script = source) {
     release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
+const resourceKinds = {
+  pt: ['Ferramenta', 'Guia ou catálogo', 'Serviço'],
+  en: ['Tool', 'Guide or catalog', 'Service'],
+  es: ['Herramienta', 'Guía o catálogo', 'Servicio'],
+  fr: ['Outil', 'Guide ou catalogue', 'Service'],
+  de: ['Werkzeug', 'Leitfaden oder Katalog', 'Dienstleistung'],
+};
+async function testRecommendationMatrix(markup, locale) {
+  const runtime = questionnaireSource(markup);
+  assert.ok(runtime, locale + ' questionnaire script');
+  const [tool, guide, service] = resourceKinds[locale];
+  const choices = name => [...markup.matchAll(new RegExp('name="' + name + '"\\s+value="([^"]+)"', 'g'))]
+    .map(match => match[1]);
+  const industries = choices('industry');
+  const challenges = choices('challenge');
+  assert.equal(new Set(industries).size, 6);
+  assert.equal(new Set(challenges).size, 5);
+  const overlappingRoutes = {
+    'healthcare/data': ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/'],
+    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/roi-calculator/'],
+    'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
+    'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
+  };
+  const challengeOrder = {
+    support: ['/ai-powered-customer-support/', '/ai-observability-and-incident-management/'],
+    sla: ['/ai-observability-and-incident-management/', '/ai-incident-response/'],
+    costs: ['/finops-consulting/', '/apps/cloud-cost-optimizer.html'],
+    sales: ['/ai-lead-generation/', '/lead-score-copilot/'],
+    data: ['/ai-readiness-assessment/', '/ai-readiness-framework/'],
+  };
+  const sectorOrder = {
+    'field-service': ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/'],
+    healthcare: ['/ai-readiness-assessment/'],
+    finance: ['/finops-consulting/', '/roi-calculator/'],
+    energy: ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html'],
+    retail: ['/ai-lead-generation/'],
+    other: ['/zion-app-network/', '/services/'],
+  };
+  const guideRoutes = new Set([
+    '/apps/cloud-cost-optimizer.html', '/ai-readiness-framework/', '/lead-score-copilot/',
+    '/zion-app-network/', '/zion-app-network/field-visit-handoff-2026.html',
+  ]);
+  const expectedKind = url => url === '/roi-calculator/' ? tool :
+    (guideRoutes.has(url) ? guide : service);
+  const represented = new Set();
+  for (const industry of industries) {
+    for (const challenge of challenges) {
+      const pair = industry + '/' + challenge;
+      const form = fixture('accepted', runtime);
+      Object.assign(form.answers, { industry, challenge });
+      await form.submit();
+      const screen = [...form.get('dq-results').innerHTML.matchAll(/<li><strong>([^<]+)<\/strong>: <a href="([^"]+)">([^<]+)<\/a><\/li>/g)];
+      const paths = screen.map(match => match[2]);
+      assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
+      assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
+      assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
+      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      assert.equal(form.calls.length, 1, pair);
+      const emailLines = form.calls[0].data.results.split('\n').filter(line => line.startsWith('- '));
+      assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
+        '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
+      for (const url of paths) represented.add(url);
+      scenarios++;
+    }
+  }
+  assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+}
 async function run() {
   {
     const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';
@@ -60,6 +153,10 @@ async function run() {
     const f=fixture(mode); await f.submit();
     assert.equal(f.calls.length,1);
     assert.equal(f.calls[0].url,'https://formsubmit.co/ajax/commercial@ziontechgroup.com');
+    assert.equal(f.calls[0].options.method,'POST');
+    assert.deepEqual(Object.keys(f.calls[0].data).sort(),
+      ['_cc','_replyto','_subject','email','name','results'].sort(),
+      'Only the reviewed report and recipient fields may be submitted');
     assert.equal(f.calls[0].data._cc,'client@example.test');
     assert.equal(f.calls[0].data._replyto,'client@example.test');
     assert.match(f.calls[0].data.results,/Industry: finance\nChallenge: costs/);
@@ -120,6 +217,11 @@ async function run() {
     const f=fixture('rejected');f.answers.name='<img src=x onerror=alert(1)>';await f.submit();
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
     assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);scenarios++;
+  }
+  await testRecommendationMatrix(html, 'pt');
+  for (const locale of Object.keys(resourceKinds)) {
+    const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
+    await testRecommendationMatrix(fs.readFileSync(localizedPath, 'utf8'), locale);
   }
   console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
 }
