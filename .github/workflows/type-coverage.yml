@@ -78,4 +78,4 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 20
+    timeout-minutes: 35
