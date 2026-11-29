@@ -46,8 +46,12 @@ console.log('pages=' + unique.length);
 
 function htmlFor(url) {
   let loc = url;
-  if (loc.endsWith('/')) loc += 'index.html';
-  if (!/\.html$/i.test(loc)) loc += 'index.html';
+  if (loc.endsWith('/')) {
+    loc += 'index.html';
+  }
+  if (!/\.html$/i.test(loc)) {
+    loc += 'index.html';
+  }
   const fp = path.join(PROJECT_DIR, existingRoot, loc.slice(1).replace(/\\/g, '/'));
   try {
     return fs.readFileSync(fp, 'utf8');
@@ -62,7 +66,9 @@ const broken = [];
 const queue = [...unique.slice(0, 120)];
 for (let i = 0; i < queue.length && checked.size < 120; i++) {
   const url = queue[i];
-  if (checked.has(url)) continue;
+  if (checked.has(url)) {
+    continue;
+  }
   checked.add(url);
   const html = htmlFor(url);
   if (!html) {
@@ -72,7 +78,9 @@ for (let i = 0; i < queue.length && checked.size < 120; i++) {
   const re = /href="([^"]+)"/g;
   let m;
   while ((m = re.exec(html))) {
-    if (!seen) continue;
+    if (!seen) {
+      continue;
+    }
     let href = m[1].trim();
     try {
       const resolved = new URL(href, `https://ziontechgroup.com${url}`);
@@ -89,8 +97,12 @@ for (let i = 0; i < queue.length && checked.size < 120; i++) {
 
 function statusFor(url) {
   let loc = url;
-  if (loc.endsWith('/')) loc += 'index.html';
-  if (!/\.html$/i.test(loc)) loc += 'index.html';
+  if (loc.endsWith('/')) {
+    loc += 'index.html';
+  }
+  if (!/\.html$/i.test(loc)) {
+    loc += 'index.html';
+  }
   const fp = path.join(PROJECT_DIR, existingRoot, loc.slice(1).replace(/\\/g, '/'));
   try {
     return fs.existsSync(fp) ? 'OK' : 'MISSING';
@@ -106,5 +118,7 @@ const brokenReport = [...checked]
   .slice(0, 50);
 console.log('broken_count=' + brokenReport.length);
 if (brokenReport.length) {
-  for (const b of brokenReport.slice(0, 20)) console.log('broken=' + b);
+  for (const b of brokenReport.slice(0, 20)) {
+    console.log('broken=' + b);
+  }
 }
