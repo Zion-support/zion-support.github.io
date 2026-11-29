@@ -1,7 +1,8 @@
 name: AI Services and Front Page Content
 
 concurrency:
-  group: content-commit
+  # Only the main branch can publish content.
+  group: ${{ github.ref == 'refs/heads/main' && 'content-commit' || format('ai-services-content-validation-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
