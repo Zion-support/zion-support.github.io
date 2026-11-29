@@ -37,6 +37,11 @@ const RECOMMENDATION_SETS = [
   },
 ];
 
+function getStartingPrice(pricing: unknown): string | number | undefined {
+  const firstPrice = pricing && typeof pricing === 'object' ? Object.values(pricing)[0] : undefined;
+  return typeof firstPrice === 'string' || typeof firstPrice === 'number' ? firstPrice : undefined;
+}
+
 export default function RecommendationsPage() {
   const [selectedNeed, setSelectedNeed] = useState<string | null>(null);
   const services: Service[] = allServices as Service[];
@@ -148,7 +153,7 @@ export default function RecommendationsPage() {
                       <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                          {getStartingPrice(service.pricing) ?? 'Contact'}
                         </span>
                         <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
                           View →
