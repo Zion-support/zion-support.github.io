@@ -22,7 +22,11 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   // Static export via webpack
-  webpack: (config, { isServer }) => {
+  webpack: (config, { dev, isServer }) => {
+    // CI builds start with a fresh checkout. Avoid retaining webpack cache data while compiling.
+    if (!dev && process.env.ZION_CONTENT_BUILD_DISABLE_WEBPACK_CACHE === '1') {
+      config.cache = false;
+    }
     const appDir = path.join(process.cwd(), 'app');
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
