@@ -26,7 +26,7 @@ const fakeDocument = {
   getElementById: function () { return null; }
 };
 vm.runInNewContext(source, {document: fakeDocument, console}, {timeout:1000});
-console.log('PASS: first-party links, no paid Discovery, parseable JS, no global DOM injection.');
+process.stdout.write('PASS: first-party links, no paid Discovery, parseable JS, no global DOM injection.\n');
 
 
 // Isolated DOM model: assert a FinOps form neither navigates nor sends data,
@@ -57,8 +57,12 @@ class LocalFormData {
   constructor(form) {
     this.values = new Map();
     function walk(node, target) {
-      if (node.name) target.set(node.name, node.value);
-      for (const child of node.children) walk(child, target);
+      if (node.name) {
+        target.set(node.name, node.value);
+      }
+      for (const child of node.children) {
+        walk(child, target);
+      }
     }
     walk(form, this.values);
   }
@@ -68,8 +72,12 @@ vm.runInNewContext(source, {document: dom, FormData: LocalFormData, console}, {t
 const form = byId.get('finops-form'), output = byId.get('finops-out');
 assert.ok(form && output, 'Optional FinOps host must initialize an offline calculator');
 function walk(node, results=[]) {
-  if (node.name) results.push(node);
-  for (const child of node.children) walk(child, results);
+  if (node.name) {
+    results.push(node);
+  }
+  for (const child of node.children) {
+    walk(child, results);
+  }
   return results;
 }
 const fields = Object.fromEntries(walk(form).map(node=>[node.name,node]));
@@ -91,4 +99,4 @@ fields.hours.value = '-2';
 fields.idle.value = '0';
 form.listeners.input[0]();
 assert.match(output.textContent,/USD 0\b/);
-console.log('PASS: offline FinOps interaction, bounded example, prevented submit and zero network');
+process.stdout.write('PASS: offline FinOps interaction, bounded example, prevented submit and zero network\n');
