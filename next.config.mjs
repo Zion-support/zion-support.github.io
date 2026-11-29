@@ -6,7 +6,6 @@ const nextConfig = {
   experimental: {
     // Reduce webpack memory footprint (fixes OOM on GH-hosted runners, 125k+ file tree)
     webpackMemoryOptimizations: true,
-    webpackBuildWorker: process.env.ZION_CONTENT_BUILD_WORKER === '1' ? true : undefined,
   },
   outputFileTracingRoot: path.join(process.cwd(), 'app'),
   basePath: '',
