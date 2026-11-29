@@ -29,15 +29,22 @@ function run(cmd, opts = {}) {
     const src = path.join(outDir, e.name);
     const dst = path.join(usedWorktree, e.name);
     if (!fs.existsSync(dst)) {
-      if (e.isDirectory()) fs.mkdirSync(dst, { recursive: true });
-      else fs.copyFileSync(src, dst);
+      if (e.isDirectory()) {
+        fs.mkdirSync(dst, { recursive: true });
+      } else {
+        fs.copyFileSync(src, dst);
+      }
     } else if (e.isDirectory()) {
       const walk = (s, d) => {
         for (const c of fs.readdirSync(s, { withFileTypes: true })) {
           const sp = path.join(s, c.name);
           const dp = path.join(d, c.name);
-          if (c.isDirectory()) { fs.mkdirSync(dp, { recursive: true }); walk(sp, dp); }
-          else fs.copyFileSync(sp, dp);
+          if (c.isDirectory()) {
+            fs.mkdirSync(dp, { recursive: true });
+            walk(sp, dp);
+          } else {
+            fs.copyFileSync(sp, dp);
+          }
         }
       };
       walk(src, dst);
