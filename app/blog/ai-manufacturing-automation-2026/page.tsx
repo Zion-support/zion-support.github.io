@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export const metadata = {
   title: 'AI Manufacturing Automation: Digital Transformation 2026',
   description: 'How AI-powered manufacturing automation reduces downtime by 40%, improves quality by 30%, and accelerates Industry 4.0 transformation.',
@@ -11,7 +13,7 @@ export default function BlogPost() {
           <nav className="mb-8 text-sm text-slate-400">
             <a href="/blog/" className="hover:text-purple-400 transition">Blog</a>
             <span className="mx-2">/</span>
-            <a href="/industries/manufacturing-industrial/" className="hover:text-purple-400 transition">Manufacturing</a>
+            <Link href="/industries/manufacturing-industrial/" className="hover:text-purple-400 transition">Manufacturing</Link>
             <span className="mx-2">/</span>
             <span className="text-slate-300">AI Manufacturing Automation</span>
           </nav>
@@ -189,9 +191,9 @@ export default function BlogPost() {
           <div className="border-t border-slate-700 pt-8 text-center">
             <p className="text-slate-500 text-sm">
               This article is part of our Manufacturing AI series. 
-              <a href="/industries/manufacturing-industrial/" className="ml-2 text-yellow-400 hover:underline">
+              <Link href="/industries/manufacturing-industrial/" className="ml-2 text-yellow-400 hover:underline">
                 View all manufacturing solutions →
-              </a>
+              </Link>
             </p>
           </div>
         </article>
