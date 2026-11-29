@@ -237,7 +237,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${l.prefi
       <p class="lede">${esc(t.hubLede)}</p>
       <div class="cta-row">
         <a class="btn" href="/${lang.code}/discovery/#dq">${esc(t.ctaPrimary)}</a>
-        <a class="btn alt" href="${lang.prefix ? `/${lang.prefix}` : ''}/apps/">${esc(t.allApps)}</a>
+        <a class="btn alt" href="${hrefFor(lang, '/apps/')}">${esc(t.allApps)}</a>
       </div>
       <div class="stats">
         <div class="stat"><b>${appsNetworkCatalog.length}</b><span>${esc(t.statApps)}</span></div>
