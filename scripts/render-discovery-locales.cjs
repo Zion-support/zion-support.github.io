@@ -47,4 +47,6 @@ function render(root='public'){
  console.log('Rendered five Discovery editions from the reviewed questionnaire; canonical Portuguese preserved.');
 }
 module.exports={C,fields,route,lang,page,runtime,render};
-if(require.main===module)render(process.argv[2]||'public');
+if (require.main === module) {
+  render(process.argv[2] || 'public');
+}
