@@ -14,8 +14,11 @@ function walk(dir) {
   const results = [];
   for (const item of items) {
     const full = path.join(dir, item.name);
-    if (item.isDirectory()) results.push(...walk(full));
-    else if (item.name.endsWith('.html')) results.push(full);
+    if (item.isDirectory()) {
+      results.push(...walk(full));
+    } else if (item.name.endsWith('.html')) {
+      results.push(full);
+    }
   }
   return results;
 }
@@ -27,8 +30,12 @@ function extractLinks(file) {
   let match;
   while ((match = hrefRegex.exec(content)) !== null) {
     const url = match[1];
-    if (!url || url.startsWith('data:') || url.startsWith('javascript:') || url.startsWith('blob:') || url.startsWith('#')) continue;
-    if (url.startsWith('http://') || url.startsWith('https://')) urls.add(url);
+    if (!url || url.startsWith('data:') || url.startsWith('javascript:') || url.startsWith('blob:') || url.startsWith('#')) {
+      continue;
+    }
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      urls.add(url);
+    }
   }
   return Array.from(urls);
 }
