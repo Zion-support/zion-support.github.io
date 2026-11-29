@@ -82,7 +82,13 @@ jobs:
             if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; fi
             if [ -n "$chrome_pid" ]; then wait "$chrome_pid" 2>/dev/null || true; fi
             if [ -n "$server_pid" ]; then wait "$server_pid" 2>/dev/null || true; fi
-            rm -rf "$run_dir"
+            # Chrome child processes can still be releasing the profile on exit.
+            if ! rm -rf "$run_dir"; then
+              sleep 1
+              if ! rm -rf "$run_dir"; then
+                echo "::warning::Could not remove the temporary Lighthouse directory: $run_dir" >&2
+              fi
+            fi
             exit "$status"
           }
           trap cleanup EXIT
