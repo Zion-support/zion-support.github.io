@@ -1421,12 +1421,6 @@ export default function HomePage() {
       {/* ── Apps Network — link to the Zion apps ── */}
       <AppsNetworkShowcase />
 
-      <p className="container-page pb-8 text-center">
-        <Link className="font-semibold text-sky-300 underline underline-offset-4" href="/apps/discovery-app-paths.html#warehouse-inventory-exception">
-          Document a warehouse inventory exception
-        </Link>
-      </p>
-
       {/* ── Industry benchmarks (third-party, sourced) ── */}
       <ResultsRoiSection />
 
