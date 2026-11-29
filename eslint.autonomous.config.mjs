@@ -57,6 +57,7 @@ function namingConvention(functionFormats = ['camelCase']) {
 export default [
   { ignores: [
     '**/node_modules/**', '.next/**', 'out/**', 'dist/**', 'build/**', 'coverage/**',
+    '_next/static/**', // Generated Next.js assets copied to the publication root.
     '.hermes/**', 'automation/reports/**', '**/*.config.js', '**/*.config.cjs',
     'scripts/automation/**', 'automation/**/*.cjs', 'eslint-rules/**',
   ] },
