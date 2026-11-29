@@ -1,4 +1,2 @@
-declare module 'react/jsx-runtime' {
-  export const Fragment: unique symbol;
-  export const jsx: any;
-}
+// Use the JSX runtime types provided by React.
+export {};
