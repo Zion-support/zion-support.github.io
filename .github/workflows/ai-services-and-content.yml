@@ -72,10 +72,12 @@ jobs:
 
       - name: Validate build
         env:
-          NODE_OPTIONS: '--max-old-space-size=8192'
+          # Leave RAM for the parent process and native allocations on the 16 GB runner.
+          NODE_OPTIONS: '--max-old-space-size=12288'
           ZION_CONTENT_BUILD_WORKER: '1'
         run: |
           set -euo pipefail
+          free -h
           npm run rsc:guard
           npm run build
 
