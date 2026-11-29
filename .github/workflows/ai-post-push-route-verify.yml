@@ -75,3 +75,8 @@ jobs:
           export ISSUE_FINGERPRINT="post-push-route-verify"
           node scripts/automation/gh-issue-dedupe-or-create.cjs || true
 
+      - name: Fail when critical Apps routes fail verification
+        if: always() && steps.verify.outputs.has_failures == 'true'
+        run: |
+          echo "::error::Critical Apps routes failed verification. See the route probe and failure report."
+          exit 1
