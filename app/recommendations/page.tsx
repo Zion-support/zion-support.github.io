@@ -1,7 +1,9 @@
+'use client';
+
 // app/recommendations/page.tsx - AI-Powered Service Recommendations
 import { useState } from 'react';
 import Link from 'next/link';
-import { allServices, type Service } from '@/data/servicesData';
+import { allServices, formatStartingPrice, type Service } from '@/data/servicesData';
 
 // Recommendation engine based on business needs
 const RECOMMENDATION_SETS = [
@@ -148,7 +150,7 @@ export default function RecommendationsPage() {
                       <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                          {formatStartingPrice(service.pricing, 'Contact')}
                         </span>
                         <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
                           View →
