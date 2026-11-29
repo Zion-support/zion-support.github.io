@@ -77,10 +77,16 @@ jobs:
         id: merge_ideas
         run: |
           node automation/merge-github-actions-app-ideas-to-backlog.cjs
-          if git diff --quiet automation/data/app-evolution-backlog.json 2>/dev/null; then
+          backlog_path=automation/data/app-evolution-backlog.json
+          if [ ! -f "$backlog_path" ]; then
             echo "backlog_updated=false" >> "$GITHUB_OUTPUT"
-          else
+            exit 0
+          fi
+          backlog_status=$(git status --porcelain --untracked-files=all -- "$backlog_path")
+          if [ -n "$backlog_status" ]; then
             echo "backlog_updated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backlog_updated=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Commit evolution backlog when updated
