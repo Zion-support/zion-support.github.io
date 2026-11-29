@@ -51,7 +51,9 @@ export default function Navigation() {
   }, []);
 
   function isActive(href: string): boolean {
-    if (href === '/') return pathname === '/';
+    if (href === '/') {
+      return pathname === '/';
+    }
     if (href.includes('?category=')) {
       const basePath = href.split('?category=')[0];
       return pathname?.startsWith(basePath) ?? false;
