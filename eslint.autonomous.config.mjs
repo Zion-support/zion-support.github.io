@@ -42,17 +42,25 @@ const autonomous = {
   },
 };
 
-function namingConvention(functionFormats = ['camelCase']) {
+function namingConvention(functionFormats = ['camelCase'], propertyExceptions = []) {
   return [
     'error',
     { selector: 'variable', format: ['camelCase', 'UPPER_CASE'], leadingUnderscore: 'allow' },
     { selector: 'function', format: functionFormats },
     { selector: 'parameter', format: ['camelCase'] },
+    ...propertyExceptions,
     { selector: 'property', format: ['camelCase', 'snake_case', 'UPPER_CASE'] },
     { selector: 'memberLike', format: ['camelCase'] },
     { selector: 'typeLike', format: ['PascalCase'] },
   ];
 }
+
+// JSON-LD uses literal @type and @context keys; leave other names checked.
+const blogJsonLdKeys = [{
+  selector: 'objectLiteralProperty',
+  filter: { regex: '^@(?:type|context)(?![\\s\\S])', match: true },
+  format: null,
+}];
 
 export default [
   { ignores: [
@@ -94,6 +102,18 @@ export default [
     // React and Next.js use PascalCase for component functions.
     rules: {
       '@typescript-eslint/naming-convention': namingConvention(['camelCase', 'PascalCase']),
+    },
+  },
+  {
+    files: ['app/blog/**/*.{js,mjs,cjs,ts,mts,cts}'],
+    rules: {
+      '@typescript-eslint/naming-convention': namingConvention(['camelCase'], blogJsonLdKeys),
+    },
+  },
+  {
+    files: ['app/blog/**/*.{jsx,tsx}'],
+    rules: {
+      '@typescript-eslint/naming-convention': namingConvention(['camelCase', 'PascalCase'], blogJsonLdKeys),
     },
   },
   {
