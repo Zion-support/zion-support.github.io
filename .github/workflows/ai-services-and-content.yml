@@ -70,17 +70,13 @@ jobs:
           MAX_INDUSTRY_PAGES: ${{ github.event.inputs.max_industry_pages || '3' }}
         run: npm run content:services-and-content
 
-      - name: Validate build
-        env:
-          # Leave RAM for the parent process and native allocations on the 16 GB runner.
-          NODE_OPTIONS: '--max-old-space-size=12288'
-          ZION_CONTENT_BUILD_WORKER: '1'
+      - name: Validate Pages artifact
         run: |
           set -euo pipefail
-          free -h
           npm run rsc:guard
-          npm run build
-
+          bash scripts/prepare-pages-out.sh
+          python3 scripts/assert-no-private-ops.py out
+          node scripts/verify-productivity-publication.cjs out
       - name: Commit, push, and deploy
         if: github.ref == 'refs/heads/main'
         env:
