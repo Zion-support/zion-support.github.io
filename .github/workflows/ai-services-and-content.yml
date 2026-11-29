@@ -70,13 +70,31 @@ jobs:
           MAX_INDUSTRY_PAGES: ${{ github.event.inputs.max_industry_pages || '3' }}
         run: npm run content:services-and-content
 
-      - name: Validate build
+      - name: Validate publication artifact
         env:
           NODE_OPTIONS: '--max-old-space-size=8192'
         run: |
           set -euo pipefail
           npm run rsc:guard
-          npm run build
+
+          # The editorial generator writes static Pages sources and one report.
+          # Retain the full Next build if it changes anything else.
+          changed_paths="$(mktemp)"
+          trap 'rm -f "$changed_paths"' EXIT
+          git diff --name-only --no-renames -z HEAD > "$changed_paths"
+          git ls-files --others --exclude-standard -z >> "$changed_paths"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              public/*|automation/reports/editorial-services-latest.json) ;;
+              *)
+                printf 'Non-editorial change requires a Next build: %q\n' "$file"
+                npm run build
+                break
+                ;;
+            esac
+          done < "$changed_paths"
+
+          bash scripts/prepare-pages-out.sh
 
       - name: Commit, push, and deploy
         if: github.ref == 'refs/heads/main'
