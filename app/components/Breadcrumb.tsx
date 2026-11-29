@@ -10,15 +10,11 @@ interface BreadcrumbItem {
 
 const HOME_LABEL = 'Home';
 
-function pathToSegments(pathname: string): BreadcrumbItem[] {
-  const segments: BreadcrumbItem[] = [];
+function pathToSegments(pathname: string | null): BreadcrumbItem[] {
+  if (pathname === null || pathname === '/') return [];
 
-  // Home
-  if (pathname !== '/') {
-    segments.push({ label: HOME_LABEL, href: '/' });
-  }
-
-  const raw = pathname === '/' ? [] : pathname.split('/').filter(Boolean);
+  const segments: BreadcrumbItem[] = [{ label: HOME_LABEL, href: '/' }];
+  const raw = pathname.split('/').filter(Boolean);
 
   for (let i = 0; i < raw.length; i++) {
     const segment = raw[i];
