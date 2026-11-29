@@ -131,6 +131,7 @@ def render(locale, is_home=False, *, is_catalog=False):
   <h2 id="triagem-logistica-title">Organize chamados de manutenção na intralogística</h2>
   <p>Em um exemplo de locação de empilhadeiras, registre equipamento, local, sintoma e impacto na operação antes de encaminhar o chamado. Compare o tempo de triagem e a quantidade de pedidos de informações antes de testar uma automação.</p>
   <p><a href="/pt/logistics-ai-suite/#triagem-assistencia" hreflang="pt-BR">Veja o exemplo de triagem de assistência</a> · <a href="/discovery/#dq" hreflang="pt-BR">Comece o Discovery online gratuito</a></p>
+  <p>Se você recebe pedidos de frete por e-mail, comece com uma rota e meça o tempo gasto pedindo dados que faltam. <a href="/pt/logistics-ai-suite/#freight-quote-triage" hreflang="pt-BR">Veja o exemplo de triagem de cotações de frete</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
     catalog_style = CATALOG_STYLE if is_catalog else ''
