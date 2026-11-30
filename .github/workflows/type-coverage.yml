@@ -41,8 +41,8 @@ jobs:
     - name: Run TypeScript Check
       id: type-check
       env:
-        # The full compiler run exhausted 8 GiB and completed with 12 GiB.
-        NODE_OPTIONS: --max-old-space-size=12288
+        # The 12 GiB heap was exhausted on the full check. Leave RAM for the runner.
+        NODE_OPTIONS: --max-old-space-size=13312
       run: |
         check_status=0
         npm run type-check || check_status=$?
@@ -111,5 +111,5 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: |
         node automation/notify-telegram.js "✅ Weekly TypeScript / ESLint Check — all clear." || true
-    # A full compiler run took about 32 minutes before linting.
-    timeout-minutes: 45
+    # The 45-minute job budget expired during the full TypeScript check.
+    timeout-minutes: 60
