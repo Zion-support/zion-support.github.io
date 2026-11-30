@@ -75,7 +75,49 @@ class Showcase(unittest.TestCase):
             self.assertIn(m.catalog(locale)+'discovery-app-paths.html',[a['href'] for a in links])
             self.assertIn('/apps/content-hub.html',[a['href'] for a in links])
             self.assertTrue(all(m.catalog(l) in [a['href'] for a in links] for l in m.COPY))
-            self.assertEqual(len(page.find('article')),12)
+            self.assertEqual(len(page.find('article')),13)
+
+    def test_form_builder_family_has_reciprocal_local_links(self):
+        self.assertEqual(set(m.FORM_GUIDE), set(m.COPY))
+        files = m.files()
+        sitemap = files['public/apps/apps-sitemap.xml']
+        for locale, labels in m.COPY.items():
+            route = m.app_route(locale, 'ai-form-builder')
+            lang = labels['lang']
+            page = Page(files['public' + route + 'index.html'])
+            self.assertEqual(page.find('html')[0]['lang'], lang)
+            self.assertEqual(len(page.find('details')), 3)
+            self.assertEqual(len(page.find('h1')), 1)
+            self.assertEqual(len(page.find('main')), 1)
+            self.assertFalse(page.find('form'))
+            self.assertIn(m.ORIGIN + route, sitemap)
+            required_alternates = {
+                v['lang']: m.ORIGIN + m.app_route(l, 'ai-form-builder') for l, v in m.COPY.items()
+            }
+            required_alternates['x-default'] = m.ORIGIN + '/ai-form-builder/'
+            self.assertEqual(
+                {a['hreflang']: a['href'] for a in page.find('link') if a['rel'] == 'alternate'},
+                required_alternates,
+            )
+            self.assertEqual([a['href'] for a in page.find('link') if a['rel'] == 'canonical'],
+                             [m.ORIGIN + route])
+            hrefs = {a['href'] for a in page.find('a')}
+            catalog = m.catalog(locale)
+            self.assertIn(catalog, hrefs)
+            self.assertIn(catalog + 'discovery-app-paths.html#plan-request-form', hrefs)
+            self.assertIn(m.discovery(locale), hrefs)
+            self.assertIn(catalog + 'ai-it-ops-command-center.html', hrefs)
+            for page_path, location in [
+                (m.home(locale) + 'index.html', 'home'),
+                (catalog + 'index.html', 'catalog'),
+                (catalog + 'discovery-app-paths.html', 'paths'),
+            ]:
+                source = Page(files['public' + page_path])
+                matching = [a for a in source.find('a') if a.get('data-form-builder') == location]
+                self.assertEqual([(a['href'], a['hreflang']) for a in matching], [(route, lang)])
+                if location == 'paths':
+                    self.assertIn('plan-request-form', [a.get('id') for a in source.find('h2')])
+        self.assertEqual(files['public/index.html'].count('data-form-builder="home"'), 1)
 
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):
