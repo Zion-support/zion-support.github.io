@@ -22,7 +22,14 @@ const LABELS = {
 const GUIDE = locale => '/apps/field-service-evidence-guide' + (locale === 'en' ? '' : '.' + (locale === 'pt' ? 'pt-br' : locale)) + '.html';
 const MAP = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/network.html';
 const CATALOG = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/';
-const esc = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+const htmlEntities = new Map([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&#39;'],
+]);
+const esc = text => String(text).replace(/[&<>"']/g, char => htmlEntities.get(char));
 const marker = label => ({start: '<!--' + label + ':start-->', end: '<!--' + label + ':end-->'});
 const protectedParts = html => html.match(/<(form|script)\b[\s\S]*?<\/\1\s*>/gi) || [];
 const digest = html => crypto.createHash('sha256').update(html).digest('hex');
@@ -95,6 +102,17 @@ function checkGuide(html, locale) {
       const wrong = (other === 'en' ? '/' : '/' + other + '/') + 'roi-calc/';
       assert(!html.includes('href="' + wrong + '"'), 'Additional wrong locale ROI link: ' + url);
     }
+  }
+}
+
+// Verify the staged files before the first write to retain existing forms and scripts.
+function verifyStagedContent(staged, initial) {
+  for (const [file, content] of staged) {
+    const previous = initial.get(file);
+    if (previous !== null) {
+      assert.deepEqual(protectedParts(content), protectedParts(previous), 'Protected HTML changed: ' + file);
+    }
+    assert(!/<meta\s+http-equiv=["']refresh/i.test(content) || file.endsWith('index.html'), 'Unexpected meta refresh in field review artifact');
   }
 }
 
@@ -182,14 +200,7 @@ function run(output = 'out') {
     forms:'unchanged', scripts:'unchanged', remoteActions:'none'};
   put('/apps/field-evidence-review-publication.json', JSON.stringify(manifest, null, 2) + '\n');
 
-  // Stage and verify before the first write. All site forms/scripts stay intact.
-  for (const [file, content] of staged) {
-    const previous = initial.get(file);
-    if (previous !== null) {
-      assert.deepEqual(protectedParts(content), protectedParts(previous), 'Protected HTML changed: ' + file);
-    }
-    assert(!/<meta\s+http-equiv=["']refresh/i.test(content) || file.endsWith('index.html'), 'Unexpected meta refresh in field review artifact');
-  }
+  verifyStagedContent(staged, initial);
   for (const [file, content] of staged) {
     const existing = fs.lstatSync(file, {throwIfNoEntry:false});
     if (initial.get(file) === null) {
