@@ -42,13 +42,13 @@ jobs:
         '
     - name: Run ESLint Check
       id: lint-check
-      run: 'npm run lint:check || true
-
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
+      run: |
+        status=0
+        npm run lint:check || status=$?
+        echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+        exit "$status"
     - name: Comment on PR if failed
-      if: github.event_name == 'pull_request' && failure()
+      if: github.event_name == 'pull_request' && failure() && steps.type-check.outcome == 'failure'
       uses: actions/github-script@v7
       with:
         script: "const body = '\U0001F6A8 **TypeScript Type Check Failed**\\n\\n'\
@@ -57,7 +57,7 @@ jobs:
           \  owner: context.repo.owner,\n  repo: context.repo.repo,\n  issue_number:\
           \ context.issue.number,\n  body\n});\n"
     - name: Open issue on main branch regression
-      if: github.event_name == 'push' && failure() && github.ref == 'refs/heads/main'
+      if: github.event_name == 'push' && failure() && steps.type-check.outcome == 'failure' && github.ref == 'refs/heads/main'
       uses: actions/github-script@v7
       with:
         script: "const title = '\U0001F6A8 TypeScript Check Regression on Main';\n\
@@ -72,7 +72,7 @@ jobs:
           \  });\n}\n"
     - name: Notify Telegram on failure
       if: failure()
-      run: "node automation/notify-telegram.js \"\U0001F6A8 TypeScript check failed\
+      run: "node automation/notify-telegram.js \"\U0001F6A8 Type Coverage or lint check failed\
         \ \u2014 review the GitHub Actions log.\" || true\n"
     - name: Notify Telegram on success (weekly digest)
       if: success() && github.event_name == 'schedule'
