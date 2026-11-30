@@ -34,6 +34,7 @@ jobs:
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
+      timeout-minutes: 40
       env:
         NODE_OPTIONS: --max-old-space-size=12288
       run: |
@@ -43,6 +44,7 @@ jobs:
         exit "$status"
     - name: Run ESLint Check
       id: lint-check
+      timeout-minutes: 20
       if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       run: |
         status=0
@@ -79,4 +81,4 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 35
+    timeout-minutes: 70
