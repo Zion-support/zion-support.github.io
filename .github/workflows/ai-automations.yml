@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run rsc:guard
-          npm run build
+          NODE_OPTIONS=--max-old-space-size=12288 npm run build
       - name: Run Performance Advisor
         run: node automation/ai-site-performance-advisor.cjs
       - name: Upload Performance report
