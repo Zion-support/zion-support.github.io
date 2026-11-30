@@ -196,6 +196,8 @@
     "catalogLabel": "Catálogo de apps",
     "portugueseDiscovery": "Discovery em português",
     "localizedDiscoveryLanguage": "O questionário e o resultado na tela estão disponíveis em português. Você pode trocar de idioma no formulário.",
+    "homeDiscoveryBody": "Descreva o processo que deseja melhorar. Você recebe na tela um resumo do seu cenário e até quatro recomendações de ferramentas, guias ou serviços da Zion. O formulário também solicita o envio do resumo a você e ao Comercial.",
+    "homeDiscoveryNote": "Você pode continuar a avaliação em português, por e-mail.",
     "localizedDiscoveryTitle": "Questionário em português",
     "planningGuides": [
       [
