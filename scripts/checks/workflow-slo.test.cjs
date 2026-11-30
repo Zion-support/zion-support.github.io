@@ -107,7 +107,9 @@ test('invalid workflow identities still fail closed and produce no metrics', asy
     { workflow_id: Number.MAX_SAFE_INTEGER + 1 },
     { name: null }, { name: 12 }, { name: '' }, { name: ' \n ' },
     { name: '\u0000\u001f\u007f' },
-  ]) assert.throws(() => summarize(cfg, { runs: [run(1, patch)], requests: 1 }), /invalid_workflow_identity/);
+  ]) {
+    assert.throws(() => summarize(cfg, { runs: [run(1, patch)], requests: 1 }), /invalid_workflow_identity/);
+  }
   const root = temp(t);
   assert.equal(await main({ root, env, now, client: api([run(1, { workflow_id: 0, name: 'x'.repeat(512) })]) }), 1);
   const result = report(root);
@@ -145,13 +147,17 @@ test('splits capped searches into disjoint windows and reads every page exactly 
 test('split children must reconcile the parent lower bound and visible run identities', async () => {
   const parent = Array.from({ length: 100 }, (_, i) => run(i + 1));
   await assert.rejects(collect(cfg, async (start, end) => {
-    if (start === cfg.start && end === cfg.end) return { total_count: 1000, workflow_runs: parent };
+    if (start === cfg.start && end === cfg.end) {
+      return { total_count: 1000, workflow_runs: parent };
+    }
     return { total_count: start === cfg.start ? 5 : 0, workflow_runs: start === cfg.start ? parent.slice(0, 5) : [] };
   }), /incomplete_split_window/);
   const replacements = Array.from({ length: 1000 }, (_, i) => run(i + 101));
   const childApi = api(replacements);
   await assert.rejects(collect(cfg, async (start, end, page) => {
-    if (start === cfg.start && end === cfg.end) return { total_count: 1000, workflow_runs: parent };
+    if (start === cfg.start && end === cfg.end) {
+      return { total_count: 1000, workflow_runs: parent };
+    }
     return childApi(start, end, page);
   }), /incomplete_split_window/);
 });
@@ -177,7 +183,9 @@ test('rejects wrong branches, invalid timestamps, unknown states and malformed A
 });
 
 test('validates configuration and requires authentication for production collection', () => {
-  for (const patch of [{ GITHUB_REPOSITORY: 'evil.test/../../' }, { SLO_LOOKBACK_DAYS: 'NaN' }, { SLO_FAILURE_RATE_ALERT: '1.2' }, { SLO_MIN_RUNS_FOR_ALERT: '0' }, { SLO_BRANCH: 'main\ninjected' }]) assert.throws(() => config({ ...env, ...patch }, now), /invalid_/);
+  for (const patch of [{ GITHUB_REPOSITORY: 'evil.test/../../' }, { SLO_LOOKBACK_DAYS: 'NaN' }, { SLO_FAILURE_RATE_ALERT: '1.2' }, { SLO_MIN_RUNS_FOR_ALERT: '0' }, { SLO_BRANCH: 'main\ninjected' }]) {
+    assert.throws(() => config({ ...env, ...patch }, now), /invalid_/);
+  }
   assert.throws(() => githubClient(cfg, ''), /missing_github_token/);
 });
 
