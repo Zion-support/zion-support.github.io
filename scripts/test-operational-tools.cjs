@@ -194,7 +194,7 @@ for (const locale of locales) {
       },
       createElement: () => ({textContent: '', append() {}})
     };
-    vm.runInNewContext(script, {document, Intl});
+    vm.runInNewContext(script, {document});
     const initial = JSON.parse(metrics.metrics);
     if (kind === 'governance') {
       assert.equal(initial.checked, 3);
