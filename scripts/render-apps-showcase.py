@@ -167,6 +167,7 @@ def render_form_guide(locale):
 </main>
 <footer class="wrap"><nav aria-label="{e(copy['related'])}">
 <a href="{catalog(locale)}discovery-app-paths.html#plan-request-form">{e(copy['paths'])}</a>
+<a href="{catalog(locale)}field-ticket-types.html">{e(copy['fieldTickets'])}</a>
 <a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{related}</nav></footer>
 </body></html>
 '''
