@@ -34,7 +34,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Fail-closed restore money paths if stubbed
         env:
-          GOOD_BLOB: c97397ec1dddc13c866d564c2b2de6ed44d00a50
+          GOOD_BLOB: c86291aff8b382cde669aa70fcc1a5223695aeb8
           PLINK: eVqcN6fck5dtfxZdW04ZR26
           MIN: 5120
         run: |
