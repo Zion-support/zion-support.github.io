@@ -37,6 +37,7 @@ jobs:
     - name: Test workflow reliability regressions
       run: node tests/ci/test_type_coverage_workflow.cjs
     - name: Install dependencies
+      id: install
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
@@ -49,6 +50,8 @@ jobs:
         echo "exit_code=$check_status" >> "$GITHUB_OUTPUT"
         exit "$check_status"
     - name: Run ESLint Check
+      # Keep lint diagnostics available when TypeScript fails after setup.
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       id: lint-check
       run: |
         check_status=0
