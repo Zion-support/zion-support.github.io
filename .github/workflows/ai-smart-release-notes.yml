@@ -91,7 +91,7 @@ jobs:
               + os.environ["RELEASE_STATS"]
           )
           print(json.dumps({
-              "model": "openrouter/auto",
+              "model": "openrouter/free",
               "max_tokens": 2048,
               "messages": [
                   {"role": "system", "content": system_prompt},
