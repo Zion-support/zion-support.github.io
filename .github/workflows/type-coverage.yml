@@ -32,21 +32,39 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22.23.5'
         cache: npm
     - name: Test workflow reliability regressions
       run: node tests/ci/test_type_coverage_workflow.cjs
     - name: Install dependencies
       id: install
       run: npm ci
+    - name: Record TypeScript inputs and runner memory
+      continue-on-error: true
+      run: |
+        node --version
+        node node_modules/typescript/bin/tsc --version
+        grep -E '^(MemTotal|MemAvailable|SwapTotal):' /proc/meminfo
+        node node_modules/typescript/bin/tsc --showConfig --incremental false | node -e '
+          const fs = require("node:fs");
+          const { files } = JSON.parse(fs.readFileSync(0, "utf8"));
+          const services = files.filter(file => file.replace(/^\.\//, "").startsWith("app/services/"));
+          console.log(`TypeScript root files: ${files.length}`);
+          console.log(`Service root files: ${services.length}`);
+        '
     - name: Run TypeScript Check
       id: type-check
       env:
         # The 12 GiB heap was exhausted on the full check. Leave RAM for the runner.
         NODE_OPTIONS: --max-old-space-size=13312
       run: |
+        timing=()
+        if time_program=$(type -P time); then
+          timing=("$time_program" -f 'TypeScript peak RSS: %M KiB')
+        fi
         check_status=0
-        npm run type-check || check_status=$?
+        # Use a cold compiler program on CI instead of the tracked incremental cache.
+        "${timing[@]}" npm run type-check -- --incremental false || check_status=$?
         echo "exit_code=$check_status" >> "$GITHUB_OUTPUT"
         exit "$check_status"
     - name: Run ESLint Check
@@ -68,7 +86,7 @@ jobs:
             'A workflow failure does not by itself identify source-code errors.\n\n' +
             'After installing dependencies, reproduce the checks locally:\n' +
             '```sh\n' +
-            'npm run type-check\n' +
+            'npm run type-check -- --incremental false\n' +
             'npm run lint:check\n' +
             '```\n';
           await github.rest.issues.createComment({
@@ -86,7 +104,7 @@ jobs:
           const title = '🚨 TypeScript Check Regression on Main';
           const body = '**Type Coverage & Dead Code workflow failed on `main`.**\n\n' +
             'Check the workflow logs for the failed setup, TypeScript, or ESLint step.\n\n' +
-            'After installing dependencies, run `npm run type-check` and ' +
+            'After installing dependencies, run `npm run type-check -- --incremental false` and ' +
             '`npm run lint:check` locally to reproduce.\n\n' +
             `*Commit: ${context.sha?.slice(0, 7) || 'N/A'}*\n`;
 

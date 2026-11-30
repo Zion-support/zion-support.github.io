@@ -95,7 +95,10 @@ for (const [step, command] of [['Run TypeScript Check', 'type-check'], ['Run ESL
     const npm = path.join(directory, 'npm');
     fs.writeFileSync(npm, '#!/bin/sh\nprintf "%s\\n" "$@" > "$ZION_FIXTURE_NPM_ARGS"\nexit "$ZION_FIXTURE_NPM_STATUS"\n');
     fs.chmodSync(npm, 0o755);
-    for (const status of [0, 1, 2]) {
+    const time = path.join(directory, 'time');
+    fs.writeFileSync(time, '#!/bin/sh\n[ "$1" = "-f" ] || exit 99\nprintf "%s\\n" "$2"\nshift 2\nexec "$@"\n');
+    fs.chmodSync(time, 0o755);
+    for (const status of [0, 1, 2, 134]) {
       const output = path.join(directory, `output-${status}`);
       const args = path.join(directory, `args-${status}`);
       const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', block(step, 'run')], {
@@ -106,7 +109,12 @@ for (const [step, command] of [['Run TypeScript Check', 'type-check'], ['Run ESL
       });
       assert.equal(result.status, status, result.stderr || String(result.error));
       assert.equal(fs.readFileSync(output, 'utf8'), `exit_code=${status}\n`);
-      assert.deepEqual(fs.readFileSync(args, 'utf8').trim().split('\n'), ['run', command]);
+      const expectedArgs = command === 'type-check'
+        ? ['run', command, '--', '--incremental', 'false']
+        : ['run', command];
+      assert.deepEqual(fs.readFileSync(args, 'utf8').trim().split('\n'), expectedArgs);
+      if (command === 'type-check') assert.match(result.stdout, /TypeScript peak RSS: %M KiB/);
+      else assert.equal(result.stdout, '');
     }
   }));
 }
