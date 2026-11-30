@@ -39,14 +39,31 @@ jobs:
     - name: Install dependencies
       id: install
       run: npm ci
+    - name: Record TypeScript inputs and runner memory
+      continue-on-error: true
+      run: |
+        node --version
+        node node_modules/typescript/bin/tsc --version
+        grep -E '^(MemTotal|MemAvailable|SwapTotal):' /proc/meminfo
+        node node_modules/typescript/bin/tsc --showConfig | node -e '
+          const fs = require("node:fs");
+          const { files } = JSON.parse(fs.readFileSync(0, "utf8"));
+          const services = files.filter(file => file.replace(/^\.\//, "").startsWith("app/services/"));
+          console.log(`TypeScript root files: ${files.length}`);
+          console.log(`Service root files: ${services.length}`);
+        '
     - name: Run TypeScript Check
       id: type-check
       env:
         # The 12 GiB heap was exhausted on the full check. Leave RAM for the runner.
         NODE_OPTIONS: --max-old-space-size=13312
       run: |
+        timing=()
+        if time_program=$(type -P time); then
+          timing=("$time_program" -f 'TypeScript peak RSS: %M KiB')
+        fi
         check_status=0
-        npm run type-check || check_status=$?
+        "${timing[@]}" npm run type-check || check_status=$?
         echo "exit_code=$check_status" >> "$GITHUB_OUTPUT"
         exit "$check_status"
     - name: Run ESLint Check
