@@ -36,7 +36,7 @@ const mismatches = [];
 const fixes = [];
 
 for (const [name, command] of Object.entries(scripts)) {
-  const quoted = `"${name}"`;
+  const quoted = JSON.stringify(name);
   const keyLine = packageText
     .split(/\r?\n/)
     .find((line) => line.trim().startsWith(quoted));
@@ -93,7 +93,7 @@ if (missingFound) {
       continue;
     }
 
-    const quoted = `"${item.script}"`;
+    const quoted = JSON.stringify(item.script);
     const oldLine = currentPackageText
       .split(/\r?\n/)
       .find((line) => line.trimStart().startsWith(quoted));
@@ -101,13 +101,19 @@ if (missingFound) {
       continue;
     }
 
-    const indent = oldLine.slice(0, oldLine.indexOf(quoted));
-    const newLine = `${indent}${quoted}: "${fallbackCommand}"`;
-
-    if (oldLine.trimEnd() === newLine) {
+    const keyEnd = oldLine.indexOf(quoted) + quoted.length;
+    const value = /^(\s*:\s*)("(?:[^"\\]|\\.)*")/.exec(oldLine.slice(keyEnd));
+    if (!value || JSON.parse(value[2]) !== scripts[item.script]) {
       continue;
     }
-    currentPackageText = currentPackageText.replace(oldLine, newLine);
+
+    const valueStart = keyEnd + value[1].length;
+    const valueEnd = valueStart + value[2].length;
+    const newLine = oldLine.slice(0, valueStart) + JSON.stringify(fallbackCommand) + oldLine.slice(valueEnd);
+    if (oldLine === newLine) {
+      continue;
+    }
+    currentPackageText = currentPackageText.replace(oldLine, () => newLine);
     modified = true;
     fixedCount++;
   }
@@ -117,7 +123,6 @@ if (missingFound) {
     process.exit(2);
   }
 
-  fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   const repaired = JSON.parse(currentPackageText);
   const remaining = [];
   for (const item of mismatches) {
@@ -129,6 +134,10 @@ if (missingFound) {
     if (stillBad) {
       remaining.push(item);
     }
+  }
+
+  if (remaining.length === 0) {
+    fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   }
 
   const state = {
