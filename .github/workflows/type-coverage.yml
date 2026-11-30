@@ -30,18 +30,20 @@ jobs:
         node-version: '22'
         cache: npm
     - name: Install dependencies
+      id: install
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
       env:
         NODE_OPTIONS: --max-old-space-size=12288
-      run: 'npm run type-check
-
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
+      run: |
+        status=0
+        npm run type-check || status=$?
+        echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+        exit "$status"
     - name: Run ESLint Check
       id: lint-check
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       run: |
         status=0
         npm run lint:check || status=$?
