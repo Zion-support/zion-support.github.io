@@ -65,7 +65,7 @@ if (require.main === module) {
   try {
     assert(process.argv.length === 3, 'Supply exactly one assembled publication directory');
     const report = verify(process.argv[2]);
-    console.log(JSON.stringify(report, null, 2));
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
     console.error(error.message);
