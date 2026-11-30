@@ -212,6 +212,23 @@ def localize_home_discovery(content, locale):
     assert protected_parts(after) == protected_parts(content), 'Homepage forms/scripts changed'
     return after
 
+def promote_form_builder(content, locale):
+    c = COPY[locale]
+    title, description, label = c['formBuilderPlanning']
+    suffix = '' if locale == 'en' else '-pt-br' if locale == 'pt' else f'-{locale}'
+    href = f'/zion-app-network/form-builder-planning-guide{suffix}.html'
+    card = (f'  <article class="zhg-card"><h3>{e(title)}</h3><p>{e(description)}</p>'
+            f'<a data-home-guide="form-builder-planning" href="{href}" '
+            f'hreflang="{c["lang"]}">{e(label)}</a></article>')
+    existing = r'  <article class="zhg-card">[^\n]*data-home-guide="form-builder-planning"[^\n]*</article>'
+    anchor = r'  <article class="zhg-card">[^\n]*data-home-guide="asset-return-verification"[^\n]*</article>'
+    if re.search(existing, content):
+        updated, count = re.subn(existing, lambda _: card, content)
+    else:
+        updated, count = re.subn(anchor, lambda match: match[0] + '\n' + card, content)
+    assert count == 1, f'Unique Form Builder planning card: {locale}'
+    return updated
+
 def compose_home(locale, existing):
     """Render maintained six-card content around separately owned homepage blocks.
 
@@ -229,7 +246,7 @@ def compose_home(locale, existing):
     for name, pattern in patterns.items():
         matches = re.findall(pattern, existing)
         assert len(matches) == 1, f'Exactly one owned homepage {name}: {locale}'
-        parts[name] = matches[0]
+        parts[name] = promote_form_builder(matches[0], locale) if name == 'promotion' else matches[0]
     assert 'id="app-paths-home"' in parts['promotion'], f'Homepage planning anchor: {locale}'
     content = render(locale, True)
     content = content.replace('</head>', parts['styles'] + '\n</head>', 1)
@@ -290,6 +307,7 @@ def files():
             content=content.replace(closing,promotion('en')+'\n'+closing,1)
         if path != 'public/apps/index.html':
             content=insert_multi_site(content,'en')
+            content=promote_form_builder(content,'en')
         result[path]=content
     for locale in COPY:
         map_path='public'+catalog(locale)+'discovery-app-paths.html'

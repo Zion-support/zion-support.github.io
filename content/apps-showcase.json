@@ -1,5 +1,6 @@
 {
   "en": {
+    "formBuilderPlanning": ["Plan a request form with AI Form Builder", "Map fields, routing and acceptance checks before prototyping with AI Form Builder.", "Plan your request form"],
     "nextStepGuide": "Choose your next step after Discovery",
     "lang": "en",
     "name": "English",
@@ -117,6 +118,7 @@
     "multiSiteLink": "Read the multi-site support planning guide"
   },
   "pt": {
+    "formBuilderPlanning": ["Planeje um formulário com o AI Form Builder", "Defina campos, encaminhamento e critérios de aceite antes de prototipar com o AI Form Builder.", "Planeje seu formulário"],
     "nextStepGuide": "Escolha seu próximo passo após o Discovery",
     "lang": "pt-BR",
     "name": "Português",
@@ -234,6 +236,7 @@
     "multiSiteLink": "Ler o guia de planejamento de suporte em várias localidades"
   },
   "es": {
+    "formBuilderPlanning": ["Planifica un formulario con AI Form Builder", "Define los campos, las rutas y los criterios de aceptación antes de crear un prototipo con AI Form Builder.", "Planifica tu formulario"],
     "nextStepGuide": "Elija su siguiente paso después de Discovery",
     "lang": "es",
     "name": "Español",
@@ -351,6 +354,7 @@
     "multiSiteLink": "Leer la guía de planificación de soporte en varias ubicaciones"
   },
   "fr": {
+    "formBuilderPlanning": ["Préparer un formulaire avec AI Form Builder", "Définissez les champs, les règles d’orientation et les critères de validation avant de créer un prototype avec AI Form Builder.", "Préparer le formulaire"],
     "nextStepGuide": "Choisissez votre prochaine étape après Discovery",
     "lang": "fr",
     "name": "Français",
@@ -468,6 +472,7 @@
     "multiSiteLink": "Lire le guide de préparation du support multisite"
   },
   "de": {
+    "formBuilderPlanning": ["Ein Anfrageformular mit AI Form Builder planen", "Legen Sie Felder, Weiterleitung und Abnahmekriterien fest, bevor Sie mit AI Form Builder einen Prototyp erstellen.", "Formular planen"],
     "nextStepGuide": "Wählen Sie Ihren nächsten Schritt nach Discovery",
     "lang": "de",
     "name": "Deutsch",
