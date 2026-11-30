@@ -103,6 +103,9 @@ class Showcase(unittest.TestCase):
                              [m.ORIGIN + route])
             hrefs = {a['href'] for a in page.find('a')}
             catalog = m.catalog(locale)
+            field_ticket_guide = catalog + 'field-ticket-types.html'
+            self.assertIn(field_ticket_guide, hrefs)
+            self.assertTrue((ROOT / ('public' + field_ticket_guide)).is_file())
             self.assertIn(catalog, hrefs)
             self.assertIn(catalog + 'discovery-app-paths.html#plan-request-form', hrefs)
             self.assertIn(m.discovery(locale), hrefs)
