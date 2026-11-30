@@ -114,6 +114,14 @@ def render(locale, is_home=False, *, is_catalog=False):
     discovery_url = discovery(locale) if local_discovery else '/discovery/'
     discovery_lang = c['lang'] if local_discovery else 'pt-BR'
     discovery_note = c['localizedDiscoveryLanguage'] if local_discovery else c['discoveryLanguage']
+    discovery_body = c['discoveryBody']
+    if is_home and locale == 'pt':
+        discovery_body = (
+            'Descreva o processo que deseja melhorar. Você recebe na tela um resumo do seu cenário '
+            'e até quatro recomendações de ferramentas, guias ou serviços da Zion. O formulário '
+            'também solicita o envio do resumo a você e ao Comercial.'
+        )
+        discovery_note = 'Você pode continuar a avaliação em português, por e-mail.'
     route = catalog if is_catalog else home if is_home else showcase
     canonical = ORIGIN + route(locale)
     alternates = ''.join(f'<link rel="alternate" hreflang="{v["lang"]}" href="{ORIGIN+route(l)}">' for l,v in COPY.items())
@@ -133,10 +141,10 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p><a href="/ai-expense-tracker-pro/" hreflang="en">Abrir o guia de revisão de despesas (em inglês)</a></p>
 </section>
 ''' if is_home and locale == 'pt' else ''
-    logistics_example = '''<section class="process" aria-labelledby="triagem-logistica-title">
+    logistics_example = f'''<section class="process" aria-labelledby="triagem-logistica-title">
   <h2 id="triagem-logistica-title">Organize chamados de manutenção na intralogística</h2>
   <p>Em um exemplo de locação de empilhadeiras, registre equipamento, local, sintoma e impacto na operação antes de encaminhar o chamado. Compare o tempo de triagem e a quantidade de pedidos de informações antes de testar uma automação.</p>
-  <p><a href="/pt/logistics-ai-suite/#triagem-assistencia" hreflang="pt-BR">Veja o exemplo de triagem de assistência</a> · <a href="/discovery/#dq" hreflang="pt-BR">Comece o Discovery online gratuito</a></p>
+  <p><a href="/pt/logistics-ai-suite/#triagem-assistencia" hreflang="pt-BR">Veja o exemplo de triagem de assistência</a> · <a href="{discovery_url}" hreflang="{discovery_lang}">Comece o Discovery online gratuito</a></p>
   <p>Um transportador parou e o chamado chegou sem o código do equipamento ou a mensagem de alarme? <a href="/pt/logistics-ai-suite/#triagem-transportadores" hreflang="pt-BR">Veja como completar o primeiro relato de assistência</a>.</p>
   <p>Se você recebe pedidos de frete por e-mail, comece com uma rota e meça o tempo gasto pedindo dados que faltam. <a href="/pt/logistics-ai-suite/#freight-quote-triage" hreflang="pt-BR">Veja o exemplo de triagem de cotações de frete</a>.</p>
 </section>
@@ -156,7 +164,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol><p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(c['discoveryBody'])}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>
+{expense_review_example}{logistics_example}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>
 <p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
