@@ -117,9 +117,9 @@ def render(locale, is_home=False, *, is_catalog=False):
     discovery_body = c['discoveryBody']
     if is_home and locale == 'pt':
         discovery_body = (
-            'Descreva o processo que deseja melhorar. Você recebe na tela um resumo do seu cenário '
-            'e até quatro recomendações de ferramentas, guias ou serviços da Zion. O formulário '
-            'também solicita o envio do resumo a você e ao Comercial.'
+            'Descreva o processo que deseja melhorar. Veja na tela até quatro recomendações de '
+            'ferramentas, guias ou serviços da Zion. O formulário também solicita o envio de um '
+            'resumo do seu cenário a você e ao Comercial.'
         )
         discovery_note = 'Você pode continuar a avaliação em português, por e-mail.'
     route = catalog if is_catalog else home if is_home else showcase
