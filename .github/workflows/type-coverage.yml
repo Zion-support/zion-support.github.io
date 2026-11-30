@@ -37,18 +37,21 @@ jobs:
     - name: Test workflow reliability regressions
       run: node tests/ci/test_type_coverage_workflow.cjs
     - name: Install dependencies
+      id: install
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
       env:
-        # The compiler exhausted its default 4 GiB heap on this 16 GiB runner.
-        NODE_OPTIONS: --max-old-space-size=8192
+        # The 12 GiB heap was exhausted on the full check. Leave RAM for the runner.
+        NODE_OPTIONS: --max-old-space-size=13312
       run: |
         check_status=0
         npm run type-check || check_status=$?
         echo "exit_code=$check_status" >> "$GITHUB_OUTPUT"
         exit "$check_status"
     - name: Run ESLint Check
+      # Keep lint diagnostics available when TypeScript fails after setup.
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       id: lint-check
       run: |
         check_status=0
@@ -111,4 +114,5 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: |
         node automation/notify-telegram.js "✅ Weekly TypeScript / ESLint Check — all clear." || true
-    timeout-minutes: 10
+    # The 45-minute job budget expired during the full TypeScript check.
+    timeout-minutes: 60
