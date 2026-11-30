@@ -109,7 +109,10 @@ for (const [step, command] of [['Run TypeScript Check', 'type-check'], ['Run ESL
       });
       assert.equal(result.status, status, result.stderr || String(result.error));
       assert.equal(fs.readFileSync(output, 'utf8'), `exit_code=${status}\n`);
-      assert.deepEqual(fs.readFileSync(args, 'utf8').trim().split('\n'), ['run', command]);
+      const expectedArgs = command === 'type-check'
+        ? ['run', command, '--', '--incremental', 'false']
+        : ['run', command];
+      assert.deepEqual(fs.readFileSync(args, 'utf8').trim().split('\n'), expectedArgs);
       if (command === 'type-check') assert.match(result.stdout, /TypeScript peak RSS: %M KiB/);
       else assert.equal(result.stdout, '');
     }

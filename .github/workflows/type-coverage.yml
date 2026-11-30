@@ -45,7 +45,7 @@ jobs:
         node --version
         node node_modules/typescript/bin/tsc --version
         grep -E '^(MemTotal|MemAvailable|SwapTotal):' /proc/meminfo
-        node node_modules/typescript/bin/tsc --showConfig | node -e '
+        node node_modules/typescript/bin/tsc --showConfig --incremental false | node -e '
           const fs = require("node:fs");
           const { files } = JSON.parse(fs.readFileSync(0, "utf8"));
           const services = files.filter(file => file.replace(/^\.\//, "").startsWith("app/services/"));
@@ -63,7 +63,8 @@ jobs:
           timing=("$time_program" -f 'TypeScript peak RSS: %M KiB')
         fi
         check_status=0
-        "${timing[@]}" npm run type-check || check_status=$?
+        # Use a cold compiler program on CI instead of the tracked incremental cache.
+        "${timing[@]}" npm run type-check -- --incremental false || check_status=$?
         echo "exit_code=$check_status" >> "$GITHUB_OUTPUT"
         exit "$check_status"
     - name: Run ESLint Check
@@ -85,7 +86,7 @@ jobs:
             'A workflow failure does not by itself identify source-code errors.\n\n' +
             'After installing dependencies, reproduce the checks locally:\n' +
             '```sh\n' +
-            'npm run type-check\n' +
+            'npm run type-check -- --incremental false\n' +
             'npm run lint:check\n' +
             '```\n';
           await github.rest.issues.createComment({
@@ -103,7 +104,7 @@ jobs:
           const title = '🚨 TypeScript Check Regression on Main';
           const body = '**Type Coverage & Dead Code workflow failed on `main`.**\n\n' +
             'Check the workflow logs for the failed setup, TypeScript, or ESLint step.\n\n' +
-            'After installing dependencies, run `npm run type-check` and ' +
+            'After installing dependencies, run `npm run type-check -- --incremental false` and ' +
             '`npm run lint:check` locally to reproduce.\n\n' +
             `*Commit: ${context.sha?.slice(0, 7) || 'N/A'}*\n`;
 
