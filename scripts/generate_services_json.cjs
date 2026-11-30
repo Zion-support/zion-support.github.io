@@ -25,7 +25,7 @@ function main() {
     console.error('FATAL: cannot read servicesData.json:', e.message);
     process.exit(1);
   }
-  console.log(`services.json: loaded ${source.length} entries from servicesData.json`);
+  process.stdout.write(`services.json: loaded ${source.length} entries from servicesData.json\n`);
 
   // ── Project to feed schema ──
   const feed = source
@@ -58,8 +58,8 @@ function main() {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(output, null, 2));
 
-  console.log(`services.json: ${output.count} services → ${OUT}`);
-  console.log(`Categories: ${JSON.stringify(byCat)}`);
+  process.stdout.write(`services.json: ${output.count} services → ${OUT}\n`);
+  process.stdout.write(`Categories: ${JSON.stringify(byCat)}\n`);
 }
 
 function inferCategory(id) {
