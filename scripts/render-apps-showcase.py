@@ -7,7 +7,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text())
+COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
+FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 ORIGIN = 'https://ziontechgroup.com'
 RELEASE = 'apps-showcase-2026-11-12-v1'
 e = html.escape
@@ -65,6 +66,112 @@ CATALOG_STYLE = '''<style id="catalog-planning-styles">
 .catalog-planning a:focus-visible,.catalog-selected a:focus-visible,.catalog-language-nav a:focus-visible{outline:3px solid #a5f3fc;outline-offset:4px}
 </style>'''
 
+def app_route(locale, slug):
+    return ('/' if locale == 'en' else f'/{locale}/') + slug + '/'
+
+
+def form_guide_card(locale, location):
+    copy = FORM_GUIDE[locale]
+    route = app_route(locale, 'ai-form-builder')
+    lang = COPY[locale]['lang']
+    if location == 'home':
+        element, attrs, heading = 'article', ' class="zhg-card"', 'h3'
+    elif location == 'catalog':
+        element, attrs, heading = 'article', ' class="catalog-guide-card"', 'h3'
+    else:
+        element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
+    anchor = ' id="plan-request-form"' if location == 'paths' else ''
+    return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
+            f'<p>{e(copy["promotion"])}</p>'
+            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a></{element}>')
+
+
+def add_form_guide_to_home(content, locale):
+    pattern = r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->'
+    card = form_guide_card(locale, 'home')
+
+    def extend(match):
+        section = match[0]
+        old = r'<article class="zhg-card">(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
+        section = re.sub(old, '', section)
+        grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
+        assert grid_end, f'Expected homepage guide grid: {locale}'
+        return section[:grid_end.start()] + card + '\n' + section[grid_end.start():]
+
+    result, count = re.subn(pattern, extend, content)
+    assert count == 1, f'Expected one homepage guide section: {locale}'
+    assert protected_parts(result) == protected_parts(content)
+    return result
+
+
+def add_form_guide_to_paths(content, locale):
+    block = '<!--form-builder-guide:start-->' + form_guide_card(locale, 'paths') + '<!--form-builder-guide:end-->'
+    content = re.sub(r'<!--form-builder-guide:start-->[\s\S]*?<!--form-builder-guide:end-->\n?', '', content)
+    assert content.count('</main>') == 1, f'Expected one Discovery guide landmark: {locale}'
+    return content.replace('</main>', block + '\n</main>', 1)
+
+
+def render_form_guide(locale):
+    copy, labels = FORM_GUIDE[locale], COPY[locale]
+    lang = labels['lang']
+    route = app_route(locale, 'ai-form-builder')
+    alternates = '\n'.join(
+        f'<link rel="alternate" hreflang="{v["lang"]}" href="{ORIGIN+app_route(l, "ai-form-builder")}">'
+        for l, v in COPY.items()
+    )
+    options = ''.join(
+        f'<a href="{app_route(l, "ai-form-builder")}" lang="{v["lang"]}" hreflang="{v["lang"]}"'
+        + (' aria-current="page"' if l == locale else '') + f'>{e(v["name"])}</a>'
+        for l, v in COPY.items()
+    )
+    cases = '\n'.join(f'<details><summary>{e(title)}</summary><p>{e(description)}</p></details>'
+                      for title, description in copy['scenarios'])
+    steps = ''.join(f'<li>{e(step)}</li>' for step in copy['steps'])
+    related = (
+        '<a href="/automation-pilot-planner/">Automation Pilot Planner</a>'
+        '<a href="/ai-expense-tracker-pro/">Expense Tracker Pro</a>'
+        if locale == 'en' else ''
+    )
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(copy['title'])} | Zion Tech Group</title>
+<meta name="description" content="{e(copy['intro'])}">
+<link rel="canonical" href="{ORIGIN+route}">
+{alternates}
+<link rel="alternate" hreflang="x-default" href="{ORIGIN}/ai-form-builder/">
+<link rel="stylesheet" href="/assets/css/apps-showcase.css">
+<style>
+.form-guide details {{ padding: .9rem 0; border-top: 1px solid #475569; }}
+.form-guide summary {{ cursor: pointer; font-weight: 650; }}
+.form-guide li {{ margin-block: .6rem; }}
+.form-guide a:focus-visible, .form-guide summary:focus-visible {{ outline: 3px solid #a5f3fc; outline-offset: 4px; }}
+</style>
+</head>
+<body class="zion-showcase form-guide">
+<a class="skip" href="#main">{e(labels['skip'])}</a>
+<header class="wrap">
+<div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a>
+<nav aria-label="{e(labels['network'])}"><a href="{catalog(locale)}">{e(labels['catalogTitle'])}</a>
+<a href="{discovery(locale)}">{e(labels['discovery'])}</a></nav></div>
+<nav class="languages" aria-label="{e(labels['languages'])}">{options}</nav>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<section class="hero"><h1>{e(copy['title'])}</h1><p class="intro">{e(copy['intro'])}</p></section>
+<section class="process" aria-labelledby="examples"><h2 id="examples">{e(copy['examples'])}</h2>
+{cases}</section>
+<section class="process" aria-labelledby="pilot"><h2 id="pilot">{e(copy['pilot'])}</h2><ol>{steps}</ol>
+<p>{e(copy['discovery'])}</p><a class="button" href="{discovery(locale)}">{e(labels['discovery'])}</a></section>
+</main>
+<footer class="wrap"><nav aria-label="{e(copy['related'])}">
+<a href="{catalog(locale)}discovery-app-paths.html#plan-request-form">{e(copy['paths'])}</a>
+<a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{related}</nav></footer>
+</body></html>
+'''
+
+
 def catalog_guides(locale):
     c = COPY[locale]
     cards = ''.join(
@@ -78,7 +185,7 @@ def catalog_guides(locale):
     )
     return f'''<section class="catalog-planning" id="catalog-planning-guides" aria-labelledby="catalog-planning-title">
 <h2 id="catalog-planning-title">{e(c['catalogGuidesTitle'])}</h2><p>{e(c['catalogGuidesIntro'])}</p>
-<div class="catalog-guide-grid">{cards}</div>
+<div class="catalog-guide-grid">{cards}{form_guide_card(locale, "catalog")}</div>
 <h3>{e(c['catalogNextTitle'])}</h3><nav class="catalog-next-links" aria-label="{e(c['catalogNextTitle'])}">
 <a href="{catalog(locale)}discovery-app-paths.html" hreflang="{c['lang']}">{e(c['nextStepGuide'])}</a>
 <a href="{operations_guide(locale)}" hreflang="{c['lang']}">{e(c['operationsGuide'])}</a>
@@ -225,6 +332,7 @@ def compose_home(locale, existing):
         'navigation': r'<nav class="home-language-nav"[^>]*data-home-language-selector[^>]*>[\s\S]*?</nav>',
         'promotion': r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->',
     }
+    existing = add_form_guide_to_home(existing, locale)
     parts = {}
     for name, pattern in patterns.items():
         matches = re.findall(pattern, existing)
@@ -289,11 +397,12 @@ def files():
             assert closing in content, path
             content=content.replace(closing,promotion('en')+'\n'+closing,1)
         if path != 'public/apps/index.html':
-            content=insert_multi_site(content,'en')
+            content=insert_multi_site(add_form_guide_to_home(content, 'en'), 'en')
         result[path]=content
     for locale in COPY:
         map_path='public'+catalog(locale)+'discovery-app-paths.html'
-        result[map_path]=insert_multi_site((ROOT/map_path).read_text(),locale)
+        result[map_path]=add_form_guide_to_paths(insert_multi_site((ROOT/map_path).read_text(),locale), locale)
+        result['public'+app_route(locale, 'ai-form-builder')+'index.html']=render_form_guide(locale)
     sitemap=(ROOT/'public/sitemap-0.xml').read_text()
     for locale in COPY:
         for route in (home(locale),showcase(locale)):
@@ -301,6 +410,13 @@ def files():
             if f'<loc>{url}</loc>' not in sitemap:
                 sitemap=sitemap.replace('</urlset>',f'<url><loc>{url}</loc><lastmod>2026-11-12</lastmod></url>\n</urlset>')
     result['public/sitemap-0.xml']=sitemap
+    apps_sitemap_path = 'public/apps/apps-sitemap.xml'
+    apps_sitemap = (ROOT/apps_sitemap_path).read_text()
+    for locale in COPY:
+        url = ORIGIN + app_route(locale, 'ai-form-builder')
+        if f'<loc>{url}</loc>' not in apps_sitemap:
+            apps_sitemap = apps_sitemap.replace('</urlset>', f'  <url><loc>{url}</loc></url>\n</urlset>')
+    result[apps_sitemap_path] = apps_sitemap
     return result
 
 if __name__=='__main__':

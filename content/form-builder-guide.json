@@ -1,0 +1,72 @@
+{
+  "en": {
+    "title": "AI Form Builder", "heading": "Plan a request form", "open": "Open the AI Form Builder guide",
+    "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
+    "promotion": "Start with one request type. Decide what to collect, when to ask an extra question and who reviews the result.",
+    "examples": "Try three intake scenarios", "pilot": "Scope your form pilot",
+    "scenarios": [
+      ["A site needs to replace a network device", "Ask for the site, device type, work requested and access window. Check whether the spare is already on site. Send the request to the field coordinator to review scope and access."],
+      ["A customer reports a delivery exception", "Collect the shipment reference and exception type. Ask for a delivery window if another attempt is needed. Route damage reports to a reviewer who can request evidence through the approved channel."],
+      ["A team requests expense approval", "Collect the amount, currency and business purpose. If it exceeds the approval threshold, assign an authorized reviewer and hold the request for their decision."]
+    ],
+    "steps": ["Choose one request type. Mark each field as required, optional or conditional, and explain why the reviewer needs it.", "Write a routing rule and assign someone to review incomplete or ambiguous requests.", "Use fictitious data to test a complete request, a missing field and a routing exception. Measure time to assignment and count requests for clarification."],
+    "discovery": "Bring a fictitious or anonymized example to free online Discovery.",
+    "related": "Related apps and guides", "paths": "Discovery app paths", "ops": "Organize the operations review after a request is assigned"
+  },
+  "pt": {
+    "title": "AI Form Builder · Guia de formulários", "heading": "Planeje um formulário de solicitação", "open": "Abrir o guia do AI Form Builder",
+    "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
+    "promotion": "Comece com um tipo de solicitação. Defina quais dados coletar, quando fazer uma pergunta adicional e quem revisa o pedido.",
+    "examples": "Explore três situações de triagem", "pilot": "Defina o escopo do piloto",
+    "scenarios": [
+      ["Uma unidade precisa trocar um equipamento de rede", "Peça a unidade, o tipo de equipamento, o trabalho solicitado e a janela de acesso. Confira se a peça já está no local. Encaminhe o pedido à coordenação de campo para revisar escopo e acesso."],
+      ["Um cliente relata um problema na entrega", "Registre a referência do envio e o tipo de ocorrência. Peça uma janela de entrega se for necessária outra tentativa. Encaminhe os relatos de avaria a quem pode solicitar evidências pelo canal aprovado."],
+      ["Uma equipe pede aprovação de uma despesa", "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."]
+    ],
+    "steps": ["Escolha um tipo de solicitação. Classifique cada campo como obrigatório, opcional ou condicional e explique por que ele é necessário.", "Escreva uma regra de encaminhamento e indique quem revisa solicitações incompletas ou ambíguas.", "Use dados fictícios para testar uma solicitação completa, um campo ausente e uma exceção de encaminhamento. Meça o tempo até a atribuição e conte os pedidos de esclarecimento."],
+    "discovery": "Leve um exemplo fictício ou anonimizado ao Discovery online gratuito.",
+    "related": "Apps e guias relacionados", "paths": "Próximos passos do Discovery", "ops": "Organize a revisão operacional após atribuir uma solicitação"
+  },
+  "es": {
+    "title": "AI Form Builder · Guía de formularios", "heading": "Planifique un formulario de solicitudes", "open": "Abrir la guía de AI Form Builder",
+    "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
+    "promotion": "Empiece por un tipo de solicitud. Defina qué datos recoger, cuándo hacer una pregunta adicional y quién revisa el caso.",
+    "examples": "Explore tres situaciones de recepción", "pilot": "Defina el alcance del piloto",
+    "scenarios": [
+      ["Una sede necesita sustituir un equipo de red", "Pida la sede, el tipo de equipo, el trabajo solicitado y la franja de acceso. Compruebe si el repuesto ya está en la sede. Envíe la solicitud al coordinador de campo para revisar el alcance y el acceso."],
+      ["Un cliente comunica una incidencia en la entrega", "Recoja la referencia del envío y el tipo de incidencia. Si hace falta un nuevo intento, solicite una franja de entrega. Remita los avisos de daños a quien pueda pedir pruebas por el canal autorizado."],
+      ["Un equipo pide autorización para un gasto", "Recoja el importe, la moneda y la finalidad del gasto. Si se supera el umbral de aprobación, asigne la solicitud a una persona autorizada y espere su decisión."]
+    ],
+    "steps": ["Elija un tipo de solicitud. Marque cada campo como obligatorio, opcional o condicional y explique por qué es necesario.", "Escriba una regla de asignación e indique quién revisará las solicitudes incompletas o ambiguas.", "Pruebe con datos ficticios una solicitud completa, un campo ausente y una excepción de asignación. Mida el tiempo hasta la asignación y cuente las peticiones de aclaración."],
+    "discovery": "Lleve un ejemplo ficticio o anonimizado al Discovery gratuito en línea.",
+    "related": "Aplicaciones y guías relacionadas", "paths": "Próximos pasos después de Discovery", "ops": "Organice la revisión operativa después de asignar una solicitud"
+  },
+  "fr": {
+    "title": "AI Form Builder · Guide de création de formulaires", "heading": "Préparer un formulaire de demande", "open": "Ouvrir le guide AI Form Builder",
+    "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
+    "promotion": "Commencez par un type de demande. Définissez les données à recueillir, quand poser une question supplémentaire et qui examine le dossier.",
+    "examples": "Explorer trois cas de traitement des demandes", "pilot": "Définir le périmètre du pilote",
+    "scenarios": [
+      ["Un site doit remplacer un équipement réseau", "Demandez le site, le type d’équipement, l’intervention souhaitée et le créneau d’accès. Vérifiez si la pièce est déjà sur place. Transmettez la demande au coordinateur des interventions pour vérifier le périmètre et l’accès."],
+      ["Un client signale un incident de livraison", "Recueillez la référence de l’envoi et le type d’incident. Demandez un créneau si une nouvelle tentative est nécessaire. Transmettez les signalements de dommages à la personne habilitée à demander des justificatifs par le canal approuvé."],
+      ["Une équipe demande l’autorisation d’engager une dépense", "Recueillez le montant, la devise et le motif de la dépense. Si le seuil d’approbation est dépassé, soumettez la demande à la personne habilitée et attendez sa décision."]
+    ],
+    "steps": ["Choisissez un type de demande. Indiquez si chaque champ est obligatoire, facultatif ou conditionnel, et expliquez son utilité.", "Rédigez une règle d’attribution et désignez la personne chargée des demandes incomplètes ou ambiguës.", "Avec des données fictives, testez une demande complète, un champ manquant et une exception d’attribution. Mesurez le délai d’attribution et comptez les demandes de précision."],
+    "discovery": "Apportez un exemple fictif ou anonymisé au Discovery gratuit en ligne.",
+    "related": "Applications et guides associés", "paths": "Étapes suivantes après Discovery", "ops": "Organiser la revue opérationnelle après l’attribution d’une demande"
+  },
+  "de": {
+    "title": "AI Form Builder · Leitfaden für Formulare", "heading": "Ein Anfrageformular planen", "open": "Leitfaden zum AI Form Builder öffnen",
+    "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
+    "promotion": "Beginnen Sie mit einer Anfrageart. Legen Sie fest, welche Daten Sie erfassen, wann Sie nachfragen und wer die Anfrage prüft.",
+    "examples": "Drei Beispiele für die Erfassung von Anfragen", "pilot": "Den Umfang des Piloten festlegen",
+    "scenarios": [
+      ["Ein Standort muss ein Netzwerkgerät austauschen", "Erfassen Sie Standort, Gerätetyp, gewünschte Arbeiten und Zugangszeit. Prüfen Sie, ob das Ersatzteil bereits vor Ort ist. Leiten Sie die Anfrage zur Prüfung von Umfang und Zugang an die Einsatzkoordination weiter."],
+      ["Ein Kunde meldet ein Lieferproblem", "Erfassen Sie Sendungsreferenz und Art des Problems. Fragen Sie bei einem erneuten Zustellversuch nach einem Zeitfenster. Leiten Sie Schadensmeldungen an die Person weiter, die Belege über den freigegebenen Kanal anfordern kann."],
+      ["Ein Team beantragt die Freigabe einer Ausgabe", "Erfassen Sie Betrag, Währung und geschäftlichen Zweck. Liegt der Betrag über der Freigabegrenze, weisen Sie die Anfrage einer berechtigten Person zu und warten Sie auf ihre Entscheidung."]
+    ],
+    "steps": ["Wählen Sie eine Anfrageart. Kennzeichnen Sie jedes Feld als erforderlich, optional oder bedingt und begründen Sie seine Verwendung.", "Formulieren Sie eine Zuweisungsregel und benennen Sie die Person, die unvollständige oder unklare Anfragen prüft.", "Testen Sie mit fiktiven Daten eine vollständige Anfrage, ein fehlendes Feld und eine Ausnahme bei der Zuweisung. Messen Sie die Zeit bis zur Zuweisung und zählen Sie Rückfragen."],
+    "discovery": "Bringen Sie ein fiktives oder anonymisiertes Beispiel zur kostenlosen Online-Discovery mit.",
+    "related": "Verwandte Apps und Leitfäden", "paths": "Nächste Schritte nach Discovery", "ops": "Die Betriebsprüfung nach der Zuweisung einer Anfrage vorbereiten"
+  }
+}
