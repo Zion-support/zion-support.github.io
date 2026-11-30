@@ -64,9 +64,14 @@ function publishedSitemap() {
       assert(!prefix || prefix === lang.prefix, `Unexpected destination language: ${url.href}`);
       return prefix ? url.pathname.slice(prefix.length) : url.pathname;
     }).sort();
-    if (reference) assert.deepEqual(slugs, reference, `Catalog coverage differs: ${catalog}`);
-    else reference = slugs;
-    for (const url of cards) entries.set(url.href, '0.7');
+    if (reference) {
+      assert.deepEqual(slugs, reference, `Catalog coverage differs: ${catalog}`);
+    } else {
+      reference = slugs;
+    }
+    for (const url of cards) {
+      entries.set(url.href, '0.7');
+    }
     entries.set(catalog, '0.8');
   }
   return sitemap(entries);
@@ -214,11 +219,19 @@ function hrefFor(lang, href) {
 function relatedFor(app, lang, limit = 4) {
   const out = [];
   for (const slug of app.related) {
-    if (out.length >= limit) break;
-    if (slug === app.slug) continue;
+    if (out.length >= limit) {
+      break;
+    }
+    if (slug === app.slug) {
+      continue;
+    }
     const target = bySlug[slug];
-    if (!target) continue;
-    if (out.some((r) => r.slug === slug)) continue;
+    if (!target) {
+      continue;
+    }
+    if (out.some((r) => r.slug === slug)) {
+      continue;
+    }
     out.push({ slug, name: nameOf(target, lang.code), href: hrefFor(lang, target.href) });
   }
   return out;
@@ -246,7 +259,9 @@ for (const lang of LANGS) {
   const t = T[lang.code];
   const groups = GROUP_ORDER.map((g) => {
     const items = appsNetworkCatalog.filter((a) => a.group === g);
-    if (!items.length) return '';
+    if (!items.length) {
+      return '';
+    }
     const cards = items.map((app) => {
       const rel = relatedFor(app, lang, 4).map((r) => `<a href="${r.href}">${esc(r.name)}</a>`).join('');
       return `<div class="card">
