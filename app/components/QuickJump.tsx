@@ -38,7 +38,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     els.forEach((el) => {
       const text = (el.textContent || '').trim();
-      if (!text || text.length > 80) return;
+      if (!text || text.length > 80) {
+        return;
+      }
       let id = el.id;
       if (!id) {
         id = generateId(text);
@@ -64,7 +66,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
   const [activeHeading, setActiveHeading] = useState<string>('');
 
   useEffect(() => {
-    if (typeof document === 'undefined' || headings.length === 0) return;
+    if (typeof document === 'undefined' || headings.length === 0) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -80,7 +84,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     headings.forEach((h) => {
       const el = document.getElementById(h.id);
-      if (el) observer.observe(el);
+      if (el) {
+        observer.observe(el);
+      }
     });
 
     return () => observer.disconnect();
@@ -94,7 +100,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
     }
   };
 
-  if (headings.length === 0) return null;
+  if (headings.length === 0) {
+    return null;
+  }
 
   return (
     <nav
