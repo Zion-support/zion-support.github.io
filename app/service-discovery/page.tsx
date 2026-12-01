@@ -140,17 +140,6 @@ const ROI_ESTIMATES: Record<string, { savings: string; timeframe: string; confid
   insurance: { savings: '30-50%', timeframe: '2-4 months', confidence: '65% claims automation' },
 };
 
-// Type for service with optional match score
-interface ServiceWithScore {
-  id: string;
-  title: string;
-  icon: string;
-  category: string;
-  description: string;
-  pricing: Record<string, string>;
-  _matchScore?: number;
-}
-
 export const metadata = {
   title: 'AI Service Discovery Hub',
   description: 'Intelligent AI-powered service discovery. Find the perfect AI & IT solution for your business with smart matching, industry-specific recommendations, and real-time service catalog.',
@@ -162,36 +151,35 @@ export const metadata = {
   alternates: { canonical: '/service-discovery' },
 };
 
-export default function ServiceDiscoveryHubPage() {
+export default function Page() {
   const [selectedIndustry, setSelectedIndustry] = useState('healthcare');
   const [searchQuery, setSearchQuery] = useState('');
   
-  const services: any[] = allServices as any[];
-  
-  // Get industry-specific services
   const industryServices = useMemo(() => {
-    if (!selectedIndustry) return [];
-    const rec = INDUSTRY_RECOMMENDATIONS[selectedIndustry];
-    if (!rec) return [];
-    
-    const serviceMap = new Map(services.map((s: any) => [s.id, s]));
-    return rec.services
-      .map(({ id, weight }) => {
-        const svc = serviceMap.get(id);
-        return svc ? { ...svc, _matchScore: weight } : null;
-      })
-      .filter((s): s is ServiceWithScore => s !== null)
-      .sort((a, b) => (b._matchScore || 0) - (a._matchScore || 0));
-  }, [selectedIndustry, services]);
+    const recommendation = INDUSTRY_RECOMMENDATIONS[selectedIndustry];
+    if (!recommendation) {
+      return [];
+    }
+
+    const servicesById = new Map(allServices.map(service => [service.id, service]));
+    return [...recommendation.services]
+      .sort((first, second) => second.weight - first.weight)
+      .flatMap(({ id }) => {
+        const service = servicesById.get(id);
+        return service ? [service] : [];
+      });
+  }, [selectedIndustry]);
 
   const industryData = INDUSTRIES.find(i => i.key === selectedIndustry);
   const roiData = ROI_ESTIMATES[selectedIndustry];
 
   // Filtered services based on search
   const filteredServices = useMemo(() => {
-    if (!searchQuery.trim()) return industryServices;
+    if (!searchQuery.trim()) {
+      return industryServices;
+    }
     const q = searchQuery.toLowerCase();
-    return industryServices.filter((s: any) => 
+    return industryServices.filter((s) => 
       s.title.toLowerCase().includes(q) || 
       s.description.toLowerCase().includes(q) ||
       s.category.toLowerCase().includes(q)
