@@ -26,6 +26,7 @@ export default function HealthcareCRMAutomationPage() {
         url="https://ziontechgroup.com/blog/healthcare-crm-automation-ai-patient-workflows-2026"
         datePublished="2026-07-07"
         authorName="Kleber Garcia Alcatrão"
+        authorType="Person"
         publisherName="Zion Tech Group"
       />
       <SiteBreadcrumbs
