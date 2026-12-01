@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment version comparison | Zion Tech Group</title>
+  <meta name="description" content="Compare planned component versions with a deployment snapshot and see changed, missing and extra components.">
+  <link rel="canonical" href="https://ziontechgroup.com/apps/deployment-version-compare.html">
+  <style>
+    :root { color-scheme:dark; --bg:#101521; --panel:#192233; --edge:#48566c; --ink:#edf3fa; --muted:#bccada; --link:#a2e4dc; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.6 Inter,system-ui,sans-serif; }
+    .wrap { max-width:66rem; margin:auto; padding:0 1.25rem; } nav,footer { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.5rem; padding:1.25rem 0; }
+    nav { border-bottom:1px solid var(--edge); } nav a:first-child { margin-right:auto; font-weight:750; color:var(--ink); }
+    a { color:var(--link); text-underline-offset:.2em; } header { max-width:48rem; padding:2.6rem 0 1.8rem; } h1,h2,p { margin:0; }
+    h1 { font-size:clamp(2.35rem,5.5vw,4rem); letter-spacing:-.04em; line-height:1.05; margin-bottom:.85rem; }
+    header p,.hint { color:var(--muted); } .layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1.2rem; }
+    form,.result { background:var(--panel); border:1px solid var(--edge); border-radius:.8rem; padding:clamp(1.2rem,3vw,1.9rem); }
+    h2 { font-size:1.35rem; } label { font-weight:650; display:block; } textarea,select,button { font:inherit; }
+    textarea,select { width:100%; color:var(--ink); border:1px solid var(--edge); background:var(--bg); border-radius:.35rem; padding:.65rem; margin:.35rem 0 .8rem; }
+    textarea { resize:vertical; font-family:ui-monospace,monospace; } button { border:0; background:var(--link); color:#0c2827; font-weight:700; padding:.6rem 1.1rem; border-radius:.35rem; cursor:pointer; }
+    :focus-visible { outline:3px solid #f6cd91; outline-offset:3px; } .result p { margin:.65rem 0; } .hint { font-size:.92rem; } footer { margin:1rem 0; }
+    @media(max-width:43rem) { .layout { grid-template-columns:1fr; } }
+      .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; }
+    output { display:block; margin-top:1rem; font-weight:650; }
+    ul { overflow-wrap:anywhere; padding-inline-start:1.4rem; }
+    button + button { background:transparent; color:var(--link); border:1px solid var(--edge); }
+  </style>
+</head>
+<body><div class="wrap">
+  <nav aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/apps/">Apps catalog</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  <main>
+    <header><h1>Deployment version comparison</h1><p>Compare a release plan with the versions recorded after deployment. The comparison runs in this tab.</p></header>
+    <form id="compare">
+      <p id="format" class="hint">Enter one component=version per line. Use the same component names and capitalization in both lists. Use version labels only.</p>
+      <div class="inputs">
+        <div><label for="planned">Planned versions</label><textarea id="planned" rows="6" maxlength="50000" aria-describedby="format" placeholder="api=2.1.0" required></textarea></div>
+        <div><label for="observed">Observed versions</label><textarea id="observed" rows="6" maxlength="50000" aria-describedby="format" placeholder="api=2.0.9" required></textarea></div>
+      </div>
+      <button type="submit">Compare versions</button>
+      <button type="button" id="example">Try an example</button>
+      <noscript><p>Enable JavaScript to compare the lists in your browser.</p></noscript>
+      <output id="summary" aria-live="polite"></output>
+      <ul id="differences" hidden></ul>
+    </form>
+  </main>
+  <footer><a href="/apps/build-failure-review.html">Review a failed build</a><a href="/ai-lab/deployment-readiness-console/">Check deployment readiness</a><a href="/en/discovery/#dq">Discuss release handoffs in a free Discovery</a></footer>
+</div>
+<script>
+  const form = document.getElementById('compare');
+  const planned = document.getElementById('planned');
+  const observed = document.getElementById('observed');
+  const summary = document.getElementById('summary');
+  const differences = document.getElementById('differences');
+
+  function clearResult() {
+    summary.textContent = '';
+    differences.replaceChildren();
+    differences.hidden = true;
+  }
+
+  function readVersions(input, label) {
+    const versions = new Map();
+    const lines = input.value.split(/\r?\n/);
+    for (const [index, raw] of lines.entries()) {
+      const line = raw.trim();
+      if (!line) continue;
+      const parts = line.split('=').map(part => part.trim());
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        throw new Error(label + ', line ' + (index + 1) + ' needs one component=version pair.');
+      }
+      if (versions.has(parts[0])) {
+        throw new Error(label + ', line ' + (index + 1) + ' repeats ' + parts[0] + '. Enter each component once.');
+      }
+      versions.set(parts[0], parts[1]);
+    }
+    if (versions.size === 0) throw new Error('Enter at least one component in ' + label.toLowerCase() + '.');
+    return versions;
+  }
+
+  function compare() {
+    clearResult();
+    try {
+      const expected = readVersions(planned, 'Planned versions');
+      const actual = readVersions(observed, 'Observed versions');
+      const components = [...new Set([...expected.keys(), ...actual.keys()])].sort();
+      const rows = document.createDocumentFragment();
+      let matches = 0;
+      for (const name of components) {
+        let detail;
+        if (!actual.has(name)) detail = 'Missing from observed versions. Planned ' + expected.get(name);
+        else if (!expected.has(name)) detail = 'Only in observed versions. Observed ' + actual.get(name);
+        else if (actual.get(name) !== expected.get(name)) detail = 'Planned ' + expected.get(name) + ' → observed ' + actual.get(name);
+        else { matches += 1; continue; }
+        const item = document.createElement('li');
+        item.textContent = name + ' — ' + detail;
+        rows.append(item);
+      }
+      const count = components.length - matches;
+      summary.textContent = 'Matching components: ' + matches + '. Differences: ' + count + '.';
+      differences.append(rows);
+      differences.hidden = count === 0;
+    } catch (error) {
+      summary.textContent = error.message;
+    }
+  }
+
+  form.addEventListener('submit', event => { event.preventDefault(); compare(); });
+  form.addEventListener('input', clearResult);
+  document.getElementById('example').addEventListener('click', () => {
+    planned.value = 'api=2.1.0\nworker=1.5\nreports=3.0';
+    observed.value = 'api=2.0.9\nworker=1.5\nmetrics=1.0';
+    compare();
+  });
+</script></body></html>
