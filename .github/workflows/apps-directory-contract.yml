@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'content/apps-showcase.json'
+      - 'content/industrial-quote-intake.html'
       - 'scripts/render-apps-showcase.py'
       - 'scripts/test-apps-showcase.py'
       - 'tests/ci/test_apps_directory_contract.py'
@@ -36,6 +37,7 @@ on:
     branches: [main]
     paths:
       - 'content/apps-showcase.json'
+      - 'content/industrial-quote-intake.html'
       - 'scripts/render-apps-showcase.py'
       - 'scripts/test-apps-showcase.py'
       - 'tests/ci/test_apps_directory_contract.py'

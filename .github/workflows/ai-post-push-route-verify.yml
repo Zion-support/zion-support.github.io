@@ -37,14 +37,16 @@ jobs:
             const run = context.payload.workflow_run;
             if (!run || run.status !== 'completed' || run.conclusion !== 'success' ||
                 run.head_branch !== 'main' ||
+                run.head_repository?.full_name !== run.repository?.full_name ||
+                !Number.isInteger(run.run_attempt) || run.run_attempt < 1 ||
                 run.repository?.full_name !== `${context.repo.owner}/${context.repo.repo}` ||
                 !/^[0-9a-f]{40}$/.test(run.head_sha || '')) {
               throw new Error('Unverified publisher event; refusing release evidence');
             }
-            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+            const jobs = await github.paginate('GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs', {
               ...context.repo,
               run_id: run.id,
-              filter: 'latest',
+              attempt_number: run.run_attempt,
               per_page: 100,
             });
             const published = jobs.some((job) =>
@@ -89,7 +91,16 @@ jobs:
             if [ -z "$path" ] || [[ "$path" == \#* ]]; then
               continue
             fi
-            code=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code}" "https://ziontechgroup.com$path" || echo "000")
+            url="https://ziontechgroup.com$path"
+            # Pages redirects directory URLs to the same path with a trailing slash.
+            if response=$(curl --silent --show-error --max-time 12 -o /dev/null -w '%{http_code} %{redirect_url}' "$url"); then
+              read -r code destination <<< "$response"
+              if [[ "$code" =~ ^(301|302|307|308)$ && "$destination" == "$url/" ]]; then
+                code=$(curl --silent --show-error --max-time 12 -o /dev/null -w '%{http_code}' "$destination") || code=000
+              fi
+            else
+              code=000
+            fi
             if [ "$code" = "200" ]; then
               echo "OK $path ($code)"
             else
@@ -109,6 +120,7 @@ jobs:
         if: steps.verify.outputs.has_failures == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
           body_file="issue-body.md"
@@ -118,7 +130,7 @@ jobs:
             echo "- **Dedupe key:** \`post-push-route-verify\`"
             echo ""
             echo "Branch: \`${GITHUB_REF}\`"
-            echo "Commit: \`${GITHUB_SHA}\`"
+            echo "Commit: \`${VERIFIED_SHA}\`"
             echo "Workflow: \`${GITHUB_WORKFLOW}\`"
             echo ""
             echo "### Failing routes"
@@ -130,9 +142,7 @@ jobs:
           export ISSUE_FINGERPRINT="post-push-route-verify"
           node scripts/automation/gh-issue-dedupe-or-create.cjs || true
 
-      - name: Fail when critical route verification fails
-        if: steps.verify.outputs.has_failures == 'true'
-        run: |
-          echo "::error::One or more critical production routes did not return HTTP 200."
-          exit 1
 
+      - name: Fail the route check when production routes are unavailable
+        if: steps.verify.outputs.has_failures == 'true'
+        run: exit 1
