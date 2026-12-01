@@ -2,6 +2,9 @@
 
 const assert = require('node:assert/strict');
 
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
 const ORIGIN = 'https://ziontechgroup.com';
 const PAGES = [
   ['/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
@@ -14,22 +17,16 @@ const PAGES = [
 const ALTERNATES = Object.fromEntries(PAGES.map(([, lang, canonical]) => [lang, ORIGIN + canonical]));
 ALTERNATES['x-default'] = ORIGIN + '/en/discovery/';
 
-function attributes(tag) {
-  return Object.fromEntries(Array.from(tag.matchAll(/([^\s<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g),
-    ([, name, double, single, unquoted]) => [name.toLowerCase(), double ?? single ?? unquoted]));
-}
-
 function inspectHtml(raw, page) {
   const [route, lang, canonical, free, requestsEmail] = page;
-  const html = raw.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
-  const heads = [...html.matchAll(/<html\b[^>]*>/gi)];
-  assert.equal(heads.length, 1, route + ': one HTML document');
-  assert.equal(attributes(heads[0][0]).lang?.toLowerCase(), lang, route + ': document language');
-  const heading = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)];
-  assert.equal(heading.length, 1, route + ': one primary heading');
-  assert.match(heading[0][1].replace(/<[^>]*>/g, ''), free, route + ': free offer heading');
+  const parsed = JSON.parse(execFileSync('python3', [path.join(__dirname, 'discovery-page-structure.py')], {
+    input: raw, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+  }));
+  assert.deepEqual(parsed.languages, [lang], route + ': document language');
+  assert.equal(parsed.headings.length, 1, route + ': one primary heading');
+  assert.match(parsed.headings[0], free, route + ': free offer heading');
 
-  const links = (html.match(/<link\b[^>]*>/gi) ?? []).map(attributes);
+  const links = parsed.links;
   assert.deepEqual(links.filter(({ rel }) => rel?.toLowerCase() === 'canonical').map(({ href }) => href),
     [ORIGIN + canonical], route + ': canonical destination');
   const alternates = links.filter(({ rel, hreflang }) => rel?.toLowerCase() === 'alternate' && hreflang);
@@ -37,16 +34,12 @@ function inspectHtml(raw, page) {
   assert.deepEqual(Object.fromEntries(alternates.map(({ hreflang, href }) => [hreflang.toLowerCase(), href])),
     ALTERNATES, route + ': reciprocal locale destinations');
 
-  const forms = [...html.matchAll(/(<form\b[^>]*>)([\s\S]*?)<\/form\s*>/gi)]
-    .filter(([, tag]) => attributes(tag).id === 'dq');
-  assert.equal(forms.length, 1, route + ': one Discovery questionnaire');
-  assert.equal(attributes(forms[0][1]).method?.toLowerCase(), 'post', route + ': questionnaire markup');
-  const buttons = [...forms[0][2].matchAll(/(<button\b[^>]*>)([\s\S]*?)<\/button\s*>/gi)]
-    .filter(([, tag]) => attributes(tag).type?.toLowerCase() === 'submit');
-  assert.equal(buttons.length, 1, route + ': one questionnaire action');
-  assert.match(buttons[0][2].replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), requestsEmail,
-    route + ': questionnaire offers an email copy request');
-  assert.match(html, /commercial@ziontechgroup\.com/i, route + ': Commercial mailbox disclosure');
+  assert.equal(parsed.forms.length, 1, route + ': one Discovery questionnaire');
+  const [form] = parsed.forms;
+  assert.equal(form.method, 'post', route + ': questionnaire markup');
+  assert.equal(form.actions.length, 1, route + ': one questionnaire action');
+  assert.match(form.actions[0], requestsEmail, route + ': questionnaire offers an email copy request');
+  assert.ok(parsed.commercial, route + ': Commercial mailbox disclosure');
 }
 
 async function readPage(route, fetchPage) {
