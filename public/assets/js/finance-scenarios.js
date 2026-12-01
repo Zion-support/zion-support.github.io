@@ -38,7 +38,9 @@ const scenarios = {
 };
 
 function render() {
-  if (!form.reportValidity()) return;
+  if (!form.reportValidity()) {
+    return;
+  }
   const values = {};
   for (const input of form.querySelectorAll('input[type="number"]')) {
     values[input.name] = input.valueAsNumber;
