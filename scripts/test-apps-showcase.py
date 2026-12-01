@@ -10,10 +10,30 @@ spec=importlib.util.spec_from_file_location('showcase',ROOT/'scripts/render-apps
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 class Page(HTMLParser):
-    def __init__(self,text):
-        super().__init__();self.tags=[];self.feed(text)
-    def handle_starttag(self,tag,attrs):self.tags.append((tag,dict(attrs)))
-    def find(self,tag):return [a for t,a in self.tags if t==tag]
+    def __init__(self, text):
+        super().__init__()
+        self.tags = []
+        self.section_stack = []
+        self.section_tags = {}
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        entry = (tag, attrs)
+        self.tags.append(entry)
+        if tag == 'section':
+            self.section_stack.append(attrs.get('id') or attrs.get('aria-labelledby'))
+        for section in self.section_stack:
+            if section:
+                self.section_tags.setdefault(section, []).append(entry)
+
+    def handle_endtag(self, tag):
+        if tag == 'section' and self.section_stack:
+            self.section_stack.pop()
+
+    def find(self, tag, *, section=None):
+        tags = self.tags if section is None else self.section_tags.get(section, [])
+        return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
     def test_complete_copy_and_distinct_translations(self):
@@ -39,7 +59,16 @@ class Showcase(unittest.TestCase):
                 s=m.render(locale,is_home);p=Page(s)
                 self.assertEqual(p.find('html')[0]['lang'],c['lang'])
                 self.assertEqual(len(p.find('h1')),1);self.assertEqual(len(p.find('main')),1)
-                self.assertEqual(len(p.find('article')),6)
+                self.assertEqual(len(p.find('article', section='resources')), len(c['cards']))
+                resource_links = [a['href'] for a in p.find('a', section='resources')]
+                self.assertEqual(resource_links, m.resource_routes(locale))
+                if is_home and locale == 'pt':
+                    plans = 'planos-de-automacao'
+                    self.assertEqual(len(p.find('article', section=plans)), 3)
+                    checkout_links = [a['href'] for a in p.find('a', section=plans)
+                                      if a['href'].startswith('https://buy.stripe.com/')]
+                    self.assertEqual(len(checkout_links), 3)
+                    self.assertEqual(len(set(checkout_links)), 3)
                 self.assertFalse(any(a.get('http-equiv','').lower()=='refresh' for a in p.find('meta')))
                 ids=[a['id'] for _,a in p.tags if 'id' in a];self.assertEqual(len(ids),len(set(ids)))
                 for a in p.find('a'):
