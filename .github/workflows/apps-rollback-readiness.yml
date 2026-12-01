@@ -3,7 +3,9 @@ name: Apps rollback readiness
 "on":
   workflow_run:
     workflows:
-      - AI Post Push Route Verify
+      - Continuous Pages Deploy
+      - Simple Static Deploy
+    branches: [main]
     types: [completed]
   schedule:
     - cron: '17 14 * * *'
@@ -42,7 +44,7 @@ jobs:
         run: python3 scripts/ci/test_rollback_readiness_evidence.py
 
   readiness:
-    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -65,7 +67,7 @@ jobs:
               'generated_at_utc':datetime.now(timezone.utc).isoformat(),
               'repository':repo,
               'validation_status':'incomplete',
-              'validation_stage':'listing_verifiers',
+              'validation_stage':'reading_main',
               'failure_reason':'Validation did not complete; inspect the workflow log.',
               'rollback_candidate_sha':None,
               'automatic_rollback_allowed':False,
@@ -100,14 +102,15 @@ jobs:
               return parsed.astimezone(timezone.utc) if parsed.tzinfo is not None else None
 
           def jobs_for(run):
-              result=api(f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
+              attempt=run.get('run_attempt')
+              if type(attempt) is not int or attempt < 1:
+                  raise RuntimeError(f"Invalid run attempt for run {run.get('id')}")
+              result=api(f"repos/{repo}/actions/runs/{run['id']}/attempts/{attempt}/jobs?per_page=100")
               jobs=result.get('jobs',[])
               if result.get('total_count') != len(jobs):
                   raise RuntimeError(f"Incomplete job evidence for run {run['id']}")
               return jobs
 
-          verifies=api(f'repos/{repo}/actions/workflows/ai-post-push-route-verify.yml/runs?branch=main&status=success&per_page=50').get('workflow_runs',[])
-          report['validation_stage']='reading_main'
           main=api(f'repos/{repo}/commits/main')
           report['main_sha']=main['sha']
           report['validation_stage']='resolving_deployment'
@@ -116,25 +119,25 @@ jobs:
           # Require the actual deployment step in the latest attempt of each configured publisher.
           published=[]
           for workflow in ('gh-pages.yml','static-deploy.yml','deploy-on-push.yml'):
-              result=api(f'repos/{repo}/actions/workflows/{workflow}/runs?branch=main&status=success&per_page=20')
+              result=api(f'repos/{repo}/actions/workflows/{workflow}/runs?branch=main&status=completed&per_page=20')
               runs=result.get('workflow_runs') if isinstance(result,dict) else None
               total=result.get('total_count') if isinstance(result,dict) else None
               if not isinstance(runs,list) or type(total) is not int or total < 0 or len(runs) != min(total,20):
                   raise RuntimeError(f"Incomplete or invalid publisher run listing for {workflow}")
               for run in runs:
-                  if run.get('head_branch') != 'main' or run.get('status') != 'completed' or run.get('conclusion') != 'success':
-                      raise RuntimeError(f"Inconsistent successful publisher run {run.get('id')}")
+                  if run.get('head_branch') != 'main' or run.get('status') != 'completed' or not run.get('conclusion'):
+                      raise RuntimeError(f"Inconsistent completed publisher run {run.get('id')}")
                   publisher_jobs = {'deploy'}
                   if workflow in ('gh-pages.yml', 'static-deploy.yml'):
                       publisher_jobs.add('deploy / publish')
                   deploy_jobs = [job for job in jobs_for(run) if job.get('name') in publisher_jobs]
-                  if not deploy_jobs:
+                  if not deploy_jobs and run.get('conclusion') == 'success':
                       raise RuntimeError(f"Missing deploy job evidence for run {run['id']}")
                   for job in deploy_jobs:
                       if job.get('status') == 'completed' and job.get('conclusion') == 'skipped':
                           continue
-                      if job.get('status') != 'completed' or job.get('conclusion') != 'success':
-                          raise RuntimeError(f"Incomplete or unsuccessful deploy job {job.get('id')} for run {run['id']}")
+                      if job.get('status') != 'completed' or not job.get('conclusion'):
+                          raise RuntimeError(f"Incomplete deploy job {job.get('id')} for run {run['id']}")
                       steps=job.get('steps')
                       if not isinstance(steps,list):
                           raise RuntimeError(f"Missing deployment steps for job {job.get('id')}")
@@ -143,10 +146,13 @@ jobs:
                                      or (job.get('name') == 'deploy / publish' and step.get('name') == 'Deploy canonical artifact')
                                      or (workflow == 'static-deploy.yml' and step.get('name') == 'Deploy Pages artifact')
                                      or (isinstance(step.get('name'),str) and step['name'].startswith('Run actions/deploy-pages@'))]
+                      # A failed pre-deploy checkout/build cannot be a publication.
+                      if not publish_steps and job.get('conclusion') != 'success':
+                          continue
                       if len(publish_steps) != 1:
                           raise RuntimeError(f"Expected one Pages deployment step for job {job.get('id')}")
                       step=publish_steps[0]
-                      if step.get('status') == 'completed' and step.get('conclusion') == 'skipped':
+                      if step.get('status') == 'completed' and step.get('conclusion') in ('skipped','failure','cancelled','timed_out'):
                           continue
                       completed=utc_time(step.get('completed_at'))
                       if step.get('status') != 'completed' or step.get('conclusion') != 'success' or completed is None:
@@ -154,36 +160,40 @@ jobs:
                       published.append((completed,run,job,step))
 
           if not published:
-              hold('No executed successful Pages deployment found in the latest successful publisher runs')
+              hold('No executed successful Pages deployment found in the latest completed publisher runs')
 
           deploy_finished,deploy,deploy_job,deploy_step=max(published,key=lambda item:item[0])
           deploy_done=deploy_step['completed_at']
           report['validation_stage']='resolving_post_deploy_probe'
           report['observed_deploy_run_id']=deploy['id']
           report['observed_deploy_sha']=deploy['head_sha']
-          # The critical route probe itself must run after the actual publication.
-          # A late run.updated_at or advisory promoted-route result is not that proof.
+          if deploy.get('conclusion') != 'success' or deploy_job.get('conclusion') != 'success':
+              hold('The latest successful Pages deploy step belongs to an unsuccessful publisher run or job')
+          # Only the exact publisher run/attempt can attest its own post-deploy
+          # probe. An unrelated push verifier, late completion or advisory is not proof.
           verified=[]
-          for run in verifies:
-              updated=utc_time(run.get('updated_at'))
-              if run.get('head_branch') != 'main' or run.get('status') != 'completed' or run.get('conclusion') != 'success':
+          for job in jobs_for(deploy):
+              if job.get('name') != 'validate-production / validate' or job.get('status') != 'completed' or job.get('conclusion') != 'success':
                   continue
-              if updated is None or updated < deploy_finished:
+              steps=job.get('steps',[])
+              probes=[s for s in steps if s.get('name') == 'Verify published critical Apps routes']
+              attestations=[s for s in steps if s.get('name') == 'Attest successful published Apps route probe']
+              if len(probes) != 1 or len(attestations) != 1:
                   continue
-              for job in jobs_for(run):
-                  if job.get('status') != 'completed' or job.get('conclusion') != 'success':
-                      continue
-                  for step in job.get('steps',[]):
-                      started=utc_time(step.get('started_at'))
-                      completed=utc_time(step.get('completed_at'))
-                      if (step.get('name') == 'Verify critical Apps release routes'
-                              and step.get('status') == 'completed' and step.get('conclusion') == 'success'
-                              and started is not None and completed is not None
-                              and started >= deploy_finished and completed >= started):
-                          verified.append((completed,run,job,step))
-          if not verified:
-              hold('No successful critical Apps route probe executed after the latest Pages publication')
-          _,verifier,verifier_job,verifier_step=max(verified,key=lambda item:item[0])
+              probe,attestation=probes[0],attestations[0]
+              started=utc_time(probe.get('started_at'))
+              completed=utc_time(probe.get('completed_at'))
+              attestation_started=utc_time(attestation.get('started_at'))
+              attestation_completed=utc_time(attestation.get('completed_at'))
+              if (probe.get('status') == 'completed' and probe.get('conclusion') == 'success'
+                      and attestation.get('status') == 'completed' and attestation.get('conclusion') == 'success'
+                      and all(point is not None for point in (started,completed,attestation_started,attestation_completed))
+                      and deploy_finished <= started <= completed <= attestation_started <= attestation_completed):
+                  verified.append((job,probe))
+          if len(verified) != 1:
+              hold('No unique successful critical Apps route probe was attested after publication in the exact publisher run')
+          verifier_job,verifier_step=verified[0]
+          verifier=deploy
 
           report['validation_stage']='comparing_deployment_to_main'
           deployed_sha=deploy['head_sha']
