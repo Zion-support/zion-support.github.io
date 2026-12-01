@@ -63,6 +63,9 @@ class Showcase(unittest.TestCase):
                 resource_links = [a['href'] for a in p.find('a', section='resources')]
                 self.assertEqual(resource_links, m.resource_routes(locale))
                 if is_home and locale == 'pt':
+                    case_links = [a['href'] for a in p.find('a', section='aceite-storage')]
+                    self.assertEqual(case_links, ['/pt/apps/field-service-evidence-guide.html',
+                                                  '/pt/ai-form-builder/', m.discovery('pt')])
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
                     checkout_links = [a['href'] for a in p.find('a', section=plans)
