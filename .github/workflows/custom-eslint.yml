@@ -142,4 +142,5 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly ESLint hygiene scan\
         \ passed \u2014 no violations found.\"\n"
-    timeout-minutes: 10
+    # Dependency setup and policy fixtures share this budget with the full repository scan.
+    timeout-minutes: 45
