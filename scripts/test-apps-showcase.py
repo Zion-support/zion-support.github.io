@@ -10,10 +10,30 @@ spec=importlib.util.spec_from_file_location('showcase',ROOT/'scripts/render-apps
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 class Page(HTMLParser):
-    def __init__(self,text):
-        super().__init__();self.tags=[];self.feed(text)
-    def handle_starttag(self,tag,attrs):self.tags.append((tag,dict(attrs)))
-    def find(self,tag):return [a for t,a in self.tags if t==tag]
+    def __init__(self, text):
+        super().__init__()
+        self.tags = []
+        self.section_stack = []
+        self.section_tags = {}
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        entry = (tag, attrs)
+        self.tags.append(entry)
+        if tag == 'section':
+            self.section_stack.append(attrs.get('id') or attrs.get('aria-labelledby'))
+        for section in self.section_stack:
+            if section:
+                self.section_tags.setdefault(section, []).append(entry)
+
+    def handle_endtag(self, tag):
+        if tag == 'section' and self.section_stack:
+            self.section_stack.pop()
+
+    def find(self, tag, *, section=None):
+        tags = self.tags if section is None else self.section_tags.get(section, [])
+        return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
     def test_complete_copy_and_distinct_translations(self):
@@ -39,7 +59,20 @@ class Showcase(unittest.TestCase):
                 s=m.render(locale,is_home);p=Page(s)
                 self.assertEqual(p.find('html')[0]['lang'],c['lang'])
                 self.assertEqual(len(p.find('h1')),1);self.assertEqual(len(p.find('main')),1)
-                self.assertEqual(len(p.find('article')),6)
+                self.assertEqual(len(p.find('article', section='resources')), len(c['cards']))
+                resource_links = [a['href'] for a in p.find('a', section='resources')]
+                self.assertEqual(resource_links, m.resource_routes(locale))
+                if is_home and locale == 'pt':
+                    self.assertEqual(
+                        [a['href'] for a in p.find('a', section='aceite-storage')],
+                        ['/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/', m.discovery('pt')],
+                    )
+                    plans = 'planos-de-automacao'
+                    self.assertEqual(len(p.find('h3', section=plans)), 3)
+                    checkout_links = [a['href'] for a in p.find('a', section=plans)
+                                      if a['href'].startswith('https://buy.stripe.com/')]
+                    self.assertEqual(len(checkout_links), 3)
+                    self.assertEqual(len(set(checkout_links)), 3)
                 self.assertFalse(any(a.get('http-equiv','').lower()=='refresh' for a in p.find('meta')))
                 ids=[a['id'] for _,a in p.tags if 'id' in a];self.assertEqual(len(ids),len(set(ids)))
                 for a in p.find('a'):
@@ -75,7 +108,52 @@ class Showcase(unittest.TestCase):
             self.assertIn(m.catalog(locale)+'discovery-app-paths.html',[a['href'] for a in links])
             self.assertIn('/apps/content-hub.html',[a['href'] for a in links])
             self.assertTrue(all(m.catalog(l) in [a['href'] for a in links] for l in m.COPY))
-            self.assertEqual(len(page.find('article')),12)
+            self.assertEqual(len(page.find('article')),13)
+
+    def test_form_builder_family_has_reciprocal_local_links(self):
+        self.assertEqual(set(m.FORM_GUIDE), set(m.COPY))
+        files = m.files()
+        sitemap = files['public/apps/apps-sitemap.xml']
+        for locale, labels in m.COPY.items():
+            route = m.app_route(locale, 'ai-form-builder')
+            lang = labels['lang']
+            page = Page(files['public' + route + 'index.html'])
+            self.assertEqual(page.find('html')[0]['lang'], lang)
+            self.assertEqual(len(page.find('details')), 3)
+            self.assertEqual(len(page.find('h1')), 1)
+            self.assertEqual(len(page.find('main')), 1)
+            self.assertFalse(page.find('form'))
+            self.assertIn(m.ORIGIN + route, sitemap)
+            required_alternates = {
+                v['lang']: m.ORIGIN + m.app_route(l, 'ai-form-builder') for l, v in m.COPY.items()
+            }
+            required_alternates['x-default'] = m.ORIGIN + '/ai-form-builder/'
+            self.assertEqual(
+                {a['hreflang']: a['href'] for a in page.find('link') if a['rel'] == 'alternate'},
+                required_alternates,
+            )
+            self.assertEqual([a['href'] for a in page.find('link') if a['rel'] == 'canonical'],
+                             [m.ORIGIN + route])
+            hrefs = {a['href'] for a in page.find('a')}
+            catalog = m.catalog(locale)
+            field_ticket_guide = catalog + 'field-ticket-types.html'
+            self.assertIn(field_ticket_guide, hrefs)
+            self.assertTrue((ROOT / ('public' + field_ticket_guide)).is_file())
+            self.assertIn(catalog, hrefs)
+            self.assertIn(catalog + 'discovery-app-paths.html#plan-request-form', hrefs)
+            self.assertIn(m.discovery(locale), hrefs)
+            self.assertIn(catalog + 'ai-it-ops-command-center.html', hrefs)
+            for page_path, location in [
+                (m.home(locale) + 'index.html', 'home'),
+                (catalog + 'index.html', 'catalog'),
+                (catalog + 'discovery-app-paths.html', 'paths'),
+            ]:
+                source = Page(files['public' + page_path])
+                matching = [a for a in source.find('a') if a.get('data-form-builder') == location]
+                self.assertEqual([(a['href'], a['hreflang']) for a in matching], [(route, lang)])
+                if location == 'paths':
+                    self.assertIn('plan-request-form', [a.get('id') for a in source.find('h2')])
+        self.assertEqual(files['public/index.html'].count('data-form-builder="home"'), 1)
 
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):
