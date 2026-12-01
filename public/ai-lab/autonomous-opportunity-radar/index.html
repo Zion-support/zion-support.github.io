@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Opportunity Radar | Zion AI Lab</title>
+  <meta name="description" content="Choose the next action for a service or equipment inquiry using the customer request, scope, supplier terms and order approvals.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-lab/autonomous-opportunity-radar/">
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 system-ui,sans-serif; color: #192d32; background: #f2f5f2; }
+    * { box-sizing: border-box; }
+    body { max-width: 65rem; margin: auto; padding: 1.25rem; }
+    nav, footer { display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1rem 0; }
+    nav { border-bottom: 1px solid #b7c7bf; }
+    a { color: #095c52; text-underline-offset: .18em; }
+    h1 { margin: 2rem 0 .4rem; font-size: clamp(2.2rem,6vw,4.4rem); line-height: 1.05; letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 1.45rem; }
+    p { max-width: 65ch; }
+    .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1rem; margin: 1.5rem 0; align-items: start; }
+    fieldset, section { margin: 0; min-width: 0; border: 1px solid #bdcec5; background: white; border-radius: .8rem; padding: 1.25rem; }
+    legend { font-weight: 700; padding: 0 .35rem; }
+    label { display: flex; gap: .65rem; padding: .55rem 0; align-items: baseline; cursor: pointer; }
+    input { accent-color: #095c52; flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
+    button { font: inherit; color: #095c52; background: white; padding: .45rem 1rem; border: 1px solid #77958b; border-radius: .35rem; cursor: pointer; margin-top: .6rem; }
+    #next-action { border-top: .35rem solid #14675c; }
+    @media (max-width: 42rem) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav aria-label="Site navigation"><a href="/">Zion Tech Group</a><a href="/apps-network-showcase/">Apps network</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  <main>
+    <h1>Opportunity Radar</h1>
+    <p>What would move this inquiry forward? Select the evidence you already have. The first missing item determines the next action. Your choices stay in this tab.</p>
+    <div class="grid">
+      <form id="review">
+        <fieldset>
+          <legend>Evidence on file</legend>
+          <label><input type="checkbox" name="request">The customer has described a need in writing.</label>
+          <label><input type="checkbox" name="scope">The scope, location, timing and acceptance criteria are clear.</label>
+          <label><input type="checkbox" name="terms">Supplier availability, validity and full costs have been checked.</label>
+          <label><input type="checkbox" name="quote">The customer has received a written quote with taxes and terms.</label>
+          <label><input type="checkbox" name="acceptance">The customer formally accepted the quoted scope and price.</label>
+          <label><input type="checkbox" name="order">The purchase order matches the accepted quote.</label>
+          <label><input type="checkbox" name="release">Operations has recorded its release.</label>
+          <button type="reset">Clear choices</button>
+        </fieldset>
+      </form>
+      <section id="next-action" aria-live="polite" aria-atomic="true">
+        <h2>Next action</h2>
+        <p id="action">Identify the customer’s request and who can confirm it in writing.</p>
+      </section>
+    </div>
+    <noscript><p>Read the checklist from top to bottom. The first unchecked line is the next item to document.</p></noscript>
+    <section>
+      <h2>Example from a field visit</h2>
+      <p>A technician reported that one tape drive worked after a cable change. The second drive was still inaccessible through the web interface. A request for more cables followed. A useful next step was to identify the cables needed for the second drive and agree how recovery would be tested.</p>
+      <p><a href="/zion-app-network/datacenter-service-request-guide-2026.html">Prepare a field service request</a> or <a href="/ai-form-builder/">plan the intake form</a>.</p>
+    </section>
+  </main>
+  <footer><a href="/ai-lab/autonomous-backlog-prioritizer/">Prioritize operational improvements</a><a href="/en/discovery/#dq">Review your process with free online Discovery</a></footer>
+  <script>
+    const review = document.querySelector('#review');
+    const messages = {
+      request: 'Identify the customer’s request and who can confirm it in writing.',
+      scope: 'Clarify the missing scope, location, timing or acceptance criteria with the customer.',
+      terms: 'Confirm availability and the full cost of delivery, including applicable travel, freight and taxes.',
+      quote: 'Prepare the written quote. Show the scope, taxes, exclusions, validity and payment terms.',
+      acceptance: 'Ask the customer to confirm the quoted scope and price in writing.',
+      order: 'Validate the purchase order against the accepted quote and resolve any discrepancies.',
+      release: 'Obtain and record operational release before any purchase, reservation or dispatch.'
+    };
+    function updateAction() {
+      const missing = review.querySelector('input:not(:checked)');
+      document.querySelector('#action').textContent = missing
+        ? messages[missing.name]
+        : 'Hand the documented request to the operations owner for execution within the approved scope.';
+    }
+    review.addEventListener('change', updateAction);
+    review.addEventListener('reset', () => requestAnimationFrame(updateAction));
+    updateAction();
+  </script>
+</body>
+</html>
