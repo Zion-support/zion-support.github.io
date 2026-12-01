@@ -271,6 +271,11 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Para preparar um atendimento semelhante, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para definir o que verificar e quem dará o aceite. Se quiser organizar esse registro em um formulário, comece pelo <a href="/pt/ai-form-builder/">AI Form Builder</a>.</p>
   <p>Para organizar o encerramento dos seus chamados, <a href="/pt/discovery/#dq">descreva no Discovery online gratuito</a> o que precisa ficar registrado depois do teste e quem pode dar o aceite.</p>
 </section>
+<section class="process" aria-labelledby="instalacao-unidade-fita">
+  <h2 id="instalacao-unidade-fita">Instalação de uma unidade de fita em campo</h2>
+  <p>Em um atendimento a um ambiente de TI, o técnico confirmou à equipe de suporte que a instalação da unidade de fita havia sido concluída com sucesso. A equipe comunicou o resultado por escrito. No mesmo local, uma segunda intervenção dependia de uma janela para desligar equipamentos e continuou aberta em outro chamado.</p>
+  <p>Para registrar duas intervenções em uma visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> e anote o resultado e a próxima ação de cada chamado.</p>
+</section>
 ''' if is_home and locale == 'pt' else ''
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
