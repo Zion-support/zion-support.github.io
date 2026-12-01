@@ -218,10 +218,11 @@ ${groups}
     </section>
     <section id="cta">
       <h2>Need these capabilities in production?</h2>
-      <p class="note">Start with a free Discovery — one process, one report, one 30-minute session — then scope a pilot with measurable KPIs.</p>
+      <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
         <a class="btn" href="/en/discovery/#dq">Start Free Discovery</a>
         <a class="btn alt" href="/pricing/">View pricing</a>
+        <a class="btn alt" href="/apps/discovery-app-paths.html">Explore recommended apps</a>
       </div>
     </section>
   </div>
