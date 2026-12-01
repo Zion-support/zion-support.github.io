@@ -12,11 +12,12 @@ const APPMAP = Object.fromEntries([
   ['Compliance & audit evidence', [['AI Compliance Auditor','/ai-compliance-auditor/'],['AI Governance Checklist','/ai-governance-checklist/']]],
   ['Other', [['AI Readiness Assessment','/ai-readiness-assessment/'],['Apps Network','/apps/'],['Network Map','/apps/network.html']]],
 ]);
+const HOURS_LOW = 15, HOURS_MID = 50, HOURS_HIGH = 140, HOURS_MAX = 260;
 const HOURVAL = Object.fromEntries([
-  ['Under 20', 15],
-  ['20–80', 50],
-  ['80–200', 140],
-  ['200+', 260],
+  ['Under 20', HOURS_LOW],
+  ['20–80', HOURS_MID],
+  ['80–200', HOURS_HIGH],
+  ['200+', HOURS_MAX],
 ]);
 const RECOMMENDATION_KINDS={
  en:['Interactive planning tool','Interactive calculator','Documentation / concept','Service page'],
@@ -64,7 +65,7 @@ document.getElementById('dform').addEventListener('submit',async function(e){
  if(!f.name||f.email.length>254||!/^[^\s@,;<>"\\]+@[^\s@,;<>"\\]+\.[^\s@,;<>"\\]+$/.test(f.email)||!Object.hasOwn(APPMAP,f.process)||!Object.hasOwn(HOURVAL,f.hours)){errors.textContent=t.invalid;errors.hidden=false;return;}
  const qp=new URLSearchParams(location.search),attribution={};
  for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){ attribution[key]=cleanAnswer(qp.get(key),120); }
- attribution.source_url=publicPageUrl(location.href);attribution.referrer=publicPageUrl(document.referrer,true);
+ attribution['source_url']=publicPageUrl(location.href);attribution.referrer=publicPageUrl(document.referrer,true);
  const hrs=HOURVAL[f.hours],score=Math.min(100,Math.round(hrs/3)+(f.timeline==='Immediately'?30:f.timeline==='This quarter'?20:10)+(f.systems?10:0)+(f.goal?10:0));
  const savings=(hrs*45*0.4).toLocaleString(locale==='pt'?'pt-BR':locale,{style:'currency',currency:'USD',maximumFractionDigits:0});
  const apps=APPMAP[f.process],assumptions=t.assumptions.replace('{hours}',hrs);
@@ -90,7 +91,26 @@ document.getElementById('dform').addEventListener('submit',async function(e){
  const button=document.getElementById('submit-report');button.disabled=true;form.setAttribute('aria-busy','true');
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  try{
-  const r=await fetch('https://formsubmit.co/ajax/commercial@ziontechgroup.com',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Free Discovery result — '+f.name,_cc:cc,_replyto:f.email,_captcha:'false',_template:'box',name:f.name,email:f.email,company:f.company||'—',industry:f.industry,score,...attribution,event:'discovery_submit',report_version:'2026-10-08-client-commercial',language:locale,message:summary})});
+  const headers = Object.fromEntries([
+   ['Content-Type', 'application/json'],
+   ['Accept', 'application/json'],
+  ]);
+  const providerFields = Object.fromEntries([
+   ['_subject', 'Free Discovery result — '+f.name],
+   ['_cc', cc],
+   ['_replyto', f.email],
+   ['_captcha', 'false'],
+   ['_template', 'box'],
+  ]);
+  const body = JSON.stringify({
+   ...providerFields,
+   name:f.name,email:f.email,company:f.company||'—',industry:f.industry,score,
+   ...attribution,
+   event:'discovery_submit',
+   ['report_version']:'2026-10-08-client-commercial',
+   language:locale,message:summary,
+  });
+  const r=await fetch('https://formsubmit.co/ajax/commercial@ziontechgroup.com',{method:'POST',signal:controller.signal,headers,body});
   let j;try{j=await r.json();}catch(err){if(err.name!=='SyntaxError'){ throw err; }uncertainReports.add(fingerprint);status.textContent=t.failed;return;}
   if(r.ok&&(j.success===true||j.success==='true')){acceptedReports.add(fingerprint);status.textContent=t.accepted;}else{if(j.success!==false&&j.success!=='false'){ uncertainReports.add(fingerprint); }status.textContent=t.failed;}
  }catch(err){uncertainReports.add(fingerprint);status.textContent=err.name==='AbortError'?t.timeout:t.offline;}
