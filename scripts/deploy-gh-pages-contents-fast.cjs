@@ -30,7 +30,9 @@ function request(method, urlPath, body) {
       });
     });
     req.on('error', reject);
-    if (payload) req.write(payload);
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }
@@ -41,8 +43,12 @@ async function walk(dir, rel='') {
   for (const e of entries) {
     const full = path.join(dir, e.name);
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (e.isDirectory()) files.push(...await walk(full, r));
-    else files.push(r);
+    if (e.isDirectory()) {
+      files.push(...await walk(full, r));
+    }
+    else {
+      files.push(r);
+    }
   }
   return files;
 }
