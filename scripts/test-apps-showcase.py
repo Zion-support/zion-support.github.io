@@ -64,7 +64,9 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(resource_links, m.resource_routes(locale))
                 if is_home and locale == 'pt':
                     plans = 'planos-de-automacao'
-                    self.assertEqual(len(p.find('article', section=plans)), 3)
+                    plan_cards = [attrs for _, attrs in p.section_tags.get(plans, [])
+                                  if 'resource' in attrs.get('class', '').split()]
+                    self.assertEqual(len(plan_cards), 3)
                     checkout_links = [a['href'] for a in p.find('a', section=plans)
                                       if a['href'].startswith('https://buy.stripe.com/')]
                     self.assertEqual(len(checkout_links), 3)
