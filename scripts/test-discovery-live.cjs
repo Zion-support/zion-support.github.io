@@ -45,12 +45,18 @@ function inspectHtml(raw, page) {
 async function readPage(route, fetchPage) {
   let url = new URL(route, ORIGIN);
   for (let redirects = 0; redirects <= 2; redirects += 1) {
-    const response = await fetchPage(url, {
-      method: 'GET',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
-      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
-    });
+    let response;
+    try {
+      response = await fetchPage(url, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error('GET ' + url.pathname + ' failed: ' + message, { cause: error });
+    }
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get('location');
       assert.ok(location && redirects < 2, route + ': valid bounded redirect');
@@ -70,7 +76,12 @@ async function readPage(route, fetchPage) {
 
 async function smoke(fetchPage = globalThis.fetch) {
   for (const page of PAGES) {
-    inspectHtml(await readPage(page[0], fetchPage), page);
+    try {
+      inspectHtml(await readPage(page[0], fetchPage), page);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error('Discovery check for ' + page[0] + ': ' + message, { cause: error });
+    }
   }
   return PAGES.map(([route]) => route);
 }
