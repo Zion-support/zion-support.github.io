@@ -86,6 +86,7 @@ touch out/.nojekyll
 # FIELD-SERVICES LOCK: this gate does not touch field-services country leaves.
 assert_money_path() {
   local rel="$1"
+  local required_link="${2:-href=\"https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26\"}"
   local f="out/$rel"
   if [ ! -f "$f" ]; then
     # Reconcile once from source of truth (public/) or repo root before failing.
@@ -113,8 +114,8 @@ assert_money_path() {
     echo "ERROR: out/$rel is stub-sized (${sz}B < 5KB)" >&2
     exit 1
   fi
-  if ! grep -Fq 'eVqcN6fck5dtfxZdW04ZR26' "$f"; then
-    echo "ERROR: out/$rel lacks live Starter Pay link eVqcN6fck5dtfxZdW04ZR26" >&2
+  if ! grep -Fq "$required_link" "$f"; then
+    echo "ERROR: out/$rel lacks the required Starter link: $required_link" >&2
     exit 1
   fi
   if grep -Fi 'http-equiv="refresh"' "$f" >/dev/null \
@@ -128,7 +129,8 @@ assert_money_path() {
 
 assert_money_path services/ai-automation/index.html
 assert_money_path plans/index.html
-assert_money_path discovery/index.html
+# Discovery routes optional implementation to Plans, where Starter checkout is checked above.
+assert_money_path discovery/index.html 'href="/plans/">Conheça o plano Starter</a>'
 
 # Apply the owner-confirmed contact after every generator and recovery copy.
 node --test scripts/normalize-zion-contact.test.cjs

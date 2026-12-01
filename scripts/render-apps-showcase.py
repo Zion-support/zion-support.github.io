@@ -93,10 +93,13 @@ def add_form_guide_to_home(content, locale, *, card=None):
 
     def extend(match):
         section = match[0]
-        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
-        section = re.sub(old, '', section)
+        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>'
         grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
         assert grid_end, f'Expected homepage guide grid: {locale}'
+        existing_card = re.search(old, section)
+        if existing_card:
+            following_content = re.sub(old + r'\n?', '', section[existing_card.end():])
+            return section[:existing_card.start()] + card + following_content
         return section[:grid_end.start()] + card + '\n' + section[grid_end.start():]
 
     result, count = re.subn(pattern, extend, content)

@@ -181,10 +181,16 @@ if [ "$1" = scripts/render-legacy-service-aliases.cjs ] && [ "$ZION_FIXTURE_LATE
 fi
 ''')
         node.chmod(0o755)
-        for rel in ('services/ai-automation/index.html', 'plans/index.html', 'discovery/index.html'):
+        stripe_checkout = '<a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26">Starter</a>'
+        starter_links = {
+            'services/ai-automation/index.html': stripe_checkout,
+            'plans/index.html': stripe_checkout,
+            'discovery/index.html': '<a class="btn alt" href="/plans/">Conheça o plano Starter</a>',
+        }
+        for rel, link in starter_links.items():
             file = root / 'public' / rel
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text('<p>+1 302 464 0950</p>eVqcN6fck5dtfxZdW04ZR26' + 'x' * 6000)
+            file.write_text('<p>+1 302 464 0950</p>' + link + 'x' * 6000, encoding='utf-8')
         (root / 'public/services/index.html').write_text('<h1>Synthetic services catalog</h1>')
         for route in ('why-ai-consulting-firm', 'enterprise-ai-services', 'stripe'):
             file = root / 'public' / route / 'index.html'
@@ -199,6 +205,21 @@ fi
     def run_preparation(self, root, env, **extra):
         return subprocess.run(['bash', str(root / 'scripts/prepare-pages-out.sh')],
                               env=dict(env, **extra), capture_output=True, text=True)
+
+    def test_starter_links_are_required_on_the_published_routes(self):
+        root, env = self.preparation_fixture()
+        for rel, link in (
+            ('discovery/index.html', 'href="/plans/">Conheça o plano Starter</a>'),
+            ('plans/index.html', 'href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26"'),
+        ):
+            with self.subTest(rel=rel):
+                file = root / 'public' / rel
+                original = file.read_text(encoding='utf-8')
+                file.write_text(original.replace(link, 'removed-link'), encoding='utf-8')
+                result = self.run_preparation(root, env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f'out/{rel} lacks the required Starter link', result.stderr)
+                file.write_text(original, encoding='utf-8')
 
     def test_prepare_synthetic_site_excludes_private_source(self):
         root, env = self.preparation_fixture()
