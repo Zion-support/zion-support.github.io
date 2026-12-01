@@ -66,8 +66,44 @@ async function check(l,file){
   let handler,calls=0;const nodes=new Map(),button={disabled:false};
   const get=id=>{if(!nodes.has(id)){nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});}return nodes.get(id);};
   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test'};
-  vm.runInNewContext(script,{document:{getElementById:get},FormData:class{entries(){return Object.entries(answers);}},AbortController,setTimeout,clearTimeout,console,fetch:async(url,options)=>{calls++;assert.equal(url,'https://formsubmit.co/ajax/commercial@ziontechgroup.com');assert.equal(options.method,'POST');assert.equal(options.headers['Content-Type'],'application/json');assert.equal(options.headers.Accept,'application/json');const body=JSON.parse(options.body);assert.deepEqual(Object.keys(body).sort(),['_cc','_replyto','_subject','email','name','results'].sort(),'Only reviewed recipient/report fields');assert.equal(body._cc,answers.email);assert.equal(body._replyto,answers.email);assert.match(body.results,/https:\/\/ziontechgroup.com\//);if(mode==='uncertain'){throw Error('offline fixture');}return{ok:true,json:async()=>({success:mode==='accepted'})};}});
-  await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
+   const context = {
+    document: {getElementById: get},
+    setTimeout,
+    clearTimeout,
+    console,
+    fetch(url, options) {
+     return Promise.resolve().then(() => {
+      calls++;
+      assert.equal(url, 'https://formsubmit.co/ajax/commercial@ziontechgroup.com');
+      assert.equal(options.method, 'POST');
+      assert.equal(options.headers['Content-Type'], 'application/json');
+      assert.equal(options.headers.Accept, 'application/json');
+      const body = JSON.parse(options.body);
+      assert.deepEqual(Object.keys(body).sort(), ['_cc','_replyto','_subject','email','name','results'].sort(), 'Only reviewed recipient/report fields');
+      assert.equal(body._cc, answers.email);
+      assert.equal(body._replyto, answers.email);
+      assert.match(body.results, /https:\/\/ziontechgroup.com\//);
+      if (mode === 'uncertain') {
+       throw new Error('offline fixture');
+      }
+      return {ok: true, json: () => Promise.resolve({success: mode === 'accepted'})};
+     });
+    }
+   };
+   context.FormData = class {
+    entries() {
+     return Object.entries(answers);
+    }
+   };
+   context.AbortController = AbortController;
+   vm.runInNewContext(script, context);
+   const event = {preventDefault() {}};
+   try {
+    await handler(event);
+   } catch (error) {
+    throw new Error('Initial submission failed: ' + l + '/' + mode, {cause: error});
+   }
+   assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
   if(l!=='pt') {
    assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados/,'No Portuguese state text in '+l);
   }
@@ -75,7 +111,24 @@ async function check(l,file){
   if(mode!=='accepted') {
    assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
   }
-  await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+   try {
+    await handler(event);
+   } catch (error) {
+    throw new Error('Retry submission failed: ' + l + '/' + mode, {cause: error});
+   }
+   assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
  }
 }
-(async()=>{for(const [l,file]of files){await check(l,file);}console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+async function main() {
+ try {
+  for (const [locale, file] of files) {
+   await check(locale, file);
+  }
+  const details = sourceParity ? ' Committed sources match the authored generator.' : '';
+  process.stdout.write('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).' + details + '\n');
+ } catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+ }
+}
+void main();
