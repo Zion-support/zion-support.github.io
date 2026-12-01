@@ -34,7 +34,16 @@ jobs:
             if [ -z "$path" ] || [[ "$path" == \#* ]]; then
               continue
             fi
-            code=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code}" "https://ziontechgroup.com$path" || echo "000")
+            url="https://ziontechgroup.com$path"
+            # Pages redirects directory URLs to the same path with a trailing slash.
+            if response=$(curl --silent --show-error --max-time 12 -o /dev/null -w '%{http_code} %{redirect_url}' "$url"); then
+              read -r code destination <<< "$response"
+              if [[ "$code" =~ ^(301|302|307|308)$ && "$destination" == "$url/" ]]; then
+                code=$(curl --silent --show-error --max-time 12 -o /dev/null -w '%{http_code}' "$destination") || code=000
+              fi
+            else
+              code=000
+            fi
             if [ "$code" = "200" ]; then
               echo "OK $path ($code)"
             else
@@ -75,3 +84,7 @@ jobs:
           export ISSUE_FINGERPRINT="post-push-route-verify"
           node scripts/automation/gh-issue-dedupe-or-create.cjs || true
 
+
+      - name: Fail the route check when production routes are unavailable
+        if: steps.verify.outputs.has_failures == 'true'
+        run: exit 1

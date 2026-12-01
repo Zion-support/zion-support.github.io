@@ -86,13 +86,14 @@ def form_guide_card(locale, location):
             f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a></{element}>')
 
 
-def add_form_guide_to_home(content, locale):
+def add_form_guide_to_home(content, locale, *, card=None):
     pattern = r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->'
-    card = form_guide_card(locale, 'home')
+    if card is None:
+        card = form_guide_card(locale, 'home')
 
     def extend(match):
         section = match[0]
-        old = r'<article class="zhg-card">(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
+        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
         section = re.sub(old, '', section)
         grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
         assert grid_end, f'Expected homepage guide grid: {locale}'
@@ -167,6 +168,7 @@ def render_form_guide(locale):
 </main>
 <footer class="wrap"><nav aria-label="{e(copy['related'])}">
 <a href="{catalog(locale)}discovery-app-paths.html#plan-request-form">{e(copy['paths'])}</a>
+<a href="{catalog(locale)}field-ticket-types.html">{e(copy['fieldTickets'])}</a>
 <a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{related}</nav></footer>
 </body></html>
 '''
@@ -256,6 +258,17 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Se você recebe pedidos de frete por e-mail, comece com uma rota e meça o tempo gasto pedindo dados que faltam. <a href="/pt/logistics-ai-suite/#freight-quote-triage" hreflang="pt-BR">Veja o exemplo de triagem de cotações de frete</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
+    service_plans = '''
+<section class="path" aria-labelledby="planos-de-automacao">
+  <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
+  <p>Se uma visita termina com fotos dispersas e um chamado ainda aberto, comece pelo <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>. O <a href="/pt/ai-form-builder/">AI Form Builder</a> ajuda a definir o que o técnico registra e quem aceita a entrega.</p>
+  <div class="cards">
+    <div class="resource"><h3>Consulting</h3><p>Três sessões para escolher o processo, definir a medida de sucesso e montar o plano de execução.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
+    <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte.</p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
+    <div class="resource"><h3>Growth</h3><p>Operação contínua, com escopo e níveis de serviço definidos com a equipe.</p><a href="https://buy.stripe.com/aFacN6e8geO399B3hm4ZR27">Assinar o Growth por R$ 8.000 por mês</a></div>
+  </div>
+  <p><a href="/plans/#qual-plano">Comparar escopos e opções de pagamento em reais ou dólares</a></p>
+</section>''' if is_home and locale == 'pt' else ''
     catalog_style = CATALOG_STYLE if is_catalog else ''
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
@@ -271,7 +284,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol><p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>
+{expense_review_example}{logistics_example}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 <p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
@@ -397,7 +410,10 @@ def files():
             assert closing in content, path
             content=content.replace(closing,promotion('en')+'\n'+closing,1)
         if path != 'public/apps/index.html':
-            content=insert_multi_site(add_form_guide_to_home(content, 'en'), 'en')
+            card = None
+            if path == 'public/index.html':
+                card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
+            content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
         result[path]=content
     for locale in COPY:
         map_path='public'+catalog(locale)+'discovery-app-paths.html'
