@@ -13,7 +13,7 @@ const canonicalScript=inlineApplications(canonicalHtml)[0];
 const groups={industry:['field-service','healthcare','finance','energy','retail','other'],challenge:['support','sla','costs','sales','data'],size:['1-10','11-100','101-1000','1000+'],speed:['days','weeks','quarter'],aiuse:['none','some','many'],outcome:['save-time','cut-costs','grow-revenue','reduce-risk'],deploy:['saas','cloud','onprem']};
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1],m[3]]));
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
-async function check(l,file){
+function checkQuestionnaire(l, file) {
  const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
  if(sourceParity) {
   assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
@@ -57,6 +57,11 @@ async function check(l,file){
  assert.equal(inlineApplications(html).length,1,'One reviewed locale application: '+l);
  assert.equal(script,l==='pt'?canonicalScript:renderer.runtime(canonicalScript,l),'Locale runtime must preserve canonical delivery logic: '+l);
  assert(!/(^|[^\w])_autoresponse\s*:/m.test(script),'No unsupported AJAX autoresponse: '+l);
+ return script;
+}
+
+async function check(l, file) {
+ const script = checkQuestionnaire(l, file);
  const statuses=l==='pt'?{
   accepted:'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.',
   rejected:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.',
@@ -120,15 +125,18 @@ async function check(l,file){
  }
 }
 async function main() {
- try {
-  for (const [locale, file] of files) {
+ for (const [locale, file] of files) {
+  try {
    await check(locale, file);
+  } catch (error) {
+   throw new Error('Discovery validation failed for ' + locale, {cause: error});
   }
-  const details = sourceParity ? ' Committed sources match the authored generator.' : '';
-  process.stdout.write('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).' + details + '\n');
- } catch (error) {
-  console.error(error);
-  process.exitCode = 1;
  }
+ const details = sourceParity ? ' Committed sources match the authored generator.' : '';
+ process.stdout.write('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).' + details + '\n');
 }
-void main();
+
+main().catch(error => {
+ console.error(error);
+ process.exitCode = 1;
+});
