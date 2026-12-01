@@ -86,13 +86,14 @@ def form_guide_card(locale, location):
             f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a></{element}>')
 
 
-def add_form_guide_to_home(content, locale):
+def add_form_guide_to_home(content, locale, *, card=None):
     pattern = r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->'
-    card = form_guide_card(locale, 'home')
+    if card is None:
+        card = form_guide_card(locale, 'home')
 
     def extend(match):
         section = match[0]
-        old = r'<article class="zhg-card">(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
+        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
         section = re.sub(old, '', section)
         grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
         assert grid_end, f'Expected homepage guide grid: {locale}'
@@ -409,7 +410,10 @@ def files():
             assert closing in content, path
             content=content.replace(closing,promotion('en')+'\n'+closing,1)
         if path != 'public/apps/index.html':
-            content=insert_multi_site(add_form_guide_to_home(content, 'en'), 'en')
+            card = None
+            if path == 'public/index.html':
+                card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
+            content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
         result[path]=content
     for locale in COPY:
         map_path='public'+catalog(locale)+'discovery-app-paths.html'
