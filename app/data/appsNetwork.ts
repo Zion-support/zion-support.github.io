@@ -1172,7 +1172,7 @@ export const appsNetworkCatalog: AppsNetworkApp[] = [
     description: 'Field services for Amazon data center BEL1: construction, power, cooling, network, commissioning.',
     descriptionPt: 'Serviços de campo para data center Amazônia BEL1: construção, energia, refrigeração, rede, commisionamento.',
     group: 'field',
-    related: ['field-dispatch', 'dc-capacity', 'ssl-monitor'],
+    related: ['zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer'],
   },
   {
     slug: 'healthcare-telehealth-eval',
