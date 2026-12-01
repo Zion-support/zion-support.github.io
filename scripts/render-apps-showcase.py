@@ -250,6 +250,13 @@ def render(locale, is_home=False, *, is_catalog=False):
             'when several ideas compete for the same team. Compare impact and effort, '
             'then choose a ready item for a pilot.</p>'
         )
+    elif locale == 'pt' and not (is_home or is_catalog):
+        backlog_guide = (
+            '<p><a href="/ai-lab/autonomous-backlog-prioritizer/" hreflang="en">'
+            'Priorize as melhorias da operação (em inglês)</a> quando várias ideias disputarem '
+            'o tempo da mesma equipe. Compare impacto e esforço e escolha para o piloto '
+            'uma melhoria que possa começar sem dependências.</p>'
+        )
     next_step = catalog_guides(locale) if is_catalog else multi_site_promotion(locale)
     expense_review_example = '''<section class="process" aria-labelledby="expense-review-title">
   <h2 id="expense-review-title">Revise exceções em despesas</h2>
