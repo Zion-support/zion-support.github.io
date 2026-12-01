@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity review | Zion Apps Network</title>
+<meta name="description" content="Choose a commercial next step from the evidence available for one opportunity.">
+<link rel="canonical" href="https://ziontechgroup.com/apps/opportunity-evidence-review.html">
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#183735;background:#f4f7f4}*{box-sizing:border-box}body{margin:0}header,main{max-width:52rem;margin:auto;padding:1.25rem}header,nav{display:flex;flex-wrap:wrap;gap:1rem}header{border-bottom:1px solid #b7c5be}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;max-width:20ch}p,li{line-height:1.6}a{color:#065846}form,section{background:#fff;padding:clamp(1rem,4vw,2rem);margin:1.2rem 0;border:1px solid #c5d2cb;border-radius:.6rem}fieldset{border:0;padding:0;margin:0}legend,h2{font-size:1.35rem;font-weight:700}label{display:block;margin:1rem 0 .3rem;font-weight:600}select,input,textarea,button{font:inherit;padding:.65rem;max-width:100%;border:1px solid #8b9d93;border-radius:.3rem}select,input,textarea{width:100%}textarea{min-height:4rem}button{margin-top:1.2rem;background:#145d4d;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}:focus-visible{outline:3px solid #406bd0;outline-offset:2px}
+
+  :focus-visible{outline:3px solid #a34e14;outline-offset:3px}
+  #order-review { padding: 0; border: 0; }
+  #order-review label { display: flex; align-items: baseline; gap: .65rem; font-weight: 400; }
+  #order-review input { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
+</style>
+</head>
+<body>
+<header><a href="/">Zion Tech Group</a><nav aria-label="Site navigation"><a href="/apps/">Apps Network</a><a href="/en/discovery/#dq">Free online Discovery</a></nav></header>
+<main>
+<h1>Opportunity review</h1>
+<p>Review one account before reaching out. A published project, a customer reply and a request for a technician each call for a different response.</p>
+<form id="review">
+  <label for="signal">Strongest evidence available</label>
+  <select id="signal" required><option value="">Choose the evidence</option><option value="field">Customer requested field service</option><option value="quote">Customer requested a quote</option><option value="reply">Customer replied with interest</option><option value="public">Relevant public project or service</option></select>
+  <label for="owner">Account ownership</label>
+  <select id="owner" required><option value="">Choose the owner status</option><option value="known">Assigned to me</option><option value="other">Another owner is handling it</option><option value="unknown">Ownership is unclear</option></select>
+  <label for="contact">Contact status for this opportunity</label>
+  <select id="contact" required><option value="">Choose the contact status</option><option value="clear">New contact or fresh customer reply</option><option value="recent">Unanswered message in the last seven days</option><option value="elapsed">At least seven days since an unanswered message</option><option value="stop">Opt-out, refusal or permanent bounce</option></select>
+  <button type="submit">Review next step</button>
+</form>
+<section id="result" aria-live="polite" hidden><h2 id="action"></h2><p id="reason"></p></section>
+<p>Example: a public store-opening plan can justify researching the project owner. A written request naming a site and a service window can justify checking technician availability.</p>
+<noscript><p>Enable JavaScript to review your own inputs.</p></noscript>
+<section id="order-readiness" aria-labelledby="order-title">
+<h2 id="order-title">Is the order ready for operations?</h2>
+<p>Select the records on file for a service or equipment request. The first missing record identifies the next step. Your choices stay in this tab.</p>
+<form id="order-review">
+<fieldset>
+          <legend>Evidence on file for this order</legend>
+          <label><input type="checkbox" name="request">The customer has described a need in writing.</label>
+          <label><input type="checkbox" name="scope">The scope, location, timing and acceptance criteria are clear.</label>
+          <label><input type="checkbox" name="terms">Supplier availability, validity and full costs have been checked.</label>
+          <label><input type="checkbox" name="quote">The customer has received a written quote with taxes and terms.</label>
+          <label><input type="checkbox" name="acceptance">The customer formally accepted the quoted scope and price.</label>
+          <label><input type="checkbox" name="order">The purchase order matches the accepted quote.</label>
+          <label><input type="checkbox" name="release">Operations has recorded its release.</label>
+          <button type="reset">Clear choices</button>
+        </fieldset>
+</form>
+<h3>Next action for this order</h3>
+<p id="order-action" aria-live="polite">Identify the customer’s request and who can confirm it in writing.</p>
+<noscript><p>Read the checklist in order and document the first unchecked item.</p></noscript>
+<h3>Example from a field visit</h3>
+<p>A technician reported that one tape drive worked after a cable change. The second drive was still inaccessible through the web interface. A request for more cables followed. A useful next step was to identify the cables needed for the second drive and agree how recovery would be tested.</p>
+      <p><a href="/zion-app-network/datacenter-service-request-guide-2026.html">Prepare a field service request</a> or <a href="/ai-form-builder/">plan the intake form</a>.</p>
+</section>
+<nav aria-label="Related resources"><a href="/apps/referral-cohort-calculator.html">Referral cohort calculator</a><a href="/ai-lab/autonomous-retention-playbook/">Account retention playbook</a></nav>
+</main>
+<script>
+const form = document.querySelector('#review');
+const result = document.querySelector('#result');
+const actions = {
+  field: ['Verify field coverage', 'Use the existing customer thread to confirm scope, city, access and window. Compare local partners and request written rates before quoting. Dispatch requires customer confirmation, a validated PO and operational release.'],
+  quote: ['Build the quote', 'Confirm specifications and supplier availability. Include applicable freight, taxes and service costs. Validate the markup on full cost before presenting the offer.'],
+  reply: ['Answer the customer', 'Read the latest reply and address the question in the existing thread. Record the open issue and its owner.'],
+  public: ['Qualify the public signal', 'Verify the source, fit and professional contact. Check the CRM and account history before offering a relevant Discovery example.']
+};
+form.addEventListener('input', () => { result.hidden = true; });
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const signal = document.querySelector('#signal').value;
+  const owner = document.querySelector('#owner').value;
+  const contact = document.querySelector('#contact').value;
+  let next = actions[signal];
+  if (contact === 'stop') next = ['Pause outreach', 'Record the refusal or delivery failure and suppress the affected contact.'];
+  else if (owner !== 'known') next = ['Coordinate internally', 'Pass the evidence to the current owner or establish ownership first. Record the handoff before contacting the account.'];
+  else if (contact === 'recent') next = ['Wait for the response', 'Keep the current thread and record its last outbound time. Recheck replies before the next eligible follow-up.'];
+  else if (contact === 'elapsed') next = ['Review the existing thread', 'Check for a reply, objection, bounce or open service action, then decide whether a single relevant follow-up is appropriate.'];
+  document.querySelector('#action').textContent = next[0];
+  document.querySelector('#reason').textContent = next[1];
+  result.hidden = false;
+});
+const orderReview = document.querySelector('#order-review');
+    const messages = {
+      request: 'Identify the customer’s request and who can confirm it in writing.',
+      scope: 'Clarify the missing scope, location, timing or acceptance criteria with the customer.',
+      terms: 'Confirm availability and the full cost of delivery, including applicable travel, freight and taxes.',
+      quote: 'Prepare the written quote. Show the scope, taxes, exclusions, validity and payment terms.',
+      acceptance: 'Ask the customer to confirm the quoted scope and price in writing.',
+      order: 'Validate the purchase order against the accepted quote and resolve any discrepancies.',
+      release: 'Obtain and record operational release before any purchase, reservation or dispatch.'
+    };
+    function updateOrderAction() {
+      const missing = orderReview.querySelector('input:not(:checked)');
+      document.querySelector('#order-action').textContent = missing
+        ? messages[missing.name]
+        : 'Hand the documented request to the operations owner for execution within the approved scope.';
+    }
+    orderReview.addEventListener('change', updateOrderAction);
+    orderReview.addEventListener('reset', () => requestAnimationFrame(updateOrderAction));
+    updateOrderAction();
+</script>
+</body>
+</html>
