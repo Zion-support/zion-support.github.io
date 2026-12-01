@@ -28,12 +28,20 @@ function render(l) {
   const c=data.locales[l], target=catalog(l), catName=id=>c.categories[data.categories.indexOf(id)];
   const alternatives=locales.map(k=>`<link rel="alternate" hreflang="${data.locales[k].lang}" href="${origin+catalog(k)}">`).join('\n');
   const languages=locales.map(k=>link(catalog(k),data.locales[k].name,` lang="${data.locales[k].lang}" hreflang="${data.locales[k].lang}" data-catalog-language${k===l?' aria-current="page"':''}`)).join('');
+  const experimentLabels = {
+    en: 'Plan a pilot with a baseline, target and pause condition',
+    pt: 'Planejar um piloto de IA e comparar o resultado com a meta (em inglês)',
+    es: 'Planificar un piloto de IA y comparar el resultado con el objetivo (en inglés)',
+    fr: 'Préparer un pilote d’IA et comparer le résultat à l’objectif (en anglais)',
+    de: 'Ein KI-Pilotprojekt planen und das Ergebnis mit dem Ziel vergleichen (auf Englisch)',
+  };
+  const experimentLink = link('/apps/experiment-brief.html', experimentLabels[l], l === 'en' ? '' : ' hreflang="en"');
   const cards=data.resources.map(r=>{
     const t=r.text[l], next=byId(r.related);
     return `<article class="catalog-card" id="resource-${r.id}" data-resource="${r.id}" data-category="${r.category}">
 <div class="catalog-card-meta"><span>${escape(catName(r.category))}</span><span class="catalog-kind">${escape(c[r.kind])}</span></div>
 <h3>${link(route(l,r),t.title)}</h3><p>${escape(t.description)}</p>
-<div class="catalog-card-links">${link(route(l,r),c.open,' class="catalog-open"')}<span>${escape(c.related)}: ${link(route(l,next),next.text[l].title)}</span></div></article>`;
+${r.id === 'brief' ? '<p>' + experimentLink + '</p>\n' : ''}<div class="catalog-card-links">${link(route(l,r),c.open,' class="catalog-open"')}<span>${escape(c.related)}: ${link(route(l,next),next.text[l].title)}</span></div></article>`;
   }).join('\n');
   const workflows=c.workflows.map((w,i)=>`<article class="catalog-workflow"><span class="catalog-step">0${i+1}</span><h3>${escape(w[0])}</h3><p>${escape(w[1])}</p><ol>${w[2].map(id=>{const r=byId(id);return `<li>${link(route(l,r),r.text[l].title)}</li>`;}).join('')}</ol></article>`).join('\n');
   const count=c.count.replace('{count}',data.resources.length).replace('{total}',data.resources.length);
