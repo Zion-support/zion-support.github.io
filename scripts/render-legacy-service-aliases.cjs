@@ -2,7 +2,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const aliases = require('../content/legacy-service-aliases.json');
-const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escape = value => String(value)
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#39;');
 
 function render(output) {
   const root = path.resolve(output);
@@ -52,6 +57,6 @@ function render(output) {
   return {aliases: aliases.length, removedSitemapEntries: removed};
 }
 if (require.main === module) {
-  console.log(JSON.stringify(render(process.argv[2] || 'out')));
+  process.stdout.write(`${JSON.stringify(render(process.argv[2] || 'out'))}\n`);
 }
 module.exports = {render};
