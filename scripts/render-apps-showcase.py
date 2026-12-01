@@ -274,7 +274,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <section class="process" aria-labelledby="instalacao-unidade-fita">
   <h2 id="instalacao-unidade-fita">Instalação de uma unidade de fita em campo</h2>
   <p>Em um atendimento a um ambiente de TI, o técnico confirmou à equipe de suporte que a instalação da unidade de fita havia sido concluída com sucesso. A equipe comunicou o resultado por escrito. No mesmo local, uma segunda intervenção dependia de uma janela para desligar equipamentos e continuou aberta em outro chamado.</p>
-  <p>Para registrar duas intervenções em uma visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> e anote o resultado e a próxima ação de cada chamado.</p>
+  <p>O <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#dois-chamados">exemplo de relatório para dois chamados</a> mostra como registrar a instalação concluída e quem precisa confirmar a janela da segunda intervenção. Para preparar a próxima visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>.</p>
   <p>Para acompanhar o prazo de um atendimento, veja <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#tempos-do-incidente">como medir a reação e o restabelecimento</a>. O exemplo mostra onde registrar a chegada da peça e o teste que confirmou a recuperação.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
