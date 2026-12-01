@@ -59,36 +59,22 @@ jobs:
             issue_number: context.issue.number,
             body,
           });
-    - name: Open issue on main branch failure
-      if: github.event_name == 'push' && failure() && github.ref == 'refs/heads/main'
+    - name: Open issue on main branch regression
+      if: github.event_name == 'push' && failure() && steps.type-check.outcome == 'failure' && github.ref == 'refs/heads/main'
       uses: actions/github-script@v7
       with:
         script: |
           const { owner, repo } = context.repo;
-          const title = 'Type Coverage workflow failure on main';
-          const legacyTitle = '🚨 TypeScript Check Regression on Main';
-          const existing = await github.paginate(github.rest.issues.listForRepo, {
-            owner,
-            repo,
-            labels: 'type-coverage,autonomous',
-            state: 'open',
+          const title = '🚨 TypeScript Check Regression on Main';
+          const labels = ['type-coverage', 'autonomous', 'code-quality'];
+          const issues = await github.paginate(github.rest.issues.listForRepo, {
+            owner, repo, state: 'open', labels: 'type-coverage,autonomous', per_page: 100
           });
-          const alreadyReported = existing.some(issue =>
-            !issue.pull_request && [title, legacyTitle].includes(issue.title)
-          );
-          if (!alreadyReported) {
-            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const commit = context.sha.slice(0, 7);
-            await github.rest.issues.create({
-              owner,
-              repo,
-              title,
-              body: '**Type Coverage workflow failed on `main`.**\n\n' +
-                `See the [workflow run](${runUrl}) for the failing step and its output.\n\n` +
-                `Commit: ${commit}`,
-              labels: ['type-coverage', 'autonomous', 'code-quality'],
-            });
-          }
+          if (issues.some(issue => !issue.pull_request && issue.title === title)) return;
+
+          const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+          const body = `The TypeScript check failed on commit \`${context.sha}\`. See the [workflow log](${runUrl}) for the compiler output and exit status.`;
+          await github.rest.issues.create({ owner, repo, title, body, labels });
     - name: Notify Telegram on failure
       if: failure()
       run: node automation/notify-telegram.js "Type Coverage workflow failed. Review the failing step in GitHub Actions." || true
