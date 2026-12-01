@@ -184,7 +184,7 @@ fi
         for rel in ('services/ai-automation/index.html', 'plans/index.html', 'discovery/index.html'):
             file = root / 'public' / rel
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text('<p>+1 302 464 0950</p>7sY00k7JScFV99Bf044ZG06' + 'x' * 6000)
+            file.write_text('<p>+1 302 464 0950</p>eVqcN6fck5dtfxZdW04ZR26' + 'x' * 6000)
         (root / 'public/services/index.html').write_text('<h1>Synthetic services catalog</h1>')
         for route in ('why-ai-consulting-firm', 'enterprise-ai-services', 'stripe'):
             file = root / 'public' / route / 'index.html'
