@@ -267,11 +267,16 @@
         <div class="grid g2" style="margin-top:1rem">
           <div><strong><a href="/zion-app-network/datacenter-service-request-guide-2026.html">Prepare a datacenter service request</a></strong><p class="muted">List the affected equipment, site access and maintenance window so a field engineer can assess the work.</p></div>
           <div><strong><a href="/zion-app-network/field-visit-handoff-2026.html">Check a field visit handoff</a></strong><p class="muted">Review 12 items, including the purchase order, site contacts and evidence needed to close the visit.</p></div>
-          <div><strong><a href="/apps/experiment-brief.html">Plan an AI pilot experiment</a></strong><p class="muted">Set a baseline and target, compare your measured result and download the brief for review.</p></div>
+          <div><strong><a href="/apps/experiment-brief.html">Plan an AI pilot experiment</a></strong><p class="muted">Set a baseline and target, then download the brief. For a service-request form, <a href="/apps/conversion-review.html">compare the share of visitors who submitted a request</a> before reviewing the change.</p></div>
           <div><strong><a href="/apps/finops-scenario-estimator.html">Compare cloud cost scenarios</a></strong><p class="muted">Use your own spending and implementation estimates to see how a change affects costs over time.</p></div>
           <div><strong><a href="/ai-expense-tracker-pro/">Review expense exceptions</a></strong><p class="muted">Use four fictional cases to spot duplicates, missing receipts and policy exceptions before planning an automation pilot.</p></div>
           <div><strong><a href="/zion-app-network/app-selection-evidence-scorecard-2026.html">Assess an AI pilot</a></strong><p class="muted">Score one use case against its owner, baseline and success criteria before choosing an app.</p></div>
         </div>
+        <section class="card" id="backup-restore-handoff" aria-labelledby="backup-restore-heading" style="margin-top:1rem">
+          <h3 id="backup-restore-heading">What closed a tape restore request</h3>
+          <p>In one field service case, the technician recorded that the requested tapes had been imported. The storage team later confirmed that the restore had finished and asked for the ticket to be closed. Those messages gave the service desk both the onsite result and the outcome of the restore.</p>
+          <p>Use the <a href="/apps/field-service-evidence-guide.html">field service evidence guide</a> to agree on both checks before the visit.</p>
+        </section>
         <section class="card" id="field-service-signoff" aria-labelledby="field-service-signoff-title" style="margin-top:1rem">
           <h3 id="field-service-signoff-title">How a field repair reached written acceptance</h3>
           <p>A component was reporting an error. The field technician reinstalled it, tested it and showed the site representative that it was working. The representative signed the service report documenting the work.</p>
@@ -536,7 +541,7 @@
       <h2>Start with pre-designed innovation bundles</h2>
       <div class="grid g2">
         <article class="card"><h3>🧠 Advanced AI Platform</h3><p>Enterprise generative AI, autonomous agents, RAG, multimodal intelligence, and AI copilots — with full governance and observability.</p><a href="/ai-services/">Explore Advanced AI →</a></article>
-        <article class="card"><h3>🎯 Customer Success Engine</h3><p>Unify onboarding, support, and feedback into one customer success platform that drives retention.</p><a href="/solutions/">Launch success engine →</a></article>
+        <article class="card"><h3>Account retention playbook</h3><p>Decide when to respond to a customer, collect service acceptance or follow up on a closed account. Review a sample before using the playbook with your team.</p><a href="/ai-lab/autonomous-retention-playbook/">Review an account →</a></article>
         <article class="card"><h3>💼 Revenue Command Center</h3><p>Unify inbound capture, lead qualification, and outreach orchestration into one revenue engine.</p><a href="/solutions/">Launch revenue bundle →</a></article>
         <article class="card"><h3>🔒 Compliance-Ready Delivery Pod</h3><p>Combine secure infrastructure with intelligent policy checks for high-trust enterprise rollouts.</p><a href="/services/security/">Plan secure rollout →</a></article>
         <article class="card"><h3>⚡ Engineering Velocity Hub</h3><p>Accelerate development cycles with AI-assisted coding, automated reviews, and deployment pipelines.</p><a href="/solutions/">Launch engineering hub →</a></article>
@@ -815,15 +820,15 @@
         <h3>LLM Gateway</h3>
         <p>Smart model routing, caching &amp; failover.</p>
       </a>
-      <a class="card" href="/ai-lab/deploy-drift-dashboard/">
-        <div class="g">DevOps</div>
-        <h3>Compare deployment versions</h3>
-        <p>Compare the release plan with observed component versions and identify changes before signing off.</p>
-      </a>
       <a class="card" href="/ai-lab/build-failure-explainer/">
         <div class="g">DevOps</div>
         <h3>Build Failure Explainer</h3>
         <p>Read a failed CI step and identify the next check for a compiler, configuration or publishing error.</p>
+      </a>
+      <a class="card" href="/ai-lab/deploy-drift-dashboard/">
+        <div class="g">DevOps</div>
+        <h3>Deployment drift check</h3>
+        <p>Check the approved commit against the deployed commit, then compare planned and observed component versions.</p>
       </a>
       <a class="card" href="/ai-lab/autonomous-backlog-prioritizer/">
         <div class="g">Operations</div>
