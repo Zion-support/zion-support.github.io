@@ -67,64 +67,73 @@ jobs:
         id: notes
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RELEASE_COMMITS: ${{ steps.changes.outputs.commits }}
+          RELEASE_STATS: ${{ steps.changes.outputs.stats }}
         run: |
+          NOTES=
           if [ -z "$OPENROUTER_API_KEY" ]; then
             echo "::warning::OPENROUTER_API_KEY not set — generating basic release notes"
-            {
-              echo "## What's Changed"
-              echo ""
-              echo "${{ steps.changes.outputs.commits }}" | while IFS= read -r line; do
-                echo "- ${line}"
-              done
-            } > release-notes.md
-            echo "generated=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          else
+            PAYLOAD=$(python3 - <<'PY'
+          import json
+          import os
+
+          system_prompt = (
+              "You are a technical writer generating release notes for Zion Tech Group, "
+              "an AI solutions platform (Next.js website). Write clear, user-facing release notes "
+              "from commit messages. Group changes into Features, Improvements, Bug Fixes, "
+              "and Infrastructure. Use emoji prefixes. Be concise and format as Markdown."
+          )
+          user_prompt = (
+              "Generate professional release notes from these commits:\n\n"
+              + os.environ["RELEASE_COMMITS"]
+              + "\n\nStats: "
+              + os.environ["RELEASE_STATS"]
+          )
+          print(json.dumps({
+              "model": "openrouter/free",
+              "max_tokens": 2048,
+              "messages": [
+                  {"role": "system", "content": system_prompt},
+                  {"role": "user", "content": user_prompt},
+              ],
+          }))
+          PY
+            )
+
+            if ! RESPONSE=$(curl -fsS --max-time 60 \
+              -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+              -H "Content-Type: application/json" \
+              -H "HTTP-Referer: https://github.com/$GITHUB_REPOSITORY" \
+              -H "X-Title: ZionTechGroup-ReleaseNotes" \
+              -d "$PAYLOAD" \
+              https://openrouter.ai/api/v1/chat/completions) ||
+              ! NOTES=$(python3 -c '
+          import json
+          import sys
+
+          try:
+              content = json.load(sys.stdin)["choices"][0]["message"]["content"]
+          except (IndexError, KeyError, TypeError, ValueError):
+              sys.exit(1)
+          if not isinstance(content, str) or not content.strip():
+              sys.exit(1)
+          print(content.strip())
+          ' <<< "$RESPONSE"); then
+              echo "::warning::OpenRouter did not return usable notes — generating basic release notes"
+            fi
           fi
 
-          COMMITS_DATA=$(cat <<'COMMITS_END'
-          ${{ steps.changes.outputs.commits }}
-          COMMITS_END
-          )
-
-          ESCAPED=$(echo "$COMMITS_DATA" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
-
-          PAYLOAD=$(cat <<PAYLOAD_END
-          {
-            "model": "openrouter/auto",
-            "max_tokens": 2048,
-            "messages": [
-              {
-                "role": "system",
-                "content": "You are a technical writer generating release notes for Zion Tech Group, an AI solutions platform (Next.js website). Write clear, user-facing release notes from commit messages. Group changes into categories: Features, Improvements, Bug Fixes, Infrastructure. Use emoji prefixes. Be concise but informative. Format as markdown."
-              },
-              {
-                "role": "user",
-                "content": "Generate professional release notes from these commits:\n\n${ESCAPED}\n\nStats: ${{ steps.changes.outputs.stats }}"
-              }
-            ]
-          }
-          PAYLOAD_END
-          )
-
-          RESPONSE=$(curl -sS --max-time 60 \
-            -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-            -H "Content-Type: application/json" \
-            -H "HTTP-Referer: https://github.com/${{ github.repository }}" \
-            -H "X-Title: ZionTechGroup-ReleaseNotes" \
-            -d "$PAYLOAD" \
-            https://openrouter.ai/api/v1/chat/completions)
-
-          NOTES=$(echo "$RESPONSE" | python3 -c "
-          import sys, json
-          try:
-              data = json.load(sys.stdin)
-              msg = data.get('choices', [{}])[0].get('message', {}).get('content', '')
-              print(msg if msg else 'Release notes generation returned empty response.')
-          except Exception as e:
-              print(f'Failed to parse AI response: {e}')
-          ")
-
-          echo "$NOTES" > release-notes.md
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > release-notes.md
+          else
+            {
+              printf "## What's Changed\n\n"
+              while IFS= read -r line; do
+                printf -- '- %s\n' "$line"
+              done <<< "$RELEASE_COMMITS"
+            } > release-notes.md
+          fi
           echo "generated=true" >> "$GITHUB_OUTPUT"
 
       - name: Create or update release
@@ -136,43 +145,29 @@ jobs:
             const notes = fs.readFileSync('release-notes.md', 'utf-8');
             const today = new Date().toISOString().split('T')[0];
             const tagName = `v${today.replace(/-/g, '.')}`;
-            const sha = context.sha;
-
+            let existingRelease;
             try {
-              await github.rest.git.createRef({
+              const response = await github.rest.repos.getReleaseByTag({
                 ...context.repo,
-                ref: `refs/tags/${tagName}`,
-                sha: sha,
+                tag: tagName,
               });
-            } catch (e) {
-              if (e.status === 422) {
-                const suffix = `-${context.runNumber}`;
-                await github.rest.git.createRef({
-                  ...context.repo,
-                  ref: `refs/tags/${tagName}${suffix}`,
-                  sha: sha,
-                });
-              }
+              existingRelease = response.data;
+            } catch (error) {
+              if (error.status !== 404) throw error;
             }
 
-            const { data: releases } = await github.rest.repos.listReleases({
-              ...context.repo,
-              per_page: 1,
-            });
-
-            const existingToday = releases.find(r => r.tag_name.startsWith(tagName));
-
-            if (existingToday) {
+            if (existingRelease) {
               await github.rest.repos.updateRelease({
                 ...context.repo,
-                release_id: existingToday.id,
+                release_id: existingRelease.id,
                 body: notes,
               });
-              core.info(`Updated release ${existingToday.tag_name}`);
+              core.info(`Updated release ${tagName}`);
             } else {
               await github.rest.repos.createRelease({
                 ...context.repo,
                 tag_name: tagName,
+                target_commitish: context.sha,
                 name: `Release ${today}`,
                 body: notes,
                 draft: false,
