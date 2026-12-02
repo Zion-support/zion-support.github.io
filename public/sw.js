@@ -31,14 +31,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (!shouldCache(request.url)) return;
-  if (request.method !== 'GET') return;
+  if (!shouldCache(request.url)) {
+    return;
+  }
+  if (request.method !== 'GET') {
+    return;
+  }
 
   event.respondWith(
     fetch(request)
       .then((response) => {
         const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        caches.open(CACHE_NAME)
+          .then((cache) => cache.put(request, clone))
+          .catch(() => {
+            // A cache failure should not discard the network response.
+          });
         return response;
       })
       .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
