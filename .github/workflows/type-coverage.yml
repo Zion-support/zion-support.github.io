@@ -27,16 +27,19 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22'
         cache: npm
     - name: Install dependencies
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
       shell: bash
+      env:
+        NODE_OPTIONS: --max-old-space-size=12288
       run: |
         echo "Node: $(node --version)"
         echo "TypeScript: $(node -p "require('typescript/package.json').version")"
+        node -p '"Effective V8 heap limit: " + Math.round(require("node:v8").getHeapStatistics().heap_size_limit / 1024 ** 2) + " MiB"'
         awk '/^MemTotal:/ { print "Runner memory: " $2 " " $3 }' /proc/meminfo
         status=0
         if time_bin=$(type -P time); then
@@ -102,4 +105,4 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 10
+    timeout-minutes: 60
