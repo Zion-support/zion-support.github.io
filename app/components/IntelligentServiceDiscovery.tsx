@@ -34,29 +34,7 @@ const INDUSTRIES = [
   { key: 'healthcare-&-life-sciences', label: 'Healthcare & Life Sciences', emoji: '🏥' },
 ];
 
-// Outcome-based benefits mapping
-const OUTCOMES = [
-  { key: 'cost-reduction', label: 'Cost Reduction', emoji: '💰' },
-  { key: 'efficiency', label: 'Operational Efficiency', emoji: '⚡' },
-  { key: 'automation', label: 'Process Automation', emoji: '🤖' },
-  { key: 'insights', label: 'Data Insights', emoji: '📊' },
-  { key: 'security', label: 'Security Enhancement', emoji: '🔐' },
-  { key: 'scaling', label: 'Business Scaling', emoji: '📈' },
-  { key: 'compliance', label: 'Regulatory Compliance', emoji: '✅' },
-  { key: 'innovation', label: 'Innovation', emoji: '🚀' },
-];
-
-// Use-case mapping
-const USE_CASES = [
-  { key: 'predictive-analytics', label: 'Predictive Analytics', emoji: '🔮' },
-  { key: 'process-automation', label: 'Process Automation', emoji: '⚙️' },
-  { key: 'data-visualization', label: 'Data Visualization', emoji: '📈' },
-  { key: 'customer-experience', label: 'Customer Experience', emoji: '😊' },
-  { key: 'risk-management', label: 'Risk Management', emoji: '🛡️' },
-  { key: 'supply-chain', label: 'Supply Chain', emoji: '📦' },
-  { key: 'quality-assurance', label: 'Quality Assurance', emoji: '✅' },
-  { key: 'market-research', label: 'Market Research', emoji: '🔍' },
-];
+const DEFAULT_MAX_PRICE = 10_000;
 
 interface FilterState {
   categories: string[];
@@ -74,7 +52,7 @@ export default function IntelligentServiceDiscovery() {
     industries: [],
     outcomes: [],
     useCases: [],
-    priceRange: [0, 10000],
+    priceRange: [0, DEFAULT_MAX_PRICE],
     rating: 0,
     searchQuery: '',
   });
@@ -232,7 +210,7 @@ export default function IntelligentServiceDiscovery() {
       industries: [],
       outcomes: [],
       useCases: [],
-      priceRange: [0, 10000],
+      priceRange: [0, DEFAULT_MAX_PRICE],
       rating: 0,
       searchQuery: '',
     });
@@ -435,8 +413,10 @@ export default function IntelligentServiceDiscovery() {
               <div className="p-6">
                 {comparisonIds.map((id, index) => {
                   const service = services.find(s => s.id === id);
-                  if (!service) return null;
-                  
+                  if (!service) {
+                    return null;
+                  }
+
                   return (
                     <div key={id} className="border-b border-slate-800 pb-4 last:border-b-0 last:pb-0">
                       <h4 className="font-semibold text-white mb-2">{service.title}</h4>
