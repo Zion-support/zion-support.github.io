@@ -83,6 +83,31 @@ class Showcase(unittest.TestCase):
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
 
+    def test_home_form_update_preserves_adjacent_owned_cards(self):
+        before = '<article data-owned="before"><h3>Other promotion</h3></article>'
+        after = '<article data-batch113-promo="insurance"><h3>Insurance promotion</h3></article>'
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            stale = fresh.replace('<h3>', '<h3>Old: ', 1)
+            for separator in ('', '\n'):
+                source = '<!--zion-network-home:start--><div>' + before + stale + separator + after + '</div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+                expected = source.replace(stale, fresh)
+                result = m.add_form_guide_to_home(source, locale)
+                self.assertEqual(result, expected)
+                self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+                self.assertEqual(result.count('data-form-builder="home"'), 1)
+
+    def test_home_form_insertion_is_unique_and_duplicates_fail_closed(self):
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            source = '<!--zion-network-home:start--><div><article data-owned="other">Other</article></div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+            result = m.add_form_guide_to_home(source, locale)
+            self.assertEqual(result.count('data-form-builder="home"'), 1)
+            self.assertIn('<article data-owned="other">Other</article>', result)
+            self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+            with self.assertRaises(AssertionError):
+                m.add_form_guide_to_home(result.replace(fresh, fresh + fresh), locale)
+
     def test_generated_sources_are_current_and_promotions_unique(self):
         for path,s in m.files().items():self.assertEqual((ROOT/path).read_text(),s,path)
         for path in ['public/index.html','public/en/index.html','public/apps/index.html']:
