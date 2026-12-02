@@ -42,10 +42,14 @@ export class SemanticCache {
     const bLower = b.toLowerCase();
     
     // Exact match = 1.0
-    if (aLower === bLower) return 1.0;
+    if (aLower === bLower) {
+      return 1.0;
+    }
     
     // Substring match = high similarity
-    if (aLower.includes(bLower) || bLower.includes(aLower)) return 0.95;
+    if (aLower.includes(bLower) || bLower.includes(aLower)) {
+      return 0.95;
+    }
     
     // Word overlap
     const aWords = new Set(aLower.split(/\s+/));
