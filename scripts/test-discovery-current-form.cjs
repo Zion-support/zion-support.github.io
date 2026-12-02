@@ -266,10 +266,22 @@ async function run() {
       scenarios++;
     }
   }
-  assert.equal(fs.readFileSync(path.join(__dirname, '../discovery/index.html'), 'utf8'), html,
-    'The root Portuguese mirror must match the public canonical page');
-  assert.equal(fs.readFileSync(path.join(__dirname, '../public/pt/discovery/index.html'), 'utf8'), html,
-    'The Portuguese language mirror must match the public canonical page');
+  const committedCanonical = fs.readFileSync(path.join(__dirname, '../public/discovery/index.html'), 'utf8');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../discovery/index.html'), 'utf8'), committedCanonical,
+    'The root Portuguese mirror must match the committed public canonical page');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../public/pt/discovery/index.html'), 'utf8'), committedCanonical,
+    'The Portuguese language mirror must match the committed public canonical page');
+  if (process.argv[2]) {
+    const stagedAlias = path.resolve(path.dirname(process.argv[2]), '../pt/discovery/index.html');
+    assert.equal(fs.readFileSync(stagedAlias, 'utf8'), html,
+      'The staged Portuguese language alias must match the staged canonical page');
+    const { GUIDE, MAP, LANG, owned } = require('./render-field-evidence-release.cjs');
+    const fieldReturn = '<aside lang="' + LANG.pt + '" data-field-evidence-return="2026-10-09-v2">' +
+      '<a href="' + GUIDE('pt') + '">Ler guia de evidências</a> · ' +
+      '<a href="' + MAP('pt') + '">Rede de apps</a></aside>';
+    assert.equal(html, owned(committedCanonical, 'zion-field-return', fieldReturn, 'body'),
+      'The staged Portuguese canonical page may differ only by the exact publisher-owned field return');
+  }
   await testRecommendationMatrix(html, 'pt');
   for (const locale of Object.keys(resourceKinds)) {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
