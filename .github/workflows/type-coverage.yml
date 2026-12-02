@@ -87,8 +87,17 @@ jobs:
           await github.rest.issues.create({ owner, repo, title, body, labels });
     - name: Notify Telegram on TypeScript failure
       if: failure() && steps.type-check.outcome == 'failure'
-      run: "node automation/notify-telegram.js \"\U0001F6A8 TypeScript check failed\
-        \ \u2014 type errors detected. Review GitHub issues.\" || true\n"
+      shell: bash
+      env:
+        TYPE_CHECK_EXIT_CODE: ${{ steps.type-check.outputs.exit_code }}
+      run: |
+        if [[ "$TYPE_CHECK_EXIT_CODE" == 134 ]]; then
+          message="TypeScript check aborted (exit 134). See the workflow log for the cause."
+        else
+          message="TypeScript check failed. See the workflow log for diagnostics."
+        fi
+        run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+        node automation/notify-telegram.js "$message $run_url" || true
     - name: Notify Telegram on success (weekly digest)
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
