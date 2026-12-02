@@ -103,6 +103,35 @@ module.exports = [
     },
   },
   {
+    files: ['eslint.config.mjs'],
+    rules: {
+      // ESLint requires these exact plugin IDs and rule names in its flat config.
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
+      '@typescript-eslint/naming-convention': ['error', ...namingConventions, {
+        selector: 'objectLiteralProperty',
+        modifiers: ['requiresQuotes'],
+        filter: {
+          regex: '^(?:' + [
+            '@next/next',
+            '@next/next/no-html-link-for-pages',
+            '@next/next/no-img-element',
+            '@next/next/no-page-custom-font',
+            '@typescript-eslint',
+            '@typescript-eslint/no-empty-object-type',
+            '@typescript-eslint/no-explicit-any',
+            '@typescript-eslint/no-unused-vars',
+            '@typescript-eslint/triple-slash-reference',
+            'no-undef',
+            'no-unused-vars',
+            'no-useless-assignment',
+          ].join('|') + ')$',
+          match: true,
+        },
+        format: null,
+      }],
+    },
+  },
+  {
     files: ['app/**/page.tsx'],
     rules: {
       // React/Next route components use PascalCase. The paired AST guard below
