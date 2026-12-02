@@ -53,17 +53,21 @@ export default function RecommendationsPage() {
   const services: Service[] = allServices as Service[];
 
   const getRecommendedServices = () => {
-    if (!selectedNeed) return [];
+    if (!selectedNeed) {
+      return [];
+    }
     
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
-    if (!need) return [];
+    if (!need) {
+      return [];
+    }
 
     return services
       .filter(s => {
         const text = `${s.title} ${s.description} ${s.benefits?.join(' ')}`.toLowerCase();
         return need.keywords.some(k => text.includes(k));
       })
-      .sort((a: any, b: any) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
+      .sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
       .slice(0, 12);
   };
 
@@ -146,7 +150,7 @@ export default function RecommendationsPage() {
               </h3>
               {recommended.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {recommended.map((service: any) => (
+                  {recommended.map((service) => (
                     <Link
                       key={service.id}
                       href={service.href}
