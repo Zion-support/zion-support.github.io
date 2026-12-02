@@ -328,7 +328,7 @@ ${hreflangBlock({ slug: 'apps-network' })}
       <h1>Zion Apps Network</h1>
       <p class="lede">${APPS.length} ${lang.code === 'pt' ? 'aplicativos publicados em cinco idiomas, todos interligados.' : lang.code === 'es' ? 'aplicaciones publicadas en cinco idiomas, todas interconectadas.' : lang.code === 'fr' ? 'applications publiées en cinq langues, toutes interconnectées.' : 'Apps in fünf Sprachen veröffentlicht und alle vernetzt.'}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/#dq">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
       </div>
     </div>

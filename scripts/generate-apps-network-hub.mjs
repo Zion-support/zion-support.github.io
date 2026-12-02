@@ -199,7 +199,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${l.prefi
       <h1>Zion Apps Network</h1>
       <p class="lede">Production-ready AI, FinOps, security, operations and field-service apps — every one interlinked with its siblings, so you never hit a dead end. Free to try, no credit card.</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">Start Free Discovery</a>
+        <a class="btn" href="/en/discovery/#dq">Start Free Discovery</a>
         <a class="btn alt" href="/apps/">Live catalog</a>
       </div>
       <div class="stats">
@@ -220,7 +220,7 @@ ${groups}
       <h2>Need these capabilities in production?</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">Start Free Discovery</a>
+        <a class="btn" href="/en/discovery/#dq">Start Free Discovery</a>
         <a class="btn alt" href="/pricing/">View pricing</a>
         <a class="btn alt" href="/apps/discovery-app-paths.html">Explore recommended apps</a>
       </div>

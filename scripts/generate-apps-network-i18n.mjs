@@ -301,7 +301,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${pageUrl
       <h1>Zion Apps Network</h1>
       <p class="lede">${esc(t.hubLede)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/#dq">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
       </div>
       <div class="stats">
@@ -316,7 +316,7 @@ ${groups}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/#dq">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
     </section>
