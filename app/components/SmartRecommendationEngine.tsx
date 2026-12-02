@@ -66,7 +66,9 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
   const [budget, setBudget] = useState<string>('');
 
   const recommendations = useMemo(() => {
-    if (!industry && !problem) return [];
+    if (!industry && !problem) {
+      return [];
+    }
 
     const industryConfig = INDUSTRY_KEYWORDS[industry];
     const allKeywords = [...(industryConfig?.keywords || []), ...problem.toLowerCase().split(/\s+/)];
@@ -96,7 +98,9 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
 
         const score = keywordScore + categoryMatch + (priceCompatible ? 2 : 0);
         
-        if (score < 3) return null;
+        if (score < 3) {
+          return null;
+        }
 
         return {
           id: service.id,
