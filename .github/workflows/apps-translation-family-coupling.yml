@@ -83,8 +83,8 @@ jobs:
               raise SystemExit('Expected a two-parent PR merge checkout; refusing an ambiguous diff.')
 
           changed=set(subprocess.check_output(
-              ['git','diff','--no-renames','--name-only','-z','HEAD^1','HEAD']
-          ).decode('utf-8', errors='surrogateescape').split('\0')) - {''}
+              ['git','diff','--name-only','HEAD^1','HEAD'],text=True
+          ).splitlines())
           print('PR changed files:')
           for p in sorted(changed):
               print(' -',p)
