@@ -28,24 +28,22 @@ const errorFallback = ({ error, resetErrorBoundary }: { error: Error; resetError
 export { errorFallback as ErrorFallback };
 
 // Memoized main content component - uses Next.js pages routing
-const MainContent = memo(() => (
+const mainContent = memo(() => (
   <main className="relative z-10" id="main-content" role="main">
     {/* Homepage rendered via Next.js app router */}
   </main>
 ));
 
 // Memoized app layout component
-const AppLayout = memo(() => (
+const appLayout = memo(() => (
   <div className="min-h-screen bg-slate-900">
     <Navigation />
-    <MainContent />
+    {React.createElement(mainContent)}
     <Footer />
   </div>
 ));
 
-const App = memo(() => {
-  return <AppLayout />;
-});
+const app = memo(() => React.createElement(appLayout));
 
-App.displayName = 'App';
-export default App;
+app.displayName = 'App';
+export default app;
