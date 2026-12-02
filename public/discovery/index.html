@@ -177,7 +177,7 @@
     <div class="q"><h3>8. Onde devemos enviar seus resultados?</h3>
       <input type="text" name="name" placeholder="Seu nome" required>
       <input type="email" name="email" placeholder="voce@empresa.com" required>
-      <p class="lead" style="margin:.4rem 0 0">Ao enviar, seu nome, e-mail, respostas e recomendações são transmitidos ao FormSubmit para solicitar cópias para você e commercial@ziontechgroup.com. A aceitação pelo serviço não confirma a entrega nas caixas de entrada.</p>
+      <p class="lead" style="margin:.4rem 0 0">Ao enviar, seu nome, e-mail, respostas e recomendações são transmitidos ao FormSubmit para solicitar cópias para você, commercial@ziontechgroup.com e sdm@ziontechgroup.com. A aceitação pelo serviço não confirma a entrega nas caixas de entrada.</p>
     </div>
     <p><button class="btn" type="submit" disabled>Ver recomendações e solicitar cópia por e-mail</button></p>
   </form>
@@ -222,6 +222,18 @@
     var form=document.getElementById('dq');
     if(!form)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    // Align automatic and manual copies; compare addresses case-insensitively.
+    function reportCc(primaryEmail, customerEmail) {
+      var seen = new Set([String(primaryEmail || '').trim().toLowerCase()]);
+      return [customerEmail, 'commercial@ziontechgroup.com', 'sdm@ziontechgroup.com']
+        .map(function(value){ return String(value || '').trim(); })
+        .filter(function(value){
+          var key = value.toLowerCase();
+          if (!value || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).join(',');
+    }
     // Page-session deduplication: uncertain requests must never retry automatically.
     var submissions = new Map();
     var pending = false;
@@ -244,7 +256,7 @@
       var fallback = document.getElementById('dq-fallback');
       var key = summary;
       function manual(){
-        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(summary);
+        var href='mailto:'+encodeURIComponent(a.email)+'?cc='+encodeURIComponent(reportCc(a.email, a.email))+'&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(summary);
         fallback.innerHTML='<a class="btn alt" href="'+esc(href)+'">Enviar estes resultados manualmente</a>';
       }
       if (submissions.has(key)) {
@@ -271,7 +283,7 @@
               method:'POST',
               signal:controller.signal,
               headers:{'Content-Type':'application/json','Accept':'application/json'},
-              body:JSON.stringify({name:a.name,email:a.email,_cc:a.email.toLowerCase() === 'commercial@ziontechgroup.com' ? '' : a.email,_replyto:a.email,_subject:'Free AI Discovery — '+a.name,results:summary})
+              body:JSON.stringify({name:a.name,email:a.email,_cc:reportCc('commercial@ziontechgroup.com', a.email),_replyto:a.email,_subject:'Free AI Discovery — '+a.name,results:summary})
             });
             httpClass = r.status ? Math.floor(r.status / 100) + 'xx' : 'none';
             phase = 'http';
