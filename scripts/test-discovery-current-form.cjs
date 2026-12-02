@@ -271,7 +271,11 @@ async function run() {
     'The root Portuguese mirror must match the committed public canonical page');
   assert.equal(fs.readFileSync(path.join(__dirname, '../public/pt/discovery/index.html'), 'utf8'), committedCanonical,
     'The Portuguese language mirror must match the committed public canonical page');
-  if (process.argv[2]) {
+  const sourceInputs = ['../public/discovery/index.html', '../discovery/index.html', '../public/pt/discovery/index.html']
+    .map(file => path.resolve(__dirname, file));
+  if (!process.argv[2] || sourceInputs.includes(path.resolve(process.argv[2]))) {
+    assert.equal(html, committedCanonical, 'The selected source page must match the committed canonical page');
+  } else {
     const stagedAlias = path.resolve(path.dirname(process.argv[2]), '../pt/discovery/index.html');
     assert.equal(fs.readFileSync(stagedAlias, 'utf8'), html,
       'The staged Portuguese language alias must match the staged canonical page');
