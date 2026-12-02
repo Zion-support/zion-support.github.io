@@ -89,8 +89,10 @@ if (args[0] !== '--preview') {
 const tempRoot = fs.realpathSync(os.tmpdir());
 assert(tempRoot !== ROOT && !tempRoot.startsWith(ROOT + path.sep),
   'The preview needs a temporary directory outside the repository.');
+const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts').catch((cause) => {
+  throw new Error('Cannot load the Apps Network catalog for the offline preview.', { cause });
+});
 const PUBLIC = fs.mkdtempSync(path.join(tempRoot, 'zion-apps-network-'));
-const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts');
 
 /** Group-level capability / use-case copy, authored per language. */
 const GROUP_COPY = {
