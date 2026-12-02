@@ -8,7 +8,7 @@ export default function ServiceCounter() {
   const [displayed, setDisplayed] = useState(0);
   const [target, setTarget] = useState<number>(() => {
     const base = (allServices as readonly any[]).length;
-    if (base > 0) return base;
+    if (base > 0) {return base;}
     return 0;
   });
   const started = useRef(false);
@@ -19,10 +19,10 @@ export default function ServiceCounter() {
     async function loadStats() {
       try {
         const res = await fetch('/data/serviceStats.json', { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) {return;}
         const data = await res.json();
         const total = Number(data?.total_services || 0);
-        if (total > 0) setTarget(total);
+        if (total > 0) {setTarget(total);}
       } catch {
         // ignore
       }
@@ -32,7 +32,7 @@ export default function ServiceCounter() {
   }, []);
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current) {return;}
     started.current = true;
 
     const duration  = 1200;        // ms
@@ -52,7 +52,7 @@ export default function ServiceCounter() {
     };
 
     raf.current = requestAnimationFrame(tick);
-    return () => { if (raf.current) cancelAnimationFrame(raf.current); };
+    return () => { if (raf.current) {cancelAnimationFrame(raf.current);} };
   }, [target]);
 
   return (
