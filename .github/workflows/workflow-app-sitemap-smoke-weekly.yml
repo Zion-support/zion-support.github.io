@@ -1,6 +1,5 @@
-# Ensures app/sitemap.ts keeps static sitemap export + canonical site URL (grep-only).
-
-name: app/sitemap.ts smoke (weekly)
+# GitHub Pages is assembled from public/, not a Next.js sitemap route.
+name: Static Pages sitemap smoke (weekly)
 
 permissions:
   contents: read
@@ -9,9 +8,14 @@ permissions:
   schedule:
     - cron: '53 7 * * 2' # Tuesdays 07:53 UTC
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/workflow-app-sitemap-smoke-weekly.yml'
+      - 'scripts/check-weekly-pages-sitemap.py'
 
 concurrency:
-  group: workflow-app-sitemap-smoke-weekly
+  group: workflow-app-sitemap-smoke-weekly-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,14 +25,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
-      - name: sitemap.ts static export shape
-        run: |
-          set -euo pipefail
-          test -f app/sitemap.ts
-          test -s app/sitemap.ts
-          grep -Fq "export const dynamic = 'force-static'" app/sitemap.ts
-          grep -Fq 'export default function sitemap' app/sitemap.ts
-          grep -Fq 'MetadataRoute.Sitemap' app/sitemap.ts
-          grep -Fq "const baseUrl = 'https://ziontechgroup.com'" app/sitemap.ts
-          echo 'ok: app/sitemap.ts'
+      - name: Exercise sitemap validator fixtures
+        run: python3 scripts/check-weekly-pages-sitemap.py --self-test
+
+      - name: Verify static sitemap index and local children
+        run: python3 scripts/check-weekly-pages-sitemap.py

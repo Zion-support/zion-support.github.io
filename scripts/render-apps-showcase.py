@@ -93,8 +93,11 @@ def add_form_guide_to_home(content, locale, *, card=None):
 
     def extend(match):
         section = match[0]
-        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>\n?'
-        section = re.sub(old, '', section)
+        old = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-form-builder="home"[^>]*>[\s\S]*?</article>'
+        matches = list(re.finditer(old, section))
+        assert len(matches) <= 1, f'Expected at most one homepage form guide card: {locale}'
+        if matches:
+            return re.sub(old, lambda _: card, section, count=1)
         grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
         assert grid_end, f'Expected homepage guide grid: {locale}'
         return section[:grid_end.start()] + card + '\n' + section[grid_end.start():]
@@ -243,6 +246,13 @@ def render(locale, is_home=False, *, is_catalog=False):
             cards += f'<article class="resource"><p class="kind">{e(kind)}</p><h4>{e(name)}</h4><p>{e(description)}</p><a href="{routes[i]}" hreflang="{c["lang"]}">{e(c["open"])} <span aria-hidden="true">↗</span></a></article>'
         cards += '</div></section>'
     steps = ''.join(f'<li><span aria-hidden="true">0{i+1}</span><p>{e(s)}</p></li>' for i,s in enumerate(c['steps']))
+    backlog_guide = ''
+    if locale == 'en' and not (is_home or is_catalog):
+        backlog_guide = (
+            '<p><a href="/ai-lab/autonomous-backlog-prioritizer/">Prioritize an operations backlog</a> '
+            'when several ideas compete for the same team. Compare impact and effort, '
+            'then choose a ready item for a pilot.</p>'
+        )
     next_step = catalog_guides(locale) if is_catalog else multi_site_promotion(locale)
     expense_review_example = '''<section class="process" aria-labelledby="expense-review-title">
   <h2 id="expense-review-title">Revise exceções em despesas</h2>
@@ -258,6 +268,19 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Se você recebe pedidos de frete por e-mail, comece com uma rota e meça o tempo gasto pedindo dados que faltam. <a href="/pt/logistics-ai-suite/#freight-quote-triage" hreflang="pt-BR">Veja o exemplo de triagem de cotações de frete</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
+    storage_case = '''<section class="process" aria-labelledby="aceite-storage">
+  <h2 id="aceite-storage">Como foi encerrado um atendimento de storage</h2>
+  <p>Em um atendimento de campo, um técnico da Zion acompanhou a intervenção em um sistema de armazenamento empresarial junto com um engenheiro do fabricante. Depois do trabalho, o técnico verificou o estado do sistema, comunicou o resultado satisfatório ao cliente e recebeu seu aceite para encerrar o chamado.</p>
+  <p>Para preparar um atendimento semelhante, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para definir o que verificar e quem dará o aceite. Se quiser organizar esse registro em um formulário, comece pelo <a href="/pt/ai-form-builder/">AI Form Builder</a>.</p>
+  <p>Para organizar o encerramento dos seus chamados, <a href="/pt/discovery/#dq">descreva no Discovery online gratuito</a> o que precisa ficar registrado depois do teste e quem pode dar o aceite.</p>
+</section>
+<section class="process" aria-labelledby="instalacao-unidade-fita">
+  <h2 id="instalacao-unidade-fita">Instalação de uma unidade de fita em campo</h2>
+  <p>Em um atendimento a um ambiente de TI, o técnico confirmou à equipe de suporte que a instalação da unidade de fita havia sido concluída com sucesso. A equipe comunicou o resultado por escrito. No mesmo local, uma segunda intervenção dependia de uma janela para desligar equipamentos e continuou aberta em outro chamado.</p>
+  <p>O <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#dois-chamados">exemplo de relatório para dois chamados</a> mostra como registrar a instalação concluída e quem precisa confirmar a janela da segunda intervenção. Para preparar a próxima visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>.</p>
+  <p>Para acompanhar o prazo de um atendimento, veja <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#tempos-do-incidente">como medir a reação e o restabelecimento</a>. O exemplo mostra onde registrar a chegada da peça e o teste que confirmou a recuperação.</p>
+</section>
+''' if is_home and locale == 'pt' else ''
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
@@ -269,6 +292,17 @@ def render(locale, is_home=False, *, is_catalog=False):
   </div>
   <p><a href="/plans/#qual-plano">Comparar escopos e opções de pagamento em reais ou dólares</a></p>
 </section>''' if is_home and locale == 'pt' else ''
+    planner_labels = {
+        'en': 'Plan an AI pilot and compare the result with its target',
+        'pt': 'Planejar um piloto de IA e comparar o resultado com a meta (em inglês)',
+        'es': 'Planificar un piloto de IA y comparar el resultado con el objetivo (en inglés)',
+        'fr': 'Préparer un pilote d’IA et comparer le résultat à l’objectif (en anglais)',
+        'de': 'Ein KI-Pilotprojekt planen und das Ergebnis mit dem Ziel vergleichen (auf Englisch)',
+    }
+    planner_link = (
+        f'<p><a href="/apps/experiment-brief.html" hreflang="en">{e(planner_labels[locale])}</a></p>\n'
+        if is_catalog else ''
+    )
     catalog_style = CATALOG_STYLE if is_catalog else ''
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
@@ -283,9 +317,9 @@ def render(locale, is_home=False, *, is_catalog=False):
 <header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
-{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol><p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
-<p class="field-note">{e(c['fieldNote'])}</p></main>
+{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
+{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
+{planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
 '''

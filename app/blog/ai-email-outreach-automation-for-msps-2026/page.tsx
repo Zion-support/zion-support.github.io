@@ -26,6 +26,7 @@ export default function AIEmailOutreachAutomationForMSPs() {
         url="https://ziontechgroup.com/blog/ai-email-outreach-automation-for-msps-2026"
         datePublished="2026-07-07"
         authorName="Kleber Garcia Alcatrão"
+        authorType="Person"
         publisherName="Zion Tech Group"
       />
       <SiteBreadcrumbs

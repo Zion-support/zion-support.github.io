@@ -67,7 +67,7 @@ const RELATED_CATEGORIES: Record<string, string[]> = {
 // ── Featured service selection per category ───────────────────────────────────
 function getFeaturedForCategory(catKey: string, services: Service[]): Service[] {
   const catServices = services.filter((s: any) => s.category === catKey);
-  if (catServices.length === 0) return [];
+  if (catServices.length === 0) {return [];}
 
   const popular = catServices.filter((s: any) => s.popular === true);
   const featured = popular.length >= 2 ? popular : catServices;
@@ -396,7 +396,7 @@ export default function ServicesHubPage() {
               const featured = featuredByCategory[cat.key] || [];
               const accentHex = CATEGORY_HEX[cat.key] || '#8b5cf6';
 
-              if (featured.length === 0) return null;
+              if (featured.length === 0) {return null;}
 
               return (
                 <div key={cat.key} className="rounded-2xl border border-slate-700/40 bg-slate-900/50 overflow-hidden">
@@ -466,7 +466,7 @@ export default function ServicesHubPage() {
                   {/* Cross-links to related categories */}
                   {(() => {
                     const cross = getCrossLinks(cat.key);
-                    if (cross.length === 0) return null;
+                    if (cross.length === 0) {return null;}
                     return (
                       <div className="px-5 py-3 border-t border-slate-700/30 bg-slate-800/20">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-2">
