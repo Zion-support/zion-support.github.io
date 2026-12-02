@@ -43,10 +43,12 @@ function fixture(mode = 'accepted', script = source) {
   let valid = true, handler, release, serial = 0;
   const button = {disabled:false};
   function get(id) {
-    if (!nodes.has(id)) nodes.set(id, {hidden:true,innerHTML:'',textContent:'',attrs:{},
-      scrollIntoView(){}, addEventListener(type, fn){handler=fn;},
-      reportValidity(){return valid;}, querySelector(){return button;},
-      setAttribute(k,v){this.attrs[k]=v;}});
+    if (!nodes.has(id)) {
+      nodes.set(id, {hidden:true,innerHTML:'',textContent:'',attrs:{},
+        scrollIntoView(){}, addEventListener(type, fn){handler=fn;},
+        reportValidity(){return valid;}, querySelector(){return button;},
+        setAttribute(k,v){this.attrs[k]=v;}});
+    }
     return nodes.get(id);
   }
   const context = {
@@ -58,18 +60,31 @@ function fixture(mode = 'accepted', script = source) {
     fetch:async(url,options)=>{
       calls.push({url,options,data:JSON.parse(options.body)});
       const response = {ok:mode!=='http-error',status:mode==='http-error'?503:200,json:async()=>{
-        if(mode==='invalid-json')throw new SyntaxError('Synthetic invalid JSON');
-        if(mode==='json-pending')return new Promise(r=>{release=r;});
+        if (mode === 'invalid-json') {
+          throw new SyntaxError('Synthetic invalid JSON');
+        }
+        if (mode === 'json-pending') {
+          return new Promise(r=>{release=r;});
+        }
         return mode==='missing' ? {} : mode==='null' ? null : {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true};
       }};
-      if(mode==='network')throw new Error('Synthetic offline');
-      if(mode==='pending')return new Promise(r=>{release=()=>r(response);});
+      if (mode === 'network') {
+        throw new Error('Synthetic offline');
+      }
+      if (mode === 'pending') {
+        return new Promise(r=>{release=()=>r(response);});
+      }
       return response;
     }
   };
   vm.runInNewContext(script,context);
   return {answers,calls,get,button,submit:()=>handler({preventDefault(){}}),
-    setValid(v){valid=v;},expire(){for(const fn of [...timers.values()])fn();},
+    setValid(v){valid=v;},
+    expire(){
+      for (const fn of [...timers.values()]) {
+        fn();
+      }
+    },
     release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
@@ -129,12 +144,16 @@ async function testRecommendationMatrix(markup, locale) {
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      for (const [, kind, url] of screen) {
+        assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      }
       assert.equal(form.calls.length, 1, pair);
       const emailLines = form.calls[0].data.results.split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
-      for (const url of paths) represented.add(url);
+      for (const url of paths) {
+        represented.add(url);
+      }
       scenarios++;
     }
   }

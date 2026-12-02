@@ -27,9 +27,13 @@ export default function SelfEvolvingPM2() {
           newValue = Math.max(0, Math.min(100, newValue));
           
           let newStatus = metric.status;
-          if (newValue >= 95) newStatus = 'healthy';
-          else if (newValue >= 80) newStatus = 'warning';
-          else newStatus = 'critical';
+          if (newValue >= 95) {
+            newStatus = 'healthy';
+          } else if (newValue >= 80) {
+            newStatus = 'warning';
+          } else {
+            newStatus = 'critical';
+          }
           
           return {
             ...metric,
@@ -45,26 +49,42 @@ export default function SelfEvolvingPM2() {
   }, []);
 
   const getStatusColor = (status: string) => {
-    if (status === 'healthy') return 'bg-green-500';
-    if (status === 'warning') return 'bg-yellow-500';
+    if (status === 'healthy') {
+      return 'bg-green-500';
+    }
+    if (status === 'warning') {
+      return 'bg-yellow-500';
+    }
     return 'bg-red-500';
   };
 
   const getStatusTextColor = (status: string) => {
-    if (status === 'healthy') return 'text-green-600';
-    if (status === 'warning') return 'text-yellow-600';
+    if (status === 'healthy') {
+      return 'text-green-600';
+    }
+    if (status === 'warning') {
+      return 'text-yellow-600';
+    }
     return 'text-red-600';
   };
 
   const getTrendIcon = (trend: string) => {
-    if (trend === 'improving') return '↑↑';
-    if (trend === 'stable') return '→→';
+    if (trend === 'improving') {
+      return '↑↑';
+    }
+    if (trend === 'stable') {
+      return '→→';
+    }
     return '↓↓';
   };
 
   const getTrendColor = (trend: string) => {
-    if (trend === 'improving') return 'text-green-600';
-    if (trend === 'stable') return 'text-gray-500';
+    if (trend === 'improving') {
+      return 'text-green-600';
+    }
+    if (trend === 'stable') {
+      return 'text-gray-500';
+    }
     return 'text-red-600';
   };
 

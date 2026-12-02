@@ -10,7 +10,9 @@ function walkDir(dir) {
   try {
     const items = fs.readdirSync(dir);
     for (const item of items) {
-      if (item === 'node_modules' || item === '.next') continue;
+      if (item === 'node_modules' || item === '.next') {
+        continue;
+      }
       const full = path.join(dir, item);
       try {
         if (fs.statSync(full).isDirectory()) {
@@ -92,8 +94,12 @@ high.forEach(i => console.log(`  [${i.severity}] ${i.file}: ${i.issue}`));
 
 console.log(`\nMEDIUM (${medium.length}):`);
 medium.slice(0, 20).forEach(i => console.log(`  [${i.severity}] ${i.file}: ${i.issue}`));
-if (medium.length > 20) console.log(`  ... and ${medium.length - 20} more`);
+if (medium.length > 20) {
+  console.log(`  ... and ${medium.length - 20} more`);
+}
 
 console.log(`\nLOW (${low.length}):`);
 low.slice(0, 10).forEach(i => console.log(`  [${i.severity}] ${i.file}: ${i.issue}`));
-if (low.length > 10) console.log(`  ... and ${low.length - 10} more`);
+if (low.length > 10) {
+  console.log(`  ... and ${low.length - 10} more`);
+}

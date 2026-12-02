@@ -30,7 +30,9 @@ function request(method, urlPath, body) {
       });
     });
     req.on('error', reject);
-    if (payload) req.write(payload);
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }
@@ -44,7 +46,9 @@ async function walk(dir) {
   const entries = await fs.promises.readdir(dir, { withFileTypes: true, recursive: true });
   const files = [];
   for (const e of entries) {
-    if (!e.isFile()) continue;
+    if (!e.isFile()) {
+      continue;
+    }
     const full = path.join(e.parentPath || dir, e.name);
     const rel = path.relative(outDir, full).replace(/\\/g, '/');
     const content = await fs.promises.readFile(full);
@@ -57,7 +61,9 @@ async function walk(dir) {
   for (const f of files) {
     if (map.has(f.path)) {
       const prev = map.get(f.path);
-      if (!f.path.includes('/.')) map.set(f.path, f);
+      if (!f.path.includes('/.')) {
+        map.set(f.path, f);
+      }
     } else {
       map.set(f.path, f);
     }
@@ -87,7 +93,9 @@ async function fileTree(files) {
 async function getExistingTree() {
   const refResp = await request('GET', `/repos/${repo}/git/ref/heads/${branch}`);
   const head = refResp?.object?.sha;
-  if (!head) throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+  if (!head) {
+    throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+  }
   const treeResp = await request('GET', `/repos/${repo}/git/commits/${head}`);
   return { head, treeSha: treeResp.tree.sha };
 }

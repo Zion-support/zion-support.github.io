@@ -26,7 +26,9 @@ function checkRequired() {
     path.join(OUT_DIR, '404.html'),
   ];
   for (const p of checks) {
-    if (!exists(p)) throw new Error('missing required artifact: ' + path.relative(REPO, p));
+    if (!exists(p)) {
+      throw new Error('missing required artifact: ' + path.relative(REPO, p));
+    }
   }
 }
 

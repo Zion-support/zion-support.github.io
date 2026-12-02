@@ -33,7 +33,9 @@ export default function AIQuickAuditClient() {
       const value = answers[q.id] ?? 0;
       total += 4;
       earned += value;
-      if (!catScores[q.category]) catScores[q.category] = { earned: 0, total: 0 };
+      if (!catScores[q.category]) {
+        catScores[q.category] = { earned: 0, total: 0 };
+      }
       catScores[q.category].earned += value;
       catScores[q.category].total += 4;
     });
@@ -48,10 +50,18 @@ export default function AIQuickAuditClient() {
   };
 
   const getMaturity = (score: number) => {
-    if (score >= 85) return { label: 'Ready to Scale', color: '#34d399', desc: 'You have strong foundations; move to managed expansion.' };
-    if (score >= 70) return { label: 'Advancing', color: '#60a5fa', desc: 'Core building blocks exist; tighten execution and measurement.' };
-    if (score >= 55) return { label: 'Developing', color: '#fbbf24', desc: 'Good progress; focus on data and ops reliability.' };
-    if (score >= 35) return { label: 'Exploring', color: '#fb923c', desc: 'Early stage; start with one high-value use case.' };
+    if (score >= 85) {
+      return { label: 'Ready to Scale', color: '#34d399', desc: 'You have strong foundations; move to managed expansion.' };
+    }
+    if (score >= 70) {
+      return { label: 'Advancing', color: '#60a5fa', desc: 'Core building blocks exist; tighten execution and measurement.' };
+    }
+    if (score >= 55) {
+      return { label: 'Developing', color: '#fbbf24', desc: 'Good progress; focus on data and ops reliability.' };
+    }
+    if (score >= 35) {
+      return { label: 'Exploring', color: '#fb923c', desc: 'Early stage; start with one high-value use case.' };
+    }
     return { label: 'Nascent', color: '#f87171', desc: 'No formal AI initiative yet; build strategy and data basics first.' };
   };
 

@@ -13,7 +13,9 @@ function readComments(text) {
   const lines = text.split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed.startsWith('//')) comments.add(trimmed);
+    if (trimmed.startsWith('//')) {
+      comments.add(trimmed);
+    }
   }
   return comments;
 }
@@ -34,11 +36,13 @@ const mismatches = [];
 const fixes = [];
 
 for (const [name, command] of Object.entries(scripts)) {
-  const quoted = `"${name}"`;
+  const quoted = JSON.stringify(name);
   const keyLine = packageText
     .split(/\r?\n/)
     .find((line) => line.trim().startsWith(quoted));
-  if (!keyLine) continue;
+  if (!keyLine) {
+    continue;
+  }
 
   if ((command.includes('bash ') || command.includes('bash\t') || command.startsWith('bash')) && !command.includes('node scripts/') && !command.includes('node scripts\\')) {
     if (!fs.existsSync(path.join(repo, 'scripts', ...command.replace(/^bash\s+/, '').split('/')))) {
@@ -89,17 +93,27 @@ if (missingFound) {
       continue;
     }
 
-    const quoted = `"${item.script}"`;
+    const quoted = JSON.stringify(item.script);
     const oldLine = currentPackageText
       .split(/\r?\n/)
       .find((line) => line.trimStart().startsWith(quoted));
-    if (!oldLine) continue;
+    if (!oldLine) {
+      continue;
+    }
 
-    const indent = oldLine.slice(0, oldLine.indexOf(quoted));
-    const newLine = `${indent}${quoted}: "${fallbackCommand}"`;
+    const keyEnd = oldLine.indexOf(quoted) + quoted.length;
+    const value = /^(\s*:\s*)("(?:[^"\\]|\\.)*")/.exec(oldLine.slice(keyEnd));
+    if (!value || JSON.parse(value[2]) !== scripts[item.script]) {
+      continue;
+    }
 
-    if (oldLine.trimEnd() === newLine) continue;
-    currentPackageText = currentPackageText.replace(oldLine, newLine);
+    const valueStart = keyEnd + value[1].length;
+    const valueEnd = valueStart + value[2].length;
+    const newLine = oldLine.slice(0, valueStart) + JSON.stringify(fallbackCommand) + oldLine.slice(valueEnd);
+    if (oldLine === newLine) {
+      continue;
+    }
+    currentPackageText = currentPackageText.replace(oldLine, () => newLine);
     modified = true;
     fixedCount++;
   }
@@ -109,7 +123,6 @@ if (missingFound) {
     process.exit(2);
   }
 
-  fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   const repaired = JSON.parse(currentPackageText);
   const remaining = [];
   for (const item of mismatches) {
@@ -118,7 +131,13 @@ if (missingFound) {
       item.reason === 'bash script not found'
         ? (cmd.includes('bash') && !cmd.startsWith('echo '))
         : cmd.includes('node scripts/');
-    if (stillBad) remaining.push(item);
+    if (stillBad) {
+      remaining.push(item);
+    }
+  }
+
+  if (remaining.length === 0) {
+    fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   }
 
   const state = {
