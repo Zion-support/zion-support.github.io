@@ -35,7 +35,9 @@ function request(method, urlPath, body) {
     });
     req.on('timeout', () => { req.destroy(); reject(new Error('request timeout: ' + method + ' ' + urlPath)); });
     req.on('error', reject);
-    if (payload) req.write(payload);
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }
@@ -46,8 +48,12 @@ async function walk(dir, rel = '') {
   for (const e of entries) {
     const currentRel = rel ? `${rel}/${e.name}` : e.name;
     const full = path.join(dir, e.name);
-    if (e.name.startsWith('.') && e.name !== '.well-known') continue;
-    if (e.name === 'node_modules' || e.name === '.next') continue;
+    if (e.name.startsWith('.') && e.name !== '.well-known') {
+      continue;
+    }
+    if (e.name === 'node_modules' || e.name === '.next') {
+      continue;
+    }
     const s = await stat(full);
     if (s.isDirectory()) {
       files.push(...(await walk(full, currentRel)));
@@ -86,7 +92,9 @@ async function uploadBlob(content) {
 async function resolveBaseTreeForBranch(branchName) {
   const ref = await request('GET', '/repos/' + repo + '/git/ref/heads/' + branchName);
   const head = ref && ref.object && ref.object.sha;
-  if (!head) throw new Error('missing remote ref: ' + JSON.stringify(ref));
+  if (!head) {
+    throw new Error('missing remote ref: ' + JSON.stringify(ref));
+  }
   const commit = await request('GET', '/repos/' + repo + '/git/commits/' + head);
   return {
     head,
@@ -115,10 +123,14 @@ async function resolveBaseTreeForBranch(branchName) {
     console.log('dry run: resolving head/tree for branch=' + branch);
     const refResp = await request('GET', '/repos/' + repo + '/git/ref/heads/' + branch);
     const dryHead = refResp && refResp.object && refResp.object.sha;
-    if (!dryHead) throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+    if (!dryHead) {
+      throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+    }
     const commitResp = await request('GET', '/repos/' + repo + '/git/commits/' + dryHead);
     const dryBaseTree = commitResp && commitResp.tree && commitResp.tree.sha;
-    if (!dryBaseTree) throw new Error('missing base tree');
+    if (!dryBaseTree) {
+      throw new Error('missing base tree');
+    }
     console.log('dry run ok head=' + dryHead + ' baseTree=' + dryBaseTree + ' uniqueFiles=' + uniqueFiles.length);
     process.exit(0);
   }
@@ -129,8 +141,11 @@ async function resolveBaseTreeForBranch(branchName) {
     const batch = uniqueFiles.slice(i, i + BATCH);
     const results = await Promise.allSettled(batch.map(async f => uploadBlob(f.content).then(uploaded => ({ path: f.path, mode: '100644', type: 'blob', sha: uploaded.sha }))));
     for (const r of results) {
-      if (r.status === 'fulfilled') created.push(r.value);
-      else console.error('blob failed:', r.reason?.message || r.reason);
+      if (r.status === 'fulfilled') {
+        created.push(r.value);
+      } else {
+        console.error('blob failed:', r.reason?.message || r.reason);
+      }
     }
     console.log('Blob upload progress:', Math.min(i + BATCH, uniqueFiles.length), '/', uniqueFiles.length, new Date().toISOString());
   }
@@ -138,7 +153,9 @@ async function resolveBaseTreeForBranch(branchName) {
   console.log('Creating tree, files:', created.length, new Date().toISOString());
   const refResp = await request('GET', '/repos/' + repo + '/git/ref/heads/' + branch);
   const head = refResp?.object?.sha;
-  if (!head) throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+  if (!head) {
+    throw new Error('missing remote ref: ' + JSON.stringify(refResp));
+  }
   const treeResp = await request('GET', '/repos/' + repo + '/git/commits/' + head);
   const baseTree = treeResp.tree.sha;
 

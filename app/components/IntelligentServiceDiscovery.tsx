@@ -4,6 +4,22 @@ import { useState, useMemo, useCallback } from 'react';
 import { allServices, type Service } from '@/data/servicesData';
 import { CATEGORIES } from '@/constants/categories';
 
+function firstServicePrice(pricing: unknown): string | number | undefined {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return undefined;
+  }
+  const [price] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return price;
+  }
+  return typeof price === 'number' && Number.isFinite(price) ? price : undefined;
+}
+
+function formatStartingPrice(pricing: unknown): string {
+  const price = firstServicePrice(pricing);
+  return price === undefined ? 'Contact' : `$${price}`;
+}
+
 // Industry mapping for filtering
 const INDUSTRIES = [
   { key: 'technology-&-saas', label: 'Technology & SaaS', emoji: '🏭' },
@@ -94,14 +110,29 @@ export default function IntelligentServiceDiscovery() {
           service.title?.toLowerCase().includes(q) ||
           service.description?.toLowerCase().includes(q) ||
           service.id?.toLowerCase().includes(q);
-        if (!matchesSearch) return false;
+        if (!matchesSearch) {
+          return false;
+        }
       }
 
       // Price range filter
-      if (service.pricing) {
-        const minPrice = Math.min(...Object.values(service.pricing).map((p: string) => parseFloat(p.replace('$', '')) || 0));
-        if (minPrice < filters.priceRange[0] || minPrice > filters.priceRange[1]) {
+      const pricing: unknown = service.pricing;
+      if (pricing && typeof pricing === 'object' && !Array.isArray(pricing)) {
+        const tiers = Object.values(pricing);
+        if (tiers.length === 0) {
           return false;
+        }
+        const amounts = tiers.flatMap(tier => {
+          if (typeof tier === 'string') {
+            return [parseFloat(tier.replace('$', '')) || 0];
+          }
+          return typeof tier === 'number' && Number.isFinite(tier) ? [tier] : [];
+        });
+        if (amounts.length > 0) {
+          const minPrice = Math.min(...amounts);
+          if (minPrice < filters.priceRange[0] || minPrice > filters.priceRange[1]) {
+            return false;
+          }
         }
       }
 
@@ -111,7 +142,9 @@ export default function IntelligentServiceDiscovery() {
 
   // AI-powered recommendations based on selected filters
   const recommendations = useMemo(() => {
-    if (filteredServices.length === 0) return [];
+    if (filteredServices.length === 0) {
+      return [];
+    }
     
     // Score services based on relevance
     return filteredServices
@@ -119,29 +152,43 @@ export default function IntelligentServiceDiscovery() {
         let score = 0;
         
         // Category match bonus
-        if (filters.categories.includes(service.category)) score += 10;
+        if (filters.categories.includes(service.category)) {
+          score += 10;
+        }
         
         // Industry match bonus
         if (filters.industries.length > 0 && service.industry) {
           const industryMatch = filters.industries.some(ind => 
             service.industry?.toLowerCase().includes(ind.split(' ')[0].toLowerCase())
           );
-          if (industryMatch) score += 8;
+          if (industryMatch) {
+            score += 8;
+          }
         }
         
         // Benefit/outcome matching
         if (service.benefits) {
           const benefitText = service.benefits.join(' ').toLowerCase();
-          if (benefitText.includes('cost')) score += 3;
-          if (benefitText.includes('efficiency') || benefitText.includes('automation')) score += 3;
-          if (benefitText.includes('insight') || benefitText.includes('analytics')) score += 3;
+          if (benefitText.includes('cost')) {
+            score += 3;
+          }
+          if (benefitText.includes('efficiency') || benefitText.includes('automation')) {
+            score += 3;
+          }
+          if (benefitText.includes('insight') || benefitText.includes('analytics')) {
+            score += 3;
+          }
         }
         
         // Popularity bonus
-        if (service.popular) score += 5;
+        if (service.popular) {
+          score += 5;
+        }
         
         // Feature count bonus (more features = more comprehensive)
-        if (service.features) score += service.features.length;
+        if (service.features) {
+          score += service.features.length;
+        }
         
         return { ...service, _score: score };
       })
@@ -169,8 +216,12 @@ export default function IntelligentServiceDiscovery() {
 
   const addToComparison = useCallback((id: string) => {
     setComparisonIds(prev => {
-      if (prev.includes(id)) return prev.filter(i => i !== id);
-      if (prev.length >= 3) return prev.slice(1);
+      if (prev.includes(id)) {
+        return prev.filter(i => i !== id);
+      }
+      if (prev.length >= 3) {
+        return prev.slice(1);
+      }
       return [...prev, id];
     });
   }, []);
@@ -340,7 +391,7 @@ export default function IntelligentServiceDiscovery() {
               
               <div className="mt-auto pt-3 border-t border-slate-700/50 flex justify-between items-center">
                 <span className="text-xs font-semibold text-cyan-400">
-                  ${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                  {formatStartingPrice(service.pricing)}
                 </span>
                 <a
                   href={service.href || `/services/${service.id}`}
@@ -400,7 +451,7 @@ export default function IntelligentServiceDiscovery() {
                         </div>
                         <div>
                           <p className="text-slate-500">Starting Price</p>
-                          <p className="text-slate-300">${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}</p>
+                          <p className="text-slate-300">{formatStartingPrice(service.pricing)}</p>
                         </div>
                       </div>
                       {index < comparisonIds.length - 1 && (

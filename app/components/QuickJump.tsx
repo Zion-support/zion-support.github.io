@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 interface Heading {
   id: string;
@@ -39,7 +40,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     els.forEach((el) => {
       const text = (el.textContent || '').trim();
-      if (!text || text.length > 80) return;
+      if (!text || text.length > 80) {
+        return;
+      }
       let id = el.id;
       if (!id) {
         id = generateId(text);
@@ -66,7 +69,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
   const [activeHeading, setActiveHeading] = useState<string>('');
 
   useEffect(() => {
-    if (typeof document === 'undefined' || headings.length === 0) return;
+    if (typeof document === 'undefined' || headings.length === 0) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -82,7 +87,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     headings.forEach((h) => {
       const el = document.getElementById(h.id);
-      if (el) observer.observe(el);
+      if (el) {
+        observer.observe(el);
+      }
     });
 
     return () => observer.disconnect();
@@ -96,7 +103,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
     }
   };
 
-  if (headings.length === 0) return null;
+  if (headings.length === 0) {
+    return null;
+  }
 
   return (
     <nav
@@ -183,7 +192,7 @@ export function PageJump() {
     { name: 'Site Map', href: '/site-map' },
   ];
 
-  const currentPage = links.find((l) => pathname.startsWith(l.href))?.name || 'Jump to...';
+  const currentPage = links.find((l) => pathname?.startsWith(l.href))?.name || 'Jump to...';
 
   return (
     <div className="relative">
@@ -215,7 +224,7 @@ export function PageJump() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={`block px-3 py-2 text-sm transition-colors ${
-                    pathname.startsWith(link.href)
+                    pathname?.startsWith(link.href)
                       ? 'text-purple-300 bg-purple-500/10'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800'
                   }`}

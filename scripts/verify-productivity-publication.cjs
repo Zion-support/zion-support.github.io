@@ -16,7 +16,7 @@ function snapshot(output) {
     for (const entry of fs.readdirSync(directory, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
       const file = path.join(directory, entry.name);
       assert(!entry.isSymbolicLink(), 'Publication links are not allowed: ' + path.relative(root, file));
-      if (entry.isDirectory()) walk(file);
+      if (entry.isDirectory()) { walk(file); }
       else {
         assert(entry.isFile(), 'Publication entry must be a regular file');
         files.set(path.relative(root, file), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
@@ -65,7 +65,7 @@ if (require.main === module) {
   try {
     assert(process.argv.length === 3, 'Supply exactly one assembled publication directory');
     const report = verify(process.argv[2]);
-    console.log(JSON.stringify(report, null, 2));
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
     console.error(error.message);

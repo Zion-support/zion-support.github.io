@@ -1,9 +1,9 @@
-import React, { useEffect, useState, memo } from "react";
+import React, { memo } from "react";
 import Navigation from "./app/components/Navigation";
 import Footer from "./app/components/Footer";
 
 // Error fallback component
-export const ErrorFallback = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) => (
+const errorFallback = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) => (
   <div className="min-h-screen flex items-center justify-center bg-gray-50">
     <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6">
       <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
@@ -25,25 +25,25 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: { error: Error; res
   </div>
 );
 
+export { errorFallback as ErrorFallback };
+
 // Memoized main content component - uses Next.js pages routing
-const MainContent = memo(() => (
+const mainContent = memo(() => (
   <main className="relative z-10" id="main-content" role="main">
     {/* Homepage rendered via Next.js app router */}
   </main>
 ));
 
 // Memoized app layout component
-const AppLayout = memo(() => (
+const appLayout = memo(() => (
   <div className="min-h-screen bg-slate-900">
     <Navigation />
-    <MainContent />
+    {React.createElement(mainContent)}
     <Footer />
   </div>
 ));
 
-const App = memo(() => {
-  return <AppLayout />;
-});
+const app = memo(() => React.createElement(appLayout));
 
-App.displayName = 'App';
-export default App;
+app.displayName = 'App';
+export default app;

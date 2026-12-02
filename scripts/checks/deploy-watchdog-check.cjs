@@ -11,7 +11,9 @@ if (fs.existsSync(buildStatePath)) {
     const bs = JSON.parse(fs.readFileSync(buildStatePath, 'utf8'));
     const cls = bs.exitCode === 0 ? 'likely_postbuild_or_pages_packaging' : 'likely_next_build_failure';
     console.log(`build state exitCode=${bs.exitCode ?? 'unknown'} durationMs=${bs.durationMs ?? 'unknown'} classification=${cls}`);
-    if (bs.artifacts) console.log(`build artifacts=${JSON.stringify(bs.artifacts)}`);
+    if (bs.artifacts) {
+      console.log(`build artifacts=${JSON.stringify(bs.artifacts)}`);
+    }
   } catch (e) {
     console.log('build state unreadable:', String(e.message || e).split('\n')[0]);
   }

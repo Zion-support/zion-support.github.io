@@ -21,28 +21,30 @@ function promote(u,l,isHome=false){assert(exists(u),'Missing reciprocal page '+u
 // Repair only the reciprocal tool promotions after another renderer rebuilds
 // a calculator. Preserve tool forms/scripts and all other output routes.
 if(process.argv.includes('--tool-promotions-only')){
- for(const l of L)for(const slug of peers){
-  const u=prefix(l)+slug+'/',target=route(l);
-  assert(exists(u),'Missing reciprocal page '+u);
-  const before=fs.readFileSync(file(u),'utf8');
-  const protectedParts=h=>h.match(/<(form|script)\b[\s\S]*?<\/\1>/gi)||[];
-  const owned=/<!--finops-scenario:start-->[\s\S]*?<!--finops-scenario:end-->/g;
-  const matches=[...before.matchAll(owned)];
-  assert(matches.length<=1,'Duplicate FinOps promotion '+u);
-  const destinations=h=>[...h.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>/g)].filter(m=>m[1]===target).length;
-  const existing=destinations(before.replace(owned,''));
-  assert(existing<=1,'Duplicate native FinOps destination '+u);
-  const c=copy[l],estimator=existing?esc(c.title):'<a href="'+target+'">'+esc(c.title)+'</a>';
-  const block='<!--finops-scenario:start--><aside class="card finops-promotion" data-finops-promotion="'+version+'"><h2>'+esc(c.promotion)+'</h2><p>'+esc(c.intro)+'</p><p>'+estimator+' · <a href="'+route(l,true)+'">'+esc(c.guide)+'</a></p></aside><!--finops-scenario:end-->';
-  assert(/<\/main>|<\/body>/i.test(before),'Missing insertion anchor '+u);
-  const after=matches.length?before.replace(owned,()=>block):before.replace(/<\/main>|<\/body>/i,closing=>block+closing);
-  assert.equal(destinations(after),1,'Unique local FinOps destination '+u);
-  assert.deepEqual(protectedParts(after),protectedParts(before),'Existing forms/scripts changed '+u);
-  write(u,after);
+ for(const l of L){
+  for(const slug of peers){
+   const u=prefix(l)+slug+'/',target=route(l);
+   assert(exists(u),'Missing reciprocal page '+u);
+   const before=fs.readFileSync(file(u),'utf8');
+   const protectedParts=h=>h.match(/<(form|script)\b[\s\S]*?<\/\1>/gi)||[];
+   const owned=/<!--finops-scenario:start-->[\s\S]*?<!--finops-scenario:end-->/g;
+   const matches=[...before.matchAll(owned)];
+   assert(matches.length<=1,'Duplicate FinOps promotion '+u);
+   const destinations=h=>[...h.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>/g)].filter(m=>m[1]===target).length;
+   const existing=destinations(before.replace(owned,''));
+   assert(existing<=1,'Duplicate native FinOps destination '+u);
+   const c=copy[l],estimator=existing?esc(c.title):'<a href="'+target+'">'+esc(c.title)+'</a>';
+   const block='<!--finops-scenario:start--><aside class="card finops-promotion" data-finops-promotion="'+version+'"><h2>'+esc(c.promotion)+'</h2><p>'+esc(c.intro)+'</p><p>'+estimator+' · <a href="'+route(l,true)+'">'+esc(c.guide)+'</a></p></aside><!--finops-scenario:end-->';
+   assert(/<\/main>|<\/body>/i.test(before),'Missing insertion anchor '+u);
+   const after=matches.length?before.replace(owned,()=>block):before.replace(/<\/main>|<\/body>/i,closing=>block+closing);
+   assert.equal(destinations(after),1,'Unique local FinOps destination '+u);
+   assert.deepEqual(protectedParts(after),protectedParts(before),'Existing forms/scripts changed '+u);
+   write(u,after);
+  }
  }
  console.log('PASS fifteen localized FinOps tool promotions; existing forms/scripts and other pages preserved.');
 }else{
-for(const l of L){assert.equal(copy[l].labels.length,5);assert.equal(copy[l].outputs.length,4);for(const g of [false,true]){write(route(l,g),page(l,g));manifest.pages.push(route(l,g));}promote(home(l),l,true);for(const slug of peers)promote(prefix(l)+slug+'/',l);const learning=prefix(l)+'apps/network-learning-paths.html';promote(learning,l);let h=fs.readFileSync(file(learning),'utf8');h=h.replace(/<style id="finops-mobile-fix">[\s\S]*?<\/style>/g,'').replace('</head>','<style id="finops-mobile-fix">*{box-sizing:border-box}main,nav,.grid,.card{min-width:0;max-width:100%;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}main{width:100%;padding:24px}.card{min-width:0}img,input{max-width:100%}</style></head>');write(learning,h);}
+for(const l of L){assert.equal(copy[l].labels.length,5);assert.equal(copy[l].outputs.length,4);for(const g of [false,true]){write(route(l,g),page(l,g));manifest.pages.push(route(l,g));}promote(home(l),l,true);for(const slug of peers){promote(prefix(l)+slug+'/',l);}const learning=prefix(l)+'apps/network-learning-paths.html';promote(learning,l);let h=fs.readFileSync(file(learning),'utf8');h=h.replace(/<style id="finops-mobile-fix">[\s\S]*?<\/style>/g,'').replace('</head>','<style id="finops-mobile-fix">*{box-sizing:border-box}main,nav,.grid,.card{min-width:0;max-width:100%;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}main{width:100%;padding:24px}.card{min-width:0}img,input{max-width:100%}</style></head>');write(learning,h);}
 write('/assets/js/finops-scenario.js',fs.readFileSync('public/assets/js/finops-scenario.js','utf8'));
 write('/apps/finops-scenario-publication.json',JSON.stringify(manifest,null,2)+'\n');
 const coverage=file('/apps/network-publication-coverage.json');if(fs.existsSync(coverage)){const report=JSON.parse(fs.readFileSync(coverage,'utf8'));for(const p of ['apps/finops-scenario-estimator.html','apps/finops-pilot-guide.html']){report.groups=report.groups.filter(g=>g.path!==p);report.groups.push({path:p,available:L,missing:[]});}report.groups.sort((a,b)=>a.path.localeCompare(b.path));report.fiveLanguageGroups=report.groups.filter(g=>g.missing.length===0).length;report.translationGapGroups=report.groups.filter(g=>g.missing.length>0).length;report.finopsScenarioRelease=version;fs.writeFileSync(coverage,JSON.stringify(report,null,2)+'\n');}

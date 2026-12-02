@@ -12,17 +12,25 @@ const OUT_DIR = path.join(__dirname, 'out');
 const REPO = 'Zion-support/zion-support.github.io';
 
 function getPat() {
-  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
-  if (process.env.GH_TOKEN) return process.env.GH_TOKEN;
+  if (process.env.GITHUB_TOKEN) {
+    return process.env.GITHUB_TOKEN;
+  }
+  if (process.env.GH_TOKEN) {
+    return process.env.GH_TOKEN;
+  }
   try {
     const creds = fs.readFileSync(path.join(process.env.HOME || process.env.USERPROFILE, '.git-credentials'), 'utf-8');
     const m = creds.match(/https:\/\/[^:]+:([^@]+)@github\.com/);
-    if (m) return m[1];
+    if (m) {
+      return m[1];
+    }
   } catch (e) {}
   try {
     const url = execSync('git remote get-url origin', { encoding: 'utf-8' }).trim();
     const m = url.match(/https:\/\/[^:]+:([^@]+)@github\.com/);
-    if (m) return m[1];
+    if (m) {
+      return m[1];
+    }
   } catch (e) {}
   return null;
 }
@@ -49,7 +57,9 @@ function api(method, path, data, token) {
       });
     });
     req.on('error', reject);
-    if (body) req.write(body);
+    if (body) {
+      req.write(body);
+    }
     req.end();
   });
 }
@@ -90,7 +100,9 @@ async function main() {
   async function processDir(dir, prefix = '') {
     const items = fs.readdirSync(dir);
     for (const item of items) {
-      if (item === '.git') continue;
+      if (item === '.git') {
+        continue;
+      }
       const full = path.join(dir, item);
       const rel = prefix + item;
       const stat = fs.statSync(full);
@@ -106,7 +118,9 @@ async function main() {
           treeEntries.push({ path: rel, mode: '100644', type: 'blob', sha: blobRes.body.sha });
         }
         blobCount++;
-        if (blobCount % 100 === 0) console.log(`  ${blobCount} blobs...`);
+        if (blobCount % 100 === 0) {
+          console.log(`  ${blobCount} blobs...`);
+        }
       }
     }
   }

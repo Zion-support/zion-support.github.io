@@ -1,21 +1,20 @@
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 
+const SERVICE_PATH = '/services/hyperautomation-enterprise-suite-5d6e7f8a';
+
 export const metadata = {
   title: 'Hyperautomation Enterprise Suite',
   description: 'Accelerate business process automation at unprecedented scale with our Hyperautomation Enterprise Suite. This comprehensive platform combines robotic process automation (RPA), artificial intelligence, machine learning, and advanced analytics to automate complex end-to-end business processes with minimal human intervention.',
   alternates: {
-    canonical: 'https://ziontechgroup.com/services/hyperautomation-enterprise-suite-5d6e7f8a'
+    canonical: `https://ziontechgroup.com${SERVICE_PATH}`
   }
 };
 
 export default function Service() {
   return (
     <div className="min-h-[calc(100vh-4.5rem)] pb-16">
-      <BreadcrumbSchema 
-        serviceName="Hyperautomation Enterprise Suite"
-        serviceDescription="Accelerate business process automation at unprecedented scale with our Hyperautomation Enterprise Suite. This comprehensive platform combines robotic process automation (RPA), artificial intelligence, machine learning, and advanced analytics to automate complex end-to-end business processes with minimal human intervention."
-      />
+      <BreadcrumbSchema path={SERVICE_PATH} title={metadata.title} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
           <h1 className="text-4xl font-bold text-center mb-6">
