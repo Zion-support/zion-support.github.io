@@ -97,7 +97,9 @@ export default function AutonomousExperimentPriorityEngine() {
   // Auto-adjust traffic allocation based on Bayesian analysis
   const autoAdjustTraffic = () => {
     setExperiments(prev => prev.map(exp => {
-      if (!exp.autoAdjust || exp.status !== 'running') return exp;
+      if (!exp.autoAdjust || exp.status !== 'running') {
+        return exp;
+      }
       
       // Simulate Bayesian updates based on hypothetical lift observations
       const liftObservation = exp.baseline * (1 + (Math.random() * exp.expectedLift / 100));
@@ -159,14 +161,22 @@ export default function AutonomousExperimentPriorityEngine() {
   };
 
   const getPriorityColor = (priority: number) => {
-    if (priority >= 80) return 'bg-red-100 text-red-800 border-red-300';
-    if (priority >= 60) return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+    if (priority >= 80) {
+      return 'bg-red-100 text-red-800 border-red-300';
+    }
+    if (priority >= 60) {
+      return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+    }
     return 'bg-green-100 text-green-800 border-green-300';
   };
 
   const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 80) return 'bg-green-500';
-    if (confidence >= 60) return 'bg-yellow-500';
+    if (confidence >= 80) {
+      return 'bg-green-500';
+    }
+    if (confidence >= 60) {
+      return 'bg-yellow-500';
+    }
     return 'bg-red-500';
   };
 
