@@ -49,6 +49,8 @@ function publishedSitemap() {
     const route = `/${lang.prefix}apps-network/`;
     const catalog = SITE + route;
     const html = fs.readFileSync(path.join(ROOT, 'public', lang.prefix, 'apps-network', 'index.html'), 'utf8');
+    const allAppsLink = html.match(/<a class="btn alt" href="([^"]+)"/)?.[1];
+    assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
     const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
       .map(match => catalogUrl(match[1], catalog));
     const structured = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
