@@ -12,7 +12,9 @@ const ENV = { CRON_AUDIT_START: '2026-11-23', CRON_AUDIT_DAYS: '7', CRON_DENSITY
 function fixture(t, workflows = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'zion-cron-audit-'));
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
-  for (const [name, content] of Object.entries(workflows)) fs.writeFileSync(path.join(root, '.github/workflows', name), content);
+  for (const [name, content] of Object.entries(workflows)) {
+    fs.writeFileSync(path.join(root, '.github/workflows', name), content);
+  }
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
@@ -26,7 +28,9 @@ test('parses the documented cron list, range, step and name forms', () => {
   assert.deepEqual(parseCron('2,10 4-6 * JAN,MAR MON-FRI').hours, [4, 5, 6]);
   assert.deepEqual(parseCron('2,10 4-6 * JAN,MAR MON-FRI').months, [1, 3]);
   assert.deepEqual(parseCron('2,10 4-6 * JAN,MAR MON-FRI').weekdays, [1, 2, 3, 4, 5]);
-  for (const cron of ['@daily', '61 * * * *', '0 24 * * *', '0 0 0 * *', '0 0 * * 7', '*/0 * * * *', '0 0 * FOO *', '2,,4 * * * *', '9-2 * * * *']) assert.throws(() => parseCron(cron));
+  for (const cron of ['@daily', '61 * * * *', '0 24 * * *', '0 0 0 * *', '0 0 * * 7', '*/0 * * * *', '0 0 * FOO *', '2,,4 * * * *', '9-2 * * * *']) {
+    assert.throws(() => parseCron(cron));
+  }
 });
 
 test('matches POSIX restricted day alternatives and wildcard constraints', () => {
@@ -105,7 +109,9 @@ test('missing workflows and invalid configuration cannot report success', t => {
   for (const extra of [
     { CRON_AUDIT_START: '2026-02-30' }, { CRON_AUDIT_DAYS: '0' },
     { CRON_AUDIT_DAYS: '367' }, { CRON_DENSITY_THRESHOLD: '' }, { CRON_DENSITY_THRESHOLD: 'NaN' },
-  ]) assert.equal(audit(root, { ...ENV, ...extra }).status, 'error');
+  ]) {
+    assert.equal(audit(root, { ...ENV, ...extra }).status, 'error');
+  }
 });
 
 test('a schedule event without cron definitions cannot masquerade as no schedule', t => {
