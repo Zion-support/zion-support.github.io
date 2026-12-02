@@ -3,6 +3,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '@/data/servicesData';
 
+function firstServicePrice(pricing: unknown): string | number | undefined {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return undefined;
+  }
+  const [price] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return price;
+  }
+  return typeof price === 'number' && Number.isFinite(price) ? price : undefined;
+}
+
 // Recommendation engine based on business needs
 const RECOMMENDATION_SETS = [
   {
@@ -148,7 +159,7 @@ export default function RecommendationsPage() {
                       <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                          {firstServicePrice(service.pricing) ?? 'Contact'}
                         </span>
                         <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
                           View →
