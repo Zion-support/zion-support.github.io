@@ -75,8 +75,12 @@ export default function ResourceOptimizer() {
   };
 
   const getMetricColor = (value: number) => {
-    if (value < 50) return 'text-green-600';
-    if (value < 80) return 'text-yellow-600';
+    if (value < 50) {
+      return 'text-green-600';
+    }
+    if (value < 80) {
+      return 'text-yellow-600';
+    }
     return 'text-red-600';
   };
 

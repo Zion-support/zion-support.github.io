@@ -132,8 +132,12 @@ export default function PredictiveAnalyticsEngine() {
   };
 
   const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 85) return 'bg-green-500';
-    if (confidence >= 70) return 'bg-yellow-500';
+    if (confidence >= 85) {
+      return 'bg-green-500';
+    }
+    if (confidence >= 70) {
+      return 'bg-yellow-500';
+    }
     return 'bg-red-500';
   };
 
