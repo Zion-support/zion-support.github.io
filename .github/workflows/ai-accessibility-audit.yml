@@ -58,21 +58,27 @@ jobs:
       - name: Serve static mirror and run axe audit
         id: audit
         run: |
-          npx serve public -l 3000 > /tmp/a11y-serve.log 2>&1 &
+          set -euo pipefail
+          export A11Y_BASE_URL=http://127.0.0.1:3000
+          SERVER_LOG=$(mktemp)
+          python3 -m http.server 3000 --bind 127.0.0.1 --directory public > "$SERVER_LOG" 2>&1 &
           SERVER_PID=$!
-          for i in $(seq 1 30); do
-            if curl -sf -o /dev/null http://localhost:3000/; then
-              echo "Static server ready"
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; rm -f "$SERVER_LOG"' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null "$A11Y_BASE_URL/"; then
+              node scripts/checks/a11y-static-audit.cjs
+              exit 0
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
               break
             fi
             sleep 1
           done
 
-          node scripts/checks/a11y-static-audit.cjs
-          STATUS=$?
-
-          kill $SERVER_PID || true
-          exit $STATUS
+          cat "$SERVER_LOG" >&2
+          echo "::error::The static mirror server did not become ready."
+          exit 1
 
       - name: Comment on PR
         if: github.event_name == 'pull_request'
