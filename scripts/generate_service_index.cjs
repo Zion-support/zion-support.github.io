@@ -28,14 +28,14 @@ function inferCategory(id) {
 }
 
 function inferPopularity(id, jsonMap, navOrder) {
-  if (jsonMap[id] && jsonMap[id].popular !== undefined) return !!jsonMap[id].popular;
+  if (jsonMap[id] && jsonMap[id].popular !== undefined) {return !!jsonMap[id].popular;}
   const pos = navOrder.indexOf(id);
   return pos >= 0 && pos < 96; // first 96 services in nav = popular
 }
 
 function extractTitleFromHtml(html) {
   const idM = HTML_ID_RX.exec(html);
-  if (!idM) return '';
+  if (!idM) {return '';}
   const raw = idM[1];
   // "Service Name | Zion Tech Group | Zion Tech Group" → "Service Name"
   return raw.split(/\s*\|\s*Zion Tech Group\s*\|/)[0].trim();
@@ -71,7 +71,7 @@ function main() {
   const jsonMap = {};
   const servicesArray = Array.isArray(jsonRaw) ? jsonRaw : (jsonRaw.services || []);
   for (const svc of servicesArray) {
-    if (!svc || !svc.id) continue;
+    if (!svc || !svc.id) {continue;}
     const pricing = svc.pricing || {};
     jsonMap[svc.id] = {
       title:       svc.title       || '',
@@ -112,7 +112,7 @@ function main() {
   // 3a. JSON-first: services in jsonMap
   let fromJson = 0;
   for (const [id, data] of Object.entries(jsonMap)) {
-    if (seen.has(id)) continue;
+    if (seen.has(id)) {continue;}
     allServices.push({
       id:         id,
       title:      data.title,
@@ -136,7 +136,7 @@ function main() {
   if (!skipHtml) {
     let htmlErrors = 0;
     for (const sid of svcDirs) {
-      if (seen.has(sid)) continue;
+      if (seen.has(sid)) {continue;}
       const htmlPath = path.join(SVC_DIR, sid, 'index.html');
       let title = '', desc = '';
       try {
@@ -171,7 +171,7 @@ function main() {
 
   // ── Phase 4: Category breakdown ──
   const byCat = {};
-  for (const s of allServices) byCat[s.category] = (byCat[s.category] || 0) + 1;
+  for (const s of allServices) {byCat[s.category] = (byCat[s.category] || 0) + 1;}
 
   // ── Phase 5: Write index ──
   let htmlErrors = 0;
@@ -187,7 +187,7 @@ function main() {
     fs.writeFileSync(OUT_FILE, JSON.stringify(index, null, 2));
     console.log(`\nservice-index.json: ${index.count} services → ${OUT_FILE}`);
     console.log(`Categories: ${JSON.stringify(byCat)}`);
-    if (!skipHtml) console.log(`HTML read errors: ${htmlErrors}`);
+    if (!skipHtml) {console.log(`HTML read errors: ${htmlErrors}`);}
   } catch(e) {
     console.error('FATAL writing output:', e.message);
     process.exit(1);

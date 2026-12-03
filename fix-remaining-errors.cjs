@@ -35,7 +35,9 @@ function fixSyntaxErrors(filePath) {
     content = content.replace(/const _([a-zA-Z_$][a-zA-Z0-9_$]*)\s*=\s*\(([^)]*)\)\s*=>/g, (match, funcName, params) => {
       const paramList = params.split(',').map(param => {
         const trimmed = param.trim();
-        if (trimmed.startsWith('_') || trimmed.includes(':')) return trimmed;
+        if (trimmed.startsWith('_') || trimmed.includes(':')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return `const ${funcName} = (${paramList.join(', ')}) =>`;
@@ -45,7 +47,9 @@ function fixSyntaxErrors(filePath) {
     content = content.replace(/\(([^)]*)\)\s*=>/g, (match, params) => {
       const paramList = params.split(',').map(param => {
         const trimmed = param.trim();
-        if (trimmed.startsWith('_') || trimmed.includes(':')) return trimmed;
+        if (trimmed.startsWith('_') || trimmed.includes(':')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return `(${paramList.join(', ')}) =>`;
@@ -55,7 +59,9 @@ function fixSyntaxErrors(filePath) {
     content = content.replace(/{\s*([^}]+)\s*}\s*:\s*{/g, (match, destructured) => {
       const destructuredList = destructured.split(',').map(item => {
         const trimmed = item.trim();
-        if (trimmed.startsWith('_') || trimmed.includes(':')) return trimmed;
+        if (trimmed.startsWith('_') || trimmed.includes(':')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return `{ ${destructuredList.join(', ')} }: {`;

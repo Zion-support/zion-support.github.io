@@ -42,7 +42,9 @@ function fixUnusedVariables(filePath) {
     content = content.replace(/import\s+{\s*([^}]+)\s*}\s+from\s+['"][^'"]+['"];?/g, (match, imports) => {
       const importList = imports.split(',').map(imp => {
         const trimmed = imp.trim();
-        if (trimmed.startsWith('_')) return trimmed;
+        if (trimmed.startsWith('_')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return match.replace(imports, importList.join(', '));
@@ -52,7 +54,9 @@ function fixUnusedVariables(filePath) {
     content = content.replace(/\(([^)]*)\)\s*=>/g, (match, params) => {
       const paramList = params.split(',').map(param => {
         const trimmed = param.trim();
-        if (trimmed.startsWith('_') || trimmed.includes(':')) return trimmed;
+        if (trimmed.startsWith('_') || trimmed.includes(':')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return match.replace(params, paramList.join(', '));
@@ -70,7 +74,9 @@ function fixUnusedVariables(filePath) {
     content = content.replace(/function\s+[^(]*\(([^)]*)\)/g, (match, params) => {
       const paramList = params.split(',').map(param => {
         const trimmed = param.trim();
-        if (trimmed.startsWith('_') || trimmed.includes(':')) return trimmed;
+        if (trimmed.startsWith('_') || trimmed.includes(':')) {
+          return trimmed;
+        }
         return `_${trimmed}`;
       });
       return match.replace(params, paramList.join(', '));

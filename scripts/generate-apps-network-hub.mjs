@@ -67,7 +67,9 @@ const esc = (s) =>
 /** Dedupe by slug, merging related lists. */
 const BY_SLUG = new Map();
 for (const app of appsNetworkCatalog) {
-  if (!app || !app.slug || !app.name || !app.href) continue;
+  if (!app || !app.slug || !app.name || !app.href) {
+    continue;
+  }
   const prev = BY_SLUG.get(app.slug);
   if (!prev) {
     BY_SLUG.set(app.slug, { ...app, related: [...(app.related || [])] });
@@ -116,18 +118,28 @@ const GROUP_ORDER = ['money', 'ops', 'govern', 'work', 'ai', 'field', 'hub'];
 
 const linkable = (slug) => {
   const app = BY_SLUG.get(slug);
-  if (!app) return false;
+  if (!app) {
+    return false;
+  }
   return inPublic(app) || LIVE_NOT_IN_PUBLIC.has(slug);
 };
 
 function relatedOf(app, limit = 4) {
   const out = [];
   for (const slug of app.related) {
-    if (out.length >= limit) break;
-    if (slug === app.slug || !linkable(slug)) continue;
+    if (out.length >= limit) {
+      break;
+    }
+    if (slug === app.slug || !linkable(slug)) {
+      continue;
+    }
     const target = BY_SLUG.get(slug);
-    if (!target) continue;
-    if (out.some((r) => r.slug === slug)) continue;
+    if (!target) {
+      continue;
+    }
+    if (out.some((r) => r.slug === slug)) {
+      continue;
+    }
     out.push({ slug, name: target.name, href: target.href });
   }
   return out;
@@ -135,7 +147,9 @@ function relatedOf(app, limit = 4) {
 
 function renderGroup(group, label, t) {
   const items = apps.filter((a) => a.group === group);
-  if (!items.length) return '';
+  if (!items.length) {
+    return '';
+  }
   const cards = items
     .map((app) => {
       const rel = relatedOf(app)

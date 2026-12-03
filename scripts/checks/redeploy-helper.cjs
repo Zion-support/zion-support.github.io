@@ -31,7 +31,9 @@ function request(method, reqPath, body) {
       });
     });
     req.on('error', reject);
-    if (payload) req.write(payload);
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }
@@ -64,12 +66,17 @@ async function main() {
   const entries = [];
   function walk(dir, prefix='') {
     for (const name of fs.readdirSync(dir)) {
-      if (name === '.git') continue;
+      if (name === '.git') {
+        continue;
+      }
       const full = path.join(dir, name);
       const rel = prefix ? `${prefix}/${name}` : name;
       const stat = fs.statSync(full);
-      if (stat.isDirectory()) walk(full, rel);
-      else entries.push({path: rel, full});
+      if (stat.isDirectory()) {
+        walk(full, rel);
+      } else {
+        entries.push({path: rel, full});
+      }
     }
   }
   walk(OUT_DIR);
