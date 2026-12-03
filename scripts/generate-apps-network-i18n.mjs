@@ -49,6 +49,8 @@ function publishedSitemap() {
     const route = `/${lang.prefix}apps-network/`;
     const catalog = SITE + route;
     const html = fs.readFileSync(path.join(ROOT, 'public', lang.prefix, 'apps-network', 'index.html'), 'utf8');
+    const allAppsLink = html.match(/<a class="btn alt" href="([^"]+)"/)?.[1];
+    assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
     const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
       .map(match => catalogUrl(match[1], catalog));
     const structured = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -87,8 +89,10 @@ if (args[0] !== '--preview') {
 const tempRoot = fs.realpathSync(os.tmpdir());
 assert(tempRoot !== ROOT && !tempRoot.startsWith(ROOT + path.sep),
   'The preview needs a temporary directory outside the repository.');
+const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts').catch((cause) => {
+  throw new Error('Cannot load the Apps Network catalog for the offline preview.', { cause });
+});
 const PUBLIC = fs.mkdtempSync(path.join(tempRoot, 'zion-apps-network-'));
-const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts');
 
 /** Group-level capability / use-case copy, authored per language. */
 const GROUP_COPY = {
