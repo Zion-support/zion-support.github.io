@@ -53,28 +53,26 @@ export default function ServiceBrowser() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
 
-    async function loadServices() {
-      try {
-        const response = await fetch('/data/services.json', { signal: controller.signal });
+    void fetch('/data/services.json', { signal: controller.signal })
+      .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        const data: FeedResponse = await response.json();
+        return response.json();
+      })
+      .then((data: FeedResponse) => {
         if (!cancelled) {
           setServices(data.services || []);
           setLoading(false);
         }
-      } catch (error) {
+      })
+      .finally(() => clearTimeout(timer))
+      .catch((error: unknown) => {
         if (!cancelled) {
           setErr(error instanceof Error ? error.message : String(error));
           setLoading(false);
         }
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    void loadServices();
+      });
 
     return () => {
       cancelled = true;
