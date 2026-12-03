@@ -27,17 +27,29 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22'
         cache: npm
     - name: Install dependencies
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
-      run: 'npm run type-check
-
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
+      shell: bash
+      env:
+        NODE_OPTIONS: --max-old-space-size=12288
+      run: |
+        echo "Node: $(node --version)"
+        echo "TypeScript: $(node -p "require('typescript/package.json').version")"
+        node -p '"Effective V8 heap limit: " + Math.round(require("node:v8").getHeapStatistics().heap_size_limit / 1024 ** 2) + " MiB"'
+        awk '/^MemTotal:/ { print "Runner memory: " $2 " " $3 }' /proc/meminfo
+        status=0
+        if time_bin=$(type -P time); then
+          "$time_bin" -v npm run type-check || status=$?
+        else
+          echo "GNU time is unavailable. Running without peak memory measurement."
+          npm run type-check || status=$?
+        fi
+        echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+        exit "$status"
     - name: Run ESLint Check
       id: lint-check
       run: 'npm run lint:check || true
@@ -79,4 +91,4 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 10
+    timeout-minutes: 60
