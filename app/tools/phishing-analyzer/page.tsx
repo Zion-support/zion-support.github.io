@@ -17,7 +17,9 @@ export default function PhishingAnalyzerTool() {
   const [results, setResults] = useState<Results | null>(null);
 
   const analyzeEmail = () => {
-    if (!emailInput.trim()) return;
+    if (!emailInput.trim()) {
+      return;
+    }
     const text = emailInput.toLowerCase();
     const indicators: Indicator[] = [];
     let score = 0;
@@ -81,9 +83,15 @@ export default function PhishingAnalyzerTool() {
   };
 
   const verdictLabel = useMemo(() => {
-    if (!results) return '';
-    if (results.verdict === 'phishing') return 'High confidence phishing attempt. Do not click links or provide credentials.';
-    if (results.verdict === 'suspicious') return 'Suspicious indicators found. Verify independently before acting.';
+    if (!results) {
+      return '';
+    }
+    if (results.verdict === 'phishing') {
+      return 'High confidence phishing attempt. Do not click links or provide credentials.';
+    }
+    if (results.verdict === 'suspicious') {
+      return 'Suspicious indicators found. Verify independently before acting.';
+    }
     return 'No significant phishing indicators detected.';
   }, [results]);
 
