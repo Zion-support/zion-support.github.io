@@ -42,7 +42,10 @@ self.addEventListener('fetch', (event) => {
     fetch(request)
       .then((response) => {
         const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        // Cache storage can fail independently of a successful network response.
+        caches.open(CACHE_NAME)
+          .then((cache) => cache.put(request, clone))
+          .catch(() => undefined);
         return response;
       })
       .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
