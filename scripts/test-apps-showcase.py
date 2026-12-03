@@ -67,7 +67,7 @@ class Showcase(unittest.TestCase):
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
                                 '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/', m.discovery('pt'),
+                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
                             ],
                     )
                     plans = 'planos-de-automacao'
@@ -148,6 +148,7 @@ class Showcase(unittest.TestCase):
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
             self.assertEqual(len(page.find('details')), 3)
+            self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)
             self.assertFalse(page.find('form'))
