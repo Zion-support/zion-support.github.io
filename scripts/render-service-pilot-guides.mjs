@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const guides = JSON.parse(fs.readFileSync(path.join(root, 'content/service-pilot-guides.json'), 'utf8'))
-const tools = {
-  'zion-ai-chatbot-playground': 'Support conversation playground',
-  'zion-ai-code-sandbox': 'JSON Pointer code sandbox',
-  'zion-ai-site-evolution-simulator': 'Site conversion simulator',
-}
+const tools = Object.fromEntries([
+  ['zion-ai-chatbot-playground', 'Support conversation playground'],
+  ['zion-ai-code-sandbox', 'JSON Pointer code sandbox'],
+  ['zion-ai-site-evolution-simulator', 'Site conversion simulator'],
+])
 const base = 'https://ziontechgroup.com'
 const index = 'apps/pilot-guides'
 const check = process.argv.includes('--check')
@@ -44,7 +44,9 @@ ${content}
 </body></html>
 `
   if (check) {
-    if (fs.readFileSync(output, 'utf8') !== html) throw new Error(`Regenerate ${route}`)
+    if (fs.readFileSync(output, 'utf8') !== html) {
+      throw new Error(`Regenerate ${route}`)
+    }
   } else {
     fs.mkdirSync(path.dirname(output), { recursive: true })
     fs.writeFileSync(output, html)
@@ -53,7 +55,9 @@ ${content}
 
 for (const [route, guide] of Object.entries(guides)) {
   const related = guides[guide.related]
-  if (!related) throw new Error(`Unresolved related guide: ${guide.related}`)
+  if (!related) {
+    throw new Error(`Unresolved related guide: ${guide.related}`)
+  }
   writePage(route, guide.name, guide.summary, `<section class="process">
 <h2>${escape(guide.title)}</h2><p>${escape(guide.example)}</p><p>${escape(guide.review)}</p><p>${escape(guide.outcome)}</p>
 </section><section class="process"><h2>Try the workflow</h2>
@@ -66,10 +70,15 @@ function list(entries) {
   return '<ul>' + Object.entries(entries).map(([route, title]) => '<li>' + link(route, title) + '</li>').join('\n') + '</ul>'
 }
 
+const workedExamples = Object.fromEntries([
+  ['ai-code', 'AI Code Assistant — review a quote form'],
+  ...Object.entries(guides).map(([route, guide]) => [route, guide.name + ' — ' + guide.title]),
+])
+
 writePage(index, 'Pilot guides and interactive tools',
   'Try a browser-based exercise or choose a worked example to plan a pilot with your team.',
   `<section class="process"><h2>Interactive tools</h2>${list(tools)}</section>
-<section class="process"><h2>Worked examples</h2>${list({ 'ai-code': 'AI Code Assistant — review a quote form', ...Object.fromEntries(Object.entries(guides).map(([route, guide]) => [route, guide.name + ' — ' + guide.title])) })}</section>`)
+<section class="process"><h2>Worked examples</h2>${list(workedExamples)}</section>`)
 
 const exercises = [
   {
