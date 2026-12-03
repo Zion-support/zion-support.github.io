@@ -102,8 +102,12 @@ export default function MultiAgentCoordinator() {
   };
 
   const getEfficiencyColor = (efficiency: number) => {
-    if (efficiency >= 95) return 'text-green-600';
-    if (efficiency >= 90) return 'text-yellow-600';
+    if (efficiency >= 95) {
+      return 'text-green-600';
+    }
+    if (efficiency >= 90) {
+      return 'text-yellow-600';
+    }
     return 'text-red-600';
   };
 
