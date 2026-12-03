@@ -42,8 +42,7 @@ export default function PageJump({ className }: { className?: string }) {
   }, []);
 
   function isActive(href: string): boolean {
-    if (href === '/') {return pathname === '/';}
-    return pathname?.startsWith(href) ?? false;
+    return pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`) === true);
   }
 
   return (
