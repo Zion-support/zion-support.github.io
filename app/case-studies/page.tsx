@@ -139,7 +139,7 @@ const studies = [
   },
 ];
 
-export default function CaseStudies() {
+export default function caseStudiesPage() {
   return (
     <main className="min-h-screen bg-slate-950">
       <div className="container-page py-20">
