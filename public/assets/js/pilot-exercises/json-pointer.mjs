@@ -1,13 +1,21 @@
 export function selectValue(source, path) {
   let value = JSON.parse(source)
-  if (path === '') return value
-  if (!path.startsWith('/')) throw new Error('Start the pointer with / or leave it empty to select the full document.')
+  if (path === '') {
+    return value
+  }
+  if (!path.startsWith('/')) {
+    throw new Error('Start the pointer with / or leave it empty to select the full document.')
+  }
   for (const part of path.slice(1).split('/')) {
-    if (/~(?![01])/.test(part)) throw new Error('Use ~0 for a tilde and ~1 for a slash in a key.')
+    if (/~(?![01])/.test(part)) {
+      throw new Error('Use ~0 for a tilde and ~1 for a slash in a key.')
+    }
     const key = part.replaceAll('~1', '/').replaceAll('~0', '~')
     if (value === null || typeof value !== 'object' ||
         (Array.isArray(value) && !/^(0|[1-9][0-9]*)$/.test(key)) ||
-        !Object.hasOwn(value, key)) throw new Error('This path does not select a value in the input.')
+        !Object.hasOwn(value, key)) {
+      throw new Error('This path does not select a value in the input.')
+    }
     value = value[key]
   }
   return value
