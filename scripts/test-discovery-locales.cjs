@@ -22,6 +22,37 @@ const recipientCases=[
  {email:'sdm@ziontechgroup.com',cc:'sdm@ziontechgroup.com',manual:'commercial@ziontechgroup.com'},
  {email:'SDM@ZIONTECHGROUP.COM',cc:'SDM@ZIONTECHGROUP.COM',manual:'commercial@ziontechgroup.com'}
 ];
+// Parse every recommended URL instead of matching a trusted-host substring.
+function assertZionReportLinks(report){
+ const lines=String(report).split('\n').filter(line=>line.startsWith('- ['));
+ assert(lines.length>0,'The report must include recommended resource links');
+ for(const line of lines){
+  const separator=line.lastIndexOf(': ');
+  assert(separator>=0,'Resource lines must include an explicit URL');
+  const resource=new URL(line.slice(separator+2));
+  assert.equal(resource.origin,'https://ziontechgroup.com','Recommended resource origin must be Zion');
+  assert.equal(resource.username,'','Resource URLs must not include user information');
+  assert.equal(resource.password,'','Resource URLs must not include credentials');
+ }
+}
+const reportFixture=url=>'- [Guide] Synthetic resource: '+url;
+const validReport=reportFixture('https://ziontechgroup.com/finops-consulting/');
+assertZionReportLinks(validReport);
+assertZionReportLinks(validReport+'\n'+reportFixture('https://ziontechgroup.com/roi-calculator/'));
+const invalidResourceUrls=[
+ 'https://ziontechgroupXcom/guide/',
+ 'https://ziontechgroup.com.evil.example/guide/',
+ 'https://evil.example/https://ziontechgroup.com/guide/',
+ 'https://evil.example/?next=https://ziontechgroup.com/guide/',
+ 'https://evil.example/#https://ziontechgroup.com/guide/',
+ 'http://ziontechgroup.com/guide/',
+ 'https://fixture@ziontechgroup.com/guide/'
+];
+for(const url of invalidResourceUrls)assert.throws(()=>assertZionReportLinks(reportFixture(url)),'Reject noncanonical resource URL');
+assert.throws(()=>assertZionReportLinks('No resource lines'),'Reject missing resources');
+assert.throws(()=>assertZionReportLinks(reportFixture('/relative/')),'Reject relative resource URLs');
+assert.throws(()=>assertZionReportLinks(validReport+'\n'+reportFixture('https://evil.example/guide/')),'Validate every resource, not just one trusted URL');
+console.log('PASS recommendation URL origin guard: 2 valid reports; 10 negative fixtures rejected.');
 let scenarios=0;
 async function check(l,file){
  const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
@@ -90,7 +121,7 @@ async function check(l,file){
    assert.equal(request.options.headers.Accept,'application/json');
    assert.deepEqual(Object.keys(body).sort(),['_cc','_replyto','_subject','email','name','results'].sort(),'Only reviewed recipient/report fields');
    assert.equal(body.email,answers.email.trim());assert.equal(body._cc,recipient.cc,'Exact automatic recipients: '+l+'/'+mode);
-   assert.equal(body._replyto,answers.email.trim());assert.match(body.results,/https:\/\/ziontechgroup.com\//);
+   assert.equal(body._replyto,answers.email.trim());assertZionReportLinks(body.results);
    const automaticCc=body._cc.split(',').map(value=>value.toLowerCase());
    assert.equal(new Set(automaticCc).size,automaticCc.length,'No duplicate automatic recipient');
    assert(!automaticCc.includes('commercial@ziontechgroup.com'),'Do not duplicate the primary recipient');
