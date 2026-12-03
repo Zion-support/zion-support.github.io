@@ -36,34 +36,71 @@ jobs:
             --coverageReporters=clover --coverageReporters=json --coverageReporters=lcov \
             --coverageReporters=text --coverageReporters=json-summary
       - name: Enforce coverage threshold
+        id: coverage_gate
         shell: bash
         env:
           COVERAGE_DIR: ${{ steps.coverage.outputs.directory }}
+          COVERAGE_AUDIT_FILE: ${{ runner.temp }}/zion-coverage-audit.json
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
 
-          try {
-            const directory = process.env.COVERAGE_DIR;
-            if (!directory) throw new Error('coverage directory is missing');
+          function evaluateCoverage() {
+            if (!process.env.COVERAGE_DIR) return { reason: 'coverage_directory_missing' };
 
-            const report = JSON.parse(fs.readFileSync(path.join(directory, 'coverage-summary.json'), 'utf8'));
+            let raw;
+            try {
+              raw = fs.readFileSync(path.join(process.env.COVERAGE_DIR, 'coverage-summary.json'), 'utf8');
+            } catch (error) {
+              return { reason: error.code === 'ENOENT' ? 'summary_missing' : 'summary_unreadable' };
+            }
+
+            let report;
+            try {
+              report = JSON.parse(raw);
+            } catch {
+              return { reason: 'summary_invalid_json' };
+            }
+
             const { total, covered } = report?.total?.lines ?? {};
             if (!Number.isSafeInteger(total) || total < 1 ||
                 !Number.isSafeInteger(covered) || covered < 0 || covered > total) {
-              throw new Error('expected a nonempty global line coverage summary with valid counts');
+              return { reason: 'summary_invalid_counts' };
             }
 
-            if (BigInt(covered) * 100n < BigInt(total) * 60n) {
-              throw new Error(`global line coverage below 60% (${covered}/${total} lines)`);
-            }
-            console.log(`Global line coverage meets 60% (${covered}/${total} lines).`);
-          } catch (error) {
-            console.error(`Coverage gate failed: ${error.message}`);
+            const meetsThreshold = BigInt(covered) * 100n >= BigInt(total) * 60n;
+            return {
+              reason: meetsThreshold ? 'meets_threshold' : 'below_threshold',
+              covered,
+              total,
+            };
+          }
+
+          const audit = evaluateCoverage();
+          try {
+            fs.writeFileSync(process.env.COVERAGE_AUDIT_FILE, JSON.stringify(audit) + '\n', 'utf8');
+          } catch {
+            console.error('Coverage gate failed: audit_write_failed');
+            process.exit(1);
+          }
+          const passed = audit.reason === 'meets_threshold';
+          const counts = audit.total === undefined ? '' : ` (${audit.covered}/${audit.total} lines)`;
+          if (passed) {
+            console.log(`Coverage gate passed: ${audit.reason}${counts}`);
+          } else {
+            console.error(`Coverage gate failed: ${audit.reason}${counts}`);
             process.exitCode = 1;
           }
           NODE
+      - name: Upload coverage gate audit
+        if: ${{ always() && (steps.coverage_gate.outcome == 'success' || steps.coverage_gate.outcome == 'failure') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-gate-audit
+          path: ${{ runner.temp }}/zion-coverage-audit.json
+          if-no-files-found: error
+          retention-days: 7
 
   report-regression:
     needs: test-coverage
