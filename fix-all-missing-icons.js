@@ -62,7 +62,9 @@ function fixMissingIcons(filePath) {
       }
     }
 
-    if (usedIcons.size === 0) return false;
+    if (usedIcons.size === 0) {
+      return false;
+    }
 
     // Check which icons are already imported
     const lucideImportMatch = content.match(/import\s*{\s*([^}]+)\s*}\s*from\s*['"]lucide-react['"];?/);
@@ -76,7 +78,9 @@ function fixMissingIcons(filePath) {
     // Find missing icons
     const missingIcons = Array.from(usedIcons).filter(icon => !importedIcons.has(icon));
     
-    if (missingIcons.length === 0) return false;
+    if (missingIcons.length === 0) {
+      return false;
+    }
 
     if (lucideImportMatch) {
       // Add missing icons to existing import
