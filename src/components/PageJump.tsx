@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -27,10 +27,9 @@ export default function PageJump() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const getCurrentPageName = useCallback(() => {
-    const match = JUMP_LINKS.find((l) => pathname?.startsWith(l.href));
-    return match?.name || 'Jump to...';
-  }, [pathname]);
+  const activeLink = JUMP_LINKS.find(({ href }) =>
+    pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`)),
+  );
 
   // Close on route change
   useEffect(() => {
@@ -40,7 +39,9 @@ export default function PageJump() {
   // Close on Escape
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) setOpen(false);
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+      }
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
@@ -48,7 +49,9 @@ export default function PageJump() {
 
   // Click outside to close
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
 
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -73,11 +76,6 @@ export default function PageJump() {
     }
   }, [open]);
 
-  const handleSelect = (href: string) => {
-    setOpen(false);
-    // Link click handles navigation
-  };
-
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -98,7 +96,7 @@ export default function PageJump() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
         <span className="text-slate-300 group-hover:text-white transition-colors">
-          {getCurrentPageName()}
+          {activeLink?.name ?? 'Jump to...'}
         </span>
         <span className="text-xs text-slate-600 group-hover:text-slate-400 transition-colors">
           ▾
@@ -116,12 +114,12 @@ export default function PageJump() {
           </div>
           <ul className="space-y-0.5">
             {JUMP_LINKS.map((link) => {
-              const isActive = pathname?.startsWith(link.href);
+              const isActive = activeLink === link;
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    onClick={() => handleSelect(link.href)}
+                    onClick={() => setOpen(false)}
                     role="option"
                     aria-selected={isActive}
                     className={`group flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
