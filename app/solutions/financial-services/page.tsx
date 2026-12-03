@@ -2,7 +2,7 @@
 export const metadata = { title: "Financial Services & FinTech", description: "AI-powered solutions for banking, insurance, fintech, and capital markets." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "💳", name: "Fraud Detection AI", href: "/ai-fraud-detection", desc: "Real-time transaction monitoring with 94% detection rate." },
             { icon: "📊", name: "Risk Analytics", href: "/ai-predictive-analytics", desc: "Credit risk modeling, portfolio optimization, stress testing." },

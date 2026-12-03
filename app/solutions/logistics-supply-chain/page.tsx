@@ -2,7 +2,7 @@
 export const metadata = { title: "Logistics & Supply Chain", description: "AI-powered logistics and supply chain solutions." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "🚚", name: "Route Optimization", href: "/ai-route-optimizer", desc: "AI route planning with real-time traffic and weather." },
             { icon: "🏭", name: "Warehouse Automation", href: "/smart-inventory", desc: "Automated picking, sorting, and inventory management." },

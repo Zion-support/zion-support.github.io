@@ -2,7 +2,7 @@
 export const metadata = { title: "Insurance", description: "AI-powered solutions for insurance companies." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "📋", name: "Claims Automation", href: "/ai-claims-automation", desc: "AI-powered claims processing with 87% faster resolution." },
             { icon: "🔍", name: "Underwriting AI", href: "/ai-predictive-analytics", desc: "Automated risk assessment and pricing optimization." },
