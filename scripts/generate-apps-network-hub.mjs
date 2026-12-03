@@ -94,7 +94,7 @@ const LIVE_NOT_IN_PUBLIC = new Set();
 async function verifyLive(app) {
   const url = `${SITE}${app.href}`;
   try {
-    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(10_000) });
     const sameHost = new URL(res.url).host === new URL(SITE).host;
     if (res.status === 200 && sameHost) {
       LIVE_NOT_IN_PUBLIC.add(app.slug);
@@ -107,7 +107,10 @@ async function verifyLive(app) {
 }
 
 const appsAll = [...BY_SLUG.values()].filter((a) => a.slug && a.name && a.href);
-await Promise.all(appsAll.filter((a) => !inPublic(a)).map(verifyLive));
+const remoteApps = appsAll.filter((app) => !inPublic(app));
+await Promise.all(remoteApps.map(verifyLive)).catch((cause) => {
+  throw new Error('Unable to complete the Apps Network link checks.', { cause });
+});
 const apps = appsAll.filter((a) => inPublic(a) || LIVE_NOT_IN_PUBLIC.has(a.slug));
 const unpublished = appsAll.filter((a) => !inPublic(a) && !LIVE_NOT_IN_PUBLIC.has(a.slug));
 

@@ -614,7 +614,7 @@ export const appsNetworkCatalog: AppsNetworkApp[] = [
     slug: "agent-brief",
     name: "Agent brief",
     href: "/agent-brief/",
-    description: "One-pager for Discovery. Nothing stored.",
+    description: "Prepare a pilot brief in your browser and copy it manually for free Discovery. No AI model, uploads or email sending.",
     descriptionPt: "Uma página para a Discovery. Nada é armazenado.",
     descriptionEs: "Una página para Discovery. No se almacena nada.",
     descriptionFr: "Une page pour la Discovery. Rien n'est stocké.",
