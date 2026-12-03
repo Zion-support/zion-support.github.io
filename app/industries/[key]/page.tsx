@@ -2,11 +2,24 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { allServices, type Service } from '../../data/servicesData';
 
+function firstServicePrice(pricing: unknown): string | number | undefined {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return undefined;
+  }
+  const [price] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return price;
+  }
+  return typeof price === 'number' && Number.isFinite(price) ? price : undefined;
+}
+
 export async function generateStaticParams() {
   // Get unique industries from services data
   const industries = new Set<string>();
   allServices.forEach((s: Service) => {
-    if (s.industry) industries.add(s.industry.toLowerCase());
+    if (s.industry) {
+      industries.add(s.industry.toLowerCase());
+    }
   });
   return Array.from(industries).map(key => ({ key }));
 }
@@ -308,7 +321,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
                           {service.category}
                         </span>
                         <span className="text-purple-400 font-medium">
-                          Starting at {Object.values(service.pricing)[0] || 'Contact for Quote'}
+                          Starting at {firstServicePrice(service.pricing) || 'Contact for Quote'}
                         </span>
                       </div>
                     </div>

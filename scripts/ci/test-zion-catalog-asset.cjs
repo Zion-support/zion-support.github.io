@@ -57,8 +57,12 @@ class LocalFormData {
   constructor(form) {
     this.values = new Map();
     function walk(node, target) {
-      if (node.name) target.set(node.name, node.value);
-      for (const child of node.children) walk(child, target);
+      if (node.name) {
+        target.set(node.name, node.value);
+      }
+      for (const child of node.children) {
+        walk(child, target);
+      }
     }
     walk(form, this.values);
   }
@@ -68,8 +72,12 @@ vm.runInNewContext(source, {document: dom, FormData: LocalFormData, console}, {t
 const form = byId.get('finops-form'), output = byId.get('finops-out');
 assert.ok(form && output, 'Optional FinOps host must initialize an offline calculator');
 function walk(node, results=[]) {
-  if (node.name) results.push(node);
-  for (const child of node.children) walk(child, results);
+  if (node.name) {
+    results.push(node);
+  }
+  for (const child of node.children) {
+    walk(child, results);
+  }
   return results;
 }
 const fields = Object.fromEntries(walk(form).map(node=>[node.name,node]));

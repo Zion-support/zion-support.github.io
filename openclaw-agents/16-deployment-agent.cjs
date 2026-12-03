@@ -110,10 +110,18 @@ async function main() {
 
   // Deployment score
   let score = 30;
-  if (report.status === 'deployed' || report.status === 'up-to-date') score += 40;
-  if (report.status === 'ahead') score += 20;
-  if (report.netlify?.configured) score += 15;
-  if (report.buildReady) score += 15;
+  if (report.status === 'deployed' || report.status === 'up-to-date') {
+    score += 40;
+  }
+  if (report.status === 'ahead') {
+    score += 20;
+  }
+  if (report.netlify?.configured) {
+    score += 15;
+  }
+  if (report.buildReady) {
+    score += 15;
+  }
   report.score = Math.min(100, score);
 
   console.log(`\n📊 Deployment Score: ${score}/100`);

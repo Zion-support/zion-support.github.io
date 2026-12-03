@@ -19,7 +19,9 @@ const OG_IMAGE = 'https://ziontechgroup.com/og-home.svg';
 
 function fixServicePage(serviceId) {
   const filePath = path.join(SERVICES_DIR, serviceId, 'index.html');
-  if (!fs.existsSync(filePath)) return null;
+  if (!fs.existsSync(filePath)) {
+    return null;
+  }
 
   let html = fs.readFileSync(filePath, 'utf8');
   let changes = [];

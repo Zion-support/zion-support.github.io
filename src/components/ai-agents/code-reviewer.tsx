@@ -19,7 +19,9 @@ export default function AICodeReviewer() {
   const [score, setScore] = useState(0);
 
   const analyzeCode = async () => {
-    if (!code.trim()) return;
+    if (!code.trim()) {
+      return;
+    }
     setIsAnalyzing(true);
     setIssues([]);
 
@@ -106,9 +108,13 @@ export default function AICodeReviewer() {
 
     let calculatedScore = 100;
     detectedIssues.forEach(issue => {
-      if (issue.severity === 'critical') calculatedScore -= 15;
-      else if (issue.severity === 'warning') calculatedScore -= 5;
-      else calculatedScore -= 2;
+      if (issue.severity === 'critical') {
+        calculatedScore -= 15;
+      } else if (issue.severity === 'warning') {
+        calculatedScore -= 5;
+      } else {
+        calculatedScore -= 2;
+      }
     });
     calculatedScore = Math.max(0, calculatedScore);
     

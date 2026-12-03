@@ -18,12 +18,24 @@ export default function AutonomousFunnelOrchestratorPage() {
 
   const recommendations = useMemo(() => {
     const recs: string[] = [];
-    if (ctaCount < 3) recs.push('Add at least 3 CTAs above the fold for optimal conversion.');
-    if (socialProofItems < 3) recs.push('Include 3+ social proof elements (testimonials, logos, ratings).');
-    if (urgencyLevel < 50) recs.push('Increase urgency signals (limited-time offers, countdown timers).');
-    if (pageType === 'pricing') recs.push('Highlight recommended plan and add money-back guarantee.');
-    if (pageType === 'checkout') recs.push('Simplify form fields and add trust badges near payment.');
-    if (recs.length === 0) recs.push('Funnel is well-optimized. Consider A/B testing minor variations.');
+    if (ctaCount < 3) {
+      recs.push('Add at least 3 CTAs above the fold for optimal conversion.');
+    }
+    if (socialProofItems < 3) {
+      recs.push('Include 3+ social proof elements (testimonials, logos, ratings).');
+    }
+    if (urgencyLevel < 50) {
+      recs.push('Increase urgency signals (limited-time offers, countdown timers).');
+    }
+    if (pageType === 'pricing') {
+      recs.push('Highlight recommended plan and add money-back guarantee.');
+    }
+    if (pageType === 'checkout') {
+      recs.push('Simplify form fields and add trust badges near payment.');
+    }
+    if (recs.length === 0) {
+      recs.push('Funnel is well-optimized. Consider A/B testing minor variations.');
+    }
     return recs;
   }, [ctaCount, socialProofItems, urgencyLevel, pageType]);
 

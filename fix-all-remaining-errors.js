@@ -84,8 +84,12 @@ function fixFile(filePath) {
           mainContentStart = i;
           braceCount = 1;
         } else if (inMainContent) {
-          if (line.includes('{')) braceCount++;
-          if (line.includes('}')) braceCount--;
+          if (line.includes('{')) {
+            braceCount++;
+          }
+          if (line.includes('}')) {
+            braceCount--;
+          }
           
           if (braceCount === 0) {
             newLines.push(line);

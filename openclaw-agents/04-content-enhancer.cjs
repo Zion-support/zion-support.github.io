@@ -24,10 +24,15 @@ function getFiles(dir, exts) {
   const files = [];
   const ignore = ['node_modules', '.next'];
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ignore.includes(item.name)) continue;
+    if (ignore.includes(item.name)) {
+      continue;
+    }
     const full = path.join(dir, item.name);
-    if (item.isDirectory()) files.push(...getFiles(full, exts));
-    else if (exts.some(e => item.name.endsWith(e))) files.push(full);
+    if (item.isDirectory()) {
+      files.push(...getFiles(full, exts));
+    } else if (exts.some(e => item.name.endsWith(e))) {
+      files.push(full);
+    }
   }
   return files;
 }

@@ -2,8 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 // Common icons that are used but might be missing
 const commonIcons = [
@@ -62,7 +61,9 @@ function fixMissingIcons(filePath) {
       }
     }
 
-    if (usedIcons.size === 0) return false;
+    if (usedIcons.size === 0) {
+      return false;
+    }
 
     // Check which icons are already imported
     const lucideImportMatch = content.match(/import\s*{\s*([^}]+)\s*}\s*from\s*['"]lucide-react['"];?/);
@@ -76,7 +77,9 @@ function fixMissingIcons(filePath) {
     // Find missing icons
     const missingIcons = Array.from(usedIcons).filter(icon => !importedIcons.has(icon));
     
-    if (missingIcons.length === 0) return false;
+    if (missingIcons.length === 0) {
+      return false;
+    }
 
     if (lucideImportMatch) {
       // Add missing icons to existing import
@@ -133,7 +136,7 @@ function processDirectory(dirPath) {
 }
 
 console.log('Starting missing icon fixes...');
-const appDir = path.join(__dirname, 'app');
+const appDir = path.join(scriptDirectory, 'app');
 const totalFixed = processDirectory(appDir);
 console.log(`Fixed missing icons in ${totalFixed} files`);
 console.log('Missing icon fixes completed!');

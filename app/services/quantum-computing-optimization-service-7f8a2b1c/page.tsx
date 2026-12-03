@@ -1,21 +1,20 @@
 import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 
+const SERVICE_PATH = '/services/quantum-computing-optimization-service-7f8a2b1c';
+
 export const metadata = {
   title: 'Quantum Computing Optimization Service',
   description: 'Unlock unprecedented computational power with our Quantum Computing Optimization Service. This enterprise-grade platform combines quantum algorithms with classical computing to solve complex optimization problems intractable for traditional systems.',
   alternates: {
-    canonical: 'https://ziontechgroup.com/services/quantum-computing-optimization-service-7f8a2b1c'
+    canonical: `https://ziontechgroup.com${SERVICE_PATH}`
   }
 };
 
 export default function Service() {
   return (
     <div className="min-h-[calc(100vh-4.5rem)] pb-16">
-      <BreadcrumbSchema 
-        serviceName="Quantum Computing Optimization Service"
-        serviceDescription="Unlock unprecedented computational power with our Quantum Computing Optimization Service. This enterprise-grade platform combines quantum algorithms with classical computing to solve complex optimization problems intractable for traditional systems."
-      />
+      <BreadcrumbSchema path={SERVICE_PATH} title={metadata.title} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
           <h1 className="text-4xl font-bold text-center mb-6">

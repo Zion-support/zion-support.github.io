@@ -77,7 +77,7 @@ const questions: QuizQuestion[] = [
 ];
 
 const serviceDatabase: Record<string, ServiceRecommendation[]> = {
-  technology_automation: [
+  'technology_automation': [
     {
       id: 'workflow-automation-platform',
       title: 'AI Workflow Automation Platform',
@@ -95,7 +95,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Automation',
     },
   ],
-  technology_data: [
+  'technology_data': [
     {
       id: 'business-intelligence-platform',
       title: 'AI-Powered Business Intelligence',
@@ -113,7 +113,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Data Analytics',
     },
   ],
-  technology_security: [
+  'technology_security': [
     {
       id: 'cybersecurity-suite',
       title: 'Enterprise Cybersecurity Suite',
@@ -131,7 +131,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Security',
     },
   ],
-  healthcare_automation: [
+  'healthcare_automation': [
     {
       id: 'healthcare-workflow-automation',
       title: 'Healthcare Workflow Automation',
@@ -141,7 +141,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Healthcare IT',
     },
   ],
-  healthcare_data: [
+  'healthcare_data': [
     {
       id: 'clinical-analytics-platform',
       title: 'Clinical Analytics Platform',
@@ -151,7 +151,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Healthcare Analytics',
     },
   ],
-  finance_security: [
+  'finance_security': [
     {
       id: 'fraud-detection-ai',
       title: 'AI Fraud Detection System',
@@ -169,7 +169,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'FinTech Compliance',
     },
   ],
-  retail_customer: [
+  'retail_customer': [
     {
       id: 'ai-customer-experience',
       title: 'AI Customer Experience Platform',
@@ -179,7 +179,7 @@ const serviceDatabase: Record<string, ServiceRecommendation[]> = {
       category: 'Retail AI',
     },
   ],
-  manufacturing_scaling: [
+  'manufacturing_scaling': [
     {
       id: 'smart-manufacturing-platform',
       title: 'Smart Manufacturing Platform',
@@ -238,6 +238,7 @@ function calculateROI(answers: Record<string, string>, service: ServiceRecommend
   return `${adjustedROI}% ROI potential`;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React Hooks require a PascalCase component name.
 export default function ServiceDiscoveryQuiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});

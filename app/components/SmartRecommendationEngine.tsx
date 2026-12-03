@@ -66,13 +66,15 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
   const [budget, setBudget] = useState<string>('');
 
   const recommendations = useMemo(() => {
-    if (!industry && !problem) return [];
+    if (!industry && !problem) {
+      return [];
+    }
 
     const industryConfig = INDUSTRY_KEYWORDS[industry];
     const allKeywords = [...(industryConfig?.keywords || []), ...problem.toLowerCase().split(/\s+/)];
     
     const scoredServices: Recommendation[] = allServices
-      .map(service => {
+      .map((service): Recommendation | null => {
         const serviceText = `${service.title} ${service.description} ${(service.features || []).join(' ')} ${(service.benefits || []).join(' ')}`.toLowerCase();
         
         // Calculate keyword match score
@@ -89,14 +91,16 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
         const categoryMatch = industryConfig?.category === service.category ? 3 : 0;
         
         // Size-based pricing filter
-        const pricingValues = Object.values(service.pricing || {});
+        const pricingValues = Object.values(service.pricing || {}).filter((price): price is string => typeof price === 'string');
         const minPrice = Math.min(...pricingValues.map(p => parseFloat(p.replace('$', '').replace('/mo', '')) || 999999));
         const sizeMultiplier = BUSINESS_SIZE_MULTIPLIERS[businessSize] || 1;
         const priceCompatible = minPrice * sizeMultiplier <= (parseInt(budget) || Infinity);
 
         const score = keywordScore + categoryMatch + (priceCompatible ? 2 : 0);
         
-        if (score < 3) return null;
+        if (score < 3) {
+          return null;
+        }
 
         return {
           id: service.id,
@@ -111,7 +115,7 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
           matchReasons: matchedKeywords.slice(0, 3)
         };
       })
-      .filter(Boolean)
+      .filter((recommendation): recommendation is Recommendation => recommendation !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
 

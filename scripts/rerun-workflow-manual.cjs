@@ -27,7 +27,9 @@ function api(method, urlPath, authToken, body) {
       }
     );
     req.on('error', reject);
-    if (payload) req.write(payload);
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }

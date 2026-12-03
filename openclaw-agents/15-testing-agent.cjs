@@ -63,9 +63,15 @@ async function main() {
       let jsonOutput = '';
       let inJson = false;
       for (const line of lines) {
-        if (line.includes('{')) inJson = true;
-        if (inJson) jsonOutput += line;
-        if (line.includes('}') && inJson) break;
+        if (line.includes('{')) {
+          inJson = true;
+        }
+        if (inJson) {
+          jsonOutput += line;
+        }
+        if (line.includes('}') && inJson) {
+          break;
+        }
       }
       
       if (jsonOutput) {
@@ -121,8 +127,12 @@ async function main() {
 
   // Calculate score
   let score = 50; // Base
-  if (report.status === 'passed') score += 30;
-  if (report.coverage) score += Math.min(20, report.coverage.lines / 5);
+  if (report.status === 'passed') {
+    score += 30;
+  }
+  if (report.coverage) {
+    score += Math.min(20, report.coverage.lines / 5);
+  }
   report.score = Math.min(100, Math.round(score));
 
   console.log(`\n📊 Testing Score: ${report.score}/100`);

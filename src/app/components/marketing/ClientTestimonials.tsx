@@ -83,7 +83,9 @@ export default function ClientTestimonials() {
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused) {
+      return;
+    }
     const timer = setInterval(() => {
       setActive((prev) => (prev + 1) % TESTIMONIALS.length);
     }, 5000);

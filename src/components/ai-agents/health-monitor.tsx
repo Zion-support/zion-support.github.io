@@ -102,9 +102,15 @@ export default function AIHealthMonitor() {
     const warning = metrics.filter(m => m.status === 'warning').length;
     const optimal = metrics.filter(m => m.status === 'optimal').length;
 
-    if (critical > 0) return { level: 'critical', color: 'bg-red-500 text-white', text: 'Critical Issues' };
-    if (warning > 2) return { level: 'warning', color: 'bg-yellow-500 text-white', text: 'Warning' };
-    if (optimal >= metrics.length * 0.7) return { level: 'optimal', color: 'bg-green-500 text-white', text: 'Optimal' };
+    if (critical > 0) {
+      return { level: 'critical', color: 'bg-red-500 text-white', text: 'Critical Issues' };
+    }
+    if (warning > 2) {
+      return { level: 'warning', color: 'bg-yellow-500 text-white', text: 'Warning' };
+    }
+    if (optimal >= metrics.length * 0.7) {
+      return { level: 'optimal', color: 'bg-green-500 text-white', text: 'Optimal' };
+    }
     return { level: 'review', color: 'bg-blue-500 text-white', text: 'Review Needed' };
   };
 

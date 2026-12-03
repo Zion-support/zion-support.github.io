@@ -26,7 +26,9 @@ export default function GradientGeneratorPage() {
   };
 
   const removeColorStop = (index: number) => {
-    if (colorStops.length <= 2) return; // Keep at least 2 stops
+    if (colorStops.length <= 2) {
+      return; // Keep at least 2 stops
+    }
     setColorStops(colorStops.filter((_, i) => i !== index));
   };
 

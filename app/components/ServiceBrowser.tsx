@@ -53,10 +53,12 @@ export default function ServiceBrowser() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
 
-    fetch('/data/services.json', { signal: controller.signal })
-      .then(r => {
-        if (!r.ok) {throw new Error(`HTTP ${r.status}`);}
-        return r.json();
+    void fetch('/data/services.json', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
       })
       .then((data: FeedResponse) => {
         if (!cancelled) {
@@ -64,15 +66,19 @@ export default function ServiceBrowser() {
           setLoading(false);
         }
       })
-      .catch((e: Error) => {
+      .finally(() => clearTimeout(timer))
+      .catch((error: unknown) => {
         if (!cancelled) {
-          setErr(e.message);
+          setErr(error instanceof Error ? error.message : String(error));
           setLoading(false);
         }
-      })
-      .finally(() => clearTimeout(timer));
+      });
 
-    return () => { cancelled = true; controller.abort(); };
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
 
   const grouped = useMemo(() => {

@@ -52,9 +52,15 @@ export default function AIFinancialAdvisor() {
 
   const getPerformanceColor = (value: number, target: number) => {
     const percentage = (value / target) * 100;
-    if (percentage >= 100) return 'text-green-600';
-    if (percentage >= 80) return 'text-blue-600';
-    if (percentage >= 60) return 'text-yellow-600';
+    if (percentage >= 100) {
+      return 'text-green-600';
+    }
+    if (percentage >= 80) {
+      return 'text-blue-600';
+    }
+    if (percentage >= 60) {
+      return 'text-yellow-600';
+    }
     return 'text-red-600';
   };
 

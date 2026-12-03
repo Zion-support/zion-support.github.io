@@ -63,7 +63,9 @@ async function main() {
       break;
     } catch (e) {
       errors.push(`build-attempt-${attempt}: ${e.message}`);
-      if (attempt === 1) await sleep(1000 * 15);
+      if (attempt === 1) {
+        await sleep(1000 * 15);
+      }
     }
   }
 
