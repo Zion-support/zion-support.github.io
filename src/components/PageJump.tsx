@@ -21,6 +21,7 @@ const JUMP_LINKS: PageJumpLink[] = [
   { name: 'Contact', href: '/contact' },
 ];
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React component names must use PascalCase.
 export default function PageJump() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -84,7 +85,7 @@ export default function PageJump() {
         className="group relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-1 focus:ring-offset-slate-950 hover:bg-slate-800/60 active:bg-slate-800"
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label="Jump to page"
+        aria-label={activeLink ? `Jump to page. Current section: ${activeLink.name}` : 'Jump to page'}
       >
         <svg
           className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
