@@ -91,7 +91,9 @@ export default function AIVoiceController() {
   };
 
   const handleTranscriptSubmit = async () => {
-    if (!transcript.trim()) return;
+    if (!transcript.trim()) {
+      return;
+    }
     await processCommand(transcript.trim());
     setTranscript('');
   };
