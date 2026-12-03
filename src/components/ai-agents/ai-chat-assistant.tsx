@@ -58,7 +58,9 @@ export default function AIChatAssistant() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim()) {
+      return;
+    }
 
     const userMessage: Message = {
       role: 'user',
