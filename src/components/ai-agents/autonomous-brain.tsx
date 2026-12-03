@@ -126,9 +126,15 @@ export default function AutonomousBrain() {
   };
 
   const getHealthColor = (score: number) => {
-    if (score >= 95) return 'text-green-600';
-    if (score >= 85) return 'text-blue-600';
-    if (score >= 70) return 'text-yellow-600';
+    if (score >= 95) {
+      return 'text-green-600';
+    }
+    if (score >= 85) {
+      return 'text-blue-600';
+    }
+    if (score >= 70) {
+      return 'text-yellow-600';
+    }
     return 'text-red-600';
   };
 
