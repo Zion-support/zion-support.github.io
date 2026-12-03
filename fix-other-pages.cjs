@@ -72,7 +72,9 @@ function main() {
   htmlFiles.forEach(f => {
     try {
       const changes = fixPage(f);
-      if (changes.length > 0) fixed++;
+      if (changes.length > 0) {
+        fixed++;
+      }
     } catch (e) {
       // skip
     }
