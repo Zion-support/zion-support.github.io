@@ -2,8 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 // Common icons that are used but might be missing
 const commonIcons = [
@@ -137,7 +136,7 @@ function processDirectory(dirPath) {
 }
 
 console.log('Starting missing icon fixes...');
-const appDir = path.join(__dirname, 'app');
+const appDir = path.join(scriptDirectory, 'app');
 const totalFixed = processDirectory(appDir);
 console.log(`Fixed missing icons in ${totalFixed} files`);
 console.log('Missing icon fixes completed!');
