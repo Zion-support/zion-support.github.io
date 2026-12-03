@@ -56,11 +56,15 @@ function auditFile(file) {
 
 function getAllFiles(dir, exts) {
   const files = [];
-  if (!fs.existsSync(dir)) return files;
+  if (!fs.existsSync(dir)) {
+    return files;
+  }
   const ignore = ['node_modules', '.next', 'out', 'dist', 'build', '.git'];
   
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ignore.includes(item.name)) continue;
+    if (ignore.includes(item.name)) {
+      continue;
+    }
     const full = path.join(dir, item.name);
     if (item.isDirectory()) {
       files.push(...getAllFiles(full, exts));
