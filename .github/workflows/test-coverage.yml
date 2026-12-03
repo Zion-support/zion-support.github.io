@@ -2,45 +2,120 @@ name: Test Coverage Guard
 "on":
   push:
     branches:
-    - main
+      - main
   pull_request:
     branches:
-    - main
+      - main
   schedule:
-  - cron: 0 10 * * *
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
+    - cron: 0 10 * * *
+
+permissions: {}
+
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version-file: '.nvmrc'
-        cache: npm
-    - run: npm ci
-    - name: Run tests with coverage
-      run: 'mkdir -p coverage || true
-
-        npm run test:ci -- --coverage --watchAll=false --coverageDirectory=./coverage
-        || true
-
-        '
-    - name: Enforce coverage threshold
-      run: "COVERAGE=$(awk -F'[ %]+' '/All files/{print $3}' coverage/lcov-report/index.html\
-        \ 2>/dev/null || echo 0)\nif [ \"$COVERAGE\" = \"0\" ]; then\n  echo \"No\
-        \ tests found; skip coverage threshold.\"\n  exit 0\nfi\nif awk \"BEGIN{exit\
-        \ !($COVERAGE<60)}\"; then\n  echo \"Coverage too low: $COVERAGE%\"\n  exit\
-        \ 1\nfi\n"
-    - name: Create regression issue on failure
-      if: failure()
-      uses: actions/github-script@v7
-      with:
-        script: "github.rest.issues.create({\n  owner: context.repo.owner,\n  repo:\
-          \ context.repo.repo,\n  title: `Test coverage regression detected on ${context.sha.slice(0,7)}`,\n\
-          \  body: `Test coverage fell below threshold or tests failed. See workflow\
-          \ run in Actions.`\n})\n"
+    permissions:
+      contents: read
     timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - name: Run tests with coverage
+        id: coverage
+        shell: bash
+        run: |
+          coverage_dir="$(mktemp -d "${RUNNER_TEMP:?}/zion-coverage.XXXXXXXX")"
+          printf 'directory=%s\n' "$coverage_dir" >> "$GITHUB_OUTPUT"
+          npm run test:ci -- --passWithNoTests=false --coverageDirectory="$coverage_dir" \
+            --coverageReporters=clover --coverageReporters=json --coverageReporters=lcov \
+            --coverageReporters=text --coverageReporters=json-summary
+      - name: Enforce coverage threshold
+        id: coverage_gate
+        shell: bash
+        env:
+          COVERAGE_DIR: ${{ steps.coverage.outputs.directory }}
+          COVERAGE_AUDIT_FILE: ${{ runner.temp }}/zion-coverage-audit.json
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          function evaluateCoverage() {
+            if (!process.env.COVERAGE_DIR) return { reason: 'coverage_directory_missing' };
+
+            let raw;
+            try {
+              raw = fs.readFileSync(path.join(process.env.COVERAGE_DIR, 'coverage-summary.json'), 'utf8');
+            } catch (error) {
+              return { reason: error.code === 'ENOENT' ? 'summary_missing' : 'summary_unreadable' };
+            }
+
+            let report;
+            try {
+              report = JSON.parse(raw);
+            } catch {
+              return { reason: 'summary_invalid_json' };
+            }
+
+            const { total, covered } = report?.total?.lines ?? {};
+            if (!Number.isSafeInteger(total) || total < 1 ||
+                !Number.isSafeInteger(covered) || covered < 0 || covered > total) {
+              return { reason: 'summary_invalid_counts' };
+            }
+
+            const meetsThreshold = BigInt(covered) * 100n >= BigInt(total) * 60n;
+            return {
+              reason: meetsThreshold ? 'meets_threshold' : 'below_threshold',
+              covered,
+              total,
+            };
+          }
+
+          const audit = evaluateCoverage();
+          try {
+            fs.writeFileSync(process.env.COVERAGE_AUDIT_FILE, JSON.stringify(audit) + '\n', 'utf8');
+          } catch {
+            console.error('Coverage gate failed: audit_write_failed');
+            process.exit(1);
+          }
+          const passed = audit.reason === 'meets_threshold';
+          const counts = audit.total === undefined ? '' : ` (${audit.covered}/${audit.total} lines)`;
+          if (passed) {
+            console.log(`Coverage gate passed: ${audit.reason}${counts}`);
+          } else {
+            console.error(`Coverage gate failed: ${audit.reason}${counts}`);
+            process.exitCode = 1;
+          }
+          NODE
+      - name: Upload coverage gate audit
+        if: ${{ always() && (steps.coverage_gate.outcome == 'success' || steps.coverage_gate.outcome == 'failure') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-gate-audit
+          path: ${{ runner.temp }}/zion-coverage-audit.json
+          if-no-files-found: error
+          retention-days: 7
+
+  report-regression:
+    needs: test-coverage
+    if: ${{ failure() && needs.test-coverage.result == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create regression issue on failure
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Test coverage regression detected on ${context.sha.slice(0, 7)}`,
+              body: 'Tests failed, coverage was below threshold, or the guard could not verify coverage. See the workflow run in Actions.',
+            });
