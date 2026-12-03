@@ -14,7 +14,9 @@ const cache = new Map();
 // Load the actual TSX pages with the same @/ -> app/ alias as tsconfig.json.
 function loadTsx(relative) {
   const filename = path.join(root, relative);
-  if (cache.has(filename)) return cache.get(filename);
+  if (cache.has(filename)) {
+    return cache.get(filename);
+  }
   const output = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     fileName: filename,
     compilerOptions: {
@@ -28,7 +30,9 @@ function loadTsx(relative) {
   cache.set(filename, module.exports);
   const localRequire = createRequire(filename);
   function resolveImport(specifier) {
-    if (!specifier.startsWith('@/')) return localRequire(specifier);
+    if (!specifier.startsWith('@/')) {
+      return localRequire(specifier);
+    }
     const base = path.join('app', specifier.slice(2));
     const target = [base, `${base}.tsx`, `${base}.ts`].find(candidate =>
       fs.existsSync(path.join(root, candidate)) && fs.statSync(path.join(root, candidate)).isFile()
