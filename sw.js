@@ -31,8 +31,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (!shouldCache(request.url)) return;
-  if (request.method !== 'GET') return;
+  if (!shouldCache(request.url)) {
+    return;
+  }
+  if (request.method !== 'GET') {
+    return;
+  }
 
   event.respondWith(
     fetch(request)
