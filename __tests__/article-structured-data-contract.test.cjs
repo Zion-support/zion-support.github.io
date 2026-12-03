@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { compileFunction } = require('node:vm');
 const { createRequire } = require('node:module');
 const react = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
@@ -40,7 +41,8 @@ function loadTsx(relative) {
     assert(target, `Existing alias must resolve: ${specifier}`);
     return loadTsx(target);
   }
-  new Function('require', 'module', 'exports', output)(resolveImport, loadedModule, loadedModule.exports);
+  const executeModule = compileFunction(output, ['require', 'module', 'exports'], { filename });
+  executeModule(resolveImport, loadedModule, loadedModule.exports);
   return loadedModule.exports;
 }
 
