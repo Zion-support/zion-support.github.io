@@ -65,7 +65,17 @@ class Showcase(unittest.TestCase):
                 if is_home and locale == 'pt':
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
-                        ['/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/', m.discovery('pt')],
+                        [
+                            '/pt/apps/field-service-evidence-guide.html',
+                            '/pt/ai-form-builder/',
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/',
+                            m.discovery('pt'),
+                        ],
+                    )
+                    self.assertEqual(
+                        [p_tag['id'] for p_tag in p.find('p', section='aceite-storage') if 'id' in p_tag],
+                        ['relatorio-visita-disco'],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
