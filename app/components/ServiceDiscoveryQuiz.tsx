@@ -238,6 +238,7 @@ function calculateROI(answers: Record<string, string>, service: ServiceRecommend
   return `${adjustedROI}% ROI potential`;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React Hooks require a PascalCase component name.
 export default function ServiceDiscoveryQuiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
