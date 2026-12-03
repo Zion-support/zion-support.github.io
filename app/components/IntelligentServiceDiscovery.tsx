@@ -52,6 +52,17 @@ interface FilterState {
   searchQuery: string;
 }
 
+function formatStartingPrice(pricing: unknown): string {
+  if (typeof pricing !== 'object' || pricing === null) return 'Contact';
+
+  const [price] = Object.values(pricing);
+  if (typeof price === 'number' && Number.isFinite(price)) return `${price}`;
+  if (typeof price !== 'string' || price.trim() === '') return 'Contact';
+
+  const label = price.trim();
+  return /^\d/.test(label) ? `${label}` : label;
+}
+
 export default function IntelligentServiceDiscovery() {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
@@ -340,7 +351,7 @@ export default function IntelligentServiceDiscovery() {
               
               <div className="mt-auto pt-3 border-t border-slate-700/50 flex justify-between items-center">
                 <span className="text-xs font-semibold text-cyan-400">
-                  ${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                  {formatStartingPrice(service.pricing)}
                 </span>
                 <a
                   href={service.href || `/services/${service.id}`}
@@ -400,7 +411,7 @@ export default function IntelligentServiceDiscovery() {
                         </div>
                         <div>
                           <p className="text-slate-500">Starting Price</p>
-                          <p className="text-slate-300">${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}</p>
+                          <p className="text-slate-300">{formatStartingPrice(service.pricing)}</p>
                         </div>
                       </div>
                       {index < comparisonIds.length - 1 && (
