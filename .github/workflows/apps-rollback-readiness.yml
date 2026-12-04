@@ -55,7 +55,7 @@ jobs:
           set -euo pipefail
           mkdir -p automation/reports
           python3 - <<'PY'
-          import atexit, json, os, subprocess, sys, urllib.request
+          import atexit, json, os, subprocess, sys, time, urllib.request
           from datetime import datetime, timezone
           from pathlib import Path
 
@@ -101,7 +101,19 @@ jobs:
               return parsed.astimezone(timezone.utc) if parsed.tzinfo is not None else None
 
           def jobs_for(run):
-              result=api(f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
+              path = f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100"
+              for attempt in range(3):
+                  try:
+                      output = subprocess.check_output(['gh', 'api', path], text=True, stderr=subprocess.PIPE)
+                      break
+                  except subprocess.CalledProcessError as error:
+                      diagnostic = error.stderr or ''
+                      sys.stderr.write(diagnostic)
+                      if attempt == 2 or not any(line.startswith('gh: ') and line.endswith('(HTTP 502)') for line in diagnostic.splitlines()):
+                          raise
+                      print(f"Jobs API returned HTTP 502 for run {run['id']}. Retrying.", file=sys.stderr)
+                      time.sleep(2 ** attempt)
+              result = json.loads(output)
               jobs=result.get('jobs',[])
               if result.get('total_count') != len(jobs):
                   raise RuntimeError(f"Incomplete job evidence for run {run['id']}")
