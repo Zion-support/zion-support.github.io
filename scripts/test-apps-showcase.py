@@ -117,6 +117,18 @@ class Showcase(unittest.TestCase):
             s=(ROOT/path).read_text();self.assertEqual(s.count('id="zion-apps-showcase"'),1)
             self.assertEqual(s.count('id="zion-apps-showcase-title"'),1)
 
+    def test_portuguese_showcase_discloses_english_backlog_destination(self):
+        href = '/ai-lab/autonomous-backlog-prioritizer/'
+        generated = m.render('pt')
+        links = [a for a in Page(generated).find('a', section='process-title') if a['href'] == href]
+        self.assertEqual(links, [{'href': href, 'hreflang': 'en'}])
+        self.assertIn('Priorize as melhorias da operação (em inglês)', generated)
+        self.assertEqual(Page((ROOT / ('public' + href + 'index.html')).read_text()).find('html')[0]['lang'], 'en')
+        for locale in ('es', 'fr', 'de'):
+            self.assertNotIn(href, m.render(locale))
+        self.assertNotIn(href, m.render('pt', is_home=True))
+        self.assertNotIn(href, m.render('pt', is_catalog=True))
+
     def test_all_selected_resources_have_matching_locale(self):
         for l in m.COPY:
             suffix='' if l=='en' else '-pt-br' if l=='pt' else '-'+l
