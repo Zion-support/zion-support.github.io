@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { allServices, type Service } from '@/data/servicesData';
-import { CATEGORIES } from '@/constants/categories';
+import { allServices } from '@/data/servicesData';
 
 interface Recommendation {
   id: string;
@@ -53,6 +52,8 @@ const INDUSTRY_KEYWORDS: Record<string, { keywords: string[]; category: string }
   }
 };
 
+const UNPARSEABLE_PRICE_FALLBACK = 999_999;
+
 const BUSINESS_SIZE_MULTIPLIERS: Record<string, number> = {
   'small': 1,
   'medium': 1.5,
@@ -66,7 +67,9 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
   const [budget, setBudget] = useState<string>('');
 
   const recommendations = useMemo(() => {
-    if (!industry && !problem) return [];
+    if (!industry && !problem) {
+      return [];
+    }
 
     const industryConfig = INDUSTRY_KEYWORDS[industry];
     const allKeywords = [...(industryConfig?.keywords || []), ...problem.toLowerCase().split(/\s+/)];
@@ -92,13 +95,15 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
         const pricing = Object.fromEntries(
           Object.entries(service.pricing || {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
         );
-        const minPrice = Math.min(...Object.values(pricing).map(p => parseFloat(p.replace('$', '').replace('/mo', '')) || 999999));
+        const minPrice = Math.min(...Object.values(pricing).map(p => parseFloat(p.replace('$', '').replace('/mo', '')) || UNPARSEABLE_PRICE_FALLBACK));
         const sizeMultiplier = BUSINESS_SIZE_MULTIPLIERS[businessSize] || 1;
         const priceCompatible = minPrice * sizeMultiplier <= (parseInt(budget) || Infinity);
 
         const score = keywordScore + categoryMatch + (priceCompatible ? 2 : 0);
         
-        if (score < 3) return null;
+        if (score < 3) {
+          return null;
+        }
 
         return {
           id: service.id,
