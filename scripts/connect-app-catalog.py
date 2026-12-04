@@ -2,6 +2,7 @@
 
 import argparse
 import html
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -51,7 +52,34 @@ def secure_destinations(source):
     return source
 
 
+def add_planning_cases(root):
+    data = Path(__file__).resolve().parents[1] / "content/catalog-planning-guides.json"
+    scenarios = json.loads(data.read_text())
+    next_apps = {
+        "zion-edge-ai-platform": ("sla-calculator", "ai-governance-checklist"),
+        "zion-project-master": ("ai-form-builder", "roi-calc"),
+    }
+    for slug, paths in next_apps.items():
+        for locale in COPY.keys() - {"en"}:
+            copy = scenarios[slug][locale]
+            page = root / locale / slug / "index.html"
+            original = page.read_text()
+            section = re.sub(r'<!--catalog-case:start-->.*?<!--catalog-case:end-->', '', original, flags=re.S)
+            if section.count('</main>') != 1:
+                raise ValueError(f'Missing planning page content: {page}')
+            links = ''.join(f'<li><a href="/{locale}/{path}/">{html.escape(label)}</a></li>'
+                            for path, label in zip(paths, copy["actions"], strict=True))
+            paragraphs = ''.join(f'<p>{html.escape(copy[key])}</p>' for key in ('intro', 'method', 'decision'))
+            block = ('<!--catalog-case:start--><section aria-labelledby="planning-case">'
+                     f'<h2 id="planning-case">{html.escape(copy["title"])}</h2>{paragraphs}'
+                     f'<ul>{links}</ul></section><!--catalog-case:end-->')
+            section = section.replace('</main>', block + '</main>')
+            if section != original:
+                page.write_text(section)
+
+
 def connect(root):
+    add_planning_cases(root)
     baseline = None
     updated = 0
     for locale, (permalink, related, catalog) in COPY.items():
