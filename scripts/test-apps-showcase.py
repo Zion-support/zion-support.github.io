@@ -72,6 +72,9 @@ class Showcase(unittest.TestCase):
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
+                    self.assertIn('consultoria-devolucao-locacao', [a.get('id') for a in p.find('p', section=plans)])
+                    self.assertIn('/zion-app-network/asset-return-verification-guide-pt-br.html',
+                                  [a['href'] for a in p.find('a', section=plans)])
                     checkout_links = [a['href'] for a in p.find('a', section=plans)
                                       if a['href'].startswith('https://buy.stripe.com/')]
                     self.assertEqual(len(checkout_links), 3)
