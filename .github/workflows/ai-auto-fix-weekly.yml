@@ -17,19 +17,31 @@ jobs:
       with:
         node-version-file: .nvmrc
     - name: Install dependencies
+      id: install
       run: npm ci
     - name: Run npm audit fix
       run: npm audit fix
     - name: Run lint fix
       run: npm run lint:fix
     - name: Run type check
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       run: npm run type-check
     - name: Commit changes
-      run: "git config --local user.email \"action@github.com\"\ngit config --local\
-        \ user.name \"GitHub Action\"\ngit checkout -b auto-fix/$(date +%Y-%m-%d)\n\
-        if ! git diff --quiet; then\n  git add -a\n  git commit -m \"chore: auto-fix\
-        \ dependencies and lint\"\n  git push origin HEAD\n  gh pr create --title\
-        \ \"Auto-fix: dependencies and lint\" --body \"Automated fixes from the AI\
-        \ Auto Fix Weekly workflow.\" --base main --head $(git rev-parse --abbrev-ref\
-        \ HEAD)\nfi\n"
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if git diff --quiet; then
+          exit 0
+        fi
+
+        branch="auto-fix/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git switch -c "$branch"
+        git add --update
+        git commit -m "chore: auto-fix dependencies and lint"
+        git push origin "HEAD:refs/heads/$branch"
+        gh pr create --title "Auto-fix: dependencies and lint" \
+          --body "Automated fixes from the AI Auto Fix Weekly workflow." \
+          --base main --head "$branch"
     timeout-minutes: 10
