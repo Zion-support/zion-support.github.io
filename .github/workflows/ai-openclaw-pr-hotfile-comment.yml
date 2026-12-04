@@ -49,7 +49,16 @@ jobs:
             echo "openclaw hot-file scripts are not on this branch; skipping"
             exit 0
           fi
-          FILES="$(gh pr diff "$PR" --name-only | paste -sd "," -)"
+          # The diff endpoint rejects PRs with more than 300 changed files.
+          changed_files="$(mktemp)"
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[].filename' > "$changed_files"
+          expected="$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.changed_files')"
+          if [ "$(wc -l < "$changed_files")" -ne "$expected" ]; then
+            echo "::error::Incomplete changed-file list for PR $PR."
+            exit 1
+          fi
+          FILES="$(paste -sd "," "$changed_files")"
           export FILES
           node automation/openclaw-pr-hotfile-comment.cjs > /tmp/hot.md
           if grep -q 'no hot-file overlap' /tmp/hot.md; then echo "No overlap"; exit 0; fi
