@@ -24,12 +24,24 @@ jobs:
       run: npm run lint:fix
     - name: Run type check
       run: npm run type-check
-    - name: Commit changes
-      run: "git config --local user.email \"action@github.com\"\ngit config --local\
-        \ user.name \"GitHub Action\"\ngit checkout -b auto-fix/$(date +%Y-%m-%d)\n\
-        if ! git diff --quiet; then\n  git add -a\n  git commit -m \"chore: auto-fix\
-        \ dependencies and lint\"\n  git push origin HEAD\n  gh pr create --title\
-        \ \"Auto-fix: dependencies and lint\" --body \"Automated fixes from the AI\
-        \ Auto Fix Weekly workflow.\" --base main --head $(git rev-parse --abbrev-ref\
-        \ HEAD)\nfi\n"
+    - name: Publish dependency and lint changes
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        git add --update
+        if git diff --cached --quiet; then
+          exit 0
+        fi
+
+        git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git config --local user.name "github-actions[bot]"
+        branch="auto-fix/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+        git switch -c "$branch"
+        git commit -m "chore: auto-fix dependencies and lint"
+        git push origin "HEAD:refs/heads/$branch"
+        gh pr create \
+          --title "Auto-fix: dependencies and lint" \
+          --body "Automated fixes from the AI Auto Fix Weekly workflow." \
+          --base main \
+          --head "$branch"
     timeout-minutes: 10
