@@ -96,7 +96,8 @@ if (missingFound) {
     if (!oldLine) continue;
 
     const indent = oldLine.slice(0, oldLine.indexOf(quoted));
-    const newLine = `${indent}${quoted}: "${fallbackCommand}"`;
+    const separator = oldLine.trimEnd().endsWith(',') ? ',' : '';
+    const newLine = `${indent}${quoted}: ${JSON.stringify(fallbackCommand)}${separator}`;
 
     if (oldLine.trimEnd() === newLine) continue;
     currentPackageText = currentPackageText.replace(oldLine, newLine);
@@ -109,8 +110,8 @@ if (missingFound) {
     process.exit(2);
   }
 
-  fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   const repaired = JSON.parse(currentPackageText);
+  fs.writeFileSync(packagePath, currentPackageText, 'utf8');
   const remaining = [];
   for (const item of mismatches) {
     const cmd = repaired.scripts[item.script];
