@@ -7,8 +7,8 @@ const r = https.request({
   path: '/repos/Zion-support/zion-support.github.io/pages',
   method: 'GET',
   headers: {
-    Authorization: `token ${token}`,
-    Accept: 'application/vnd.github+json',
+    authorization: `token ${token}`,
+    accept: 'application/vnd.github+json',
     'User-Agent': 'Hermes-Agent'
   }
 }, res => {
