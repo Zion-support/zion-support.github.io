@@ -187,8 +187,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zion Apps Network — ${apps.length} Interlinked AI &amp; IT Apps</title>
-<meta name="description" content="Zion Apps Network: ${apps.length} interlinked AI, FinOps, security, operations and field-service apps, each with related-tool links. Free to try, no credit card.">
+<title>Zion Apps Network — ${apps.length} ${esc(t.statApps)} · Zion Tech Group</title>
+<meta name="description" content="${esc(t.hubDescription)}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="${SITE}/apps-network/">
 ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${l.prefix ? `${SITE}/${l.prefix}` : `${SITE}/`}apps-network/">`).join('\n')}
@@ -216,13 +216,13 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${l.prefi
   <div class="wrap">
     <div class="hero">
       <h1>Zion Apps Network</h1>
-      <p class="lede">Production-ready AI, FinOps, security, operations and field-service apps — every one interlinked with its siblings, so you never hit a dead end. Free to try, no credit card.</p>
+      <p class="lede">${esc(t.hubLede)}</p>
       <div class="cta-row">
         <a class="btn" href="/en/discovery/">Start Free Discovery</a>
         <a class="btn alt" href="/apps/">Live catalog</a>
       </div>
       <div class="stats">
-        <div class="stat"><b>${apps.length}</b><span>published apps</span></div>
+        <div class="stat"><b>${apps.length}</b><span>${esc(t.statApps)}</span></div>
         <div class="stat"><b>${totalRelated}</b><span>internal interlinks</span></div>
         <div class="stat"><b>${GROUP_ORDER.length}</b><span>categories</span></div>
         <div class="stat"><b>5</b><span>languages</span></div>
