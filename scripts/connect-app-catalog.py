@@ -1,0 +1,135 @@
+"""Connect the published catalog cards and their same-language detail pages."""
+
+import argparse
+import html
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+COPY = {
+    "en": ("Link to this entry", "Related apps", "View this catalog entry"),
+    "pt": ("Link para esta entrada", "Apps relacionados", "Ver esta ficha no catálogo"),
+    "es": ("Enlace a esta entrada", "Aplicaciones relacionadas", "Ver la ficha en el catálogo"),
+    "fr": ("Lien vers cette fiche", "Applications associées", "Voir cette fiche dans le catalogue"),
+    "de": ("Link zu diesem Eintrag", "Verwandte Apps", "Diesen Katalogeintrag ansehen"),
+}
+# These are the cards from the maintained hub renderers. Match only the heading,
+# leaving summaries, JSON-LD, product links and the existing related links intact.
+HEADING = re.compile(r'(<div class="card">\s*<h3>)(<a href="([^"]+)">([^<]+)</a>)(</h3>)')
+MANAGED = re.compile(r'<!--catalog-neighbors:start-->.*?<!--catalog-neighbors:end-->', re.S)
+STYLES = '<link rel="stylesheet" href="/assets/css/catalog-entries.css">'
+SCRIPT = '<script src="/assets/js/catalog-entries.js" defer></script>'
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.destinations = set()
+        self.redirect = False
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        if tag == 'a' and data.get('href'):
+            url = urlsplit(data['href'])
+            if url.netloc in ('', 'ziontechgroup.com'):
+                self.destinations.add(url.path)
+        if tag == 'meta' and (data.get('http-equiv') or '').lower() == 'refresh':
+            self.redirect = True
+
+
+# The legacy English paths are GitHub project redirects to HTTP custom domains.
+# The first-party English guides are served under the language directory.
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master")
+
+
+def secure_destinations(source):
+    for slug in ENGLISH_GUIDES:
+        source = source.replace(f'"/{slug}/"', f'"/en/{slug}/"')
+        source = source.replace(f'https://ziontechgroup.com/{slug}/', f'https://ziontechgroup.com/en/{slug}/')
+    return source
+
+
+def connect(root):
+    baseline = None
+    updated = 0
+    for locale, (permalink, related, catalog) in COPY.items():
+        prefix = '/' if locale == 'en' else f'/{locale}/'
+        hub = prefix + 'apps-network/'
+        hub_file = root / hub.strip('/') / 'index.html'
+        source = secure_destinations(hub_file.read_text())
+        # Normalize our presentation before rebuilding it on a repeated run.
+        source = re.sub(r'<a class="catalog-permalink"[^>]*>[^<]*</a>', '', source)
+        source = re.sub(r'(<div class="card") id="app-[a-z0-9-]+"', r'\1', source)
+        matches = list(HEADING.finditer(source))
+        rows = {}
+        for match in matches:
+            path = html.unescape(match[3])
+            slug = path.rstrip('/').rsplit('/', 1)[-1]
+            if not re.fullmatch(r'/(?:[a-z]{2}/)?[a-z0-9-]+/', path) or not path.startswith(prefix) or slug in rows:
+                raise ValueError(f'Invalid or duplicate catalog entry: {locale} {path}')
+            rows[slug] = (path, match[4])
+        if len(matches) != source.count('<div class="card">') or not rows or (baseline is not None and rows.keys() != baseline):
+            raise ValueError(f'Catalog entries differ across languages: {locale}')
+        baseline = set(rows)
+        names = dict(rows.values())
+        # A common Discovery CTA alone does not connect two app detail pages.
+        app_paths = {url for slug, (url, _) in rows.items() if slug != "discovery"}
+        for match in reversed(matches):
+            path = html.unescape(match[3])
+            slug = path.rstrip('/').rsplit('/', 1)[-1]
+            anchor = 'app-' + slug
+            label = html.escape(f'{permalink} · {html.unescape(match[4])}', quote=True)
+            link = f'<a class="catalog-permalink" href="#{anchor}" aria-label="{label}">#</a>'
+            start, end = match.span()
+            # Use the curated siblings of this card in their published order.
+            card = re.match(r'\s*<p>[^<]*</p>\s*<div class="rel">(.*?)</div>', source[end:], re.S)
+            siblings = [html.unescape(x) for x in re.findall(r'<a href="([^"]+)">', card[1])] if card else []
+            heading = match[1].replace('class="card"', f'class="card" id="{anchor}"') + match[2] + link + match[5]
+            source = source[:start] + heading + source[end:]
+            page = root / path.strip('/') / 'index.html'
+            if not page.is_file():
+                continue
+            original = page.read_text()
+            clean = secure_destinations(MANAGED.sub('', original))
+            links = Links()
+            links.feed(clean)
+            if links.redirect or (links.destinations & (app_paths - {path})):
+                if clean != original:
+                    page.write_text(clean)
+                continue
+            options = [(p, names[p]) for p in dict.fromkeys(siblings) if p in names and p != path]
+            if not options:
+                if clean != original:
+                    page.write_text(clean)
+                continue
+            items = [f'<a href="{html.escape(p, quote=True)}">{name}</a>' for p, name in options[:3]]
+            items.append(f'<a href="{hub}#{anchor}">{catalog}</a>')
+            nav = (f'<!--catalog-neighbors:start--><nav class="catalog-neighbors" aria-label="{related}">'
+                   f'<strong>{related}</strong><ul>' + ''.join(f'<li>{item}</li>' for item in items)
+                   + '</ul></nav><!--catalog-neighbors:end-->')
+            closing = '</main>' if '</main>' in clean else '</body>'
+            if closing not in clean:
+                continue
+            rendered = clean.replace(closing, nav + closing, 1)
+            if STYLES not in rendered:
+                rendered = rendered.replace('</head>', STYLES + '</head>', 1)
+            if rendered != original:
+                page.write_text(rendered)
+                updated += 1
+        if STYLES not in source:
+            source = source.replace('</head>', STYLES + '</head>', 1)
+        if SCRIPT not in source:
+            source = source.replace('</body>', SCRIPT + '</body>', 1)
+        hub_file.write_text(source)
+    sitemap = root / "apps-network-sitemap.xml"
+    if sitemap.is_file():
+        sitemap.write_text(secure_destinations(sitemap.read_text()))
+    print(f'{len(baseline)} entries across {len(COPY)} languages; {updated} detail pages updated.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('output', type=Path)
+    connect(parser.parse_args().output)
