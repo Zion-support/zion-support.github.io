@@ -103,6 +103,19 @@ module.exports = [
     },
   },
   {
+    files: ['app/components/**/*.tsx', 'components/**/*.tsx'],
+    rules: {
+      // Exported React component functions use PascalCase only in component trees.
+      // Keep Page/ServicePage reserved for the existing guarded route exceptions.
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
+      '@typescript-eslint/naming-convention': ['error', ...namingConventions, {
+        selector: 'function', modifiers: ['exported'],
+        filter: { regex: '^(?!(?:Page|ServicePage)$)[A-Z][a-zA-Z0-9]*$', match: true },
+        format: ['PascalCase'],
+      }],
+    },
+  },
+  {
     files: ['app/**/page.tsx'],
     rules: {
       // React/Next route components use PascalCase. The paired AST guard below

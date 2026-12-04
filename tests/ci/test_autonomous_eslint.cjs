@@ -318,3 +318,103 @@ test('new lint configuration and regression suite obey their own enabled policy'
     }
   });
 });
+
+// Focused compatibility fixtures; all existing production and route guards remain intact.
+const acceptedComponentNames = [
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Widget() { return <main>Fixture</main>; }"
+  ],
+  [
+    "components/naming-fixture/Widget.tsx",
+    "export default function Widget() { return <main>Fixture</main>; }"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "function Widget() { return <main>Fixture</main>; } export default Widget;"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function renderWidget() { return <main>Fixture</main>; }"
+  ]
+];
+for (const [filePath, code] of acceptedComponentNames) {
+  test('Exported component function naming accepts scoped case: ' + filePath + ' ' + code, () => {
+    return eslint.lintText(code, { filePath }).then(([result]) => {
+      assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
+      assert.equal(result.errorCount, 0, JSON.stringify(result.messages));
+      assert.equal(result.warningCount, 0, JSON.stringify(result.messages));
+    });
+  });
+}
+
+const rejectedComponentNames = [
+  [
+    "app/naming-fixture/page.tsx",
+    "export default function OtherPage() { return <main>Fixture</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "lib/naming-fixture.ts",
+    "export function Widget() { return 1; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/examples/Widget.tsx",
+    "export function Widget() { return <main>Fixture</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "function Widget() { return <main>Fixture</main>; } export default function renderWidget() { return <Widget />; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Page() { return <main>Fixture</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function ServicePage() { return <main>Fixture</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Bad_Name() { return <main>Fixture</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Widget(bad_name: string) { return <main>{bad_name}</main>; }",
+    "@typescript-eslint/naming-convention"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Widget(value: any) { return <main>{value}</main>; }",
+    "@typescript-eslint/no-explicit-any"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Widget(value: string) { document.body.innerHTML = value; return <main>Fixture</main>; }",
+    "zion-autonomous/no-inner-html"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export async function Widget() { await fetch(\"/api\"); return <main>Fixture</main>; }",
+    "zion-autonomous/require-async-try-catch"
+  ],
+  [
+    "app/components/naming-fixture/Widget.tsx",
+    "export function Widget() { const labels = { \"pt-BR\": \"Fixture\" }; return <main>{labels[\"pt-BR\"]}</main>; }",
+    "@typescript-eslint/naming-convention"
+  ]
+];
+for (const [filePath, code, expectedRule] of rejectedComponentNames) {
+  test('Component compatibility preserves existing restriction: ' + filePath + ' ' + code, () => {
+    return eslint.lintText(code, { filePath }).then(([result]) => {
+      assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
+      assert.ok(result.messages.some(item => item.ruleId === expectedRule && item.severity === 2), JSON.stringify(result.messages));
+    });
+  });
+}
