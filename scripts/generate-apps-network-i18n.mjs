@@ -76,6 +76,14 @@ function publishedSitemap() {
       reference = slugs;
     }
     for (const url of cards) {
+      const source = path.join(ROOT, 'public', url.pathname, 'index.html');
+      if (fs.existsSync(source)) {
+        const page = fs.readFileSync(source, 'utf8');
+        const discoveryLinks = [...page.matchAll(/<a class="btn" href="(\/(?:[a-z]{2}\/)?discovery\/)"/g)];
+        for (const [, href] of discoveryLinks) {
+          assert.equal(href, discovery, `Discovery button opens a different language: ${url.href}`);
+        }
+      }
       entries.set(url.href, '0.7');
     }
     entries.set(catalog, '0.8');
