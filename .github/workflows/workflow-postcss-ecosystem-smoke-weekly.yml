@@ -9,6 +9,11 @@ permissions:
   schedule:
     - cron: '31 7 * * 0' # Sundays 07:31 UTC
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "postcss.config.js"
+      - "ecosystem.config.cjs"
+      - ".github/workflows/workflow-postcss-ecosystem-smoke-weekly.yml"
 
 concurrency:
   group: workflow-postcss-ecosystem-smoke-weekly
