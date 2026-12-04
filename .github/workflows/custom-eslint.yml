@@ -47,7 +47,7 @@ jobs:
       shell: bash
       run: |
         set +e
-        npx eslint -c .eslintrc-autonomous.cjs . \
+        npx eslint -c eslint.autonomous.config.mjs . \
           --ignore-pattern ".next/**" \
           --ignore-pattern "out/**" \
           --ignore-pattern "dist/**" \

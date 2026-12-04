@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export const metadata = {
   title: 'AI Fraud Detection in Financial Services: 2026 Guide',
   description: 'How AI-powered fraud detection reduces financial losses by 40%+ while achieving 99.9% accuracy. Real-world implementation strategies for banks and fintech.',
@@ -11,7 +13,7 @@ export default function BlogPost() {
           <nav className="mb-8 text-sm text-slate-400">
             <a href="/blog/" className="hover:text-purple-400 transition">Blog</a>
             <span className="mx-2">/</span>
-            <a href="/industries/financial-services-fintech/" className="hover:text-purple-400 transition">Financial Services</a>
+            <Link href="/industries/financial-services-fintech/" className="hover:text-purple-400 transition">Financial Services</Link>
             <span className="mx-2">/</span>
             <span className="text-slate-300">AI Fraud Detection Guide</span>
           </nav>
@@ -195,9 +197,9 @@ export default function BlogPost() {
           <div className="border-t border-slate-700 pt-8 text-center">
             <p className="text-slate-500 text-sm">
               This article is part of our Financial Services AI series. 
-              <a href="/industries/financial-services-fintech/" className="ml-2 text-indigo-400 hover:underline">
+              <Link href="/industries/financial-services-fintech/" className="ml-2 text-indigo-400 hover:underline">
                 View all financial AI solutions →
-              </a>
+              </Link>
             </p>
           </div>
         </article>
