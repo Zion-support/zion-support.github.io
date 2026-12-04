@@ -8,6 +8,10 @@ name: Autonomous Performance Budget Enforcer with CI Gate
   schedule:
     - cron: 0 3 * * *
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   performance-budget:
     name: Performance Budget Check
