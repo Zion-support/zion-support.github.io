@@ -78,6 +78,46 @@ def add_planning_cases(root):
                 page.write_text(section)
 
 
+def connect_related_cards(source):
+    """Add return paths along curated links until the catalog can be traversed both ways."""
+    pattern = re.compile(r'(<div class="card">\s*<h3><a href="([^"]+)">([^<]*)</a></h3>\s*'
+                         r'<p>[^<]*</p>\s*<div class="rel">)(.*?)(</div>)', re.S)
+    cards = list(pattern.finditer(source))
+    if not cards or len(cards) != source.count('<div class="card">'):
+        raise ValueError('Missing catalog card or related links')
+    names = {m[2]: m[3] for m in cards}
+    outgoing = {m[2]: re.findall(r'<a href="([^"]+)">', m[4]) for m in cards}
+    graph = {page: set(neighbors) for page, neighbors in outgoing.items()}
+    additions = {}
+
+    def reachable(start):
+        seen = {start}
+        stack = [start]
+        while stack:
+            neighbors = graph[stack.pop()] - seen
+            seen.update(neighbors)
+            stack.extend(neighbors)
+        return seen
+
+    for page, neighbors in outgoing.items():
+        for neighbor in neighbors:
+            if page not in reachable(neighbor):
+                graph[neighbor].add(page)
+                additions.setdefault(neighbor, []).append(page)
+    if len(reachable(cards[0][2])) != len(cards):
+        raise ValueError('Catalog contains disconnected groups')
+    for card in reversed(cards):
+        extra = ''.join(f'<a href="{dest}">{names[dest]}</a>' for dest in additions.get(card[2], ()))
+        end = card.end(4)
+        source = source[:end] + extra + source[end:]
+    count = sum(map(len, outgoing.values())) + sum(map(len, additions.values()))
+    stats = list(re.finditer(r'<div class="stat"><b>(\d+)</b>', source))
+    if len(stats) != 4:
+        raise ValueError('Expected catalog entry, link, category and language counts')
+    start, end = stats[1].span(1)
+    return source[:start] + str(count) + source[end:]
+
+
 def connect(root):
     add_planning_cases(root)
     baseline = None
@@ -90,6 +130,7 @@ def connect(root):
         # Normalize our presentation before rebuilding it on a repeated run.
         source = re.sub(r'<a class="catalog-permalink"[^>]*>[^<]*</a>', '', source)
         source = re.sub(r'(<div class="card") id="app-[a-z0-9-]+"', r'\1', source)
+        source = connect_related_cards(source)
         matches = list(HEADING.finditer(source))
         rows = {}
         for match in matches:
