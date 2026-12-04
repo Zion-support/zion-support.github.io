@@ -46,14 +46,22 @@ jobs:
             if [ -z "$path" ] || [[ "$path" == \#* ]]; then
               continue
             fi
-            code=$(curl --silent --show-error --max-time 12 -o /dev/null -w "%{http_code}" "https://ziontechgroup.com$path" || echo "000")
-            if [ "$code" = "200" ]; then
-              echo "OK $path ($code)"
+            if response=$(curl --silent --show-error --location --max-redirs 3 \
+              --proto '=https' --proto-redir '=https' --max-time 12 \
+              -o /dev/null -w '%{http_code} %{url_effective}' "https://ziontechgroup.com$path"); then
+              read -r code effective_url <<< "$response"
+              if [[ "$code" == 200 && "$effective_url" == https://ziontechgroup.com/* ]]; then
+                echo "OK $path ($code)"
+                continue
+              fi
+              result="$code at $effective_url"
             else
-              echo "FAIL $path ($code)"
-              echo "- $path => $code" >> "$failures_file"
-              failed=1
+              result="request failed"
             fi
+
+            echo "FAIL $path ($result)"
+            echo "- $path => $result" >> "$failures_file"
+            failed=1
           done < config/smoke-routes.txt
 
           if [ $failed -eq 1 ]; then
@@ -96,20 +104,28 @@ jobs:
           )
           failed=0
           for path in "${routes[@]}"; do
-            code=$(curl --location --silent --show-error --max-time 20 -o /dev/null -w "%{http_code}" "${base}${path}" || echo "000")
-            if [ "$code" = "200" ]; then
-              echo "OK critical $path ($code)"
+            if response=$(curl --location --silent --show-error --max-redirs 3 \
+              --proto '=https' --proto-redir '=https' --max-time 20 \
+              -o /dev/null -w '%{http_code} %{url_effective}' "${base}${path}"); then
+              read -r code effective_url <<< "$response"
+              if [[ "$code" == 200 && "$effective_url" == "$base/"* ]]; then
+                echo "OK critical $path ($code)"
+                continue
+              fi
+              result="$code at $effective_url"
             else
-              echo "::error::critical route $path returned $code"
-              failed=1
+              result="request failed"
             fi
+
+            echo "::error::critical route $path failed verification ($result)"
+            failed=1
           done
           if [ "$failed" -ne 0 ]; then
             exit 1
           fi
 
       - name: Create or update route failure issue
-        if: steps.verify.outputs.has_failures == 'true'
+        if: ${{ !cancelled() && steps.verify.outputs.has_failures == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
