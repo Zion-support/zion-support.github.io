@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { allServices, type Service } from '../../data/servicesData';
+import { allServices, formatStartingPrice, type Service } from '../../data/servicesData';
 
 export async function generateStaticParams() {
   // Get unique industries from services data
@@ -308,7 +308,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
                           {service.category}
                         </span>
                         <span className="text-purple-400 font-medium">
-                          Starting at {Object.values(service.pricing)[0] || 'Contact for Quote'}
+                          {formatStartingPrice(service.pricing, 'Contact for Quote', 'Starting at ')}
                         </span>
                       </div>
                     </div>

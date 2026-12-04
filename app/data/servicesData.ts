@@ -20,6 +20,22 @@ const allServices: readonly Service[] = rawData.map((service: Service) => ({
   }
 }));
 
+export function formatStartingPrice(pricing: unknown, fallback: string, prefix = ''): string {
+  const price = pricing !== null && typeof pricing === 'object'
+    ? Object.values(pricing)[0]
+    : pricing;
+
+  if (typeof price === 'number' && Number.isFinite(price)) {
+    return `${prefix}${price}`;
+  }
+
+  if (typeof price === 'string' && price.trim()) {
+    return `${prefix}${price.trim()}`;
+  }
+
+  return fallback;
+}
+
 export type { Service };
 export { allServices };
 export default allServices;
