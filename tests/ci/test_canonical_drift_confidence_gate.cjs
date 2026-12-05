@@ -20,7 +20,7 @@ const artifact = {id:5,name:'canonical-drift-'+id+'-1-'+sha,digest,size_in_bytes
   workflow_run:{id,head_sha:sha,head_branch:'main',repository_id:repoId,head_repository_id:repoId}};
 const advisory = {...publisher,id:999,updated_at:done};
 
-async function evaluate({run=publisher, jobs=[publication,proofJob], artifacts=[artifact], ambiguous=null}={}) {
+async function evaluate({run=publisher, jobs=[publication,proofJob], artifacts=[artifact], ambiguous=null, ambiguousJobs=[{name:'unknown past job'}]}={}) {
   const steps = {};
   let gateFail = false, detachedDriftQueries = 0;
   const summary = {addHeading(){return this},addTable(){return this},addRaw(){return this},async write(){}};
@@ -34,7 +34,7 @@ async function evaluate({run=publisher, jobs=[publication,proofJob], artifacts=[
     listJobsForWorkflowRun:()=>{}, listWorkflowRunArtifacts:()=>{}
   };
   const paginate=async (method, args)=>{
-    if (ambiguous && args.run_id===ambiguous.id && method===actions.listJobsForWorkflowRun) return [{name:'unknown past job'}];
+    if (ambiguous && args.run_id===ambiguous.id && method===actions.listJobsForWorkflowRun) return ambiguousJobs;
     assert.equal(args.run_id,id);
     return method===actions.listJobsForWorkflowRun ? jobs : artifacts;
   };
@@ -117,3 +117,33 @@ test('ambiguous newer running publication cannot certify the old result',async()
   const r=await evaluate({ambiguous:{...publisher,id:id+1,status:'in_progress',conclusion:null,updated_at:done}});
   assert.equal(r.state,'PENDING');assert.equal(r.evidence,null);
 });
+
+for (const status of ['queued','pending','waiting','requested']) {
+  test('a newer '+status+' rerun cannot expose an older deployment PASS',async()=>{
+    const r=await evaluate({ambiguous:{...publisher,id:id+1,run_attempt:2,status,conclusion:null,updated_at:done},
+      ambiguousJobs:[]});
+    assert.equal(r.state,'PENDING');assert.equal(r.evidence,null);assert.equal(r.gateFail,false);
+  });
+}
+
+for (const [name, altered] of [
+  ['skipped publish job',{...publication,conclusion:'skipped',steps:[]}],
+  ['skipped publish step',{...publication,conclusion:'failure',steps:[step('Deploy canonical artifact',done,'skipped')]}],
+  ['queued publish step',{...publication,conclusion:'failure',steps:[{name:'Deploy canonical artifact',status:'queued',conclusion:null}]}]
+]) {
+  test('a completed rerun with a '+name+' cannot hide its earlier attempt',async()=>{
+    await assert.rejects(evaluate({ambiguous:{...publisher,id:id+1,run_attempt:2,conclusion:'failure',updated_at:done},
+      ambiguousJobs:[{...altered,run_id:id+1,run_attempt:2}]}),/Potentially newer deployment outcome is unverified/);
+  });
+}
+
+for (const [name, altered] of [
+  ['skipped publish job',{...publication,conclusion:'skipped',steps:[]}],
+  ['queued publish step',{...publication,conclusion:'failure',steps:[{name:'Deploy canonical artifact',status:'queued',conclusion:null}]}]
+]) {
+  test('a first attempt with a '+name+' proves it did not replace the published release',async()=>{
+    const r=await evaluate({ambiguous:{...publisher,id:id+1,conclusion:'failure',updated_at:done},
+      ambiguousJobs:[{...altered,run_id:id+1}]});
+    assert.equal(r.state,'PASS');assert.equal(r.evidence.run_id,id);assert.equal(r.gateFail,false);
+  });
+}

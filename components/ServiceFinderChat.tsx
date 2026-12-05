@@ -153,7 +153,9 @@ function findServices(query: string): ServiceMatch[] {
   // Deduplicate by title
   const seen = new Set<string>();
   const unique = allMatches.filter(s => {
-    if (seen.has(s.title)) return false;
+    if (seen.has(s.title)) {
+      return false;
+    }
     seen.add(s.title);
     return true;
   });
@@ -175,7 +177,9 @@ export default function ServiceFinderChat() {
   }, [messages]);
 
   const handleSend = () => {
-    if (!input.trim()) return;
+    if (!input.trim()) {
+      return;
+    }
     
     const userMsg = input.trim();
     setInput('');

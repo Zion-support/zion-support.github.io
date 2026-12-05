@@ -86,7 +86,7 @@ jobs:
             const unverified = [];
             for (const publisher of publishers) {
               const runs = (await runsFor(publisher.file, 30))
-                .filter(r => r.status === 'completed' || r.status === 'in_progress');
+                .filter(r => ['completed','in_progress','queued','pending','waiting','requested'].includes(r.status));
               for (const run of runs) {
                 // Do not recover from a jobs API error using an older candidate:
                 // without these jobs, the latest publication is unverified.
@@ -97,9 +97,13 @@ jobs:
                   continue;
                 }
                 for (const job of deployJobs) {
-                  // Only an explicit completed skip proves this job did not
-                  // publish. Unknown metadata must not expose an older PASS.
-                  if (job.status === 'completed' && job.conclusion === 'skipped') continue;
+                  // A first-attempt skip proves no publication in this run.
+                  // A rerun may already have published in an earlier attempt;
+                  // latest-only job metadata cannot certify an older release.
+                  if (job.status === 'completed' && job.conclusion === 'skipped') {
+                    if (run.run_attempt !== 1) unverified.push(run);
+                    continue;
+                  }
                   if (job.status !== 'completed' && run.status === 'completed') {
                     unverified.push(run);
                     continue;
@@ -114,8 +118,10 @@ jobs:
                     continue;
                   }
                   const step = deploymentSteps[0];
-                  if (step.status === 'completed' && step.conclusion === 'skipped') continue;
-                  if (step.status !== 'completed' && step.status === 'queued') continue;
+                  if ((step.status === 'completed' && step.conclusion === 'skipped') || step.status === 'queued') {
+                    if (run.run_attempt !== 1) unverified.push(run);
+                    continue;
+                  }
                   if (step.status !== 'completed' || step.conclusion !== 'success') {
                     unverified.push(run);
                     continue;
