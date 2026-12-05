@@ -157,7 +157,7 @@ async function run() {
     assert.deepEqual(Object.keys(f.calls[0].data).sort(),
       ['_cc','_replyto','_subject','email','name','results'].sort(),
       'Only the reviewed report and recipient fields may be submitted');
-    assert.equal(f.calls[0].data._cc,'client@example.test');
+    assert.equal(f.calls[0].data._cc,'client@example.test,sdm@ziontechgroup.com');
     assert.equal(f.calls[0].data._replyto,'client@example.test');
     assert.match(f.calls[0].data.results,/Industry: finance\nChallenge: costs/);
     assert.match(f.calls[0].data.results,/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
@@ -182,7 +182,9 @@ async function run() {
       assert.match(status,/ainda não foi confirmada/);
     } else {
       assert.doesNotMatch(status,/Solicitação aceita/);
-      assert.match(f.get('dq-fallback').innerHTML,/mailto:client%40example.test\?cc=commercial@ziontechgroup.com/);
+      const manual = new URL(f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&'));
+      assert.equal(decodeURIComponent(manual.pathname), 'client@example.test');
+      assert.equal(manual.searchParams.get('cc'), 'commercial@ziontechgroup.com,sdm@ziontechgroup.com');
     }
     await f.submit();
     assert.equal(f.calls.length,['rejected','string-false'].includes(mode)?2:1,mode+' retry policy');
@@ -222,7 +224,7 @@ async function run() {
   }
   {
     const f=fixture();f.answers.email='COMMERCIAL@ziontechgroup.com';await f.submit();
-    assert.equal(f.calls[0].data._cc,'');scenarios++;
+    assert.equal(f.calls[0].data._cc,'sdm@ziontechgroup.com');scenarios++;
   }
   {
     const f=fixture();f.setValid(false);await f.submit();assert.equal(f.calls.length,0);scenarios++;
@@ -231,6 +233,58 @@ async function run() {
     const f=fixture('rejected');f.answers.name='<img src=x onerror=alert(1)>';await f.submit();
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
     assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);scenarios++;
+  }
+  // Recipient regressions use the real handlers and mocked fetch only.
+  for (const relative of ['discovery/index.html', 'public/discovery/index.html',
+    'public/pt/discovery/index.html', 'public/en/discovery/index.html']) {
+    const markup = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+    assert.match(markup, /(?:cópias para você|copies for you), commercial@ziontechgroup\.com (?:e|and) sdm@ziontechgroup\.com\./,
+      relative + ' must disclose every recipient');
+    const runtime = questionnaireSource(markup);
+    const commercial = 'commercial@ziontechgroup.com', sdm = 'sdm@ziontechgroup.com';
+    for (const email of ['client@example.test', ' CLIENT@EXAMPLE.TEST ',
+      'user+qa@example.test', commercial, commercial.toUpperCase(), sdm, sdm.toUpperCase()]) {
+      const f = fixture('rejected', runtime);
+      f.answers.email = email;
+      await f.submit();
+      assert.equal(f.calls.length, 1, relative + ' submits once');
+      assert.equal(f.calls[0].url, 'https://formsubmit.co/ajax/' + commercial);
+      const customer = email.trim().toLowerCase();
+      const actual = f.calls[0].data._cc.split(',').filter(Boolean).map(v => v.toLowerCase());
+      const expected = customer === commercial || customer === sdm ? [sdm] : [customer, sdm];
+      assert.deepEqual(actual, expected, relative + ' automatic Cc: ' + email);
+      assert.equal(new Set(actual).size, actual.length);
+      assert.ok(!actual.includes(commercial), 'The primary recipient is not duplicated in Cc');
+      assert.equal(f.calls[0].data._replyto, email.trim());
+      const manual = new URL(f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&'));
+      assert.equal(decodeURIComponent(manual.pathname), email.trim());
+      const manualCc = manual.searchParams.get('cc').split(',').filter(Boolean).map(v => v.toLowerCase());
+      const expectedManual = customer === commercial ? [sdm] : customer === sdm ? [commercial] : [commercial, sdm];
+      assert.deepEqual(manualCc, expectedManual, relative + ' manual Cc: ' + email);
+      assert.equal(new Set(manualCc).size, manualCc.length);
+      assert.ok(!manualCc.includes(customer));
+      scenarios++;
+    }
+  }
+  const committedCanonical = fs.readFileSync(path.join(__dirname, '../public/discovery/index.html'), 'utf8');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../discovery/index.html'), 'utf8'), committedCanonical,
+    'The root Portuguese mirror must match the committed public canonical page');
+  assert.equal(fs.readFileSync(path.join(__dirname, '../public/pt/discovery/index.html'), 'utf8'), committedCanonical,
+    'The Portuguese language mirror must match the committed public canonical page');
+  const sourceInputs = ['../public/discovery/index.html', '../discovery/index.html', '../public/pt/discovery/index.html']
+    .map(file => path.resolve(__dirname, file));
+  if (!process.argv[2] || sourceInputs.includes(path.resolve(process.argv[2]))) {
+    assert.equal(html, committedCanonical, 'The selected source page must match the committed canonical page');
+  } else {
+    const stagedAlias = path.resolve(path.dirname(process.argv[2]), '../pt/discovery/index.html');
+    assert.equal(fs.readFileSync(stagedAlias, 'utf8'), html,
+      'The staged Portuguese language alias must match the staged canonical page');
+    const { GUIDE, MAP, LANG, owned } = require('./render-field-evidence-release.cjs');
+    const fieldReturn = '<aside lang="' + LANG.pt + '" data-field-evidence-return="2026-10-09-v2">' +
+      '<a href="' + GUIDE('pt') + '">Ler guia de evidências</a> · ' +
+      '<a href="' + MAP('pt') + '">Rede de apps</a></aside>';
+    assert.equal(html, owned(committedCanonical, 'zion-field-return', fieldReturn, 'body'),
+      'The staged Portuguese canonical page may differ only by the exact publisher-owned field return');
   }
   await testRecommendationMatrix(html, 'pt');
   for (const locale of Object.keys(resourceKinds)) {
