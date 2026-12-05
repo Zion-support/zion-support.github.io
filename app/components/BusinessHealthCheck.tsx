@@ -130,33 +130,36 @@ const questions: Question[] = [
   },
 ];
 
-const serviceRecommendations: Record<string, string[]> = {
-  Security: [
+const excellentHealthScore = 80;
+const fairHealthScore = 40;
+
+const serviceRecommendations = new Map<string, string[]>([
+  ['Security', [
     'AI Cybersecurity Monitor - Real-time threat detection',
     'Zero Trust Security Architecture - Modern security framework',
     'Penetration Testing Service - Identify vulnerabilities',
-  ],
-  Automation: [
+  ]],
+  ['Automation', [
     'Workflow Orchestration Platform - Visual automation builder',
     'RPA Automation Platform - Robotic process automation',
     'AI Workflow Automation - Intelligent process optimization',
-  ],
-  Data: [
+  ]],
+  ['Data', [
     'Real-Time Analytics Platform - Sub-second insights',
     'Machine Learning Platform - End-to-end ML',
     'Data Lakehouse Platform - Modern data architecture',
-  ],
-  Cloud: [
+  ]],
+  ['Cloud', [
     'Multi-Cloud Management Platform - Unified control',
     'Serverless Computing Platform - Infinite scale',
     'Cloud Disaster Recovery - 99.999% uptime',
-  ],
-  AI: [
+  ]],
+  ['AI', [
     'AI Chatbot Builder - 80% support automation',
     'AI Code Review Platform - 70% faster reviews',
     'AI Lead Generation Platform - 5x more qualified leads',
-  ],
-};
+  ]],
+]);
 
 export default function BusinessHealthCheck() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -177,40 +180,44 @@ export default function BusinessHealthCheck() {
   };
 
   const calculateHealthScores = (answers: Record<string, string>) => {
-    const categoryScores: Record<string, number[]> = {
-      Security: [],
-      Automation: [],
-      Data: [],
-      Cloud: [],
-      AI: [],
-    };
+    const categoryScores = new Map<string, number[]>([
+      ['Security', []],
+      ['Automation', []],
+      ['Data', []],
+      ['Cloud', []],
+      ['AI', []],
+    ]);
 
     questions.forEach((q) => {
       const answer = answers[q.id];
       const option = q.options.find((o) => o.value === answer);
       if (option) {
-        categoryScores[q.category].push(option.score);
+        const scoresForCategory = categoryScores.get(q.category);
+        if (!scoresForCategory) {
+          throw new Error('Unknown health category');
+        }
+        scoresForCategory.push(option.score);
       }
     });
 
-    const scores: HealthScore[] = Object.entries(categoryScores).map(
+    const scores: HealthScore[] = Array.from(categoryScores.entries()).map(
       ([category, scores]) => {
         const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
         const percentage = (avgScore / 5) * 100;
 
         let status: HealthScore['status'];
-        if (percentage >= 80) {
+        if (percentage >= excellentHealthScore) {
           status = 'excellent';
         } else if (percentage >= 60) {
           status = 'good';
-        } else if (percentage >= 40) {
+        } else if (percentage >= fairHealthScore) {
           status = 'fair';
         } else {
           status = 'poor';
         }
 
         const recommendations =
-          percentage < 80 ? serviceRecommendations[category] : [];
+          percentage < excellentHealthScore ? (serviceRecommendations.get(category) || []) : [];
 
         return {
           category,
@@ -254,13 +261,13 @@ export default function BusinessHealthCheck() {
 
   const getOverallStatus = (): HealthScore['status'] => {
     const score = getOverallScore();
-    if (score >= 80) {
+    if (score >= excellentHealthScore) {
       return 'excellent';
     }
     if (score >= 60) {
       return 'good';
     }
-    if (score >= 40) {
+    if (score >= fairHealthScore) {
       return 'fair';
     }
     return 'poor';
