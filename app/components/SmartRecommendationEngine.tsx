@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { allServices, type Service } from '@/data/servicesData';
-import { CATEGORIES } from '@/constants/categories';
+import { allServices } from '@/data/servicesData';
 
 interface Recommendation {
   id: string;
@@ -69,10 +68,10 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
     if (!industry && !problem) return [];
 
     const industryConfig = INDUSTRY_KEYWORDS[industry];
-    const allKeywords = [...(industryConfig?.keywords || []), ...problem.toLowerCase().split(/\s+/)];
+    const allKeywords = [...(industryConfig?.keywords || []), ...problem.trim().toLowerCase().split(/\s+/).filter(Boolean)];
     
     const scoredServices: Recommendation[] = allServices
-      .map(service => {
+      .map((service): Recommendation | null => {
         const serviceText = `${service.title} ${service.description} ${(service.features || []).join(' ')} ${(service.benefits || []).join(' ')}`.toLowerCase();
         
         // Calculate keyword match score
@@ -89,7 +88,12 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
         const categoryMatch = industryConfig?.category === service.category ? 3 : 0;
         
         // Size-based pricing filter
-        const pricingValues = Object.values(service.pricing || {});
+        const pricing = Object.fromEntries(
+          Object.entries(service.pricing ?? {}).filter(
+            (entry): entry is [string, string] => typeof entry[1] === 'string',
+          ),
+        );
+        const pricingValues = Object.values(pricing);
         const minPrice = Math.min(...pricingValues.map(p => parseFloat(p.replace('$', '').replace('/mo', '')) || 999999));
         const sizeMultiplier = BUSINESS_SIZE_MULTIPLIERS[businessSize] || 1;
         const priceCompatible = minPrice * sizeMultiplier <= (parseInt(budget) || Infinity);
@@ -105,13 +109,13 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
           category: service.category,
           icon: service.icon,
           benefits: service.benefits?.slice(0, 3) || [],
-          pricing: service.pricing || {},
+          pricing,
           href: `/services/${service.id}`,
           score,
           matchReasons: matchedKeywords.slice(0, 3)
         };
       })
-      .filter(Boolean)
+      .filter((recommendation): recommendation is Recommendation => recommendation !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
 
@@ -183,12 +187,12 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
                 <option value="10000" className="bg-slate-800">Under $10,000/mo</option>
               </select>
 
-              <button
-                onClick={() => {}}
-                className="glass-card px-4 py-3 rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold"
+              <Link
+                href="/discovery/"
+                className="glass-card px-4 py-3 rounded-xl text-center text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold"
               >
-                Find Solutions
-              </button>
+                Start the free Discovery
+              </Link>
             </div>
 
             {recommendations.length > 0 && (
