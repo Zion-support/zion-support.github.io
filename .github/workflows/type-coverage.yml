@@ -27,7 +27,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22'
         cache: npm
     - name: Install dependencies
       run: npm ci
@@ -35,7 +35,7 @@ jobs:
       id: type-check
       env:
         # The full project exceeds Node's default V8 heap on this runner.
-        NODE_OPTIONS: --max-old-space-size=8192
+        NODE_OPTIONS: --max-old-space-size=12288
       run: 'npm run type-check
 
         echo "exit_code=$?" >> $GITHUB_OUTPUT
@@ -82,4 +82,4 @@ jobs:
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 20
+    timeout-minutes: 60
