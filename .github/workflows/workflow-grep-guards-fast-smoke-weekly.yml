@@ -3,11 +3,16 @@ name: workflow grep guards fast smoke (weekly)
 permissions:
   contents: read
 "on":
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/workflow-grep-guards-fast.yml'
+      - '.github/workflows/workflow-grep-guards-fast-smoke-weekly.yml'
   schedule:
     - cron: '42 8 * * 4' # Thursdays 08:42 UTC
   workflow_dispatch:
 concurrency:
-  group: workflow-grep-guards-fast-smoke-weekly
+  group: workflow-grep-guards-fast-smoke-weekly-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   fast-guards:
