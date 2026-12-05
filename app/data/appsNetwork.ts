@@ -1100,7 +1100,7 @@ export const appsNetworkCatalog: AppsNetworkApp[] = [
     descriptionFr: "Solution IA complète pour la gestion des stocks, la prévision de la demande, le marketing personnalisé et l'assistance client.",
     descriptionDe: "Gesamt-AI-Lösung für Inventarverwaltung, Nachfrageprognose, personalisierte Marketing und Kundenservice.",
     namePt: "Suite de Automação de IA para Varejo",
-    nameEs: "Suite de Automatización de IA para Varezo",
+    nameEs: "Suite de automatización con IA para el comercio minorista",
     nameFr: "Suite d'Automatisation IA pour le Retail",
     nameDe: "KI-Automatisierungssuite für Einzelhandel",
     group: "ai",
