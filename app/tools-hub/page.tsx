@@ -260,6 +260,7 @@ function ToolCard({
 }: {
   tool: (typeof TOOLS_BY_CATEGORY)[number]['tools'][number];
 }) {
+  const note = 'note' in tool ? tool.note : undefined;
   const ExternalBadge =
     tool.href.startsWith('http') ? (
       <span className="inline-flex items-center gap-1 text-xs text-slate-500 ml-2">
@@ -301,10 +302,10 @@ function ToolCard({
             {tool.desc}
           </p>
 
-          {tool.note && (
+          {note && (
             <p className="text-amber-400/80 text-xs mt-2 flex items-center gap-1">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
-              {tool.note}
+              {note}
             </p>
           )}
 
