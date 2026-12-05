@@ -46,7 +46,7 @@ function truncateLabel(label: string): string {
 }
 
 export default function Breadcrumb({ className }: { className?: string }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const items = pathToSegments(pathname);
 
   if (pathname === '/' || items.length === 0) {
@@ -125,6 +125,6 @@ export function BreadcrumbLink({ href, label, current }: { href: string; label: 
 }
 
 export function useBreadcrumb() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   return pathToSegments(pathname);
 }
