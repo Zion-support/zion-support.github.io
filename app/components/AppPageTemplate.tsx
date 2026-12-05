@@ -31,35 +31,13 @@ export interface AppsNetworkApp {
   related: string[];
 }
 
-// Category accent colour for app showcase cards (maps group → gradient).
-const groupAccent: Record<string, string> = {
-  ai: '#a78bfa',
-  money: '#fb7185',
-  ops: '#fb923c',
-  govern: '#34d399',
-  work: '#8b5cf6',
-  field: '#2dd4bf',
-  hub: '#38bdf8',
-};
-
-const groupHex: Record<string, string> = {
-  ai: '#8b5cf6',
-  money: '#fb7185',
-  ops: '#fb923c',
-  govern: '#34d399',
-  work: '#8b5cf6',
-  field: '#2dd4bf',
-  hub: '#38bdf8',
-};
-
-export function AppPageTemplate({
+function appPageTemplate({
   app,
   heading,
   description,
   banner,
   body,
   related = relatedApps(app.slug, 4),
-  canonical,
 }: AppPageProps) {
   const relatedSlugs = related.map((r) => r.slug);
   const allRelated = appsNetworkCatalog.filter(
@@ -197,3 +175,5 @@ export function AppPageTemplate({
     </main>
   );
 }
+
+export { appPageTemplate as AppPageTemplate };
