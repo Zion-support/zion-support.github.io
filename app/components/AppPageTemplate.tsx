@@ -4,7 +4,7 @@
 // Use it as the source pattern for all `app/<slug>/page.tsx` files.
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { appsNetworkCatalog, relatedApps } from '@/app/data/appsNetwork';
+import { appsNetworkCatalog, relatedApps } from '@/data/appsNetwork';
 
 export interface AppPageProps {
   app: AppsNetworkApp;
@@ -31,35 +31,13 @@ export interface AppsNetworkApp {
   related: string[];
 }
 
-// Category accent colour for app showcase cards (maps group → gradient).
-const groupAccent: Record<string, string> = {
-  ai: '#a78bfa',
-  money: '#fb7185',
-  ops: '#fb923c',
-  govern: '#34d399',
-  work: '#8b5cf6',
-  field: '#2dd4bf',
-  hub: '#38bdf8',
-};
-
-const groupHex: Record<string, string> = {
-  ai: '#8b5cf6',
-  money: '#fb7185',
-  ops: '#fb923c',
-  govern: '#34d399',
-  work: '#8b5cf6',
-  field: '#2dd4bf',
-  hub: '#38bdf8',
-};
-
-export function AppPageTemplate({
+function appPageTemplate({
   app,
   heading,
   description,
   banner,
   body,
   related = relatedApps(app.slug, 4),
-  canonical,
 }: AppPageProps) {
   const relatedSlugs = related.map((r) => r.slug);
   const allRelated = appsNetworkCatalog.filter(
@@ -95,10 +73,10 @@ export function AppPageTemplate({
           </p>
           <div className="flex flex-wrap gap-4">
             <a href="/discovery/" className="inline-flex items-center px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:opacity-90 transition">
-              Discovery $99
+              Start free online Discovery
             </a>
-            <a href="/pricing" className="inline-flex items-center px-6 py-3 rounded-lg border border-slate-700 text-slate-300 font-medium hover:border-purple-500/40 transition">
-              View Pricing
+            <a href="/plans/" className="inline-flex items-center px-6 py-3 rounded-lg border border-slate-700 text-slate-300 font-medium hover:border-purple-500/40 transition">
+              View plans
             </a>
           </div>
         </div>
@@ -176,7 +154,7 @@ export function AppPageTemplate({
                     href="/discovery/"
                     className="inline-flex items-center px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:opacity-90 transition"
                   >
-                    Free AI/IT Discovery $99
+                    Free online AI/IT Discovery
                   </Link>
                   <Link
                     href="/apps/playbook/"
@@ -197,3 +175,5 @@ export function AppPageTemplate({
     </main>
   );
 }
+
+export { appPageTemplate as AppPageTemplate };
