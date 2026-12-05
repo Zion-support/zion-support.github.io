@@ -11,6 +11,10 @@ name: Autonomous Custom ESLint Rules
   schedule:
   - cron: 0 16 * * 1
   workflow_dispatch: null
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   custom-eslint:
     name: Custom ESLint Rules
@@ -28,10 +32,12 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22'
         cache: npm
     - name: Install dependencies
       run: npm ci
+    - name: Test autonomous lint configuration
+      run: node --test tests/ci/test_autonomous_eslint.cjs
     - name: Run Autonomous ESLint
       id: eslint
       continue-on-error: true
