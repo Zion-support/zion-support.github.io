@@ -1,7 +1,7 @@
-// app/recommendations/page.tsx - AI-Powered Service Recommendations
+'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { allServices, type Service } from '@/data/servicesData';
+import { allServices } from '@/data/servicesData';
 
 // Recommendation engine based on business needs
 const RECOMMENDATION_SETS = [
@@ -39,7 +39,6 @@ const RECOMMENDATION_SETS = [
 
 export default function RecommendationsPage() {
   const [selectedNeed, setSelectedNeed] = useState<string | null>(null);
-  const services: Service[] = allServices as Service[];
 
   const getRecommendedServices = () => {
     if (!selectedNeed) return [];
@@ -47,12 +46,12 @@ export default function RecommendationsPage() {
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
     if (!need) return [];
 
-    return services
+    return allServices
       .filter(s => {
         const text = `${s.title} ${s.description} ${s.benefits?.join(' ')}`.toLowerCase();
         return need.keywords.some(k => text.includes(k));
       })
-      .sort((a: any, b: any) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
+      .sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
       .slice(0, 12);
   };
 
@@ -135,27 +134,32 @@ export default function RecommendationsPage() {
               </h3>
               {recommended.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {recommended.map((service: any) => (
-                    <Link
-                      key={service.id}
-                      href={service.href}
-                      className="group block rounded-xl border border-slate-700 bg-slate-900/30 hover:bg-slate-800/60 hover:border-cyan-500/40 p-5 transition-all"
-                    >
-                      <div className="text-2xl mb-2">{service.icon}</div>
-                      <h4 className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
-                        {service.title}
-                      </h4>
-                      <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
-                        </span>
-                        <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
-                          View →
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
+                  {recommended.map((service) => {
+                    const [price] = Object.values(service.pricing ?? {});
+                    const priceLabel = typeof price === 'string' || typeof price === 'number' ? price : 'Contact';
+
+                    return (
+                      <Link
+                        key={service.id}
+                        href={service.href}
+                        className="group block rounded-xl border border-slate-700 bg-slate-900/30 hover:bg-slate-800/60 hover:border-cyan-500/40 p-5 transition-all"
+                      >
+                        <div className="text-2xl mb-2">{service.icon}</div>
+                        <h4 className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors mb-2">
+                          {service.title}
+                        </h4>
+                        <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-purple-400">
+                            {priceLabel}
+                          </span>
+                          <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
+                            View →
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-12">
