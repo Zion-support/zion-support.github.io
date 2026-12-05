@@ -137,7 +137,7 @@ const tools = [
 // Derive unique categories
 const categories = [...new Set(tools.map((t) => t.category))];
 
-export default function ToolsIndexPage() {
+export default function toolsIndexPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       <div className="max-w-6xl mx-auto px-4 py-16">
@@ -150,9 +150,8 @@ export default function ToolsIndexPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
             <Link href="tel:+130****0950" className="btn-primary text-lg">☎ +1 302 464 0950</Link>
-            <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
-              📅 Book Consultation
-            </a>
+            <Link href="/en/discovery/#dq" className="btn-secondary text-lg">Start Free Online Discovery</Link>
+            <Link href="/apps-network/" className="btn-secondary text-lg">Browse the Apps Network</Link>
             <Link href="/contact/" className="btn-secondary text-lg">Contact Us</Link>
           </div>
         </header>
