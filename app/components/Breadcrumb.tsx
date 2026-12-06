@@ -10,22 +10,23 @@ interface BreadcrumbItem {
 
 const HOME_LABEL = 'Home';
 
-function pathToSegments(pathname: string): BreadcrumbItem[] {
-  const segments: BreadcrumbItem[] = [];
-
-  // Home
-  if (pathname !== '/') {
-    segments.push({ label: HOME_LABEL, href: '/' });
+function pathToSegments(pathname: string | null): BreadcrumbItem[] {
+  if (!pathname || pathname === '/') {
+    return [];
   }
 
-  const raw = pathname === '/' ? [] : pathname.split('/').filter(Boolean);
+  const segments: BreadcrumbItem[] = [];
+
+  segments.push({ label: HOME_LABEL, href: '/' });
+
+  const raw = pathname.split('/').filter(Boolean);
 
   for (let i = 0; i < raw.length; i++) {
     const segment = raw[i];
     const href = '/' + raw.slice(0, i + 1).join('/');
     const label = decodeURIComponent(segment)
       .replace(/-/g, ' ')
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+      .replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
 
     // Last segment is the current page (no link)
     const isLast = i === raw.length - 1;
@@ -45,11 +46,17 @@ function truncateLabel(label: string): string {
   return label.slice(0, TRUNCATE_LENGTH) + '…';
 }
 
-export default function Breadcrumb({ className }: { className?: string }) {
+export default function Breadcrumb({
+  className,
+  items: providedItems,
+}: {
+  className?: string;
+  items?: BreadcrumbItem[];
+}) {
   const pathname = usePathname();
-  const items = pathToSegments(pathname);
+  const items = providedItems ?? pathToSegments(pathname);
 
-  if (pathname === '/' || items.length === 0) {
+  if (items.length === 0) {
     return (
       <nav aria-label="Breadcrumb" className={className}>
         <span className="text-sm text-slate-500">Home</span>
@@ -68,14 +75,16 @@ export default function Breadcrumb({ className }: { className?: string }) {
                 <span className="text-slate-200 font-medium" aria-current="page">
                   {item.label}
                 </span>
-              ) : (
+              ) : item.href ? (
                 <Link
-                  href={item.href!}
+                  href={item.href}
                   className="text-blue-400 hover:text-blue-300 transition-colors truncated"
                   aria-current={undefined}
                 >
                   {item.label}
                 </Link>
+              ) : (
+                <span>{item.label}</span>
               )}
             </>
           );
