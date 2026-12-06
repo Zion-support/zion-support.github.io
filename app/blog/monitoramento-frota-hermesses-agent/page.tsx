@@ -1,10 +1,10 @@
 /* eslint-disable */
-import Metadata from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import ArticleStructuredData from '@/app/components/ArticleStructuredData';
-import Breadcrumb from '@/app/components/Breadcrumb';
+import ArticleStructuredData from '@/components/ArticleStructuredData';
+import Breadcrumb from '@/components/Breadcrumb';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Monitoramento de Frota com Hermes Agent: Visibilidade em Tempo Real | Zion Tech Group Blog',
   description:
     'Como usar Hermes Agent para monitorar frotas de dispositivos, endpoints e serviços com alertas inteligentes, detecção de anomalias e relatórios automáticos. Casos de uso e integração com ferramentas de ops.',
