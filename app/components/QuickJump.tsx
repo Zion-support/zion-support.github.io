@@ -27,6 +27,8 @@ function generateId(text: string): string {
     .slice(0, 60);
 }
 
+// React component names use PascalCase.
+// eslint-disable-next-line @typescript-eslint/naming-convention
 export default function QuickJump({ contentRef, className = '' }: QuickJumpProps) {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [collapsed, setCollapsed] = useState(false);
@@ -165,6 +167,7 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention
 export function PageJump() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
