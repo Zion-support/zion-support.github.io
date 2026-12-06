@@ -10,6 +10,14 @@ interface BreadcrumbItem {
 
 const HOME_LABEL = 'Home';
 
+function decodePathSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
 function pathToSegments(pathname: string | null): BreadcrumbItem[] {
   if (!pathname || pathname === '/') {
     return [];
@@ -24,7 +32,7 @@ function pathToSegments(pathname: string | null): BreadcrumbItem[] {
   for (let i = 0; i < raw.length; i++) {
     const segment = raw[i];
     const href = '/' + raw.slice(0, i + 1).join('/');
-    const label = decodeURIComponent(segment)
+    const label = decodePathSegment(segment)
       .replace(/-/g, ' ')
       .replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
 
