@@ -43,14 +43,20 @@ function catalogUrl(href, catalog) {
 
 function publishedSitemap() {
   const entries = new Map();
-  const localePrefixes = LANGS.map(lang => lang.prefix).filter(Boolean);
+  const localePrefixes = LANGS.map(lang => lang.code + '/');
   let reference;
   for (const lang of LANGS) {
     const route = `/${lang.prefix}apps-network/`;
     const catalog = SITE + route;
     const html = fs.readFileSync(path.join(ROOT, 'public', lang.prefix, 'apps-network', 'index.html'), 'utf8');
+    const allAppsLink = html.match(/<a class="btn alt" href="([^"]+)"/)?.[1];
+    assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
     const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
       .map(match => catalogUrl(match[1], catalog));
+    const discovery = `/${lang.code}/discovery/`;
+    const discoveryButtons = [...html.matchAll(/<a class="btn" href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(discoveryButtons, [discovery, discovery], `Incorrect Discovery buttons: ${catalog}`);
+    assert(cards.some(url => url.pathname === discovery), `Missing localized Discovery card: ${catalog}`);
     const structured = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert(structured, `Missing catalog structured data: ${catalog}`);
     const data = JSON.parse(structured[1]);
@@ -61,7 +67,7 @@ function publishedSitemap() {
       destinations.sort(), `Structured destinations differ from visible cards: ${catalog}`);
     const slugs = cards.map(url => {
       const prefix = localePrefixes.find(value => url.pathname.startsWith('/' + value));
-      assert(!prefix || prefix === lang.prefix, `Unexpected destination language: ${url.href}`);
+      assert(!prefix || prefix === lang.code + '/', `Unexpected destination language: ${url.href}`);
       return prefix ? url.pathname.slice(prefix.length) : url.pathname;
     }).sort();
     if (reference) {
@@ -70,6 +76,14 @@ function publishedSitemap() {
       reference = slugs;
     }
     for (const url of cards) {
+      const source = path.join(ROOT, 'public', url.pathname, 'index.html');
+      if (fs.existsSync(source)) {
+        const page = fs.readFileSync(source, 'utf8');
+        const discoveryLinks = [...page.matchAll(/<a class="btn" href="(\/(?:[a-z]{2}\/)?discovery\/)"/g)];
+        for (const [, href] of discoveryLinks) {
+          assert.equal(href, discovery, `Discovery button opens a different language: ${url.href}`);
+        }
+      }
       entries.set(url.href, '0.7');
     }
     entries.set(catalog, '0.8');
@@ -85,15 +99,17 @@ if (args[0] !== '--preview') {
   } else if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== output) {
     fs.writeFileSync(target, output);
   }
-  console.log('Apps Network sitemap matches the published catalogs.');
+  process.stdout.write('Apps Network sitemap matches the published catalogs.\n');
   process.exit(0);
 }
 
 const tempRoot = fs.realpathSync(os.tmpdir());
 assert(tempRoot !== ROOT && !tempRoot.startsWith(ROOT + path.sep),
   'The preview needs a temporary directory outside the repository.');
+const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts').catch((cause) => {
+  throw new Error('Cannot load the Apps Network catalog for the offline preview.', { cause });
+});
 const PUBLIC = fs.mkdtempSync(path.join(tempRoot, 'zion-apps-network-'));
-const { appsNetworkCatalog } = await import('../app/data/appsNetwork.ts');
 
 /** Group-level capability / use-case copy, authored per language. */
 const GROUP_COPY = {
@@ -214,6 +230,9 @@ function pageUrl(lang, href) {
 }
 function hrefFor(lang, href) {
   const rel = href.replace(/^\//, '').replace(/\/$/, '');
+  if (rel === 'discovery') {
+    return `/${lang.code}/discovery/`;
+  }
   return lang.code === 'en' ? `/${rel}/` : `/${lang.prefix}${rel}/`;
 }
 function relatedFor(app, lang, limit = 4) {
@@ -298,7 +317,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${pageUrl
   url: canonical,
   inLanguage: lang.htmlLang,
   numberOfItems: appsNetworkCatalog.length,
-  hasPart: appsNetworkCatalog.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, url: `${SITE}${a.href}` })),
+  hasPart: appsNetworkCatalog.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, url: `${SITE}${hrefFor(lang, a.href)}` })),
 })}</script>
 <style>${css}</style>
 </head>
@@ -316,7 +335,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${pageUrl
       <h1>Zion Apps Network</h1>
       <p class="lede">${esc(t.hubLede)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
       </div>
       <div class="stats">
@@ -331,7 +350,7 @@ ${groups}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
     </section>
@@ -408,7 +427,7 @@ ${hreflangBlock(app.href)}
       <h1>${esc(nameOf(app, lang.code))}</h1>
       <p class="lede">${esc(descOf(app, lang.code))}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
       <div class="badges">
@@ -449,7 +468,7 @@ ${relatedCards}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps-network/">${esc(t.hubLink)}</a>
       </div>
     </section>
@@ -484,4 +503,4 @@ write(
   `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated by scripts/generate-apps-network-i18n.mjs — do not edit by hand. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
 );
 
-console.log(`Preview at ${PUBLIC}\nHubs: ${LANGS.length} languages · app pages written: ${writtenPages} · existing kept: ${skippedPages} · sitemap URLs: ${urls.length}`);
+process.stdout.write(`Preview at ${PUBLIC}\nHubs: ${LANGS.length} languages · app pages written: ${writtenPages} · existing kept: ${skippedPages} · sitemap URLs: ${urls.length}\n`);

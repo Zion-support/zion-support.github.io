@@ -1,68 +1,41 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+const canonical = 'https://ziontechgroup.com/ai-code/'
+const description = 'Use a fictional quote form to practice turning a customer-reported defect into a small change and a test your team can repeat.'
 
 export const metadata: Metadata = {
   title: 'AI Code Assistant | Zion Tech Group',
-  description: 'AI-powered code generation, review, and refactoring assistant for engineering teams. Supports 30+ languages.',
-  keywords: 'AI code assistant, code generation, AI pair programming, code review AI',
-  openGraph: {
-    title: 'AI Code Assistant | Zion Tech Group',
-    description: 'AI-powered code generation, review, and refactoring assistant for engineering teams. Supports 30+ languages.',
-    url: 'https://ziontechgroup.com/ai-cod',
-    siteName: 'Zion Tech Group',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'AI Code Assistant | Zion Tech Group',
-    description: 'AI-powered code generation, review, and refactoring assistant for engineering teams. Supports 30+ languages.',
-  },
-  alternates: {
-    canonical: 'https://ziontechgroup.com/ai-cod',
-  },
+  description,
+  alternates: { canonical },
+  openGraph: { title: 'AI Code Assistant', description, url: canonical },
 }
 
 export default function Page() {
   return (
-    <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
-      <h1 className="text-4xl font-bold mb-6 text-white">AI Code Assistant</h1>
-
-      <p className="text-lg text-slate-300 mb-8">
-        Accelerate your development workflow with our AI code assistant. Generate boilerplate, fix bugs, refactor legacy code, and automate code reviews across your entire stack.
-      </p>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Key Capabilities</h2>
-      <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-300">
-        <li>Seamless integration with existing enterprise systems</li>
-        <li>Enterprise-grade security and compliance (SOC 2, ISO 27001)</li>
-        <li>Scalable deployment with 99.9% uptime SLA</li>
-        <li>Dedicated support and ongoing optimization</li>
-      </ul>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Get Started</h2>
-      <p className="text-slate-300 mb-4">
-        Ready to explore how this AI experience can transform your business?
-        Book a free 30-minute AI Discovery session with our specialists.
-      </p>
-
-      <div className="flex flex-wrap gap-4 mt-6">
-        <Link href="/contact/" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-          Contact us
-        </Link>
-        <Link href="/services/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Explore services
-        </Link>
-        <Link href="/book/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Book $99 Discovery
-        </Link>
-        <Link href="/ai-lab/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          AI Lab
-        </Link>
-      </div>
-
-      <div className="mt-12 pt-8 border-t border-slate-800 text-sm text-slate-500">
-        <p>🔗 Related: <Link href="/ai-consulting/" className="underline">AI Consulting</Link> · <Link href="/ai-agents/" className="underline">AI Agents</Link> · <Link href="/ai-lab/" className="underline">AI Lab</Link></p>
-      </div>
+    <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed text-slate-300">
+      <h1 className="text-4xl font-bold text-white">Review a quote form with an AI code assistant</h1>
+      <p className="my-6">Use a fictional quote form to practice turning a customer-reported defect into a small change and a test your team can repeat.</p>
+      <section className="my-8">
+        <h2 className="text-2xl font-semibold text-white">Write down the behavior to preserve</h2>
+        <p>A service form accepts a quantity and calculates a quote. A buyer leaves the quantity blank. The form converts the blank to zero and shows a total anyway. The team agrees that a blank quantity should keep the quote in draft and prompt the buyer to enter the missing value.</p>
+      </section>
+      <section className="my-8">
+        <h2 className="text-2xl font-semibold text-white">Review the smallest change</h2>
+        <p>Ask the reviewer to trace the empty value from the input to the quote total. Check how a blank differs from an explicit zero under your own pricing rules. Keep a filled-in request as a comparison so the team can see whether the change affects ordinary orders.</p>
+      </section>
+      <section className="my-8">
+        <h2 className="text-2xl font-semibold text-white">Check what the customer sees</h2>
+        <p>Try a blank quantity, enter a valid quantity, then clear it again. Check the message, the displayed total and whether the request can be submitted at each step. Record the observed result alongside the expected one before approving the change.</p>
+      </section>
+      <h2 className="text-2xl font-semibold text-white">Try this with your team</h2>
+      <p>Choose a change for review, or use free online Discovery to describe a workflow and see suggested resources.</p>
+      <nav aria-label="Next steps" className="mt-4 flex flex-wrap gap-4">
+        <Link href="/zion-ai-code-reviewer/" className="underline">Explore Zion AI Code Reviewer</Link>
+        <Link href="/ai-lab/build-failure-explainer/" className="underline">Read a build failure</Link>
+        <Link href="/en/discovery/#dq" className="underline">Start free online Discovery</Link>
+        <Link href="/apps/" className="underline">Browse all apps and guides</Link>
+      </nav>
     </article>
   )
 }

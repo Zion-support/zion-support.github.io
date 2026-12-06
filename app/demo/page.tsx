@@ -7,7 +7,7 @@ export default function DemoHub() {
   useEffect(() => {
     const btn = document.getElementById('summarize');
     const out = document.getElementById('summary');
-    if (!btn || !out) return;
+    if (!btn || !out) {return;}
     btn.addEventListener('click', () => {
       const textInput: HTMLTextAreaElement | null = document.getElementById('text') as HTMLTextAreaElement | null;
       const text = textInput?.value || '';

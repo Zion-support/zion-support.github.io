@@ -28,6 +28,13 @@
   <a href="/discovery/">Free Discovery</a>
   <a href="/contact/">Contato</a>
 </nav>
+<nav class="top" aria-label="Idioma do Discovery">
+  <a lang="en" hreflang="en" href="/en/discovery/">English</a>
+  <a lang="pt-BR" hreflang="pt-BR" href="/discovery/" aria-current="page">Português</a>
+  <a lang="es" hreflang="es" href="/es/discovery/">Español</a>
+  <a lang="fr" hreflang="fr" href="/fr/discovery/">Français</a>
+  <a lang="de" hreflang="de" href="/de/discovery/">Deutsch</a>
+</nav>
 
 <p class="crumb"><a href="/">Início</a> / Discovery</p>
 <span class="badge">Free Discovery</span>
@@ -42,7 +49,6 @@
 </p>
 <div class="cta">
   <a class="btn" href="#dq">Começar Discovery grátis</a>
-  <a class="btn alt" href="#dq">Solicitar Discovery Grátis</a>
   <a class="btn alt" href="/contact/">Contato</a>
   <a class="btn alt" href="mailto:kleber@ziontechgroup.com?subject=Discovery%20Gr%C3%A1tis">kleber@ziontechgroup.com</a>
 </div>
@@ -83,14 +89,13 @@
   <div class="grid">
     <div class="card"><h3>Mapa do processo</h3><p>Na avaliação posterior, podemos organizar sistemas, donos, filas e pontos de espera a partir das informações detalhadas por e-mail.</p></div>
     <div class="card"><h3>Next SKU path</h3><p>Na avaliação por e-mail, as opções posteriores são: Consulting $499, Starter $2.500, Growth $8.000/mês — ou <strong>parar</strong>. A chamada fazer / esperar / não automatizar é o produto.</p></div>
-    <div class="card"><h3>Quando o mapa já aponta implementação</h3><p>Se o escopo da primeira automação já está claro, o próximo degrau é Starter. Pay USD: <a href="https://buy.stripe.com/7sY00k7JScFV99Bf044ZG06" target="_blank" rel="noopener noreferrer">Starter $2,500 (ZG06)</a>. Menu completo (BRL+USD): <a href="/plans/">/plans/</a>.</p></div>
+    <div class="card"><h3>Quando o mapa já aponta implementação</h3><p>Se o escopo da primeira automação já está claro, o próximo degrau é Starter. Pay USD: <a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26" target="_blank" rel="noopener noreferrer">Starter $2,500 (ZR26)</a>. Menu completo (BRL+USD): <a href="/plans/">/plans/</a>.</p></div>
     <div class="card"><h3>Quando ainda falta conversa</h3><p>Growth e retainer precisam de escopo. Prefira <a href="/plans/">Growth em /plans/</a> ou <a href="/contact/">Consulte /contact/</a> — não um checkout às cegas. Invoice / nota fiscal também via contato.</p></div>
   </div>
   <div class="cta">
     <p><strong>Mapa pronto? Escolha o próximo degrau — ou pare.</strong></p>
     <a class="btn" href="#dq">Começar Discovery grátis</a>
-    <a class="btn alt" href="#dq">Solicitar Discovery Grátis</a>
-    <a class="btn alt" href="https://buy.stripe.com/7sY00k7JScFV99Bf044ZG06" target="_blank" rel="noopener noreferrer">Starter $2,500 (ZG06)</a>
+    <a class="btn alt" href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26" target="_blank" rel="noopener noreferrer">Starter $2,500 (ZR26)</a>
     <a class="btn alt" href="/plans/">Growth / todos os planos</a>
     <a class="btn alt" href="/contact/">Consulte</a>
   </div>
@@ -98,7 +103,6 @@
 
 <div class="cta">
   <a class="btn" href="#dq">Começar Discovery grátis</a>
-  <a class="btn alt" href="#dq">Solicitar Discovery Grátis</a>
   <a class="btn alt" href="/contact/">Contato</a>
   <a class="btn alt" href="mailto:kleber@ziontechgroup.com?subject=Discovery%20Gr%C3%A1tis">kleber@ziontechgroup.com</a>
 </div>
@@ -172,7 +176,7 @@
       <input type="email" name="email" placeholder="voce@empresa.com" required>
       <p class="lead" style="margin:.4rem 0 0">Ao enviar, seu nome, e-mail, respostas e recomendações são transmitidos ao FormSubmit para solicitar cópias para você e commercial@ziontechgroup.com. A aceitação pelo serviço não confirma a entrega nas caixas de entrada.</p>
     </div>
-    <p><button class="btn" type="submit" disabled>Receber meu Discovery gratuito</button></p>
+    <p><button class="btn" type="submit" disabled>Ver recomendações e solicitar cópia por e-mail</button></p>
   </form>
   <div id="dq-results" hidden></div>
   <script>
@@ -253,6 +257,10 @@
       status.textContent = 'Enviando a solicitação de e-mail…';
       var controller = new AbortController();
       var timer;
+      var startedAt = Date.now();
+      var phase = 'request';
+      var httpClass = 'none';
+      var timedOut = false;
       try {
         var response = await Promise.race([
           (async function(){
@@ -262,21 +270,27 @@
               headers:{'Content-Type':'application/json','Accept':'application/json'},
               body:JSON.stringify({name:a.name,email:a.email,_cc:a.email.toLowerCase() === 'commercial@ziontechgroup.com' ? '' : a.email,_replyto:a.email,_subject:'Free AI Discovery — '+a.name,results:summary})
             });
+            httpClass = r.status ? Math.floor(r.status / 100) + 'xx' : 'none';
+            phase = 'http';
             if (!r.ok) throw new Error('uncertain-http');
+            phase = 'body';
             return r.json();
           })(),
           new Promise(function(resolve, reject){
-            timer = setTimeout(function(){ controller.abort(); reject(new Error('timeout')); }, 15000);
+            timer = setTimeout(function(){ timedOut = true; controller.abort(); reject(new Error('timeout')); }, 15000);
           })
         ]);
         if (response && (response.success === true || response.success === 'true')) {
+          phase = 'accepted';
           status.textContent = 'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.';
           submissions.set(key, status.textContent);
         } else if (response && (response.success === false || response.success === 'false')) {
+          phase = 'rejected';
           status.textContent = 'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.';
           submissions.delete(key);
           manual();
         } else {
+          phase = 'unrecognized-response';
           throw new Error('uncertain-response');
         }
       } catch (error) {
@@ -284,6 +298,10 @@
         manual();
       } finally {
         clearTimeout(timer);
+        // Page-local diagnostic for support. Never include the report or provider response.
+        status.setAttribute('data-request-phase', timedOut ? phase + '-timeout' : phase);
+        status.setAttribute('data-http-class', httpClass);
+        status.setAttribute('data-elapsed-ms', String(Math.max(0, Date.now() - startedAt)));
         pending = false;
         button.disabled = false;
         form.setAttribute('aria-busy', 'false');
@@ -309,7 +327,7 @@
     </thead>
     <tbody>
       <tr><td><a href="/ai-consulting-services/">Consulting</a></td><td>$499</td><td>O processo é o certo, mas ainda falta roadmap e ordem de ROI</td></tr>
-      <tr><td><a href="/plans/">Starter</a> · <a href="https://buy.stripe.com/7sY00k7JScFV99Bf044ZG06" target="_blank" rel="noopener noreferrer">Pay ZG06</a></td><td>$2.500</td><td>O mapa já aponta a primeira implementação</td></tr>
+      <tr><td><a href="/plans/">Starter</a> · <a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26" target="_blank" rel="noopener noreferrer">Pay ZR26</a></td><td>$2.500</td><td>O mapa já aponta a primeira implementação</td></tr>
       <tr><td><a href="/plans/">Growth</a></td><td>$8.000/mês</td><td>Você quer operação gerida, mudança controlada e SLA — escopo via <a href="/plans/">/plans/</a> ou <a href="/contact/">Consulte</a></td></tr>
       <tr><td>Parar</td><td>$0 — sem contratação adicional</td><td>O processo não vale automatizar agora — e está escrito</td></tr>
     </tbody>
@@ -339,11 +357,10 @@
 
 <div class="cta">
   <a class="btn" href="#dq">Começar Discovery grátis</a>
-  <a class="btn alt" href="#dq">Solicitar Discovery Grátis</a>
   <a class="btn alt" href="/contact/">Contato</a>
   <a class="btn alt" href="mailto:kleber@ziontechgroup.com?subject=Discovery%20Gr%C3%A1tis">kleber@ziontechgroup.com</a>
 </div>
-<p class="see-also">Ver também: <a href="/ai-consulting-services/">Consultoria de IA</a> · <a href="/ai-consulting-services/#board-level-roi">Board-level ROI</a> · <a href="/autonomous-ai-agents/">Agentes autônomos</a> · <a href="/finops-consulting/">FinOps</a> · <a href="/managed-it-services/">Managed IT</a> · <a href="/fintech-it-ai/">Fintech IT / AI</a> · <a href="/healthcare-it-hipaa/">Healthcare / HIPAA</a> · <a href="/ai-services/">Hub de IA</a> · <a href="#diagnostico-diretoria">Diagnóstico para diretoria</a> · <a href="/blog/">Blog</a> · <a href="/plans/">Planos</a> · <a href="#mapa-e-proximo-sku">Mapa + next SKU</a> · <a href="https://buy.stripe.com/7sY00k7JScFV99Bf044ZG06">Starter ZG06</a> · <a href="/contact/">Consulte</a></p>
+<p class="see-also">Ver também: <a href="/ai-consulting-services/">Consultoria de IA</a> · <a href="/ai-consulting-services/#board-level-roi">Board-level ROI</a> · <a href="/autonomous-ai-agents/">Agentes autônomos</a> · <a href="/finops-consulting/">FinOps</a> · <a href="/managed-it-services/">Managed IT</a> · <a href="/fintech-it-ai/">Fintech IT / AI</a> · <a href="/healthcare-it-hipaa/">Healthcare / HIPAA</a> · <a href="/ai-services/">Hub de IA</a> · <a href="#diagnostico-diretoria">Diagnóstico para diretoria</a> · <a href="/blog/">Blog</a> · <a href="/plans/">Planos</a> · <a href="#mapa-e-proximo-sku">Mapa + next SKU</a> · <a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26">Starter ZR26</a> · <a href="/contact/">Consulte</a></p>
 
 <footer>
   <p>© 2026 Zion Tech Group · 364 E Main St STE 1008, Middletown, DE 19709 · <a href="mailto:kleber@ziontechgroup.com">kleber@ziontechgroup.com</a> · +55 11 97614-0076</p>

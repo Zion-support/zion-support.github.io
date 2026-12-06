@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idea to feature blueprint | Zion Tech Group</title><meta name="description" content="Turn a product idea into a short brief with a testable scope, acceptance criteria, resources and a review date."><link rel="canonical" href="https://ziontechgroup.com/ai-lab/idea-to-feature-blueprint/"><style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#183735;background:#f4f7f4}*{box-sizing:border-box}body{margin:0}header,main{max-width:52rem;margin:auto;padding:1.25rem}header,nav{display:flex;flex-wrap:wrap;gap:1rem}header{border-bottom:1px solid #b7c5be}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;max-width:20ch}p,li{line-height:1.6}a{color:#065846}form,section{background:#fff;padding:clamp(1rem,4vw,2rem);margin:1.2rem 0;border:1px solid #c5d2cb;border-radius:.6rem}fieldset{border:0;padding:0;margin:0}legend,h2{font-size:1.35rem;font-weight:700}label{display:block;margin:1rem 0 .3rem;font-weight:600}select,input,textarea,button{font:inherit;padding:.65rem;max-width:100%;border:1px solid #8b9d93;border-radius:.3rem}select,input,textarea{width:100%}textarea{min-height:4rem}button{margin-top:1.2rem;background:#145d4d;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}:focus-visible{outline:3px solid #406bd0;outline-offset:2px}
+</style></head>
+<body><header><a href="/">Zion Tech Group</a><a href="/apps/">Apps directory</a></header><main><h1>Idea to feature blueprint</h1><p>Turn a product idea into a short brief with a testable scope, acceptance criteria, resources and a review date.</p>
+<form id="brief"><fieldset><legend>Define the feature</legend><label for="problem">Who needs the change, and what task is difficult?</label><textarea id="problem" name="problem" required maxlength="900"></textarea>
+<label for="scope">What is the smallest change you could test?</label><textarea id="scope" name="scope" required maxlength="900"></textarea>
+<label for="accept">What observable result would show the feature works?</label><textarea id="accept" name="accept" required maxlength="900"></textarea>
+<label for="owner">Who owns delivery and review?</label><textarea id="owner" name="owner" required maxlength="900"></textarea>
+<label for="time">When will you review the result?</label><textarea id="time" name="time" required maxlength="900"></textarea>
+<label for="means">Which people, tools or dependencies do you need?</label><textarea id="means" name="means" required maxlength="900"></textarea></fieldset><button>Build my brief</button></form><section id="result" hidden aria-live="polite"><h2>Feature brief</h2><pre id="output"></pre></section><noscript>Enable JavaScript to assemble the brief.</noscript>
+<p>Entries stay in this browser tab. Copy the result before leaving.</p>
+<nav aria-label="Related resources"><a href="/apps/pilot-delivery-plan.html">Pilot rollout plan</a><a href="/apps/experiment-brief.html">Experiment brief</a><a href="/en/discovery/#dq">Free online Discovery</a></nav></main>
+<script>
+const form = document.getElementById('brief');
+const result = document.getElementById('result');
+const headings = ['User need', 'First version', 'Acceptance criteria', 'Owner', 'Review date', 'Resources and dependencies'];
+form.addEventListener('input', event => {
+  result.hidden = true;
+  event.target.setCustomValidity('');
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = Array.from(form.querySelectorAll('textarea'));
+  const empty = fields.find(field => !field.value.trim());
+  if (empty) {
+    empty.setCustomValidity('Enter a short answer to include in the brief.');
+    empty.reportValidity();
+    return;
+  }
+  document.getElementById('output').textContent = fields.map((field, index) => headings[index] + '\n' + field.value.trim()).join('\n\n');
+  result.hidden = false;
+});
+</script></body></html>
