@@ -488,32 +488,32 @@ export default function HomePage() {
               Free AI Discovery — Map Your Opportunity in Minutes
             </h2>
             <p className="text-slate-300 text-lg mb-8 max-w-3xl mx-auto leading-relaxed">
-              Answer a short questionnaire and get an instant, personalized report with AI/IT recommendations,
-              app suggestions, and a rollout plan — completely free. No credit card, no sales call required.
+              Answer a short questionnaire to see AI and IT recommendations matched to your priorities.
+              Enter your work email to request a copy for you and Zion’s commercial team.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
+              <Link href="/en/discovery/" className="btn-primary text-lg px-10 py-4">
                 🚀 Start Free Discovery Now →
               </Link>
-              <Link href="/discovery" className="btn-secondary text-lg px-10 py-4">
-                📄 Discovery $99 (Deep Dive)
+              <Link href="/apps/discovery-app-paths.html" className="btn-secondary text-lg px-10 py-4">
+                See what you can do after Discovery →
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">⚡</div>
-                <h3 className="text-white font-semibold mb-1">Instant Report</h3>
-                <p className="text-slate-400 text-sm">Get your AI opportunity map immediately after completing the questionnaire.</p>
+                <h3 className="text-white font-semibold mb-1">Immediate Recommendations</h3>
+                <p className="text-slate-400 text-sm">See suggested apps, guides, and services based on the problem you want to solve.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">🔒</div>
                 <h3 className="text-white font-semibold mb-1">No Commitment</h3>
-                <p className="text-slate-400 text-sm">Free discovery with no obligation. Your data stays in your browser.</p>
+                <p className="text-slate-400 text-sm">Start online for free. You can continue the evaluation by email.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">📋</div>
-                <h3 className="text-white font-semibold mb-1">Actionable Plan</h3>
-                <p className="text-slate-400 text-sm">Receive app recommendations, ROI estimates, and a step-by-step pilot plan.</p>
+                <h3 className="text-white font-semibold mb-1">Warehouse Inventory Example</h3>
+                <p className="text-slate-400 text-sm">See how to <Link href="/apps/discovery-app-paths.html" className="text-emerald-300 underline underline-offset-2">document an inventory discrepancy</Link>, assign an owner, and track the next action.</p>
               </div>
             </div>
           </div>
@@ -1528,8 +1528,7 @@ export default function HomePage() {
                 {h.name}
               </Link>
             ))}
-            <Link href="/discovery" className="text-purple-300 font-semibold hover:text-pink-300">Free Discovery →</Link>
-            <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">Discovery $99 →</Link>
+            <Link href="/en/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">Free online Discovery →</Link>
           </div>
         </div>
       </section>
