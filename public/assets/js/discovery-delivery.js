@@ -12,7 +12,29 @@ const APPMAP = new Map([
   ['Compliance & audit evidence', [['AI Compliance Auditor','/ai-compliance-auditor/'],['AI Governance Checklist','/ai-governance-checklist/']]],
   ['Other', [['AI Readiness Assessment','/ai-readiness-assessment/'],['Apps Network','/apps/'],['Network Map','/apps/network.html']]]
 ]);
-const HOURVAL = new Map([['Under 20', 15], ['20–80', 50], ['80–200', 140], ['200+', 260]]);
+const HOURS_UNDER_TWENTY = 15;
+const HOURS_TWENTY_TO_EIGHTY = 50;
+const HOURS_EIGHTY_TO_TWO_HUNDRED = 140;
+const HOURS_TWO_HUNDRED_PLUS = 260;
+const HOURVAL = new Map([
+ ['Under 20', HOURS_UNDER_TWENTY],
+ ['20–80', HOURS_TWENTY_TO_EIGHTY],
+ ['80–200', HOURS_EIGHTY_TO_TWO_HUNDRED],
+ ['200+', HOURS_TWO_HUNDRED_PLUS],
+]);
+const SHORT_ANSWER_LIMIT = 120;
+const COMPANY_LIMIT = 200;
+const HOURS_BAND_LIMIT = 30;
+const SYSTEMS_LIMIT = 500;
+const GOAL_LIMIT = 1500;
+const TIMELINE_LIMIT = 40;
+const EMAIL_LIMIT = 254;
+const IMMEDIATE_TIMELINE_POINTS = 30;
+const QUARTER_TIMELINE_POINTS = 20;
+const ILLUSTRATIVE_HOURLY_RATE = 45;
+const ILLUSTRATIVE_AUTOMATABLE_SHARE = 0.4;
+const DELIVERY_TIMEOUT_MS = 15000;
+const DOWNLOAD_CLEANUP_MS = 1000;
 const RECOMMENDATION_KINDS={
  en:['Interactive planning tool','Interactive calculator','Documentation / concept','Service page'],
  pt:['Ferramenta de planejamento interativa','Calculadora interativa','Documentação / conceito','Página de serviço'],
@@ -49,6 +71,41 @@ const uncertainDeliveryCopy={
 };
 function cleanAnswer(value,limit){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,limit);}
 function publicPageUrl(value,originOnly=false){try{const u=new URL(value);return /^https?:$/.test(u.protocol)?u.origin+(originOnly?'':u.pathname):'';}catch{return '';}}
+function readAnswers(raw) {
+ return {
+  name: cleanAnswer(raw.name, SHORT_ANSWER_LIMIT),
+  email: String(raw.email || '').trim(),
+  company: cleanAnswer(raw.company, COMPANY_LIMIT),
+  industry: cleanAnswer(raw.industry, SHORT_ANSWER_LIMIT),
+  process: cleanAnswer(raw.process, SHORT_ANSWER_LIMIT),
+  hours: cleanAnswer(raw.hours, HOURS_BAND_LIMIT),
+  systems: cleanAnswer(raw.systems, SYSTEMS_LIMIT),
+  goal: cleanAnswer(raw.goal, GOAL_LIMIT),
+  timeline: cleanAnswer(raw.timeline, TIMELINE_LIMIT),
+ };
+}
+function validAnswers(f) {
+ return f.name && f.email.length <= EMAIL_LIMIT
+  && /^[^\s@,;<>"\\]+@[^\s@,;<>"\\]+\.[^\s@,;<>"\\]+$/.test(f.email)
+  && APPMAP.has(f.process) && HOURVAL.has(f.hours);
+}
+function reportScore(hours, f) {
+ const timelinePoints = f.timeline === 'Immediately' ? IMMEDIATE_TIMELINE_POINTS
+  : f.timeline === 'This quarter' ? QUARTER_TIMELINE_POINTS : 10;
+ return Math.min(100, Math.round(hours / 3) + timelinePoints
+  + (f.systems ? 10 : 0) + (f.goal ? 10 : 0));
+}
+function recordDeliveryResult(response, result, fingerprint, status) {
+ if (response.ok && (result.success === true || result.success === 'true')) {
+  acceptedReports.add(fingerprint);
+  status.textContent = t.accepted;
+  return;
+ }
+ if (result.success !== false && result.success !== 'false') {
+  uncertainReports.add(fingerprint);
+ }
+ status.textContent = t.failed;
+}
 document.getElementById('dform').addEventListener('submit',async function(e){
  e.preventDefault();
  if (discoveryPending) { return; }
@@ -56,17 +113,21 @@ document.getElementById('dform').addEventListener('submit',async function(e){
  if (!form.reportValidity()) { return; }
  const raw=Object.fromEntries(new FormData(form).entries());
  if (raw._honey) { return; }
- const f={name:cleanAnswer(raw.name,120),email:String(raw.email||'').trim(),company:cleanAnswer(raw.company,200),industry:cleanAnswer(raw.industry,120),process:cleanAnswer(raw.process,120),hours:cleanAnswer(raw.hours,30),systems:cleanAnswer(raw.systems,500),goal:cleanAnswer(raw.goal,1500),timeline:cleanAnswer(raw.timeline,40)};
- if(!f.name||f.email.length>254||!/^[^\s@,;<>"\\]+@[^\s@,;<>"\\]+\.[^\s@,;<>"\\]+$/.test(f.email)||!APPMAP.has(f.process)||!HOURVAL.has(f.hours)){errors.textContent=t.invalid;errors.hidden=false;return;}
+ const f = readAnswers(raw);
+ if (!validAnswers(f)) {
+  errors.textContent = t.invalid;
+  errors.hidden = false;
+  return;
+ }
  const qp=new URLSearchParams(location.search),attribution={};
  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
-  attribution[key] = cleanAnswer(qp.get(key), 120);
+  attribution[key] = cleanAnswer(qp.get(key), SHORT_ANSWER_LIMIT);
  }
  const sourceUrlField = 'source_url';
  attribution[sourceUrlField] = publicPageUrl(location.href);
  attribution.referrer = publicPageUrl(document.referrer, true);
- const hrs=HOURVAL.get(f.hours),score=Math.min(100,Math.round(hrs/3)+(f.timeline==='Immediately'?30:f.timeline==='This quarter'?20:10)+(f.systems?10:0)+(f.goal?10:0));
- const savings=(hrs*45*0.4).toLocaleString(locale==='pt'?'pt-BR':locale,{style:'currency',currency:'USD',maximumFractionDigits:0});
+ const hrs=HOURVAL.get(f.hours),score=reportScore(hrs, f);
+ const savings=(hrs * ILLUSTRATIVE_HOURLY_RATE * ILLUSTRATIVE_AUTOMATABLE_SHARE).toLocaleString(locale==='pt'?'pt-BR':locale,{style:'currency',currency:'USD',maximumFractionDigits:0});
  const apps=APPMAP.get(f.process),assumptions=t.assumptions.replace('{hours}',hrs);
  // The display text of selected options is translated; canonical values stay stable.
  const selectedText=name=>{const el=document.querySelector?.('[name="'+name+'"]');return el?.selectedOptions?.[0]?.textContent||f[name]||'—';};
@@ -88,7 +149,7 @@ document.getElementById('dform').addEventListener('submit',async function(e){
  if(uncertainReports.has(fingerprint)){status.textContent=uncertainDeliveryCopy[locale]||uncertainDeliveryCopy.en;return;}
  status.textContent=t.ready;discoveryPending=true;
  const button=document.getElementById('submit-report');button.disabled=true;form.setAttribute('aria-busy','true');
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),DELIVERY_TIMEOUT_MS);
  try{
   const headers = Object.fromEntries([
    ['Content-Type', 'application/json'],
@@ -123,10 +184,10 @@ document.getElementById('dform').addEventListener('submit',async function(e){
    body: JSON.stringify(payload),
   });
   let j;try{j=await r.json();}catch(err){if (err.name !== 'SyntaxError') { throw err; }uncertainReports.add(fingerprint);status.textContent=t.failed;return;}
-  if(r.ok&&(j.success===true||j.success==='true')){acceptedReports.add(fingerprint);status.textContent=t.accepted;}else{if (j.success !== false && j.success !== 'false') { uncertainReports.add(fingerprint); }status.textContent=t.failed;}
+  recordDeliveryResult(r, j, fingerprint, status);
  }catch(err){uncertainReports.add(fingerprint);status.textContent=err.name==='AbortError'?t.timeout:t.offline;}
  finally{clearTimeout(timeout);discoveryPending=false;button.disabled=false;form.setAttribute('aria-busy','false');}
 });
 document.getElementById('copy-report').addEventListener('click',async function(){const txt=window.__zionDiscoveryReport||'';if (!txt) { return; }try{await navigator.clipboard.writeText(txt);this.textContent=t.copied;}catch{this.textContent=t.copyFail;}});
-document.getElementById('download-report').addEventListener('click',function(){const txt=window.__zionDiscoveryReport||'';if (!txt) { return; }const url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='zion-discovery-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+document.getElementById('download-report').addEventListener('click',function(){const txt=window.__zionDiscoveryReport||'';if (!txt) { return; }const url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='zion-discovery-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),DOWNLOAD_CLEANUP_MS);});
 // release-marker: fair-discovery-verified-recommendations-2026-10-10
