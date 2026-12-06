@@ -31,7 +31,7 @@ export interface AppsNetworkApp {
   related: string[];
 }
 
-export function AppPageTemplate({
+function appPageTemplate({
   app,
   heading,
   description,
@@ -175,3 +175,5 @@ export function AppPageTemplate({
     </main>
   );
 }
+
+export { appPageTemplate as AppPageTemplate };
