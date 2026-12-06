@@ -10,15 +10,14 @@ interface BreadcrumbItem {
 
 const HOME_LABEL = 'Home';
 
-function pathToSegments(pathname: string): BreadcrumbItem[] {
+function pathToSegments(pathname: string | null): BreadcrumbItem[] {
+  if (!pathname || pathname === '/') return [];
+
   const segments: BreadcrumbItem[] = [];
 
-  // Home
-  if (pathname !== '/') {
-    segments.push({ label: HOME_LABEL, href: '/' });
-  }
+  segments.push({ label: HOME_LABEL, href: '/' });
 
-  const raw = pathname === '/' ? [] : pathname.split('/').filter(Boolean);
+  const raw = pathname.split('/').filter(Boolean);
 
   for (let i = 0; i < raw.length; i++) {
     const segment = raw[i];
@@ -38,18 +37,16 @@ function pathToSegments(pathname: string): BreadcrumbItem[] {
   return segments;
 }
 
-const TRUNCATE_LENGTH = 28;
-
-function truncateLabel(label: string): string {
-  if (label.length <= TRUNCATE_LENGTH) return label;
-  return label.slice(0, TRUNCATE_LENGTH) + '…';
+interface BreadcrumbProps {
+  className?: string;
+  items?: BreadcrumbItem[];
 }
 
-export default function Breadcrumb({ className }: { className?: string }) {
+export default function Breadcrumb({ className, items }: BreadcrumbProps) {
   const pathname = usePathname();
-  const items = pathToSegments(pathname);
+  const breadcrumbs = items ?? pathToSegments(pathname);
 
-  if (pathname === '/' || items.length === 0) {
+  if (breadcrumbs.length === 0) {
     return (
       <nav aria-label="Breadcrumb" className={className}>
         <span className="text-sm text-slate-500">Home</span>
@@ -60,22 +57,21 @@ export default function Breadcrumb({ className }: { className?: string }) {
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol className="flex items-center flex-wrap gap-x-1 gap-y-0.5 text-sm text-slate-500">
-        {items.map((item, i) => {
-          const isLast = i === items.length - 1;
+        {breadcrumbs.map((item, i) => {
+          const isLast = i === breadcrumbs.length - 1;
+          const { href, label } = item;
           const content = (
             <>
               {isLast ? (
                 <span className="text-slate-200 font-medium" aria-current="page">
-                  {item.label}
+                  {label}
                 </span>
-              ) : (
-                <Link
-                  href={item.href!}
-                  className="text-blue-400 hover:text-blue-300 transition-colors truncated"
-                  aria-current={undefined}
-                >
-                  {item.label}
+              ) : href ? (
+                <Link href={href} className="text-blue-400 hover:text-blue-300 transition-colors truncated">
+                  {label}
                 </Link>
+              ) : (
+                <span>{label}</span>
               )}
             </>
           );
