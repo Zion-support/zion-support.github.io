@@ -11,11 +11,16 @@ PUBLIC_OPS_FILES = {"index.html"}
 
 def violations(root):
     root = Path(root)
-    if not root.is_dir():
+    if root.is_symlink() or not root.is_dir():
         return ["missing publication tree"]
     hits = []
     for item in root.rglob("*"):
         rel = item.relative_to(root)
+        # Artifact upload dereferences links. Reject every link, including file
+        # aliases outside ops/comms, rather than infer whether its target is public.
+        if item.is_symlink() or not (item.is_dir() or item.is_file()):
+            hits.append(str(rel))
+            continue
         parts = [part.casefold() for part in rel.parts]
         for pos in range(len(parts) - 1):
             if parts[pos:pos + 2] != ["ops", "comms"]:
