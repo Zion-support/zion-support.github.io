@@ -230,7 +230,9 @@ function pageUrl(lang, href) {
 }
 function hrefFor(lang, href) {
   const rel = href.replace(/^\//, '').replace(/\/$/, '');
-  if (rel === 'discovery') return `/${lang.code}/discovery/`;
+  if (rel === 'discovery') {
+    return `/${lang.code}/discovery/`;
+  }
   return lang.code === 'en' ? `/${rel}/` : `/${lang.prefix}${rel}/`;
 }
 function relatedFor(app, lang, limit = 4) {
