@@ -52,7 +52,8 @@ jobs:
         exit "$status"
     - name: Run ESLint Check
       id: lint-check
-      run: npm run lint:check || true
+      if: ${{ !cancelled() && (steps.type-check.outcome == 'success' || steps.type-check.outcome == 'failure') }}
+      run: npm run lint:check
     - name: Comment on PR if TypeScript check failed
       if: github.event_name == 'pull_request' && failure() && steps.type-check.outcome == 'failure'
       uses: actions/github-script@v7
