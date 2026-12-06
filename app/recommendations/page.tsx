@@ -52,10 +52,14 @@ export default function RecommendationsPage() {
   const services: Service[] = allServices as Service[];
 
   const getRecommendedServices = () => {
-    if (!selectedNeed) return [];
+    if (!selectedNeed) {
+      return [];
+    }
     
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
-    if (!need) return [];
+    if (!need) {
+      return [];
+    }
 
     return services
       .filter(s => {
