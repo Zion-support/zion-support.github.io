@@ -1,10 +1,10 @@
 /* eslint-disable */
-import Metadata from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import ArticleStructuredData from '@/app/components/ArticleStructuredData';
-import Breadcrumb from '@/app/components/Breadcrumb';
+import ArticleStructuredData from '@/components/ArticleStructuredData';
+import Breadcrumb from '@/components/Breadcrumb';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Treinar e Certificar Especialistas em Hermes Agent: Guia Completo | Zion Tech Group Blog',
   description:
     'Como treinar equipes e certificar especialistas em Hermes Agent para maximizar a adoção da plataforma de IA autônoma em operações de TI e negócios. Roteiro prático, badges e caminhos de certificação.',
