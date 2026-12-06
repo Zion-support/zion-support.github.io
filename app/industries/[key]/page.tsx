@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { allServices, type Service } from '../../data/servicesData';
 
 function getStartingPrice(pricing: unknown): string | number | undefined {
-  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) return undefined;
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return undefined;
+  }
   const firstPrice: unknown = Object.values(pricing)[0];
   return typeof firstPrice === 'string' || (typeof firstPrice === 'number' && Number.isFinite(firstPrice))
     ? firstPrice
