@@ -44,7 +44,7 @@ interface BreadcrumbProps {
   items?: BreadcrumbItem[];
 }
 
-export default function Breadcrumb({ className, items }: BreadcrumbProps) {
+const BREADCRUMB = ({ className, items }: BreadcrumbProps) => {
   const pathname = usePathname();
   const breadcrumbs = items ?? pathToSegments(pathname);
 
@@ -105,9 +105,9 @@ export default function Breadcrumb({ className, items }: BreadcrumbProps) {
       </ol>
     </nav>
   );
-}
+};
 
-export function BreadcrumbLink({ href, label, current }: { href: string; label: string; current?: boolean }) {
+const BREADCRUMB_LINK = ({ href, label, current }: { href: string; label: string; current?: boolean }) => {
   if (current) {
     return (
       <span className="text-slate-200 font-medium" aria-current="page">
@@ -120,7 +120,9 @@ export function BreadcrumbLink({ href, label, current }: { href: string; label: 
       {label}
     </Link>
   );
-}
+};
+
+export { BREADCRUMB as default, BREADCRUMB_LINK as BreadcrumbLink };
 
 export function useBreadcrumb() {
   const pathname = usePathname();
