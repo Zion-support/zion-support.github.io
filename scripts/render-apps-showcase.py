@@ -82,8 +82,15 @@ def form_guide_card(locale, location):
     else:
         element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
+    promotion = e(copy["promotion"])
+    if locale == 'pt' and location == 'home':
+        promotion += (
+            ' Se a janela mudar, reconfirme por escrito o novo horário com o cliente e a equipe de campo.'
+            ' <a href="/zion-app-network/field-visit-handoff-2026-pt-br.html" hreflang="pt-BR">'
+            'Confira o que precisa estar aprovado antes do despacho</a>.'
+        )
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
-            f'<p>{e(copy["promotion"])}</p>'
+            f'<p>{promotion}</p>'
             f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a></{element}>')
 
 
