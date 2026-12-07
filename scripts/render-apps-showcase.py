@@ -328,6 +328,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
+  <p>Se uma filial pede uma visita por falha recorrente, registre o equipamento, o sintoma, a janela de acesso e o teste que vai comprovar a conclusão. Na <a href="/pt/apps-network-showcase/#resources">rede de apps da Zion</a>, o guia de solicitação ajuda a montar o escopo e a lista de passagem organiza as aprovações antes da visita. O <a href="/apps-network/#field">catálogo de campo e suporte</a> reúne ferramentas para planejar a vistoria, conferir peças e organizar o despacho.</p>
   <p>Se uma visita termina com fotos dispersas e um chamado ainda aberto, comece pelo <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>. O <a href="/pt/ai-form-builder/">AI Form Builder</a> ajuda a definir o que o técnico registra e quem aceita a entrega.</p>
   <div class="cards">
     <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Comece pelo <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
