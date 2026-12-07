@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Heading {
@@ -29,8 +30,6 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
   const [collapsed, setCollapsed] = useState(false);
   const localRef = useRef<HTMLElement>(null);
   const ref = contentRef?.current || localRef.current;
-  const pathname = usePathname();
-
   const extractHeadings = useCallback(() => {
     const container = ref || document;
     const els = container.querySelectorAll('h2, h3');
@@ -183,7 +182,10 @@ export function PageJump() {
     { name: 'Site Map', href: '/site-map' },
   ];
 
-  const currentPage = links.find((l) => pathname.startsWith(l.href))?.name || 'Jump to...';
+  const currentPage =
+    links.find(({ href }) => pathname === href)?.name ??
+    links.find(({ href }) => href !== '/' && pathname?.startsWith(`${href}/`))?.name ??
+    'Jump to...';
 
   return (
     <div className="relative">
