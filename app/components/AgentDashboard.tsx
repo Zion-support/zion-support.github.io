@@ -27,30 +27,30 @@ interface DashboardProps {
 // ── Local Storage Helpers ──────────────────────────────────────────────────
 
 function loadLogs(): AgentLogEntry[] {
-  if (typeof window === 'undefined') return INITIAL_AGENT_LOGS;
+  if (typeof window === 'undefined') {return INITIAL_AGENT_LOGS;}
   try {
     const stored = localStorage.getItem('agent-logs');
-    if (stored) return JSON.parse(stored);
+    if (stored) {return JSON.parse(stored);}
   } catch { /* ignore */ }
   return INITIAL_AGENT_LOGS;
 }
 
 function saveLogs(logs: AgentLogEntry[]) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') {return;}
   localStorage.setItem('agent-logs', JSON.stringify(logs));
 }
 
 function loadStatuses(): AgentStatus[] {
-  if (typeof window === 'undefined') return INITIAL_AGENT_STATUS;
+  if (typeof window === 'undefined') {return INITIAL_AGENT_STATUS;}
   try {
     const stored = localStorage.getItem('agent-statuses');
-    if (stored) return JSON.parse(stored);
+    if (stored) {return JSON.parse(stored);}
   } catch { /* ignore */ }
   return INITIAL_AGENT_STATUS;
 }
 
 function _saveStatuses(statuses: AgentStatus[]) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') {return;}
   localStorage.setItem('agent-statuses', JSON.stringify(statuses));
 }
 
@@ -101,14 +101,14 @@ function CategoryBadge({ category }: { category?: string }) {
     content: 'bg-teal-500/20 text-teal-300',
     feature: 'bg-sky-500/20 text-sky-300',
   };
-  if (!category) return null;
+  if (!category) {return null;}
   return <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${map[category] || 'bg-slate-500/20 text-slate-400'}`}>{category}</span>;
 }
 
 // ── Sparkline Chart ─────────────────────────────────────────────────────────
 
 function Sparkline({ data, color = '#a78bfa', height = 40 }: { data: number[]; color?: string; height?: number }) {
-  if (!data.length) return null;
+  if (!data.length) {return null;}
   const max = Math.max(...data, 1);
   const min = Math.min(...data, 0);
   const range = max - min || 1;
@@ -406,7 +406,7 @@ function AddLogEntryForm({ onAdd }: { onAdd: (entry: AgentLogEntry) => void }) {
   const [impact, setImpact] = useState<AgentLogEntry['impact']>('medium');
 
   const handleSubmit = () => {
-    if (!action.trim()) return;
+    if (!action.trim()) {return;}
     const entry: AgentLogEntry = {
       id: `log-${Date.now()}`,
       timestamp: new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2'),
@@ -637,7 +637,7 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
   const initialized = useRef(false);
 
   useEffect(() => {
-    if (initialized.current) return;
+    if (initialized.current) {return;}
     initialized.current = true;
     setLogs(loadLogs());
     setStatuses(loadStatuses());
@@ -672,8 +672,8 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
 
   const filteredLogs = useMemo(() => {
     let result = [...logs];
-    if (botFilter !== 'all') result = result.filter(e => e.bot === botFilter);
-    if (logFilter !== 'all') result = result.filter(e => e.category === logFilter);
+    if (botFilter !== 'all') {result = result.filter(e => e.bot === botFilter);}
+    if (logFilter !== 'all') {result = result.filter(e => e.category === logFilter);}
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(e =>
@@ -687,7 +687,7 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
 
   const categoryStats = useMemo(() => {
     const stats: Record<string, number> = {};
-    logs.forEach(e => { if (e.category) stats[e.category] = (stats[e.category] || 0) + 1; });
+    logs.forEach(e => { if (e.category) {stats[e.category] = (stats[e.category] || 0) + 1;} });
     return stats;
   }, [logs]);
 
