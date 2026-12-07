@@ -52,6 +52,27 @@ interface FilterState {
   searchQuery: string;
 }
 
+function getPriceLabels(pricing: unknown): string[] {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return [];
+  }
+
+  return Object.values(pricing).flatMap((value: unknown) => {
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+      return [String(value)];
+    }
+    return typeof value === 'string' && value.trim() ? [value.trim()] : [];
+  });
+}
+
+function formatStartingPrice(pricing: unknown): string {
+  const label = getPriceLabels(pricing)[0];
+  if (!label) {
+    return 'Contact';
+  }
+  return /^\d/.test(label) ? `${label}` : label;
+}
+
 export default function IntelligentServiceDiscovery() {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
@@ -98,8 +119,11 @@ export default function IntelligentServiceDiscovery() {
       }
 
       // Price range filter
-      if (service.pricing) {
-        const minPrice = Math.min(...Object.values(service.pricing).map((p: string) => parseFloat(p.replace('$', '')) || 0));
+      const prices = getPriceLabels(service.pricing)
+        .map((label) => Number.parseFloat(label.replace(/[$,]/g, '')))
+        .filter(Number.isFinite);
+      if (prices.length > 0) {
+        const minPrice = Math.min(...prices);
         if (minPrice < filters.priceRange[0] || minPrice > filters.priceRange[1]) {
           return false;
         }
@@ -340,7 +364,7 @@ export default function IntelligentServiceDiscovery() {
               
               <div className="mt-auto pt-3 border-t border-slate-700/50 flex justify-between items-center">
                 <span className="text-xs font-semibold text-cyan-400">
-                  ${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                  {formatStartingPrice(service.pricing)}
                 </span>
                 <a
                   href={service.href || `/services/${service.id}`}
@@ -400,7 +424,7 @@ export default function IntelligentServiceDiscovery() {
                         </div>
                         <div>
                           <p className="text-slate-500">Starting Price</p>
-                          <p className="text-slate-300">${service.pricing ? Object.values(service.pricing)[0] : 'Contact'}</p>
+                          <p className="text-slate-300">{formatStartingPrice(service.pricing)}</p>
                         </div>
                       </div>
                       {index < comparisonIds.length - 1 && (
