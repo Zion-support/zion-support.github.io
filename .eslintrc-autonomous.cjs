@@ -130,6 +130,21 @@ module.exports = [
     },
   },
   {
+    files: ['app/components/AgentDashboard.tsx'],
+    rules: {
+      // These React components keep PascalCase names for JSX, hooks, and DevTools.
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
+      '@typescript-eslint/naming-convention': ['error', ...namingConventions, {
+        selector: 'function',
+        filter: {
+          regex: '^(AgentDashboard|AgentCard|AchievementBadges|ActivityTimeline|AddLogEntryForm|CategoryBadge|ClientShowcaseView|ComparisonTable|ImpactMetricsGrid|PulseDot|Sparkline|StatusBadge|WeeklyHeatmap)$',
+          match: true,
+        },
+        format: ['PascalCase'],
+      }],
+    },
+  },
+  {
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint plugin and rule IDs are fixed API keys.
