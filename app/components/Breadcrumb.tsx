@@ -47,13 +47,6 @@ function pathToSegments(pathname: string | null): BreadcrumbItem[] {
   return segments;
 }
 
-const TRUNCATE_LENGTH = 28;
-
-function truncateLabel(label: string): string {
-  if (label.length <= TRUNCATE_LENGTH) return label;
-  return label.slice(0, TRUNCATE_LENGTH) + '…';
-}
-
 export default function Breadcrumb({
   className,
   items: providedItems,
