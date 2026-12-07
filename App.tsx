@@ -41,9 +41,9 @@ const AppLayout = memo(() => (
   </div>
 ));
 
-const App = memo(() => {
+const app = memo(() => {
   return <AppLayout />;
 });
 
-App.displayName = 'App';
-export default App;
+app.displayName = 'App';
+export default app;
