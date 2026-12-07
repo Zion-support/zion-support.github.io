@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -21,16 +21,16 @@ const JUMP_LINKS: PageJumpLink[] = [
   { name: 'Contact', href: '/contact' },
 ];
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React component names must use PascalCase.
 export default function PageJump() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const getCurrentPageName = useCallback(() => {
-    const match = JUMP_LINKS.find((l) => pathname?.startsWith(l.href));
-    return match?.name || 'Jump to...';
-  }, [pathname]);
+  const activeLink = JUMP_LINKS.find(({ href }) =>
+    pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`)),
+  );
 
   // Close on route change
   useEffect(() => {
@@ -40,7 +40,9 @@ export default function PageJump() {
   // Close on Escape
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) setOpen(false);
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+      }
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
@@ -48,7 +50,9 @@ export default function PageJump() {
 
   // Click outside to close
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
 
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -73,11 +77,6 @@ export default function PageJump() {
     }
   }, [open]);
 
-  const handleSelect = (href: string) => {
-    setOpen(false);
-    // Link click handles navigation
-  };
-
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -86,7 +85,7 @@ export default function PageJump() {
         className="group relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-1 focus:ring-offset-slate-950 hover:bg-slate-800/60 active:bg-slate-800"
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label="Jump to page"
+        aria-label={activeLink ? `Jump to page. Current section: ${activeLink.name}` : 'Jump to page'}
       >
         <svg
           className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -98,7 +97,7 @@ export default function PageJump() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
         <span className="text-slate-300 group-hover:text-white transition-colors">
-          {getCurrentPageName()}
+          {activeLink?.name ?? 'Jump to...'}
         </span>
         <span className="text-xs text-slate-600 group-hover:text-slate-400 transition-colors">
           ▾
@@ -116,12 +115,12 @@ export default function PageJump() {
           </div>
           <ul className="space-y-0.5">
             {JUMP_LINKS.map((link) => {
-              const isActive = pathname?.startsWith(link.href);
+              const isActive = activeLink === link;
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    onClick={() => handleSelect(link.href)}
+                    onClick={() => setOpen(false)}
                     role="option"
                     aria-selected={isActive}
                     className={`group flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
