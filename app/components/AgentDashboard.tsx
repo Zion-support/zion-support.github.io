@@ -49,11 +49,6 @@ function loadStatuses(): AgentStatus[] {
   return INITIAL_AGENT_STATUS;
 }
 
-function _saveStatuses(statuses: AgentStatus[]) {
-  if (typeof window === 'undefined') {return;}
-  localStorage.setItem('agent-statuses', JSON.stringify(statuses));
-}
-
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function PulseDot({ active }: { active: boolean }) {
@@ -65,12 +60,14 @@ function PulseDot({ active }: { active: boolean }) {
   );
 }
 
+const IN_PROGRESS_STATUS = 'in-progress';
+
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     ok: 'bg-emerald-500/20 text-emerald-400',
     error: 'bg-red-500/20 text-red-400',
     stale: 'bg-amber-500/20 text-amber-400',
-    'in-progress': 'bg-amber-500/20 text-amber-400',
+    [IN_PROGRESS_STATUS]: 'bg-amber-500/20 text-amber-400',
     queued: 'bg-slate-500/20 text-slate-400',
     done: 'bg-emerald-500/20 text-emerald-400',
     active: 'bg-emerald-500/20 text-emerald-400',
@@ -107,7 +104,9 @@ function CategoryBadge({ category }: { category?: string }) {
 
 // ── Sparkline Chart ─────────────────────────────────────────────────────────
 
-function Sparkline({ data, color = '#a78bfa', height = 40 }: { data: number[]; color?: string; height?: number }) {
+const DEFAULT_SPARKLINE_HEIGHT = 40;
+
+function Sparkline({ data, color = '#a78bfa', height = DEFAULT_SPARKLINE_HEIGHT }: { data: number[]; color?: string; height?: number }) {
   if (!data.length) {return null;}
   const max = Math.max(...data, 1);
   const min = Math.min(...data, 0);
@@ -125,12 +124,15 @@ function Sparkline({ data, color = '#a78bfa', height = 40 }: { data: number[]; c
 
 // ── Weekly Heatmap ──────────────────────────────────────────────────────────
 
+const HEATMAP_ACTIVITY_RANGE = 18;
+const MINIMUM_HEATMAP_OPACITY = 0.15;
+
 function WeeklyHeatmap() {
   const weeks = useMemo(() => {
     const data: { day: string; hours: number }[] = [];
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     days.forEach(day => {
-      data.push({ day, hours: Math.floor(Math.random() * 18 + 6) });
+      data.push({ day, hours: Math.floor(Math.random() * HEATMAP_ACTIVITY_RANGE + 6) });
     });
     return data;
   }, []);
@@ -145,7 +147,7 @@ function WeeklyHeatmap() {
           <div key={d.day} className="text-center">
             <div
               className="w-full aspect-square rounded-md mb-1 transition-all hover:scale-110"
-              style={{ backgroundColor: `rgba(139, 92, 246, ${Math.max(0.15, intensity)})` }}
+              style={{ backgroundColor: `rgba(139, 92, 246, ${Math.max(MINIMUM_HEATMAP_OPACITY, intensity)})` }}
               title={`${d.day}: ${d.hours}h active`}
             />
             <div className="text-[8px] text-slate-500">{d.day}</div>
@@ -159,12 +161,14 @@ function WeeklyHeatmap() {
 
 // ── Activity Timeline ──────────────────────────────────────────────────────
 
+const MAX_TIMELINE_ENTRIES = 20;
+
 function ActivityTimeline({ entries }: { entries: AgentLogEntry[] }) {
   return (
     <div className="relative">
       <div className="absolute left-[19px] top-0 bottom-0 w-px bg-gradient-to-b from-purple-500/40 via-pink-500/20 to-transparent" />
       <div className="space-y-1">
-        {entries.slice(0, 20).map((entry, i) => (
+        {entries.slice(0, MAX_TIMELINE_ENTRIES).map((entry, i) => (
           <div key={entry.id || i} className="relative flex gap-3 pl-1">
             <div className="relative z-10 mt-1.5">
               <div className={`w-2.5 h-2.5 rounded-full border-2 ${
@@ -461,6 +465,9 @@ function AddLogEntryForm({ onAdd }: { onAdd: (entry: AgentLogEntry) => void }) {
 
 // ── Client Showcase View ───────────────────────────────────────────────────
 
+const MILLISECONDS_PER_SECOND = 1000;
+const SPOTLIGHT_INTERVAL_MS = 4000;
+
 function ClientShowcaseView({ logs, statuses, onSwitchView }: { logs: AgentLogEntry[]; statuses: AgentStatus[]; onSwitchView: () => void }) {
   const activeBots = statuses.filter(b => b.status === 'active').length;
   const totalServices = 833;
@@ -473,12 +480,12 @@ function ClientShowcaseView({ logs, statuses, onSwitchView }: { logs: AgentLogEn
   useEffect(() => {
     const update = () => setCurrentTime(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour12: true, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     update();
-    const interval = setInterval(update, 1000);
+    const interval = setInterval(update, MILLISECONDS_PER_SECOND);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => setSpotlightIdx(i => (i + 1) % statuses.length), 4000);
+    const interval = setInterval(() => setSpotlightIdx(i => (i + 1) % statuses.length), SPOTLIGHT_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [statuses.length]);
 
@@ -553,7 +560,7 @@ function ClientShowcaseView({ logs, statuses, onSwitchView }: { logs: AgentLogEn
               </div>
             </div>
             <div className="flex justify-center gap-1 mt-4">
-              {statuses.map((_, i) => (
+              {Array.from(statuses.keys(), i => (
                 <button key={i} onClick={() => setSpotlightIdx(i)} className={`w-2 h-2 rounded-full transition-all ${i === spotlightIdx ? 'bg-purple-400 w-6' : 'bg-slate-600 hover:bg-slate-500'}`} />
               ))}
             </div>
@@ -623,6 +630,8 @@ function ClientShowcaseView({ logs, statuses, onSwitchView }: { logs: AgentLogEn
 
 // ── Main Dashboard ──────────────────────────────────────────────────────────
 
+const MILLISECONDS_PER_DAY = MILLISECONDS_PER_SECOND * 60 * 60 * 24;
+
 export default function AgentDashboard({ defaultView = 'operations', defaultTab = 'fleet' }: DashboardProps) {
   const [currentTime, setCurrentTime] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>(defaultView);
@@ -649,7 +658,7 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
       setLastRefresh(new Date().toLocaleTimeString('en-US', { timeZone: 'America/Sao_Paulo', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     };
     update();
-    const interval = setInterval(update, 1000);
+    const interval = setInterval(update, MILLISECONDS_PER_SECOND);
     return () => clearInterval(interval);
   }, []);
 
@@ -693,12 +702,13 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
 
   // Weekly activity data for sparklines
   const weeklyActivityData = useMemo(() => {
-    return Array.from({ length: 14 }, (_, i) => {
+    const dayOffsets = Array.from({ length: 14 }).keys();
+    return Array.from(dayOffsets, dayOffset => {
       const dayLogs = logs.filter(l => {
         const d = new Date(l.timestamp);
         const now = new Date();
-        const diff = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
-        return diff === i;
+        const diff = Math.floor((now.getTime() - d.getTime()) / MILLISECONDS_PER_DAY);
+        return diff === dayOffset;
       });
       return dayLogs.length;
     }).reverse();
