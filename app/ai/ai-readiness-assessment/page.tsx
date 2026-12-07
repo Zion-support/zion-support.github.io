@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import { ArrowRight, CheckCircle2, Shield, Zap, BarChart3 } from 'lucide-react';
 
 export const metadata = {
