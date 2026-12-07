@@ -11,7 +11,9 @@ interface BreadcrumbItem {
 const HOME_LABEL = 'Home';
 
 function pathToSegments(pathname: string | null): BreadcrumbItem[] {
-  if (!pathname || pathname === '/') return [];
+  if (!pathname || pathname === '/') {
+    return [];
+  }
 
   const segments: BreadcrumbItem[] = [];
 
