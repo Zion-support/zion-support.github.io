@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import Link from 'next/link';
 
