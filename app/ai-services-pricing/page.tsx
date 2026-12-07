@@ -6,6 +6,6 @@ export const metadata = {
 
 };
 
-export default function AiServicesPricingAlias() {
+export default function Page() {
   redirect('/pricing-calculator/');
 }
