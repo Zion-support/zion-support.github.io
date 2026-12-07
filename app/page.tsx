@@ -495,8 +495,8 @@ export default function HomePage() {
               <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
                 🚀 Start Free Discovery Now →
               </Link>
-              <Link href="/discovery" className="btn-secondary text-lg px-10 py-4">
-                📄 Discovery $99 (Deep Dive)
+              <Link href="/apps/discovery-app-paths.html" className="btn-secondary text-lg px-10 py-4">
+                Explore recommended apps →
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
@@ -508,7 +508,7 @@ export default function HomePage() {
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">🔒</div>
                 <h3 className="text-white font-semibold mb-1">No Commitment</h3>
-                <p className="text-slate-400 text-sm">Free discovery with no obligation. Your data stays in your browser.</p>
+                <p className="text-slate-400 text-sm">Free Discovery with no obligation. The form requests an email copy for you and our commercial team.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">📋</div>
@@ -1528,8 +1528,7 @@ export default function HomePage() {
                 {h.name}
               </Link>
             ))}
-            <Link href="/discovery" className="text-purple-300 font-semibold hover:text-pink-300">Free Discovery →</Link>
-            <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">Discovery $99 →</Link>
+            <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">Free Discovery →</Link>
           </div>
         </div>
       </section>

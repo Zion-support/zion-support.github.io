@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { APPS_NETWORK_HUB, appsNetworkBySlug, relatedApps } from '../data/appsNetwork';
+import { relatedApps } from '../data/appsNetwork';
 
 export const metadata: Metadata = {
   title: 'Agent Brief — Zion Tech Group',
@@ -37,7 +37,7 @@ export default function Page() {
               href="/discovery/"
               className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
             >
-              Discovery $99
+              Free Discovery
             </Link>
           </div>
         </div>
