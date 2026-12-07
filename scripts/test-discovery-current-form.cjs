@@ -40,18 +40,26 @@ let scenarios = 0;
 function fixture(mode = 'accepted', script = source) {
   const nodes = new Map(), calls = [], timers = new Map();
   const answers = {name:'Synthetic Visitor',email:'client@example.test',industry:'finance',challenge:'costs',size:'1-10',speed:'days',aiuse:'none',outcome:'save-time',deploy:'saas'};
-  let valid = true, handler, release, serial = 0;
-  const button = {disabled:false};
+  let valid = true, release, serial = 0, focus;
+  const handlers = {}, button = {disabled:false}, resultsButton = {disabled:false};
   function get(id) {
     if (!nodes.has(id)) nodes.set(id, {hidden:true,innerHTML:'',textContent:'',attrs:{},
-      scrollIntoView(){}, addEventListener(type, fn){handler=fn;},
-      reportValidity(){return valid;}, querySelector(){return button;},
+      focus(){focus=id;}, addEventListener(type, fn){handlers[id]=fn;},
+      reportValidity(){return valid;}, querySelector(selector){
+        if (selector === '[name="email"]') return get('email');
+        if (selector === '[name="name"]') return get('name');
+        return id === 'dq-copy' ? button : resultsButton;
+      }, validity:{valid:true},
       setAttribute(k,v){this.attrs[k]=v;}});
     return nodes.get(id);
   }
   const context = {
     document:{getElementById:get},
-    FormData:class{entries(){return Object.entries(answers);}},
+    FormData:class{
+      constructor(form){this.form=form;}
+      entries(){return Object.entries(answers).filter(([key])=>
+        (key==='name'||key==='email') === (this.form===get('dq-copy')));}
+    },
     AbortController, console,
     setTimeout(fn){timers.set(++serial,fn);return serial;},
     clearTimeout(id){timers.delete(id);},
@@ -68,7 +76,9 @@ function fixture(mode = 'accepted', script = source) {
     }
   };
   vm.runInNewContext(script,context);
-  return {answers,calls,get,button,submit:()=>handler({preventDefault(){}}),
+  const event = {preventDefault(){}};
+  const show=()=>handlers.dq(event), copy=()=>handlers['dq-copy'](event);
+  return {answers,calls,get,button,show,copy,focus:()=>focus,submit:()=>{show();return valid?copy():undefined;},
     setValid(v){valid=v;},expire(){for(const fn of [...timers.values()])fn();},
     release(v){release(v);},timers};
 }
@@ -123,13 +133,18 @@ async function testRecommendationMatrix(markup, locale) {
       const pair = industry + '/' + challenge;
       const form = fixture('accepted', runtime);
       Object.assign(form.answers, { industry, challenge });
-      await form.submit();
+      Object.assign(form.answers,{name:'',email:''});
+      form.show();
+      assert.equal(form.calls.length,0,pair+' local-only');
+      assert.equal(form.focus(),'dq-results');
       const screen = [...form.get('dq-results').innerHTML.matchAll(/<li><strong>([^<]+)<\/strong>: <a href="([^"]+)">([^<]+)<\/a><\/li>/g)];
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
       for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      Object.assign(form.answers,{name:'Synthetic Visitor',email:'client@example.test'});
+      await form.copy();
       assert.equal(form.calls.length, 1, pair);
       const emailLines = form.calls[0].data.results.split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
@@ -164,7 +179,7 @@ async function run() {
     assert.equal(f.get('dq-results').hidden,false);
     assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
     assert.equal(f.button.disabled,false);
-    assert.equal(f.get('dq').attrs['aria-busy'],'false');
+    assert.equal(f.get('dq-copy').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
     const status=f.get('dq-mail-status').textContent;
     const expectedPhase = {
@@ -218,7 +233,15 @@ async function run() {
     assert.equal(f.calls.length,2,'earlier accepted payload remains suppressed');scenarios++;
   }
   for(const email of ['a@example.test,b@example.test','a@example.test;b@example.test','a@example.test\r\nBcc: b@example.test','bad']) {
-    const f=fixture();f.answers.email=email;await f.submit();assert.equal(f.calls.length,0);scenarios++;
+    const f=fixture();f.answers.email=email;await f.submit();assert.equal(f.calls.length,0);
+    assert.equal(f.focus(),'email');assert.match(f.get('dq-copy-error').textContent,/e-mail válido/);
+    assert.equal(f.get('dq-results').hidden,false);scenarios++;
+  }
+  {
+    const f=fixture();await f.copy();assert.equal(f.calls.length,0,'Copy cannot run before a local result');
+    f.answers.name='';f.show();await f.copy();
+    assert.equal(f.calls.length,0);assert.equal(f.focus(),'name');assert.match(f.get('dq-copy-error').textContent,/Informe seu nome/);
+    assert.equal(f.get('dq-results').hidden,false);scenarios++;
   }
   {
     const f=fixture();f.answers.email='COMMERCIAL@ziontechgroup.com';await f.submit();

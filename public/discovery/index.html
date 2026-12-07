@@ -67,7 +67,7 @@
   <div class="grid">
     <div class="card"><h3>1. Seu contexto</h3><p>Um resumo do setor, desafio e preferências informados no questionário.</p></div>
     <div class="card"><h3>2. Recomendações imediatas</h3><p>Até quatro ferramentas, guias ou páginas de serviços relacionados ao setor e desafio selecionados. Os nomes indicam o tipo de recurso; uma página de serviço não é uma aplicação já ativada.</p></div>
-    <div class="card"><h3>3. Solicitação de cópia</h3><p>O resumo é enviado ao serviço de e-mail para você e para o Comercial. A tela distingue aceitação da solicitação e entrega ainda não confirmada.</p></div>
+    <div class="card"><h3>3. Solicitação de cópia</h3><p>Se você pedir uma cópia, o resumo é enviado ao serviço de e-mail para você e para o Comercial. A tela distingue aceitação da solicitação e entrega ainda não confirmada.</p></div>
     <div class="card"><h3>4. Continuidade por e-mail</h3><p>Detalhe o processo e o próximo passo com o Comercial, sem obrigação de contratar ou agendar reunião.</p></div>
   </div>
 </section>
@@ -112,18 +112,18 @@
   <ol class="steps">
     <li><strong>Você começa o Discovery grátis</strong> — preencha o <a href="#dq">questionário online</a>, sem pagamento.</li>
     <li><strong>Veja as recomendações na hora</strong> — o questionário prepara um resumo e até quatro sugestões de ferramentas, guias ou páginas de serviços.</li>
-    <li><strong>Continue por e-mail</strong> — solicitamos a cópia para você e para o Comercial. Escopo e próximos passos são combinados por escrito; reunião somente quando necessária ou solicitada.</li>
+    <li><strong>Continue por e-mail</strong> — se quiser, peça uma cópia para você e para o Comercial. Escopo e próximos passos são combinados por escrito; reunião somente quando necessária ou solicitada.</li>
   </ol>
 </section>
 
 <section id="questionario">
   <h2>Questionário Discovery — 7 perguntas, ~2 minutos</h2>
-  <p class="lead">Veja recomendações na tela e solicite uma cópia do resumo para você e para commercial@ziontechgroup.com.</p>
+  <p class="lead">Veja recomendações na tela sem informar nome ou e-mail. Depois, se quiser, peça uma cópia para você e para commercial@ziontechgroup.com.</p>
   <style>
-    #dq .q{border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(15,23,42,.5)}
+    #dq .q,#dq-copy .q{border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(15,23,42,.5)}
     #dq .q h3{margin:0 0 .6rem;font-size:1.05rem}
-    #dq label{display:block;padding:.35rem 0;cursor:pointer}
-    #dq input[type=text],#dq input[type=email]{width:100%;padding:.65rem;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(2,6,23,.5);color:#e2e8f0;margin:.3rem 0}
+    #dq label,#dq-copy label{display:block;padding:.35rem 0;cursor:pointer}
+    #dq-copy input[type=text],#dq-copy input[type=email]{width:100%;padding:.65rem;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(2,6,23,.5);color:#e2e8f0;margin:.3rem 0}
     #dq-results{border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(6,78,59,.25)}
     #dq-results ul{margin:.5rem 0 0;padding-left:1.2rem}
   </style>
@@ -171,14 +171,20 @@
       <label><input type="radio" name="deploy" value="cloud"> Nossa cloud</label>
       <label><input type="radio" name="deploy" value="onprem"> On-prem / híbrido</label>
     </div>
-    <div class="q"><h3>8. Onde devemos enviar seus resultados?</h3>
-      <input type="text" name="name" placeholder="Seu nome" required>
-      <input type="email" name="email" placeholder="voce@empresa.com" required>
-      <p class="lead" style="margin:.4rem 0 0">Ao enviar, seu nome, e-mail, respostas e recomendações são transmitidos ao FormSubmit para solicitar cópias para você e commercial@ziontechgroup.com. A aceitação pelo serviço não confirma a entrega nas caixas de entrada.</p>
-    </div>
-    <p><button class="btn" type="submit" disabled>Ver recomendações e solicitar cópia por e-mail</button></p>
+    <p><button class="btn" type="submit" disabled>Ver recomendações</button></p>
   </form>
-  <div id="dq-results" hidden></div>
+  <div id="dq-results" tabindex="-1" hidden></div>
+  <form id="dq-copy" method="post" novalidate hidden>
+    <div class="q"><h3>Peça uma cópia por e-mail (opcional)</h3>
+      <label>Seu nome <input type="text" name="name" autocomplete="name" required></label>
+      <label>Seu e-mail profissional <input type="email" name="email" autocomplete="email" required></label>
+      <p class="lead" style="margin:.4rem 0 0">Se pedir uma cópia, seu nome, e-mail, respostas e recomendações são transmitidos ao FormSubmit para solicitar cópias para você e commercial@ziontechgroup.com. A aceitação pelo serviço não confirma a entrega nas caixas de entrada.</p>
+      <p id="dq-copy-error" role="alert"></p>
+      <p><button class="btn" type="submit" disabled>Solicitar cópia por e-mail</button></p>
+      <p id="dq-mail-status" role="status" aria-live="polite"></p>
+      <p id="dq-fallback"></p>
+    </div>
+  </form>
   <script>
   (function(){
     var MAP={
@@ -217,28 +223,52 @@
       return 'Serviço';
     }
     var form=document.getElementById('dq');
-    if(!form)return;
+    var copy=document.getElementById('dq-copy');
+    if(!form||!copy)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
     // Page-session deduplication: uncertain requests must never retry automatically.
     var submissions = new Map();
     var pending = false;
-    var button = form.querySelector('button[type="submit"]');
-    form.addEventListener('submit', async function(e){
+    var resultsButton = form.querySelector('button[type="submit"]');
+    var button = copy.querySelector('button[type="submit"]');
+    var box = document.getElementById('dq-results');
+    var status = document.getElementById('dq-mail-status');
+    var fallback = document.getElementById('dq-fallback');
+    var error = document.getElementById('dq-copy-error');
+    var last = null;
+    form.addEventListener('submit', function(e){
       e.preventDefault();
-      if (pending) return;
-      if (!form.reportValidity()) return;
-      var a=Object.fromEntries(new FormData(form).entries());
-      a.email = String(a.email || '').trim();
-      if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return;
-      var picks=recommendedResources(a.industry,a.challenge);
-      var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
-      var box=document.getElementById('dq-results');
+      if (pending || !form.reportValidity()) return;
+      var answers=Object.fromEntries(new FormData(form).entries());
+      var picks=recommendedResources(answers.industry,answers.challenge);
+      last={answers:answers,picks:picks};
       box.hidden=false;
-      box.innerHTML='<h3>Suas recomendações personalizadas</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
-      box.scrollIntoView({behavior:'smooth'});
-      var status = document.getElementById('dq-mail-status');
-      var fallback = document.getElementById('dq-fallback');
+      box.innerHTML='<h3>Suas recomendações personalizadas</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul>';
+      copy.hidden=false;
+      error.textContent = '';
+      status.textContent = '';
+      fallback.innerHTML = '';
+      box.focus();
+    });
+    copy.addEventListener('submit', async function(e){
+      e.preventDefault();
+      if (pending || !last) return;
+      var contact=Object.fromEntries(new FormData(copy).entries());
+      var a=Object.assign({},last.answers,{name:String(contact.name||'').trim(),email:String(contact.email||'').trim()});
+      var emailField=copy.querySelector('[name="email"]');
+      if (!a.name) {
+        error.textContent = 'Informe seu nome para pedir uma cópia.';
+        copy.querySelector('[name="name"]').focus();
+        return;
+      }
+      if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email) || !emailField.validity.valid) {
+        error.textContent = 'Informe um e-mail válido para pedir uma cópia.';
+        emailField.focus();
+        return;
+      }
+      error.textContent = '';
+      var lines=last.picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
+      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
       var key = summary;
       function manual(){
         var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(summary);
@@ -252,7 +282,8 @@
       var uncertain = 'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.';
       pending = true;
       button.disabled = true;
-      form.setAttribute('aria-busy', 'true');
+      resultsButton.disabled = true;
+      copy.setAttribute('aria-busy', 'true');
       submissions.set(key, uncertain);
       status.textContent = 'Enviando a solicitação de e-mail…';
       var controller = new AbortController();
@@ -304,10 +335,12 @@
         status.setAttribute('data-elapsed-ms', String(Math.max(0, Date.now() - startedAt)));
         pending = false;
         button.disabled = false;
-        form.setAttribute('aria-busy', 'false');
+        resultsButton.disabled = false;
+        copy.setAttribute('aria-busy', 'false');
       }
     });
-    // Enable sending only after the handler prevents native form submission.
+    // Both controls stay disabled without their JavaScript handlers.
+    resultsButton.disabled = false;
     button.disabled = false;
   })();
   </script>
