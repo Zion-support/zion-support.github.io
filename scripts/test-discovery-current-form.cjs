@@ -70,8 +70,8 @@ function fixture(mode = 'accepted', script = source) {
         if(mode==='json-pending')return new Promise(r=>{release=r;});
         return mode==='missing' ? {} : mode==='null' ? null : {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true};
       }};
-      if(mode==='network')throw new Error('Synthetic offline');
-      if(mode==='pending')return new Promise(r=>{release=()=>r(response);});
+      if(mode==='network') { throw new Error('Synthetic offline'); }
+      if(mode==='pending') { return new Promise(r=>{release=()=>r(response);}); }
       return response;
     }
   };
@@ -255,10 +255,14 @@ async function run() {
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
     assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);scenarios++;
   }
-  await testRecommendationMatrix(html, 'pt');
-  for (const locale of Object.keys(resourceKinds)) {
-    const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
-    await testRecommendationMatrix(fs.readFileSync(localizedPath, 'utf8'), locale);
+  try {
+    await testRecommendationMatrix(html, 'pt');
+    for (const locale of Object.keys(resourceKinds)) {
+      const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
+      await testRecommendationMatrix(fs.readFileSync(localizedPath, 'utf8'), locale);
+    }
+  } catch (error) {
+    throw new Error('Discovery recommendation matrix failed', {cause:error});
   }
   console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
 }

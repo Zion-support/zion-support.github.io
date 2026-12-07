@@ -13,10 +13,7 @@ const canonicalScript=inlineApplications(canonicalHtml)[0];
 const groups={industry:['field-service','healthcare','finance','energy','retail','other'],challenge:['support','sla','costs','sales','data'],size:['1-10','11-100','101-1000','1000+'],speed:['days','weeks','quarter'],aiuse:['none','some','many'],outcome:['save-time','cut-costs','grow-revenue','reduce-risk'],deploy:['saas','cloud','onprem']};
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1],m[3]]));
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
-async function check(l,file){
- const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
- if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
- assert.match(html,new RegExp('<html lang="'+expected+'"'));
+function checkForms(html,l){
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
  assert.equal((html.match(/<form\b/gi)||[]).length,2,'Separate results and copy forms: '+l);
  const diagnosis=html.match(/<form id="dq"[^>]*>[\s\S]*?<\/form>/)?.[0];
@@ -26,6 +23,12 @@ async function check(l,file){
  assert.match(copy,/<form id="dq-copy" method="post" novalidate hidden>/);
  assert.match(copy,/id="dq-copy-error" role="alert"/);
  for (const form of [diagnosis,copy]) assert.match(form,/<button\b[^>]*type="submit"[^>]*disabled/);
+}
+async function check(l,file){
+ const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
+ if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
+ assert.match(html,new RegExp('<html lang="'+expected+'"'));
+ checkForms(html,l);
  assert.equal((html.match(/\bid="dq-results"/g)||[]).length,1,'Unique result region: '+l);
  assert(!html.includes('/assets/js/discovery-delivery.js'),'Do not attach incompatible dform runtime: '+l);
  assert(!html.includes('data-discovery-parity'),'No duplicate delivery handler: '+l);
@@ -83,10 +86,27 @@ async function check(l,file){
   contact.email='visitor@example.test';
   await handlers['dq-copy'](event);assert.equal(calls,1);assert.equal(button.disabled,false);
   assert.equal(get('dq-copy').attrs['aria-busy'],'false');
-  if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados/,'No Portuguese state text in '+l);
+  if(l!=='pt') {
+   assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados/,'No Portuguese state text in '+l);
+  }
   assert.equal(get('dq-mail-status').textContent,statuses[mode],'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
-  await handlers['dq-copy'](event);assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+  if(mode!=='accepted') {
+   assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  }
+  try {
+   await handlers['dq-copy'](event);
+  } catch(error) {
+   throw new Error('Retry policy check failed: '+l+'/'+mode, {cause:error});
+  }
+  assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
  }
 }
-(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven local questions, separate optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{
+ try {
+  for(const [l,file]of files) {
+   await check(l,file);
+  }
+ } catch(error) {
+  throw new Error('Discovery locale checks failed', {cause:error});
+ }
+ console.log('PASS five Discovery languages: real forms, seven local questions, separate optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
