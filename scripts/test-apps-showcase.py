@@ -67,7 +67,8 @@ class Showcase(unittest.TestCase):
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
                                 '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
+                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report',
+                                '/cases/#troca-de-baterias-de-nobreak', m.discovery('pt'),
                             ],
                     )
                     plans = 'planos-de-automacao'
