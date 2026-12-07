@@ -3,7 +3,6 @@
   "comment": "Paths are relative to repo root; excluded from default test:ci via testPathIgnorePatterns.",
   "paths": [
     "__tests__/openclaw-runner-contract.test.js",
-    "__tests__/openclaw-runner-contract.test.cjs",
-    "__tests__/build-smoke.test.js"
+    "__tests__/openclaw-runner-contract.test.cjs"
   ]
 }
