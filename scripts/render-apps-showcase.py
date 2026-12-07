@@ -311,6 +311,14 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Se você recebe pedidos de frete por e-mail, comece com uma rota e meça o tempo gasto pedindo dados que faltam. <a href="/pt/logistics-ai-suite/#freight-quote-triage" hreflang="pt-BR">Veja o exemplo de triagem de cotações de frete</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
+    warehouse_triage = '''<section class="process" aria-labelledby="triagem-ti-centro-distribuicao">
+  <h2 id="triagem-ti-centro-distribuicao">Triagem de chamados de TI em centros de distribuição</h2>
+  <p>Uma etiqueta parou de imprimir ou o coletor deixou de sincronizar com o WMS? Registre a etapa afetada — recebimento, separação ou expedição —, o horário, o sintoma e se a falha ocorre em uma estação ou em várias.</p>
+  <p>Use essas informações para encaminhar o chamado à equipe de aplicações, rede ou suporte de campo. Se for necessária uma visita, indique o que o suporte remoto já verificou, a janela de acesso e como a operação confirmará que o processo voltou a funcionar.</p>
+  <p>Se o WMS mostra a separação como concluída, mas o volume ainda não chegou à expedição, confira a última leitura, a fila de sincronização e o estado da impressão. No encerramento, registre qual teste restabeleceu o fluxo e quem da operação validou a liberação. O <a href="/apps/field-service-evidence-guide.pt-br.html#service-time-record" hreflang="pt-BR">guia de evidências de campo</a> mostra como documentar o teste e a passagem do chamado.</p>
+  <p><a href="/pt/ai-form-builder/" hreflang="pt-BR">Planeje o formulário de abertura de chamados</a> · <a href="/pt/apps-network/" hreflang="pt-BR">Explore os apps de campo e suporte</a> · <a href="/pt/discovery/#dq" hreflang="pt-BR">Comece o Discovery online gratuito</a></p>
+</section>
+''' if is_home and locale == 'pt' else ''
     storage_case = '''<section class="process" aria-labelledby="aceite-storage">
   <h2 id="aceite-storage">Como foi encerrado um atendimento de storage</h2>
   <p>Em um atendimento de campo, um técnico da Zion acompanhou a intervenção em um sistema de armazenamento empresarial junto com um engenheiro do fabricante. Depois do trabalho, o técnico verificou o estado do sistema, comunicou o resultado satisfatório ao cliente e recebeu seu aceite para encerrar o chamado.</p>
@@ -362,7 +370,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
+{expense_review_example}{logistics_example}{warehouse_triage}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
