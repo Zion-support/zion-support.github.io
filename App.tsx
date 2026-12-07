@@ -1,4 +1,4 @@
-import React, { useEffect, useState, memo } from "react";
+import React, { memo } from "react";
 import Navigation from "./app/components/Navigation";
 import Footer from "./app/components/Footer";
 
