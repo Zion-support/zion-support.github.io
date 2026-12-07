@@ -56,5 +56,5 @@ function verify(output = 'out') {
 module.exports = {catalogs, links, verify};
 if (require.main === module) {
   const result = verify(process.argv[2] || 'out');
-  console.log('PASS catalog app routes and required guides: ' + result.routes + ' unique destinations; ' + result.catalogs + ' catalogs.');
+  process.stdout.write('PASS catalog app routes and required guides: ' + result.routes + ' unique destinations; ' + result.catalogs + ' catalogs.\n');
 }
