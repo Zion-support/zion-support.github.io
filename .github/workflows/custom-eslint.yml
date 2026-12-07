@@ -72,10 +72,49 @@ jobs:
         ESLINT_EXIT_CODE: ${{ steps.eslint.outputs.exit_code }}
       shell: bash
       run: |
-        if [ "${ESLINT_EXIT_CODE:-}" != "0" ]; then
-          echo "::error::ESLint failed or did not return a valid result. See the lint step and report."
-          exit 1
-        fi
+        node --input-type=commonjs <<'NODE'
+        const fs = require('node:fs');
+        const code = process.env.ESLINT_EXIT_CODE;
+
+        function fail(message) {
+          console.error(`::error::${message}`);
+          process.exitCode = 1;
+        }
+
+        function readCounts() {
+          const report = JSON.parse(fs.readFileSync('/tmp/eslint-report.json', 'utf8'));
+          if (!Array.isArray(report) || report.length === 0) {
+            throw new Error('Expected a nonempty list of linted files');
+          }
+          let errors = 0;
+          let warnings = 0;
+          for (const file of report) {
+            if (!Number.isSafeInteger(file?.errorCount) || file.errorCount < 0 ||
+                !Number.isSafeInteger(file?.warningCount) || file.warningCount < 0) {
+              throw new Error('Invalid ESLint counts');
+            }
+            errors += file.errorCount;
+            warnings += file.warningCount;
+          }
+          return { errors, warnings };
+        }
+
+        if (code !== '0' && code !== '1') {
+          fail(code ? `ESLint could not complete (exit ${code}). See the lint step.`
+            : 'ESLint did not return an exit code. See setup and lint logs.');
+        } else {
+          try {
+            const { errors, warnings } = readCounts();
+            if (errors || warnings) {
+              fail(`ESLint reported ${errors} ${errors === 1 ? 'error' : 'errors'} and ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}. See the uploaded report.`);
+            } else if (code === '1') {
+              fail('ESLint exited with code 1 without reported violations. See the lint step.');
+            }
+          } catch {
+            fail('The ESLint JSON report is missing or invalid. See the lint step.');
+          }
+        }
+        NODE
     - name: Report lint failure
       if: failure() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
       uses: actions/github-script@v7
