@@ -153,7 +153,7 @@ export default function AiAppsDirectory() {
               Use the free online Discovery questionnaire to get up to four recommendations based on your needs. You can request a copy by email and discuss the next step with the Zion team.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/discovery/" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
+              <Link href="/en/discovery/" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
                 Start free discovery →
               </Link>
               <Link href="/contact" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
@@ -221,10 +221,10 @@ export default function AiAppsDirectory() {
       {/* CTA */}
       <section className="border-t border-slate-800/60 container-page py-12">
         <div className="text-center">
-          <h2 className="text-xl font-bold text-white mb-4">Don't see the AI tool you need?</h2>
+          <h2 className="text-xl font-bold text-white mb-4">Looking for a different AI tool?</h2>
           <p className="text-slate-400 mb-6">We build custom AI applications for businesses. Tell us what you need.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/discovery/" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
+            <Link href="/en/discovery/" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
               Start free Discovery
             </Link>
             <Link href="/apps-network/" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
