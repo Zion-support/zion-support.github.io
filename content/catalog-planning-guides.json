@@ -1,0 +1,62 @@
+{
+  "zion-edge-ai-platform": {
+    "pt": {
+      "title": "Compare um teste no dispositivo com uma solicitação remota",
+      "intro": "Meça o tempo de resposta no dispositivo antes de decidir onde executar a inferência.",
+      "method": "Escolha um pequeno conjunto de entradas sintéticas e anote o modelo do dispositivo, a versão do modelo de IA e as condições da rede. Cronometre as mesmas entradas localmente e remotamente. Conte os tempos de espera esgotados à parte para que eles não desapareçam da média.",
+      "decision": "Defina o tempo máximo de resposta, a precisão mínima aceitável e o comportamento esperado se o dispositivo ficar sem conexão. Revise esses limites antes do teste em campo.",
+      "actions": ["Conferir a meta de disponibilidade", "Revisar os controles de dados e de modelos"]
+    },
+    "es": {
+      "title": "Compare una prueba en el dispositivo con una solicitud remota",
+      "intro": "Mida el tiempo de respuesta en el dispositivo antes de decidir dónde ejecutar la inferencia.",
+      "method": "Elija un conjunto pequeño de entradas sintéticas y anote el modelo del dispositivo, la versión del modelo de IA y las condiciones de red. Mida los tiempos con las mismas entradas en local y en remoto. Cuente por separado las solicitudes que agotan el tiempo de espera para que no desaparezcan del promedio.",
+      "decision": "Defina el tiempo máximo de respuesta, la precisión mínima aceptable y el comportamiento previsto si el dispositivo pierde la conexión. Revise estos límites antes de la prueba en campo.",
+      "actions": ["Comprobar el objetivo de disponibilidad", "Revisar los controles de datos y modelos"]
+    },
+    "fr": {
+      "title": "Comparez un essai sur l’appareil à une requête distante",
+      "intro": "Mesurez le temps de réponse sur l’appareil avant de choisir où exécuter l’inférence.",
+      "method": "Choisissez un petit jeu de données synthétiques. Notez le modèle de l’appareil, la version du modèle d’IA et les conditions réseau. Chronométrez les mêmes entrées en local et à distance. Comptez les requêtes expirées à part pour qu’elles ne disparaissent pas de la moyenne.",
+      "decision": "Fixez le temps de réponse maximal, la précision minimale acceptable et le comportement attendu en cas de perte de connexion. Vérifiez ces limites avant l’essai sur le terrain.",
+      "actions": ["Vérifier l’objectif de disponibilité", "Examiner les contrôles des données et des modèles"]
+    },
+    "de": {
+      "title": "Vergleichen Sie die Verarbeitung auf dem Gerät mit einer entfernten Anfrage",
+      "intro": "Messen Sie die Antwortzeit auf dem Gerät, bevor Sie entscheiden, wo die Inferenz ausgeführt wird.",
+      "method": "Wählen Sie wenige synthetische Eingaben. Halten Sie das Gerätemodell, die Version des KI-Modells und die Netzbedingungen fest. Messen Sie dieselben Eingaben lokal und auf einem entfernten System. Zählen Sie Zeitüberschreitungen gesondert, damit sie im Mittelwert sichtbar bleiben.",
+      "decision": "Legen Sie die längste zulässige Antwortzeit, die erforderliche Mindestgenauigkeit und das Verhalten bei einem Verbindungsabbruch fest. Prüfen Sie diese Grenzwerte vor dem Feldversuch.",
+      "actions": ["Verfügbarkeitsziel prüfen", "Daten- und Modellkontrollen prüfen"]
+    }
+  },
+  "zion-project-master": {
+    "pt": {
+      "title": "Planeje a passagem de uma tarefa entre duas equipes",
+      "intro": "Transforme o piloto em um plano com responsável, dependência e critério de aceite.",
+      "method": "Na implantação em várias unidades, separe a aprovação de acesso da instalação. Registre quem libera a entrada, quando o instalador pode começar e qual evidência encerra a tarefa. A instalação pode estar concluída enquanto o relatório continua pendente.",
+      "decision": "Antes da próxima unidade, verifique qual dependência atrasou a primeira visita e atualize o plano. Mantenha o mesmo critério de aceite para comparar as duas unidades.",
+      "actions": ["Planejar o formulário de passagem", "Estimar o tempo de coordenação manual"]
+    },
+    "es": {
+      "title": "Planifique el traspaso de una tarea entre dos equipos",
+      "intro": "Convierta el piloto en un plan de trabajo con un responsable, una dependencia y un criterio de aceptación.",
+      "method": "En un despliegue en varias sedes, separe la autorización de acceso de la instalación. Registre quién autoriza la entrada, cuándo puede empezar el instalador y qué evidencia permite cerrar la tarea. La instalación puede haber terminado aunque el informe siga pendiente.",
+      "decision": "Antes de la siguiente sede, compruebe qué dependencia retrasó la primera visita y actualice el plan. Mantenga el mismo criterio de aceptación para comparar ambas sedes.",
+      "actions": ["Planificar el formulario de traspaso", "Estimar el tiempo de coordinación manual"]
+    },
+    "fr": {
+      "title": "Préparez le passage de relais entre deux équipes",
+      "intro": "Transformez le pilote en un plan de travail avec un responsable, un prérequis et un critère de réception.",
+      "method": "Pour un déploiement sur plusieurs sites, distinguez l’autorisation d’accès de l’installation. Précisez qui autorise l’entrée, à quel moment l’installateur peut commencer et quelle preuve permet de clore la tâche. L’installation peut être terminée alors que le compte rendu reste à remettre.",
+      "decision": "Avant le site suivant, relevez le prérequis qui a retardé la première visite et ajustez le plan. Gardez le même critère de réception pour comparer les deux sites.",
+      "actions": ["Préparer le formulaire de passation", "Estimer le temps de coordination manuelle"]
+    },
+    "de": {
+      "title": "Planen Sie die Übergabe zwischen zwei Teams",
+      "intro": "Legen Sie für den Pilotversuch eine verantwortliche Person, eine Abhängigkeit und ein Abnahmekriterium fest.",
+      "method": "Trennen Sie bei einer Einführung an mehreren Standorten die Zutrittsfreigabe von der Installation. Halten Sie fest, wer den Zutritt genehmigt, wann die Installation beginnen kann und welcher Nachweis die Aufgabe abschließt. Auch nach abgeschlossener Installation kann der Bericht noch ausstehen.",
+      "decision": "Prüfen Sie vor dem nächsten Standort, welche Abhängigkeit den ersten Besuch verzögert hat, und passen Sie den Plan an. Verwenden Sie für beide Standorte dasselbe Abnahmekriterium.",
+      "actions": ["Übergabeformular planen", "Manuellen Koordinationsaufwand schätzen"]
+    }
+  }
+}

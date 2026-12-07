@@ -1,88 +1,122 @@
-/* Zion Family A chrome — inject shared nav/footer when a page is missing them. */
+/* Add the shared navigation and footer on pages that omit them. */
 (function () {
-  if (window.__zionShell) return;
+  if (window.__zionShell) {
+    return;
+  }
   window.__zionShell = true;
 
+  function element(tag, className, label) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (label) {
+      node.textContent = label;
+    }
+    return node;
+  }
+
+  function link(href, label, className) {
+    var anchor = element('a', className, label);
+    anchor.setAttribute('href', href);
+    return anchor;
+  }
+
   function ensureCss() {
-    if ([].some.call(document.querySelectorAll('link[rel="stylesheet"]'), function (l) {
-      return /\/assets\/css\/site\.css/.test(l.getAttribute('href') || '');
-    })) return;
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/assets/css/site.css';
-    document.head.appendChild(link);
+    var sheets = document.querySelectorAll('link[rel="stylesheet"]');
+    if (Array.prototype.some.call(sheets, function (sheet) {
+      return /\/assets\/css\/site\.css/.test(sheet.getAttribute('href') || '');
+    })) {
+      return;
+    }
+    var style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/assets/css/site.css';
+    document.head.appendChild(style);
   }
 
-  function isPt() {
-    return (document.documentElement.lang || '').toLowerCase().indexOf('pt') === 0;
+  function hide(node) {
+    node.hidden = true;
+    node.style.display = 'none';
   }
 
-  var HEADER_PT = '<a class="skip" href="#conteudo">Ir para o conteúdo</a>' +
-    '<header class="nav"><div class="wrap navin">' +
-    '<a class="brand" href="/">Zion Tech Group</a>' +
-    '<button class="menu" aria-label="Abrir menu" onclick="document.querySelector(\'.links\').classList.toggle(\'open\')">☰</button>' +
-    '<nav class="links" aria-label="Principal">' +
-    '<a href="/services/">Serviços</a><a href="/plans/">Planos</a><a href="/autonomous-ai-agents/">Agentes</a>' +
-    '<a href="/discovery/">Discovery</a><a href="/field-services/">Field</a><a href="/offers/">Ofertas</a>' +
-    '<a href="/cases/">Casos</a><a href="/contact/">Contato</a><a href="/blog/">Blog</a>' +
-    '<a class="cta" href="/discovery/">Free Discovery</a>' +
-    '<span class="langsw" aria-label="Idioma"><a href="/">PT</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/fr/">FR</a></span>' +
-    '</nav></div></header>';
-
-  var HEADER_EN = '<a class="skip" href="#conteudo">Skip to content</a>' +
-    '<header class="nav"><div class="wrap navin">' +
-    '<a class="brand" href="/en/">Zion Tech Group</a>' +
-    '<button class="menu" aria-label="Open menu" onclick="document.querySelector(\'.links\').classList.toggle(\'open\')">☰</button>' +
-    '<nav class="links" aria-label="Primary">' +
-    '<a href="/services/">Services</a><a href="/plans/">Plans</a><a href="/autonomous-ai-agents/">Agents</a>' +
-    '<a href="/discovery/">Discovery</a><a href="/field-services/">Field</a><a href="/offers/">Offers</a>' +
-    '<a href="/cases/">Cases</a><a href="/contact/">Contact</a><a href="/blog/">Blog</a>' +
-    '<a class="cta" href="/discovery/">Free Discovery</a>' +
-    '<span class="langsw" aria-label="Language"><a href="/">PT</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/fr/">FR</a></span>' +
-    '</nav></div></header>';
-
-  var FOOTER_PT = '<footer><div class="wrap foot">' +
-    '<div><h3>Empresa</h3><a href="/about/">Sobre</a><a href="/cases/">Casos</a><a href="/contact/">Contato</a><a href="/status-page/">Status</a></div>' +
-    '<div><h3>Oferta</h3><a href="/plans/">Planos</a><a href="/discovery/">Free Discovery</a><a href="/offers/">Ofertas</a><a href="/field-services/">Field</a></div>' +
-    '<div><h3>Recursos</h3><a href="/blog/">Blog</a><a href="/autonomous-ai-agents/">Agentes</a><a href="/telegram/">Telegram</a><a href="/finops-consulting/">FinOps</a></div>' +
-    '<div><h3>Legal</h3><a href="/privacidade/">Privacidade</a><a href="/terms/">Termos</a><a href="/cookies/">Cookies</a><a href="mailto:kleber@ziontechgroup.com">kleber@ziontechgroup.com</a></div>' +
-    '</div>' +
-    '<div class="wrap"><p class="muted">Zion Tech Group · +55 11 97614-0076 · 364 E Main St STE 1008, Middletown, DE 19709</p></div>' +
-    '</footer>';
-
-  var FOOTER_EN = '<footer><div class="wrap foot">' +
-    '<div><h3>Company</h3><a href="/about/">About</a><a href="/cases/">Cases</a><a href="/contact/">Contact</a><a href="/status-page/">Status</a></div>' +
-    '<div><h3>Offer</h3><a href="/plans/">Plans</a><a href="/discovery/">Free Discovery</a><a href="/offers/">Offers</a><a href="/field-services/">Field</a></div>' +
-    '<div><h3>Resources</h3><a href="/blog/">Blog</a><a href="/autonomous-ai-agents/">Agents</a><a href="/telegram/">Telegram</a><a href="/finops-consulting/">FinOps</a></div>' +
-    '<div><h3>Legal</h3><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="mailto:kleber@ziontechgroup.com">kleber@ziontechgroup.com</a></div>' +
-    '</div>' +
-    '<div class="wrap"><p class="muted">Zion Tech Group · +55 11 97614-0076 · 364 E Main St STE 1008, Middletown, DE 19709</p></div>' +
-    '</footer>';
-
-  function hideLegacyChrome() {
-    [].forEach.call(document.querySelectorAll('nav.top'), function (n) {
-      n.setAttribute('hidden', '');
-      n.style.display = 'none';
+  function buildHeader(pt, discovery) {
+    var fragment = document.createDocumentFragment();
+    fragment.appendChild(link('#conteudo', pt ? 'Ir para o conteúdo' : 'Skip to content', 'skip'));
+    var header = element('header', 'nav');
+    var wrap = element('div', 'wrap navin');
+    wrap.appendChild(link(pt ? '/' : '/en/', 'Zion Tech Group', 'brand'));
+    var nav = element('nav', 'links');
+    nav.setAttribute('aria-label', pt ? 'Principal' : 'Primary');
+    var button = element('button', 'menu', '☰');
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', pt ? 'Abrir menu' : 'Open menu');
+    button.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? (pt ? 'Fechar menu' : 'Close menu') : (pt ? 'Abrir menu' : 'Open menu'));
     });
+    wrap.appendChild(button);
+    [
+      ['/services/', pt ? 'Serviços' : 'Services'], ['/plans/', pt ? 'Planos' : 'Plans'],
+      ['/autonomous-ai-agents/', pt ? 'Agentes' : 'Agents'], [discovery, 'Discovery'],
+      ['/field-services/', 'Field'], ['/offers/', pt ? 'Ofertas' : 'Offers'],
+      ['/cases/', pt ? 'Casos' : 'Cases'], ['/contact/', pt ? 'Contato' : 'Contact'], ['/blog/', 'Blog']
+    ].forEach(function (item) { nav.appendChild(link(item[0], item[1])); });
+    nav.appendChild(link(discovery, pt ? 'Discovery gratuito' : 'Free Discovery', 'cta'));
+    var languages = element('span', 'langsw');
+    languages.setAttribute('aria-label', pt ? 'Idioma' : 'Language');
+    [['/', 'PT'], ['/en/', 'EN'], ['/es/', 'ES'], ['/fr/', 'FR']].forEach(function (item) {
+      languages.appendChild(link(item[0], item[1]));
+    });
+    nav.appendChild(languages);
+    wrap.appendChild(nav);
+    header.appendChild(wrap);
+    fragment.appendChild(header);
+    return fragment;
+  }
+
+  function buildFooter(pt, discovery) {
+    var footer = element('footer');
+    var sections = element('div', 'wrap foot');
+    var groups = [
+      [pt ? 'Empresa' : 'Company', [['/about/', pt ? 'Sobre' : 'About'], ['/cases/', pt ? 'Casos' : 'Cases'], ['/contact/', pt ? 'Contato' : 'Contact'], ['/status-page/', 'Status']]],
+      [pt ? 'Oferta' : 'Offer', [['/plans/', pt ? 'Planos' : 'Plans'], [discovery, pt ? 'Discovery gratuito' : 'Free Discovery'], ['/offers/', pt ? 'Ofertas' : 'Offers'], ['/field-services/', 'Field']]],
+      [pt ? 'Recursos' : 'Resources', [['/blog/', 'Blog'], ['/autonomous-ai-agents/', pt ? 'Agentes' : 'Agents'], ['/telegram/', 'Telegram'], ['/finops-consulting/', 'FinOps']]],
+      ['Legal', [[pt ? '/privacidade/' : '/privacy/', pt ? 'Privacidade' : 'Privacy'], ['/terms/', pt ? 'Termos' : 'Terms'], ['/cookies/', 'Cookies'], ['mailto:kleber@ziontechgroup.com', 'kleber@ziontechgroup.com']]]
+    ];
+    groups.forEach(function (group) {
+      var column = element('div');
+      column.appendChild(element('h3', '', group[0]));
+      group[1].forEach(function (item) { column.appendChild(link(item[0], item[1])); });
+      sections.appendChild(column);
+    });
+    footer.appendChild(sections);
+    var wrap = element('div', 'wrap');
+    var details = element('p', 'muted', 'Zion Tech Group · ');
+    details.appendChild(link('https://wa.me/5511976140076', 'WhatsApp +55 11 97614-0076'));
+    details.appendChild(document.createTextNode(' · 364 E Main St STE 1008, Middletown, DE 19709'));
+    wrap.appendChild(details);
+    footer.appendChild(wrap);
+    return footer;
   }
 
   function inject() {
     ensureCss();
-    hideLegacyChrome();
-    var pt = isPt();
+    Array.prototype.forEach.call(document.querySelectorAll('nav.top'), hide);
+    var pt = (document.documentElement.lang || '').toLowerCase().indexOf('pt') === 0;
+    var discovery = pt ? '/pt/discovery/#dq' : '/en/discovery/#dq';
     if (!document.querySelector('header.nav')) {
-      document.body.insertAdjacentHTML('afterbegin', pt ? HEADER_PT : HEADER_EN);
+      document.body.insertBefore(buildHeader(pt, discovery), document.body.firstChild);
     }
     if (!document.querySelector('footer .foot')) {
-      [].forEach.call(document.querySelectorAll('footer'), function (f) {
-        f.setAttribute('hidden', '');
-        f.style.display = 'none';
-      });
-      document.body.insertAdjacentHTML('beforeend', pt ? FOOTER_PT : FOOTER_EN);
+      Array.prototype.forEach.call(document.querySelectorAll('footer'), hide);
+      document.body.appendChild(buildFooter(pt, discovery));
     }
-    var mains = document.querySelectorAll('main');
-    if (mains.length && !document.getElementById('conteudo')) {
-      mains[0].id = 'conteudo';
+    var main = document.querySelector('main');
+    if (main && !document.getElementById('conteudo')) {
+      main.id = 'conteudo';
     }
   }
 

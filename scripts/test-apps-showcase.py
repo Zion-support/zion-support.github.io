@@ -65,7 +65,10 @@ class Showcase(unittest.TestCase):
                 if is_home and locale == 'pt':
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
-                        ['/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/', m.discovery('pt')],
+                        [
+                                '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
+                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
+                            ],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
@@ -82,6 +85,31 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+
+    def test_home_form_update_preserves_adjacent_owned_cards(self):
+        before = '<article data-owned="before"><h3>Other promotion</h3></article>'
+        after = '<article data-batch113-promo="insurance"><h3>Insurance promotion</h3></article>'
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            stale = fresh.replace('<h3>', '<h3>Old: ', 1)
+            for separator in ('', '\n'):
+                source = '<!--zion-network-home:start--><div>' + before + stale + separator + after + '</div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+                expected = source.replace(stale, fresh)
+                result = m.add_form_guide_to_home(source, locale)
+                self.assertEqual(result, expected)
+                self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+                self.assertEqual(result.count('data-form-builder="home"'), 1)
+
+    def test_home_form_insertion_is_unique_and_duplicates_fail_closed(self):
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            source = '<!--zion-network-home:start--><div><article data-owned="other">Other</article></div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+            result = m.add_form_guide_to_home(source, locale)
+            self.assertEqual(result.count('data-form-builder="home"'), 1)
+            self.assertIn('<article data-owned="other">Other</article>', result)
+            self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+            with self.assertRaises(AssertionError):
+                m.add_form_guide_to_home(result.replace(fresh, fresh + fresh), locale)
 
     def test_generated_sources_are_current_and_promotions_unique(self):
         for path,s in m.files().items():self.assertEqual((ROOT/path).read_text(),s,path)
@@ -120,6 +148,7 @@ class Showcase(unittest.TestCase):
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
             self.assertEqual(len(page.find('details')), 3)
+            self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)
             self.assertFalse(page.find('form'))
