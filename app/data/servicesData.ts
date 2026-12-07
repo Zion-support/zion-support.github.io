@@ -21,11 +21,17 @@ const allServices: readonly Service[] = rawData.map((service: Service) => ({
 }));
 
 function firstServicePrice(pricing: unknown): string | number | undefined {
-  if (pricing === null || typeof pricing !== 'object') return undefined;
+  if (pricing === null || typeof pricing !== 'object') {
+    return undefined;
+  }
 
   const [price] = Object.values(pricing);
-  if (typeof price === 'string' && price.trim()) return price;
-  if (typeof price === 'number' && Number.isFinite(price)) return price;
+  if (typeof price === 'string' && price.trim()) {
+    return price;
+  }
+  if (typeof price === 'number' && Number.isFinite(price)) {
+    return price;
+  }
   return undefined;
 }
 
