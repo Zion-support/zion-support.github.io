@@ -33,11 +33,24 @@ jobs:
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
-      run: 'npm run type-check
+      shell: bash
+      run: |
+        compiler_log="$(mktemp)"
+        trap 'rm -f "$compiler_log"' EXIT
+        set +e
+        npm run type-check 2>&1 | tee "$compiler_log"
+        compiler_status=${PIPESTATUS[0]}
+        set -e
 
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
+        failure_kind=none
+        if [[ "$compiler_status" -ne 0 ]]; then
+          failure_kind=compiler_failed
+          if [[ "$compiler_status" -eq 134 ]] && grep -Fq 'JavaScript heap out of memory' "$compiler_log"; then
+            failure_kind=heap_exhausted
+          fi
+        fi
+        printf 'exit_code=%s\nfailure_kind=%s\n' "$compiler_status" "$failure_kind" >> "$GITHUB_OUTPUT"
+        exit "$compiler_status"
     - name: Run ESLint Check
       id: lint-check
       run: 'npm run lint:check || true
@@ -45,16 +58,26 @@ jobs:
         echo "exit_code=$?" >> $GITHUB_OUTPUT
 
         '
-    - name: Comment on PR if failed
-      if: github.event_name == 'pull_request' && failure()
+    - name: Comment on PR if TypeScript failed
+      if: github.event_name == 'pull_request' && failure() && steps.type-check.outcome == 'failure'
       uses: actions/github-script@v7
+      env:
+        TYPE_CHECK_EXIT_CODE: ${{ steps.type-check.outputs.exit_code }}
+        TYPE_CHECK_FAILURE_KIND: ${{ steps.type-check.outputs.failure_kind }}
       with:
-        script: "const body = '\U0001F6A8 **TypeScript Type Check Failed**\\n\\n'\
-          \ +\n  'The TypeScript `tsc --noEmit` check found type errors. ' +\n  'Fix\
-          \ typing issues before merging.\\n\\n' +\n  'To reproduce locally:\\n' +\n\
-          \  '```\\n' +\n  'npm run type-check\\n' +\n  '```\\n';\ngithub.rest.issues.createComment({\n\
-          \  owner: context.repo.owner,\n  repo: context.repo.repo,\n  issue_number:\
-          \ context.issue.number,\n  body\n});\n"
+        script: |
+          const { owner, repo } = context.repo;
+          const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+          const exitCode = process.env.TYPE_CHECK_EXIT_CODE || 'unavailable';
+          const outcome = process.env.TYPE_CHECK_FAILURE_KIND === 'heap_exhausted'
+            ? 'Node.js exhausted its heap during `tsc --noEmit`. Type checking did not finish.'
+            : 'The TypeScript command failed. See the workflow log for any compiler diagnostics.';
+          const body = [
+            '### TypeScript check failed',
+            outcome,
+            `Exit status: \`${exitCode}\`. [Workflow log](${runUrl}).`,
+          ].join('\n\n');
+          await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body });
     - name: Open issue on main branch regression
       if: github.event_name == 'push' && failure() && steps.type-check.outcome == 'failure' && github.ref == 'refs/heads/main'
       uses: actions/github-script@v7
@@ -73,8 +96,7 @@ jobs:
           await github.rest.issues.create({ owner, repo, title, body, labels });
     - name: Notify Telegram on failure
       if: failure()
-      run: "node automation/notify-telegram.js \"\U0001F6A8 TypeScript check failed\
-        \ \u2014 type errors detected. Review GitHub issues.\" || true\n"
+      run: node automation/notify-telegram.js "Type Coverage workflow failed. Review the GitHub Actions log." || true
     - name: Notify Telegram on success (weekly digest)
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
