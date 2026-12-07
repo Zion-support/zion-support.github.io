@@ -4,11 +4,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-const METADATA = {
-  title: 'AI Applications Directory | Zion Tech Group',
-  description: 'Browse 100+ AI applications and tools from Zion Tech Group. Document AI, customer service AI, analytics AI, automation AI, security AI, developer AI, and more. Free online discovery available.',
-};
-
 type Category = 'all' | 'document' | 'customer' | 'analytics' | 'automation' | 'security' | 'developer' | 'business' | 'industry';
 
 const AI_TOOLS = [
@@ -118,7 +113,7 @@ const CATEGORY_FILTERS: { key: Category; label: string; emoji: string }[] = [
   { key: 'industry', label: 'Industry AI', emoji: '🏭' },
 ];
 
-export default function AiAppsDirectory() {
+export default function Page() {
   const [activeCat, setActiveCat] = useState<Category>('all');
 
   const filtered = activeCat === 'all'
