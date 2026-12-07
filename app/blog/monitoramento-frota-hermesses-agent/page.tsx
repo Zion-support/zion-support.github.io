@@ -140,7 +140,7 @@ export default function Page() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
               <a
-                href="/pt/discovery/"
+                href="/discovery/"
                 className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
               >
                 Começar o Discovery gratuito
