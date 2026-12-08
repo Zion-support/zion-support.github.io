@@ -112,7 +112,7 @@ const CATEGORY_FILTERS: { key: Category; label: string; emoji: string }[] = [
   { key: 'industry', label: 'Industry AI', emoji: '🏭' },
 ];
 
-export default function AiAppsDirectory() {
+export default function Page() {
   const [activeCat, setActiveCat] = useState<Category>('all');
 
   const filtered = activeCat === 'all'
