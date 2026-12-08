@@ -214,6 +214,8 @@ def render_form_guide(locale):
 {cases}</section>
 <section class="process" aria-labelledby="visit-report"><h2 id="visit-report">{e(copy['reportTitle'])}</h2>
 <p>{e(copy['reportExample'])}</p></section>
+<section class="process" aria-labelledby="late-availability"><h2 id="late-availability">{e(copy['lateAvailabilityTitle'])}</h2>
+<p>{e(copy['lateAvailabilityExample'])}</p></section>
 <section class="process" aria-labelledby="pilot"><h2 id="pilot">{e(copy['pilot'])}</h2><ol>{steps}</ol>
 <p>{e(copy['discovery'])}</p><a class="button" href="{discovery(locale)}">{e(labels['discovery'])}</a></section>
 </main>
@@ -332,7 +334,7 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Em um exemplo de troca de disco, o técnico registra na ordem de serviço (OS) o teste feito, o resultado e qualquer pendência. A equipe de suporte confere o relatório e registra o aceite por escrito. Se o faturamento depender desse aceite, vincule a OS e a ordem de compra à mesma conversa antes de encaminhar a nota fiscal. Você pode <a href="/pt/discovery/#dq" hreflang="pt-BR">explorar esse fluxo no Discovery gratuito</a>.</p>
   <div class="cards">
     <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Comece pelo <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
-    <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte. Em um piloto de visitas técnicas, registre quem confirmou o acesso e a hora da saída. Se a visita for cancelada, a equipe consegue verificar se o técnico já estava a caminho. <a href="/pt/ai-form-builder/#pilot">Defina os campos e o responsável pelo piloto</a>.</p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
+    <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte. Para testar o fluxo de acesso, <a href="/pt/ai-form-builder/#pilot">defina quem registra a liberação da portaria e o horário da saída do técnico</a>. <a href="/pt/ai-form-builder/#late-availability">Veja como conferir se uma segunda visita técnica é necessária.</a></p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
     <div class="resource"><h3>Growth</h3><p>Operação contínua, com escopo e níveis de serviço definidos com a equipe.</p><a href="https://buy.stripe.com/aFacN6e8geO399B3hm4ZR27">Assinar o Growth por R$ 8.000 por mês</a></div>
   </div>
   <p><a href="/plans/#qual-plano">Comparar escopos e opções de pagamento em reais ou dólares</a></p>
