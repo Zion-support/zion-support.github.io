@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   update-docs:
+    # The post-P0 pause leaves the snapshot generator as a no-op.
+    # Remove this condition when the generator can produce the required artifact again.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
