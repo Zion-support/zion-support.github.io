@@ -21,8 +21,10 @@ interface SmartRecommendationEngineProps {
   className?: string;
 }
 
+const FINANCIAL_SERVICES_KEY = 'financial-services';
+
 const INDUSTRY_KEYWORDS: Record<string, { keywords: string[]; category: string }> = {
-  'financial-services': {
+  [FINANCIAL_SERVICES_KEY]: {
     keywords: ['fraud', 'transaction', 'compliance', 'risk', 'regulatory', 'bank', 'payment', 'ledger', 'audit', 'anti-money', 'aml', 'kyc', 'trade', 'settlement'],
     category: 'ai'
   },
@@ -60,7 +62,7 @@ const BUSINESS_SIZE_MULTIPLIERS: Record<string, number> = {
   'enterprise': 2
 };
 
-export default function SmartRecommendationEngine({ className = '' }: SmartRecommendationEngineProps) {
+const SMART_RECOMMENDATION_ENGINE = ({ className = '' }: SmartRecommendationEngineProps) => {
   const [industry, setIndustry] = useState<string>('');
   const [businessSize, setBusinessSize] = useState<string>('medium');
   const [problem, setProblem] = useState<string>('');
@@ -295,7 +297,11 @@ export default function SmartRecommendationEngine({ className = '' }: SmartRecom
       </div>
     </section>
   );
-}
+};
+
+SMART_RECOMMENDATION_ENGINE.displayName = 'SmartRecommendationEngine';
+
+export default SMART_RECOMMENDATION_ENGINE;
 
 // Industry-specific service collections
 export const INDUSTRY_SERVICES: Record<string, {
@@ -304,7 +310,7 @@ export const INDUSTRY_SERVICES: Record<string, {
   services: string[];
   roiMultiplier: number;
 }> = {
-  'financial-services': {
+  [FINANCIAL_SERVICES_KEY]: {
     title: 'Financial Services AI Solutions',
     description: 'AI-powered fraud detection, compliance automation, and risk management for modern finance',
     services: [
