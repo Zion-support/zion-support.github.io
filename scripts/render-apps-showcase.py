@@ -328,7 +328,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
-  <p>Se uma visita termina com fotos dispersas e um chamado ainda aberto, comece pelo <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>. O <a href="/pt/ai-form-builder/">AI Form Builder</a> ajuda a definir o que o técnico registra e quem aceita a entrega.</p>
+  <p id="visita-com-acesso-impedido">Se a portaria ainda aguarda autorização quando o técnico chega, registre o horário, quem recebeu o aviso e quem pode liberar o acesso. O <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> ajuda a documentar a pendência. Use o <a href="/pt/ai-form-builder/#visit-report">exemplo de relatório do AI Form Builder</a> para definir quem receberá o registro e dará o aceite.</p>
   <div class="cards">
     <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Comece pelo <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
     <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte.</p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
