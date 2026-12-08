@@ -70,7 +70,7 @@ function formatStartingPrice(pricing: unknown): string {
   if (!label) {
     return 'Contact';
   }
-  return /^\d/.test(label) ? `${label}` : label;
+  return /^\d/.test(label) ? '$' + label : label;
 }
 
 export default function IntelligentServiceDiscovery() {
