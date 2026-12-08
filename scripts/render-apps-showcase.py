@@ -342,6 +342,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
+  <p id="triagem-de-telefonia">Um ramal ficou mudo. O defeito afeta um ponto ou a sala inteira? Use o <a href="/pt/ai-form-builder/#examples">exemplo de triagem de telefonia do AI Form Builder</a> para definir as perguntas antes da visita.</p>
   <p>Se uma visita termina com fotos dispersas e um chamado ainda aberto, comece pelo <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>. O <a href="/pt/ai-form-builder/">AI Form Builder</a> ajuda a definir o que o técnico registra e quem aceita a entrega.</p>
   <p id="diagnostico-e-troca-de-disco">Em um atendimento documentado em duas visitas, a primeira serviu para diagnosticar o equipamento. Na segunda, o técnico substituiu o disco e a equipe comunicou a conclusão do serviço. Para acompanhar um chamado assim, registre na ordem de serviço o diagnóstico, a peça trocada e o resultado. Quando o faturamento depender do aceite, vincule a ordem de serviço, o aceite e a ordem de compra antes de emitir a nota fiscal. Você pode <a href="/pt/discovery/#dq" hreflang="pt-BR">explorar esse fluxo no Discovery gratuito</a>.</p>
   <div class="cards">
