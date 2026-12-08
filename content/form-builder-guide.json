@@ -29,9 +29,9 @@
       ["Uma equipe pede aprovação de uma despesa", "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."]
     ],
     "partsReceipt": {
-      "link": "A peça foi entregue. Quem confirma que está disponível para a visita?",
+      "link": "Como conferir o recebimento da peça antes de agendar o técnico",
       "title": "A transportadora entregou a peça. O técnico já pode ir?",
-      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la.",
+      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la. Em outra situação, a equipe cruzou o comprovante de postagem com o rastreio e identificou que o volume havia sido devolvido. Se isso acontecer, mantenha a visita pendente e registre quem confirmará a nova entrega.",
       "next": "Se a confirmação ficar pendente, registre quem vai localizar a peça e quando dará retorno. Com a peça disponível, a coordenação confere a janela, o acesso e a autorização de compra antes de liberar a visita. Para testar esse fluxo, leve um pedido fictício ao"
     },
     "reportTitle": "Depois da visita, quem envia o relatório?",
