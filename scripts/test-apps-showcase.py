@@ -66,9 +66,13 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
-                                '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
-                            ],
+                            '/cases/#atendimento-presencial-storage',
+                            '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/#visit-report',  # Disk replacement report
+                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            m.discovery('pt'),
+                        ],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)

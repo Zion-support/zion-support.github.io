@@ -1,11 +1,8 @@
 // app/industries/startup-ai-automation/page.tsx
 // SEO-optimized landing page for AI Automation for Startups
-'use client';
-
-import { Suspense } from 'react';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
-import { Rocket, Brain, Workflow, DollarSign, Clock, TrendingUp, Zap, Users } from 'lucide-react';
+import { Rocket, Brain, Plug, DollarSign, Clock, TrendingUp, Zap, Users } from 'lucide-react';
 
 export const metadata = {
   title: 'AI Automation for Startups | Reduce Costs & Accelerate Growth | Zion Tech Group',
@@ -16,7 +13,7 @@ export const metadata = {
   },
 };
 
-function StartupAIContent() {
+export default function startupAIAutomationPage() {
   return (
     <>
       <JsonLd
@@ -86,7 +83,7 @@ function StartupAIContent() {
                 { icon: Rocket, title: 'Rapid Scaling', desc: 'Systems that grow with your startup' },
                 { icon: Brain, title: 'Smart Automation', desc: 'LLM-powered tools for customer support and docs' },
                 { icon: Zap, title: 'Instant Onboarding', desc: 'Get productive in days, not months' },
-                { icon: Workflow, title: 'No-Code Integration', desc: 'Connect tools without heavy engineering' },
+                { icon: Plug, title: 'No-Code Integration', desc: 'Connect tools without heavy engineering' },
               ].map((b, i) => (
                 <div key={i} className="glass-card p-6 text-center">
                   <div className="w-12 h-12 bg-purple-600/20 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -200,34 +197,19 @@ function StartupAIContent() {
               Ready to Accelerate Your Startup?
             </h2>
             <p className="text-xl text-slate-300 max-w-2xl mx-auto mb-8">
-              Get a free 30-minute consultation to see how our AI automation can cut your costs and speed up your product development.
+              Use our free online Discovery questionnaire to explore tools, guides, and services for the startup process you want to improve.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://calendly.com/kleber-ziontechgroup" className="btn-primary text-lg px-8 py-4">
-                Book Free Consultation
+              <a href="/en/discovery/" className="btn-primary text-lg px-8 py-4">
+                Start Free Online Discovery
               </a>
-              <a href="mailto:kleber@ziontechgroup.com" className="btn-secondary text-lg px-8 py-4">
-                Email: kleber@ziontechgroup.com
+              <a href="mailto:commercial@ziontechgroup.com" className="btn-secondary text-lg px-8 py-4">
+                Email the Commercial Team
               </a>
             </div>
           </div>
         </section>
       </main>
     </>
-  );
-}
-
-export default function StartupAIAutomationPage() {
-  return (
-    <Suspense fallback={
-      <main className="min-h-screen bg-slate-950">
-        <div className="container-page py-20">
-          <h1 className="text-4xl font-bold mb-8">AI Automation for Startups</h1>
-          <p className="text-slate-400">Loading...</p>
-        </div>
-      </main>
-    }>
-      <StartupAIContent />
-    </Suspense>
   );
 }
