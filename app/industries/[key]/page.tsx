@@ -17,11 +17,13 @@ function formatStartingPrice(pricing: unknown): string {
   return 'Contact for Quote';
 }
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
   // Get unique industries from services data
   const industries = new Set<string>();
   allServices.forEach((s: Service) => {
-    if (s.industry) industries.add(s.industry.toLowerCase());
+    if (s.industry) {
+      industries.add(s.industry.toLowerCase());
+    }
   });
   return Array.from(industries).map(key => ({ key }));
 }
