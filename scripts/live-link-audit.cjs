@@ -98,7 +98,13 @@ function toTarget(link) {
 
 function checkUrl(target) {
   return new Promise((resolve) => {
-    const req = https.request(target, { method: 'HEAD', timeout: 10000 }, (res) => resolve(res.statusCode));
+    const req = https.request(target, { method: 'HEAD', timeout: 10000 }, (res) => {
+      res.on('error', () => resolve(0));
+      res.on('aborted', () => resolve(0));
+      res.on('end', () => resolve(res.statusCode));
+      // Consume the response without retaining its body before classifying it.
+      res.resume();
+    });
     req.on('error', () => resolve(0));
     req.on('timeout', () => { req.destroy(); resolve(0); });
     req.end();
