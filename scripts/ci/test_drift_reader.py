@@ -137,7 +137,8 @@ class WorkflowTests(unittest.TestCase):
             exit_code = 0
             try:
                 os.chdir(root)
-                with patch("urllib.request.urlopen", side_effect=fetch), \
+                with patch.dict(os.environ, {"PAGES_DEPLOYMENT_ID": "123456"}), \
+                     patch("urllib.request.urlopen", side_effect=fetch), \
                      patch("time.sleep"), contextlib.redirect_stdout(io.StringIO()):
                     try:
                         exec(compile(CODE, str(WORKFLOW), "exec"), {"__name__": "__main__"})
@@ -152,6 +153,7 @@ class WorkflowTests(unittest.TestCase):
     def test_retry_recovery_clears_error(self):
         code, report, row, calls = self.run_guard("recover")
         self.assertEqual(code, 0)
+        self.assertEqual(report["pages_deployment_id"], "123456")
         self.assertEqual(report["failure_count"], 0)
         self.assertEqual(calls["/apps/"], 2)
         self.assertIsNone(row["error"])

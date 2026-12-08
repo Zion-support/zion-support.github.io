@@ -17,6 +17,7 @@ name: Apps deployed-source drift guard
 
 permissions:
   contents: read
+  deployments: read
   issues: write
 
 concurrency:
@@ -30,20 +31,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Resolve release SHA
+      - name: Resolve published Pages deployment
         id: release
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha }}
-          CURRENT_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_run" ] && [ -n "${DEPLOYED_SHA:-}" ]; then
-            echo "sha=$DEPLOYED_SHA" >> "$GITHUB_OUTPUT"
-          else
-            echo "sha=$CURRENT_SHA" >> "$GITHUB_OUTPUT"
-          fi
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const { data: deployments } = await github.rest.repos.listDeployments({
+              ...context.repo, environment: 'github-pages', per_page: 30
+            });
+            // The production environment can be republished from a pinned commit or a rollback ref.
+            for (const deployment of deployments) {
+              const { data: [status] } = await github.rest.repos.listDeploymentStatuses({
+                ...context.repo, deployment_id: deployment.id, per_page: 1
+              });
+              if (status?.state !== 'success') continue;
+              if (!/^[0-9a-f]{40}$/.test(deployment.sha)) {
+                throw new Error('Successful Pages deployment has no valid commit SHA: ' + deployment.id);
+              }
+              core.setOutput('sha', deployment.sha);
+              core.setOutput('deployment_id', String(deployment.id));
+              return;
+            }
+            throw new Error('Cannot resolve a successful deployment in the github-pages environment');
 
       - name: Checkout release source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -62,6 +71,7 @@ jobs:
         id: drift
         shell: bash
         env:
+          PAGES_DEPLOYMENT_ID: ${{ steps.release.outputs.deployment_id }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
         run: |
           set -euo pipefail
@@ -167,6 +177,7 @@ jobs:
           report={
             'schema':'zion.apps.deployed-source-drift.v1',
             'generated_at_utc':datetime.now(timezone.utc).isoformat(),
+            'pages_deployment_id':os.environ['PAGES_DEPLOYMENT_ID'],
             'release_sha':os.environ.get('RELEASE_SHA',''),
             'checks':rows,
             'failure_count':len(failures),
@@ -201,7 +212,7 @@ jobs:
             const marker='<!-- apps-deployed-source-drift -->';
             const {data:issues}=await github.rest.issues.listForRepo({...context.repo,state:'open',per_page:100});
             const existing=issues.find(i=>i.title===title || (i.body||'').includes(marker));
-            const body=marker+'\nProduction content differs from the static source checked out for this release, or a critical route was unavailable. Do not auto-revert; inspect the drift artifact and latest successful deploy first.\n\nRun: '+context.serverUrl+'/'+context.repo.owner+'/'+context.repo.repo+'/actions/runs/'+context.runId;
+            const body=marker+'\nThe comparison failed or the published deployment could not be verified. Inspect the failing step to distinguish source drift from unavailable evidence. Do not auto-revert; inspect the drift artifact and latest successful deploy first.\n\nRun: '+context.serverUrl+'/'+context.repo.owner+'/'+context.repo.repo+'/actions/runs/'+context.runId;
             if(existing){
               await github.rest.issues.createComment({...context.repo,issue_number:existing.number,body});
             } else {
