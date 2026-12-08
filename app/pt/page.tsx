@@ -105,7 +105,7 @@ export default function ptHomePage() {
               Discovery de automação e IA
             </h2>
             <p className="text-slate-300 text-lg mb-8 max-w-3xl mx-auto leading-relaxed">
-              Use o questionário gratuito para identificar por onde começar. Você pode avaliar como reunir laudo e aceite de uma visita técnica ou como conferir a revisão de um desenho antes de cotar uma peça.
+              Em uma visita com acesso pendente, o <Link href="/pt/apps/field-service-evidence-guide.html" className="underline">guia de evidências de campo</Link> ajuda a registrar a chegada e quem pode liberar a entrada. Use o <Link href="/pt/ai-form-builder/#visit-report" className="underline">exemplo de relatório do AI Form Builder</Link> para planejar a entrega ao responsável pelo aceite. O Discovery gratuito também indica recursos para outros processos.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
               <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
