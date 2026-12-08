@@ -31,10 +31,10 @@ export default function ptHomePage() {
               Responda ao questionário online, veja até quatro recomendações na hora e solicite um resumo por e-mail.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-              <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
+              <Link href="/pt/discovery/#dq" className="btn-primary text-lg px-10 py-4">
                 Começar o Discovery gratuito
               </Link>
-              <Link href="/pt/apps-network/" className="btn-secondary text-lg px-10 py-4">
+              <Link href="/pt/apps-network-showcase/" className="btn-secondary text-lg px-10 py-4">
                 Explorar ferramentas e guias
               </Link>
               <a href="https://wa.me/5511976140076" className="btn-secondary text-lg px-10 py-4">WhatsApp comercial</a>
@@ -108,7 +108,7 @@ export default function ptHomePage() {
               Em uma visita com acesso pendente, o <Link href="/pt/apps/field-service-evidence-guide.html" className="underline">guia de evidências de campo</Link> ajuda a registrar a chegada e quem pode liberar a entrada. Use o <Link href="/pt/ai-form-builder/#visit-report" className="underline">exemplo de relatório do AI Form Builder</Link> para planejar a entrega ao responsável pelo aceite. O Discovery gratuito também indica recursos para outros processos.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
+              <Link href="/pt/discovery/#dq" className="btn-primary text-lg px-10 py-4">
                 Começar o Discovery gratuito
               </Link>
               <Link href="/plans/" className="btn-secondary text-lg px-10 py-4">
@@ -149,7 +149,7 @@ export default function ptHomePage() {
               <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
                 📅 Agendar uma Consultoria
               </a>
-              <Link href="/discovery/" className="btn-secondary text-lg">Começar o Discovery gratuito</Link>
+              <Link href="/pt/discovery/#dq" className="btn-secondary text-lg">Começar o Discovery gratuito</Link>
             </div>
           </div>
         </div>
