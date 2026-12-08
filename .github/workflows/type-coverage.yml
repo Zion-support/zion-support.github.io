@@ -31,6 +31,23 @@ jobs:
         cache: npm
     - name: Install dependencies
       run: npm ci
+    - name: Summarize TypeScript project inputs
+      continue-on-error: true
+      run: |
+        set -o pipefail
+        node node_modules/typescript/bin/tsc --showConfig | node -e '
+          const { files = [] } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+          const counts = new Map();
+          for (const file of files) {
+            const parts = file.replace(/^\.\//, "").split("/");
+            const folder = parts[0] === "app" ? parts.slice(0, 2).join("/") : parts[0];
+            counts.set(folder, (counts.get(folder) ?? 0) + 1);
+          }
+          console.log("Files matched by tsconfig: " + files.length);
+          for (const [folder, count] of [...counts].sort((a, b) => b[1] - a[1]).slice(0, 15)) {
+            console.log(count + "\t" + folder);
+          }
+        '
     - name: Run TypeScript Check
       id: type-check
       shell: bash
