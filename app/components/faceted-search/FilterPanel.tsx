@@ -32,14 +32,14 @@ const FILTER_OPTIONS = {
   ],
 };
 
-export default function FilterPanel({
+const FILTER_PANEL = ({
   filters,
   setFilters,
   activeCount,
   onClearAll,
   isMobile = false,
   onClose,
-}: FilterPanelProps) {
+}: FilterPanelProps) => {
   const [openSections, setOpenSections] = useState({
     industry: true,
     category: true,
@@ -126,4 +126,6 @@ export default function FilterPanel({
       )}
     </div>
   );
-}
+};
+
+export default FILTER_PANEL;

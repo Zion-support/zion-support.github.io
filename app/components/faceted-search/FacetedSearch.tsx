@@ -4,7 +4,6 @@ import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { ChevronDown, Moon, Sun, X } from "lucide-react";
 import { useDarkMode } from "./useDarkMode";
 import FilterPanel from "./FilterPanel";
-import ServiceCard from "./ServiceCard";
 
 // Type definitions
 interface Service {
@@ -24,7 +23,7 @@ interface FilterState {
 }
 
 // Sample data - in production, this would come from an API or static file
-const SAMPLE_SERVICES: Service[] = Array.from({ length: 500 }, (_, i) => ({
+const SAMPLE_SERVICES: Service[] = Array.from({ length: 500 }, (unusedService, i) => ({
   id: `service-${i}`,
   title: `AI/ML Service #${i + 1}`,
   description: `Enterprise-grade AI solution for ${
@@ -41,7 +40,7 @@ interface FilterChipProps {
   onRemove: () => void;
 }
 
-const FilterChip = ({ label, onRemove }: FilterChipProps) => (
+const FILTER_CHIP = ({ label, onRemove }: FilterChipProps) => (
   <div className="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-slate-700/50 text-slate-200 rounded-full border border-slate-600/50 hover:bg-slate-700 transition-colors">
     {label}
     <button
@@ -55,7 +54,7 @@ const FilterChip = ({ label, onRemove }: FilterChipProps) => (
 );
 
 // Main FacetedSearch Component
-export default function FacetedSearch() {
+const FACETED_SEARCH = () => {
   const [filters, setFilters] = useState<FilterState>({
     industry: [],
     category: [],
@@ -166,21 +165,21 @@ export default function FacetedSearch() {
         {activeCount > 0 && (
           <div className="flex flex-wrap gap-2 mb-6 p-4 bg-slate-800/30 rounded-lg">
             {filters.industry.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`industry-${f}`}
                 label={`Industry: ${f}`}
                 onRemove={() => setFilters({ ...filters, industry: filters.industry.filter((x) => x !== f) })}
               />
             ))}
             {filters.category.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`category-${f}`}
                 label={`Category: ${f}`}
                 onRemove={() => setFilters({ ...filters, category: filters.category.filter((x) => x !== f) })}
               />
             ))}
             {filters.useCase.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`useCase-${f}`}
                 label={`Use Case: ${f}`}
                 onRemove={() => setFilters({ ...filters, useCase: filters.useCase.filter((x) => x !== f) })}
@@ -320,4 +319,6 @@ export default function FacetedSearch() {
       )}
     </div>
   );
-}
+};
+
+export default FACETED_SEARCH;
