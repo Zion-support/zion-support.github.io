@@ -233,7 +233,8 @@
       var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
       var box=document.getElementById('dq-results');
       box.hidden=false;
-      box.innerHTML='<h3>Suas recomendações personalizadas</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
+      var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
+      box.innerHTML='<h3>Suas recomendações personalizadas</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p><a id="dq-download" class="btn alt" href="'+esc(downloadHref)+'" download="zion-discovery-summary.txt">Baixar resumo (.txt)</a></p><p>Guarde uma cópia do resumo no seu dispositivo.</p><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
       box.scrollIntoView({behavior:'smooth'});
       var status = document.getElementById('dq-mail-status');
       var fallback = document.getElementById('dq-fallback');
