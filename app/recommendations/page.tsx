@@ -54,14 +54,26 @@ function getPriceLabel(pricing: unknown): string {
   return 'Contact';
 }
 
-export default function RecommendationsPage() {
+const pageStructuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'AI-Powered Service Recommendations - Zion Tech Group',
+  description: 'Get personalized AI service recommendations based on your business needs',
+  url: 'https://ziontechgroup.com/recommendations',
+}).replace(/</g, '\\u003c');
+
+export default function recommendationsPage() {
   const [selectedNeed, setSelectedNeed] = useState<string | null>(null);
 
   const getRecommendedServices = () => {
-    if (!selectedNeed) return [];
+    if (!selectedNeed) {
+      return [];
+    }
     
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
-    if (!need) return [];
+    if (!need) {
+      return [];
+    }
 
     return allServices
       .filter(s => {
@@ -77,19 +89,7 @@ export default function RecommendationsPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebPage',
-            'name': 'AI-Powered Service Recommendations - Zion Tech Group',
-            'description': 'Get personalized AI service recommendations based on your business needs',
-            'url': 'https://ziontechgroup.com/recommendations',
-          })
-        }}
-      />
+      <script type="application/ld+json">{pageStructuredData}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24 bg-gradient-to-b from-slate-950 via-slate-900/40 to-slate-950">
@@ -195,8 +195,8 @@ export default function RecommendationsPage() {
             Answer seven questions to see up to four suggested resources and request a copy by email. The online Discovery is free.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="tel:+130****0950" className="btn-primary text-lg px-10 py-4">
-              ☎ +1 302 464 0950
+            <a href="tel:+5511976140076" className="btn-primary text-lg px-10 py-4">
+              ☎ +55 11 97614-0076
             </a>
             <Link href="/en/discovery/" className="btn-secondary text-lg px-10 py-4">
               Start free Discovery
