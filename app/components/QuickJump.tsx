@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Heading {
@@ -29,8 +30,6 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
   const [collapsed, setCollapsed] = useState(false);
   const localRef = useRef<HTMLElement>(null);
   const ref = contentRef?.current || localRef.current;
-  const pathname = usePathname();
-
   const extractHeadings = useCallback(() => {
     const container = ref || document;
     const els = container.querySelectorAll('h2, h3');
@@ -183,7 +182,9 @@ export function PageJump() {
     { name: 'Site Map', href: '/site-map' },
   ];
 
-  const currentPage = links.find((l) => pathname.startsWith(l.href))?.name || 'Jump to...';
+  const activeLink = links.find(({ href }) =>
+    pathname === href || (href !== '/' && pathname?.startsWith(`${href}/`)),
+  );
 
   return (
     <div className="relative">
@@ -196,7 +197,7 @@ export function PageJump() {
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
         </svg>
-        {currentPage}
+        {activeLink?.name ?? 'Jump to...'}
       </button>
       {open && (
         <>
@@ -215,11 +216,12 @@ export function PageJump() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={`block px-3 py-2 text-sm transition-colors ${
-                    pathname.startsWith(link.href)
+                    link === activeLink
                       ? 'text-purple-300 bg-purple-500/10'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800'
                   }`}
                   role="option"
+                  aria-selected={link === activeLink}
                 >
                   {link.name}
                 </Link>
