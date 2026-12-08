@@ -20,12 +20,12 @@ export default function PtHomePage() {
               <span className="text-green-400">●</span> {serviceCount}+ Serviços — Ativos
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              <span className="gradient-text">AI & IT Services</span>
+              <span className="gradient-text">Serviços de IA e TI</span>
               <br />
               <span className="text-white">para o seu negócio</span>
             </h1>
             <p className="text-xl text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-              {serviceCount} soluções reais de IA, TI, nuvem, segurança, dados, automação, micro-SaaS, DevOps, blockchain e IoT — da aprendizado de máquina à cibersegurança, CRM à rede 5G. Obtenha uma proposta personalizada em minutos.
+              {serviceCount} soluções reais de IA, TI, nuvem, segurança, dados, automação, micro-SaaS, DevOps, blockchain e IoT — do aprendizado de máquina à cibersegurança, CRM à rede 5G.
             </p>
             <p className="mb-6 text-base text-slate-300">
               Responda ao questionário online, veja até quatro recomendações na hora e solicite um resumo por e-mail.
@@ -37,9 +37,7 @@ export default function PtHomePage() {
               <Link href="/pt/apps-network/" className="btn-secondary text-lg px-10 py-4">
                 Explorar ferramentas e guias
               </Link>
-              <a href="tel:+130****0950" className="btn-secondary text-lg px-10 py-4">
-                ☎ +1 302 464 0950
-              </a>
+              <a href="https://wa.me/5511976140076" className="btn-secondary text-lg px-10 py-4">WhatsApp comercial</a>
             </div>
             <div className="flex flex-wrap justify-center gap-3 mt-2">
               <Link href="/dashboard" className="px-4 py-2 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-sm hover:bg-purple-500/30 hover:text-white transition-all font-medium">
@@ -87,9 +85,7 @@ export default function PtHomePage() {
               <a href="mailto:kleber@ziontechgroup.com" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">
                 ✉ kleber@ziontechgroup.com
               </a>
-              <a href="tel:+130****0950" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">
-                ☎ +1 302 464 0950
-              </a>
+              <a href="https://wa.me/5511976140076" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">WhatsApp comercial</a>
               <span className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-400">
                 📍 364 E Main St STE 1008, Middletown, DE 19709
               </span>
@@ -98,7 +94,7 @@ export default function PtHomePage() {
         </div>
       </section>
 
-      {/* ── Free Discovery — sempre online, sem compromisso ── */}
+      {/* Discovery */}
       <section className="py-14 bg-gradient-to-b from-slate-950 via-emerald-950/20 to-slate-950 border-y border-emerald-500/20">
         <div className="container-page">
           <div className="text-center max-w-4xl mx-auto">
@@ -106,34 +102,34 @@ export default function PtHomePage() {
               <span className="text-green-400">●</span> Sempre Grátis · Online · Sem compromisso
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-              Free AI Discovery — Mapee sua oportunidade em minutos
+              Discovery de automação e IA
             </h2>
             <p className="text-slate-300 text-lg mb-8 max-w-3xl mx-auto leading-relaxed">
-              Responda um questionário curto e receba um relatório instantâneo com recomendações de IA/IT, sugestões de aplicativos e um plano de implantação — totalmente grátis. Nenhum cartão, nenhuma chamada de vendas.
+              Use o questionário gratuito para identificar por onde começar. Você pode avaliar como reunir laudo e aceite de uma visita técnica ou como conferir a revisão de um desenho antes de cotar uma peça.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
               <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
-                🚀 Começar Free Discovery →
+                Começar o Discovery gratuito
               </Link>
-              <Link href="/discovery/" className="btn-secondary text-lg px-10 py-4">
-                📄 Discovery $99 (Deep Dive)
+              <Link href="/plans/" className="btn-secondary text-lg px-10 py-4">
+                Ver planos e preços de implantação
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">⚡</div>
-                <h3 className="text-white font-semibold mb-1">Relatório Instantâneo</h3>
-                <p className="text-slate-400 text-sm">Receba o mapa de sua oportunidade de IA imediatamente após concluir o questionário.</p>
+                <h3 className="text-white font-semibold mb-1">Recomendações na tela</h3>
+                <p className="text-slate-400 text-sm">Veja até quatro recursos, guias ou serviços relacionados ao processo que você descreveu.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">🔒</div>
-                <h3 className="text-white font-semibold mb-1">Sem Compromisso</h3>
-                <p className="text-slate-400 text-sm">Free discovery sem obrigação. Seus dados ficam no seu navegador.</p>
+                <h3 className="text-white font-semibold mb-1">Cópia por e-mail</h3>
+                <p className="text-slate-400 text-sm">Solicite uma cópia do resumo. A tela informa quando o serviço de e-mail aceita o pedido.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">📋</div>
-                <h3 className="text-white font-semibold mb-1">Plano de Ação</h3>
-                <p className="text-slate-400 text-sm">Receba recomendações de aplicativos, estimativas de ROI e um plano de piloto passo a passo.</p>
+                <h3 className="text-white font-semibold mb-1">Avaliação por escrito</h3>
+                <p className="text-slate-400 text-sm">Se quiser aprofundar a análise, envie suas dúvidas ao Comercial e continue por e-mail.</p>
               </div>
             </div>
           </div>
@@ -149,7 +145,7 @@ export default function PtHomePage() {
               Oferecemos implantação de IA, automação de TI, suporte gerenciado e integrações personalizadas para times que querem soluções prontas para produção.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="tel:+130****0950" className="btn-primary text-lg">☎ +1 302 464 0950</a>
+              <a href="https://wa.me/5511976140076" className="btn-primary text-lg">WhatsApp comercial</a>
               <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
                 📅 Agendar uma Consultoria
               </a>
