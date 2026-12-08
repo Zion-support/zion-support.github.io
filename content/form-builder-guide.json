@@ -28,7 +28,8 @@
     ],
     "reportTitle": "Depois da visita, quem envia o relatório?",
     "reportExample": "Na sexta-feira, o técnico registra o resultado do teste e o cliente aceita o serviço. A entrega do relatório ficou para segunda. Abra uma tarefa para o Service Desk com o destinatário e o prazo. Registre a data de envio quando o relatório for encaminhado.",
-    "steps": ["Escolha um tipo de solicitação. Classifique cada campo como obrigatório, opcional ou condicional e explique por que ele é necessário.", "Escreva uma regra de encaminhamento e indique quem revisa solicitações incompletas ou ambíguas.", "Use dados fictícios para testar uma solicitação completa, um campo ausente e uma exceção de encaminhamento. Meça o tempo até a atribuição e conte os pedidos de esclarecimento."],
+    "steps": ["Escolha um tipo de solicitação. Classifique cada campo como obrigatório, opcional ou condicional e explique por que ele é necessário.", "Escreva uma regra de encaminhamento e indique quem revisa solicitações incompletas ou ambíguas.", "Use dados fictícios para testar uma solicitação completa, um campo ausente e uma exceção de encaminhamento. Meça o tempo até a atribuição e conte os pedidos de esclarecimento.",
+      "Para testar uma visita técnica, simule dois cancelamentos. No primeiro, o técnico ainda está na base. No segundo, já está a caminho. Confira se o formulário registra quando o aviso chegou, se houve saída e quem deve decidir sobre a remarcação."],
     "discovery": "Leve um exemplo fictício ou anonimizado ao Discovery online gratuito.",
     "fieldTickets": "Compare os tipos de chamado antes de encaminhar uma solicitação",
     "related": "Apps e guias relacionados", "paths": "Próximos passos do Discovery", "ops": "Organize a revisão operacional após atribuir uma solicitação"
