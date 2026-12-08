@@ -23,6 +23,6 @@ function rmDirIfExists(dir) {
 
 if (process.platform === 'win32') {
   const target = path.join(process.cwd(), 'out');
-  console.log(`Windows build guard: cleaning ${target}`);
+  process.stdout.write(`Windows build guard: cleaning ${target}\n`);
   rmDirIfExists(target);
 }

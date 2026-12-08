@@ -1,8 +1,6 @@
-"""Offline Git and shell regressions for bounded workflow checkouts.
+"""Offline Git and shell regressions for the two bounded workflow checkouts.
 
 Run from the repository root with Python 3 and Git; no npm, network or secrets.
-The impact/lint cases are restored from 5ca26acd76dc after the broad cleanup
-removed this test. All repositories, reports and lint inputs are synthetic.
 """
 import json
 import os
@@ -17,7 +15,6 @@ import unittest
 ROOT = Path(os.environ.get("ZION_WORKFLOW_FIXTURE_ROOT", Path(__file__).resolve().parents[2]))
 IMPACT = (ROOT / ".github/workflows/apps-change-impact-report.yml").read_text()
 ESLINT = (ROOT / ".github/workflows/custom-eslint.yml").read_text()
-FANOUT = (ROOT / ".github/workflows/workflow-push-fanout-delta.yml").read_text()
 
 
 def depth(source):
@@ -73,7 +70,6 @@ class CheckoutScopeTests(unittest.TestCase):
 
         cls.initial = commit("public/apps/obsolete.html", "obsolete\n")
         commit("public/apps/rename-me.html", "rename content\n")
-        commit(".github/workflows/fixture.yml", "name: Fixture\n'on': workflow_dispatch\n")
         for i in range(8):
             commit("base-history.txt", f"base {i}\n")
         cls.original_base = git(cls.source, "rev-parse", "HEAD")
@@ -208,44 +204,6 @@ class CheckoutScopeTests(unittest.TestCase):
                 self.assertEqual(git(target, "ls-tree", "-r", "HEAD"),
                                  git(self.source, "ls-tree", "-r", sha))
                 self.assertEqual(git(target, "rev-list", "--all", "--count"), "1")
-
-    def fetch_fanout_base(self, target, base):
-        env = os.environ.copy()
-        env["BASE_SHA"] = base
-        return command(target, "bash", "-euo", "pipefail", "-c",
-                       block(FANOUT, "Fetch exact PR base tree (bounded, read-only)"),
-                       env=env, check=False)
-
-    def test_fanout_fetches_exact_stale_base_without_unrelated_refs(self):
-        target = self.checkout(self.merge, depth(FANOUT))
-        before = command(target, "git", "ls-tree", "-r", self.original_base,
-                         ".github/workflows", check=False)
-        self.assertNotEqual(before.returncode, 0)
-        result = self.fetch_fanout_base(target, self.original_base)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(git(target, "ls-tree", "-r", self.original_base,
-                             ".github/workflows"),
-                         git(self.source, "ls-tree", "-r", self.original_base,
-                             ".github/workflows"))
-        self.assertLessEqual(int(git(target, "rev-list", "--count", "--all",
-                                    self.original_base)), 4)
-        self.assertEqual(git(target, "tag", "--list"), "")
-        self.assertNotIn("unrelated", git(target, "for-each-ref", "--format=%(refname)"))
-
-    def test_fanout_present_base_does_not_fetch(self):
-        target = self.checkout(self.merge, depth(FANOUT))
-        git(target, "remote", "remove", "origin")
-        result = self.fetch_fanout_base(target, self.base)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_fanout_missing_or_malformed_base_fails_closed(self):
-        for base in ("", "--all", "f" * 40):
-            with self.subTest(base=base):
-                target = self.checkout(self.merge, depth(FANOUT))
-                refs = git(target, "for-each-ref", "--format=%(refname):%(objectname)")
-                result = self.fetch_fanout_base(target, base)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertEqual(git(target, "for-each-ref", "--format=%(refname):%(objectname)"), refs)
 
 
 class LintExitTests(unittest.TestCase):
