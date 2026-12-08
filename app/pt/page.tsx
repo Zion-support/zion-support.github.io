@@ -7,7 +7,7 @@ import { allServices } from './data/servicesData';
 
 const serviceCount = allServices.length;
 
-export default function PtHomePage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       {/* ── Hero ── */}
