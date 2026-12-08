@@ -207,6 +207,29 @@ class Showcase(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 m.compose_home(locale,source.replace('</body>','<script>window.keep=true;</script></body>'))
 
+    def test_portuguese_discovery_entry_points_use_canonical_route(self):
+        expected = {'pt': '/discovery/#dq', **{l: f'/{l}/discovery/#dq' for l in ('en','es','fr','de')}}
+        self.assertEqual({l: m.discovery(l) for l in m.COPY}, expected)
+        for path in ('pt/index.html', 'pt/apps/index.html', 'pt/apps-network-showcase/index.html',
+                     'pt/apps-network/index.html'):
+            with self.subTest(path=path):
+                page = Page((ROOT / 'public' / path).read_text())
+                links = [a['href'] for a in page.find('a') if a.get('href', '').startswith(
+                    ('/discovery/', '/pt/discovery/'))]
+                self.assertTrue(links)
+                self.assertEqual(set(links), {'/discovery/' if path == 'pt/apps-network/index.html'
+                                             else '/discovery/#dq'})
+        for path in ('discovery/index.html', 'pt/discovery/index.html'):
+            page = Page((ROOT / 'public' / path).read_text())
+            self.assertEqual(page.find('html')[0]['lang'], 'pt-BR')
+            self.assertEqual([a['href'] for a in page.find('link') if a.get('rel') == 'canonical'],
+                             [m.ORIGIN + '/discovery/'])
+            self.assertIn('dq', [a.get('id') for a in page.find('form')])
+        for path in ('apps/apps-sitemap.xml', 'apps-network-sitemap.xml', 'sitemap-0.xml'):
+            sitemap = (ROOT / 'public' / path).read_text()
+            self.assertNotIn('<loc>' + m.ORIGIN + '/pt/discovery/</loc>', sitemap)
+            self.assertEqual(sitemap.count('<loc>' + m.ORIGIN + '/discovery/</loc>'), 1)
+
     def test_english_catalog_retains_legacy_links_and_is_idempotent(self):
         source=(ROOT/'public/apps/index.html').read_text()
         self.assertEqual(m.english_catalog(source),source)

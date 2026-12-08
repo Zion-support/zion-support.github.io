@@ -41,6 +41,10 @@ function catalogUrl(href, catalog) {
   return url;
 }
 
+function discoveryPath(lang) {
+  return lang.code === 'pt' ? '/discovery/' : `/${lang.code}/discovery/`;
+}
+
 function publishedSitemap() {
   const entries = new Map();
   const localePrefixes = LANGS.map(lang => lang.code + '/');
@@ -53,7 +57,7 @@ function publishedSitemap() {
     assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
     const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
       .map(match => catalogUrl(match[1], catalog));
-    const discovery = `/${lang.code}/discovery/`;
+    const discovery = discoveryPath(lang);
     const discoveryButtons = [...html.matchAll(/<a class="btn" href="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(discoveryButtons, [discovery, discovery], `Incorrect Discovery buttons: ${catalog}`);
     assert(cards.some(url => url.pathname === discovery), `Missing localized Discovery card: ${catalog}`);
@@ -81,7 +85,9 @@ function publishedSitemap() {
         const page = fs.readFileSync(source, 'utf8');
         const discoveryLinks = [...page.matchAll(/<a class="btn" href="(\/(?:[a-z]{2}\/)?discovery\/)"/g)];
         for (const [, href] of discoveryLinks) {
-          assert.equal(href, discovery, `Discovery button opens a different language: ${url.href}`);
+          // Detail pages may still use the working Portuguese compatibility alias.
+          const actual = lang.code === 'pt' && href === '/pt/discovery/' ? discovery : href;
+          assert.equal(actual, discovery, `Discovery button opens a different language: ${url.href}`);
         }
       }
       entries.set(url.href, '0.7');
@@ -226,12 +232,13 @@ function descOf(app, lang) {
 }
 function pageUrl(lang, href) {
   const rel = href.replace(/^\//, '').replace(/\/$/, '');
+  if (rel === 'discovery') return SITE + discoveryPath(lang);
   return lang.prefix ? `${SITE}/${lang.prefix}${rel}/` : `${SITE}/${rel}/`;
 }
 function hrefFor(lang, href) {
   const rel = href.replace(/^\//, '').replace(/\/$/, '');
   if (rel === 'discovery') {
-    return `/${lang.code}/discovery/`;;
+    return discoveryPath(lang);
   }
   return lang.code === 'en' ? `/${rel}/` : `/${lang.prefix}${rel}/`;
 }
@@ -335,7 +342,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${pageUrl
       <h1>Zion Apps Network</h1>
       <p class="lede">${esc(t.hubLede)}</p>
       <div class="cta-row">
-        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="${discoveryPath(lang)}">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
       </div>
       <div class="stats">
@@ -350,7 +357,7 @@ ${groups}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="${discoveryPath(lang)}">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
     </section>
@@ -427,7 +434,7 @@ ${hreflangBlock(app.href)}
       <h1>${esc(nameOf(app, lang.code))}</h1>
       <p class="lede">${esc(descOf(app, lang.code))}</p>
       <div class="cta-row">
-        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="${discoveryPath(lang)}">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
       <div class="badges">
@@ -468,7 +475,7 @@ ${relatedCards}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="${discoveryPath(lang)}">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps-network/">${esc(t.hubLink)}</a>
       </div>
     </section>

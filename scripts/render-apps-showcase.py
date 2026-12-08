@@ -24,7 +24,7 @@ def catalog(locale):
     return '/apps/' if locale == 'en' else f'/{locale}/apps/'
 
 def discovery(locale):
-    return f'/{locale}/discovery/#dq'
+    return '/discovery/#dq' if locale == 'pt' else f'/{locale}/discovery/#dq'
 
 def operations_guide(locale):
     suffix = '' if locale == 'en' else f'-{locale}'
@@ -330,7 +330,7 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Em outro <a href="/cases/#atendimento-presencial-storage">chamado de storage em data center</a>, a equipe de TI confirmou a resolução e dispensou uma segunda visita. Para preparar um atendimento semelhante, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para definir o que verificar e quem dará o aceite. Se quiser organizar esse registro em um formulário, comece pelo <a href="/pt/ai-form-builder/">AI Form Builder</a>.</p>
   <p id="relatorio-visita-disco">Quem recebe o relatório depois da visita? Neste <a href="/cases/#falha-de-disco-em-servidor">atendimento por falha de disco em servidor</a>, o Service Desk comunicou a conclusão da visita e enviou o relatório à equipe de TI no dia seguinte. No <a href="/pt/ai-form-builder/#visit-report">exemplo do AI Form Builder</a>, você pode planejar os campos de destinatário e data de entrega do relatório.</p>
   <p id="da-visita-a-oficina">Quando um reparo iniciado em campo continua na oficina, registre a leitura feita no local, o teste que falta e quem receberá o equipamento. Use o <a href="/pt/ai-form-builder/#visit-report">modelo de relatório de visita</a> para preparar essa passagem de serviço.</p>
-  <p>Para organizar o encerramento dos seus chamados, <a href="/pt/discovery/#dq">descreva no Discovery online gratuito</a> o que precisa ficar registrado depois do teste e quem pode dar o aceite.</p>
+  <p>Para organizar o encerramento dos seus chamados, <a href="/discovery/#dq">descreva no Discovery online gratuito</a> o que precisa ficar registrado depois do teste e quem pode dar o aceite.</p>
 </section>
 <section class="process" aria-labelledby="instalacao-unidade-fita">
   <h2 id="instalacao-unidade-fita">Instalação de uma unidade de fita em campo</h2>
@@ -345,7 +345,7 @@ def render(locale, is_home=False, *, is_catalog=False):
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
   <p id="triagem-de-telefonia">Um ramal ficou mudo. O defeito afeta um ponto ou a sala inteira? Use o <a href="/pt/ai-form-builder/#examples">exemplo de triagem de telefonia do AI Form Builder</a> para definir as perguntas antes da visita. O guia também mostra o que pedir ao operador de uma codificadora quando o lote sai legível e a validade, incompleta.</p>
   <p>Se uma visita termina com fotos dispersas e um chamado ainda aberto, comece pelo <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a>. O <a href="/pt/ai-form-builder/">AI Form Builder</a> ajuda a definir o que o técnico registra e quem aceita a entrega.</p>
-  <p id="diagnostico-e-troca-de-disco">Em um atendimento documentado em duas visitas, a primeira serviu para diagnosticar o equipamento. Na segunda, o técnico substituiu o disco e a equipe comunicou a conclusão do serviço. Para acompanhar um chamado assim, registre na ordem de serviço o diagnóstico, a peça trocada e o resultado. Quando o faturamento depender do aceite, vincule a ordem de serviço, o aceite e a ordem de compra antes de emitir a nota fiscal. Você pode <a href="/pt/discovery/#dq" hreflang="pt-BR">explorar esse fluxo no Discovery gratuito</a>.</p>
+  <p id="diagnostico-e-troca-de-disco">Em um atendimento documentado em duas visitas, a primeira serviu para diagnosticar o equipamento. Na segunda, o técnico substituiu o disco e a equipe comunicou a conclusão do serviço. Para acompanhar um chamado assim, registre na ordem de serviço o diagnóstico, a peça trocada e o resultado. Quando o faturamento depender do aceite, vincule a ordem de serviço, o aceite e a ordem de compra antes de emitir a nota fiscal. Você pode <a href="/discovery/#dq" hreflang="pt-BR">explorar esse fluxo no Discovery gratuito</a>.</p>
   <div class="cards">
     <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Use o <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>. Se as séries divergirem, <a href="/pt/ai-form-builder/#visit-report">veja como registrar a pendência antes de entregar o certificado</a>. Para revisões anuais, <a href="/pt/ai-form-builder/#examples">veja a ficha de dois instrumentos do mesmo modelo</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
     <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte. Para testar o fluxo de acesso, <a href="/pt/ai-form-builder/#pilot">defina quem registra a liberação da portaria e o horário da saída do técnico</a>. <a href="/pt/ai-form-builder/#late-availability">Confira se há necessidade de uma segunda visita</a> e <a href="/pt/ai-form-builder/#visit-report">quais registros permitem faturar a visita concluída</a>.</p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
@@ -526,6 +526,9 @@ def files():
     result['public/sitemap-0.xml']=sitemap
     apps_sitemap_path = 'public/apps/apps-sitemap.xml'
     apps_sitemap = (ROOT/apps_sitemap_path).read_text()
+    # The Portuguese compatibility alias loads the same page but is not a sitemap entry.
+    apps_sitemap = re.sub(r'^  <url><loc>https://ziontechgroup\.com/pt/discovery/</loc></url>\n',
+                          '', apps_sitemap, flags=re.M)
     for locale in COPY:
         for slug in ('ai-form-builder', 'ai-expense-tracker-pro'):
             url = ORIGIN + app_route(locale, slug)
