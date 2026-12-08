@@ -1,4 +1,3 @@
-/* eslint-disable */
 import type { Metadata } from 'next';
 import ArticleStructuredData from '@/components/ArticleStructuredData';
 import { BreadcrumbLink } from '@/components/Breadcrumb';
