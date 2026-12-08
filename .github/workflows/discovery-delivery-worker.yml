@@ -1,0 +1,32 @@
+name: Discovery delivery Worker
+
+on:
+  pull_request:
+    paths:
+      - 'workers/discovery-delivery/**'
+      - '.github/workflows/discovery-delivery-worker.yml'
+  push:
+    branches: [hero-carousel, main]
+    paths:
+      - 'workers/discovery-delivery/**'
+      - '.github/workflows/discovery-delivery-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discovery-delivery-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the isolated delivery service without network or secrets
+        run: node --test workers/discovery-delivery/*.test.mjs
