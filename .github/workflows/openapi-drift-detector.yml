@@ -11,9 +11,11 @@ name: OpenAPI Contract Drift Detector
   schedule:
   - cron: 0 12 * * *
   workflow_dispatch: null
+# Coalesce only superseded main pushes. Other events keep independent groups,
+# including pending PR checks, scheduled audits and manual runs.
 concurrency:
-  group: openapi-drift-${{ github.ref }}
-  cancel-in-progress: true
+  group: openapi-drift-detector-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
 jobs:
   openapi-drift:
