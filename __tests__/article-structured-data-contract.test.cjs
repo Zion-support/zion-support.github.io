@@ -16,7 +16,7 @@ const cache = new Map();
 function loadTsx(relative) {
   const filename = path.join(root, relative);
   if (cache.has(filename)) {
-    return cache.get(filename);
+    return cache.get(filename).exports;
   }
   const output = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     fileName: filename,
@@ -28,7 +28,7 @@ function loadTsx(relative) {
     },
   }).outputText;
   const loadedModule = { exports: {} };
-  cache.set(filename, loadedModule.exports);
+  cache.set(filename, loadedModule);
   const localRequire = createRequire(filename);
   function resolveImport(specifier) {
     if (!specifier.startsWith('@/')) {
@@ -41,15 +41,19 @@ function loadTsx(relative) {
     assert(target, `Existing alias must resolve: ${specifier}`);
     return loadTsx(target);
   }
-  const runModule = compileFunction(output, ['require', 'module', 'exports'], { filename });
-  runModule(resolveImport, loadedModule, loadedModule.exports);
-  cache.set(filename, loadedModule.exports);
-  return loadedModule.exports;
+  try {
+    const execute = compileFunction(output, ['require', 'module', 'exports'], { filename });
+    execute(resolveImport, loadedModule, loadedModule.exports);
+    return loadedModule.exports;
+  } catch (error) {
+    cache.delete(filename);
+    throw error;
+  }
 }
 
 function renderedArticle(slug, canonicalPath = `/blog/${slug}`) {
-  const pageComponent = loadTsx(`app/blog/${slug}/page.tsx`).default;
-  const html = renderToStaticMarkup(createElement(pageComponent));
+  const articlePage = loadTsx(`app/blog/${slug}/page.tsx`).default;
+  const html = renderToStaticMarkup(createElement(articlePage));
   const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1]));
   const article = graphs.find(value => value['@type'] === 'Article');
