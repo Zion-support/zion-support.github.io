@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import GeoAnswer from '@/components/GeoAnswer';
 
 export const metadata: Metadata = {
   title: 'Zion Tech Tools — Free Developer Utilities & AI Tools',
@@ -136,7 +137,7 @@ const tools = [
 // Derive unique categories
 const categories = [...new Set(tools.map((t) => t.category))];
 
-export default function ToolsIndexPage() {
+export default function toolsIndexPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       <div className="max-w-6xl mx-auto px-4 py-16">
@@ -149,9 +150,8 @@ export default function ToolsIndexPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
             <Link href="tel:+130****0950" className="btn-primary text-lg">☎ +1 302 464 0950</Link>
-            <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
-              📅 Book Consultation
-            </a>
+            <Link href="/en/discovery/#dq" className="btn-secondary text-lg">Start Free Online Discovery</Link>
+            <Link href="/apps-network/" className="btn-secondary text-lg">Browse the Apps Network</Link>
             <Link href="/contact/" className="btn-secondary text-lg">Contact Us</Link>
           </div>
         </header>
@@ -225,7 +225,7 @@ export default function ToolsIndexPage() {
         answer="Zion Tech Group offers 28+ free, no-signup developer and business utilities — including an ROI calculator, service comparison, AI service router, health check, phishing analyzer, JSON formatter, and security scanners. Every tool runs entirely in your browser; no account, data collection, or payment is required, and all tools are free forever."
         for={['Developers', 'IT and security teams', 'Business owners', 'Remote workers', 'Students & founders']}
         features={['Browser-based, no signup required', 'No data stored, fully private', 'Scope an IT or AI project in one sitting', 'Pair any tool with a free Discovery assessment', 'Variant pages for industry-specific needs']}
-        ctaHref="/discovery/"
+        ctaHref="/en/discovery/#dq"
         ctaCopy="Start free AI Discovery →"
       />
       </div>

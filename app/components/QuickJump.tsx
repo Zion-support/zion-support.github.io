@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Heading {
@@ -169,7 +170,8 @@ export function PageJump() {
     { name: 'Solutions', href: '/solutions' },
     { name: 'Solutions Hub', href: '/solutions-hub' },
     { name: 'Pricing', href: '/pricing' },
-    { name: 'Discovery', href: '/discovery' },
+    { name: 'Discovery', href: '/en/discovery' },
+    { name: 'Apps Network', href: '/apps-network' },
     { name: 'Tools', href: '/tools/service-comparison' },
     { name: 'Tools Hub', href: '/tools-hub' },
     { name: 'Blog', href: '/blog' },
@@ -183,7 +185,10 @@ export function PageJump() {
     { name: 'Site Map', href: '/site-map' },
   ];
 
-  const currentPage = links.find((l) => pathname.startsWith(l.href))?.name || 'Jump to...';
+  const currentPath = pathname === '/' ? pathname : pathname?.replace(/\/$/, '');
+  const currentLink = links.find(({ href }) => (
+    currentPath === href || (href !== '/' && currentPath?.startsWith(`${href}/`))
+  ));
 
   return (
     <div className="relative">
@@ -196,7 +201,7 @@ export function PageJump() {
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
         </svg>
-        {currentPage}
+        {currentLink?.name ?? 'Jump to...'}
       </button>
       {open && (
         <>
@@ -215,10 +220,11 @@ export function PageJump() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={`block px-3 py-2 text-sm transition-colors ${
-                    pathname.startsWith(link.href)
+                    link.href === currentLink?.href
                       ? 'text-purple-300 bg-purple-500/10'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800'
                   }`}
+                  aria-current={link.href === currentLink?.href ? 'page' : undefined}
                   role="option"
                 >
                   {link.name}

@@ -294,7 +294,7 @@ def render(locale, is_home=False, *, is_catalog=False):
             'ferramentas, guias ou serviços da Zion. O formulário também solicita o envio de um '
             'resumo do seu cenário a você e ao Comercial.'
         )
-        discovery_note = 'Você pode continuar a avaliação em português, por e-mail.'
+        discovery_note = 'Você pode responder em português, usar um exemplo fictício e avaliar as recomendações sem reunião ou pagamento.'
     route = catalog if is_catalog else home if is_home else showcase
     canonical = ORIGIN + route(locale)
     alternates = ''.join(f'<link rel="alternate" hreflang="{v["lang"]}" href="{ORIGIN+route(l)}">' for l,v in COPY.items())
