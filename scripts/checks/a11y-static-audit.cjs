@@ -21,17 +21,17 @@ const PAGES = (process.env.A11Y_PAGES || '/,/about/,/services/,/solutions/,/cont
   .filter(Boolean);
 
 async function main() {
-  const mod = require('@axe-core/playwright');
-  const AxeBuilder = mod.default || mod.AxeBuilder || mod;
-
   let browser;
   try {
-    browser = await chromium.launch({ args: ['--no-sandbox'] });
-  } catch (err) {
-    console.warn('Bundled chromium unavailable, falling back to system Chrome:', err.message);
-    browser = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
-  }
-  try {
+    const mod = require('@axe-core/playwright');
+    const axeBuilder = mod.default || mod.AxeBuilder || mod;
+
+    try {
+      browser = await chromium.launch({ args: ['--no-sandbox'] });
+    } catch (err) {
+      console.warn('Bundled chromium unavailable, falling back to system Chrome:', err.message);
+      browser = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
+    }
     const context = await browser.newContext();
     const page = await context.newPage();
 
@@ -41,7 +41,7 @@ async function main() {
 
     for (const path of PAGES) {
       await page.goto(BASE_URL + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await new axeBuilder({ page }).analyze();
       total += results.violations.length;
       rows.push(`| \`${path}\` | ${results.violations.length} |`);
       for (const violation of results.violations) {
@@ -53,7 +53,7 @@ async function main() {
           help: violation.help,
         });
       }
-      console.log(`Audited ${BASE_URL}${path}: ${results.violations.length} violation(s)`);
+      process.stdout.write(`Audited ${BASE_URL}${path}: ${results.violations.length} violation(s)\n`);
     }
 
     fs.mkdirSync('a11y-results', { recursive: true });
@@ -82,9 +82,19 @@ async function main() {
       fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
     }
 
-    console.log(`Total: ${total} violation(s) across ${PAGES.length} page(s)`);
+    process.stdout.write(`Total: ${total} violation(s) across ${PAGES.length} page(s)\n`);
+  } catch (err) {
+    console.error('a11y-static-audit failed:', err);
+    process.exitCode = 1;
   } finally {
-    await browser.close();
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (err) {
+        console.error('a11y-static-audit browser cleanup failed:', err);
+        process.exitCode = 1;
+      }
+    }
   }
 }
 
