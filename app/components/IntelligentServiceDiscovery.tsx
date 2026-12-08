@@ -18,29 +18,7 @@ const INDUSTRIES = [
   { key: 'healthcare-&-life-sciences', label: 'Healthcare & Life Sciences', emoji: '🏥' },
 ];
 
-// Outcome-based benefits mapping
-const OUTCOMES = [
-  { key: 'cost-reduction', label: 'Cost Reduction', emoji: '💰' },
-  { key: 'efficiency', label: 'Operational Efficiency', emoji: '⚡' },
-  { key: 'automation', label: 'Process Automation', emoji: '🤖' },
-  { key: 'insights', label: 'Data Insights', emoji: '📊' },
-  { key: 'security', label: 'Security Enhancement', emoji: '🔐' },
-  { key: 'scaling', label: 'Business Scaling', emoji: '📈' },
-  { key: 'compliance', label: 'Regulatory Compliance', emoji: '✅' },
-  { key: 'innovation', label: 'Innovation', emoji: '🚀' },
-];
-
-// Use-case mapping
-const USE_CASES = [
-  { key: 'predictive-analytics', label: 'Predictive Analytics', emoji: '🔮' },
-  { key: 'process-automation', label: 'Process Automation', emoji: '⚙️' },
-  { key: 'data-visualization', label: 'Data Visualization', emoji: '📈' },
-  { key: 'customer-experience', label: 'Customer Experience', emoji: '😊' },
-  { key: 'risk-management', label: 'Risk Management', emoji: '🛡️' },
-  { key: 'supply-chain', label: 'Supply Chain', emoji: '📦' },
-  { key: 'quality-assurance', label: 'Quality Assurance', emoji: '✅' },
-  { key: 'market-research', label: 'Market Research', emoji: '🔍' },
-];
+const MAX_PRICE = 10000;
 
 interface FilterState {
   categories: string[];
@@ -73,13 +51,13 @@ function formatStartingPrice(pricing: unknown): string {
   return /^\d/.test(label) ? '$' + label : label;
 }
 
-export default function IntelligentServiceDiscovery() {
+const INTELLIGENT_SERVICE_DISCOVERY = () => {
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
     industries: [],
     outcomes: [],
     useCases: [],
-    priceRange: [0, 10000],
+    priceRange: [0, MAX_PRICE],
     rating: 0,
     searchQuery: '',
   });
@@ -87,11 +65,11 @@ export default function IntelligentServiceDiscovery() {
   const [showComparison, setShowComparison] = useState(false);
   const [comparisonIds, setComparisonIds] = useState<string[]>([]);
 
-  const services: Service[] = allServices as Service[];
+  const services = allServices;
 
   // Filter services based on current filters
   const filteredServices = useMemo(() => {
-    return services.filter((service: any) => {
+    return services.filter((service) => {
       // Category filter
       if (filters.categories.length > 0 && !filters.categories.includes(service.category)) {
         return false;
@@ -115,7 +93,7 @@ export default function IntelligentServiceDiscovery() {
           service.title?.toLowerCase().includes(q) ||
           service.description?.toLowerCase().includes(q) ||
           service.id?.toLowerCase().includes(q);
-        if (!matchesSearch) return false;
+        if (!matchesSearch) {return false;}
       }
 
       // Price range filter
@@ -135,41 +113,41 @@ export default function IntelligentServiceDiscovery() {
 
   // AI-powered recommendations based on selected filters
   const recommendations = useMemo(() => {
-    if (filteredServices.length === 0) return [];
+    if (filteredServices.length === 0) {return [];}
     
     // Score services based on relevance
     return filteredServices
-      .map((service: any) => {
+      .map((service): Service & { score: number } => {
         let score = 0;
         
         // Category match bonus
-        if (filters.categories.includes(service.category)) score += 10;
+        if (filters.categories.includes(service.category)) {score += 10;}
         
         // Industry match bonus
         if (filters.industries.length > 0 && service.industry) {
           const industryMatch = filters.industries.some(ind => 
             service.industry?.toLowerCase().includes(ind.split(' ')[0].toLowerCase())
           );
-          if (industryMatch) score += 8;
+          if (industryMatch) {score += 8;}
         }
         
         // Benefit/outcome matching
         if (service.benefits) {
           const benefitText = service.benefits.join(' ').toLowerCase();
-          if (benefitText.includes('cost')) score += 3;
-          if (benefitText.includes('efficiency') || benefitText.includes('automation')) score += 3;
-          if (benefitText.includes('insight') || benefitText.includes('analytics')) score += 3;
+          if (benefitText.includes('cost')) {score += 3;}
+          if (benefitText.includes('efficiency') || benefitText.includes('automation')) {score += 3;}
+          if (benefitText.includes('insight') || benefitText.includes('analytics')) {score += 3;}
         }
         
         // Popularity bonus
-        if (service.popular) score += 5;
+        if (service.popular) {score += 5;}
         
         // Feature count bonus (more features = more comprehensive)
-        if (service.features) score += service.features.length;
+        if (service.features) {score += service.features.length;}
         
-        return { ...service, _score: score };
+        return { ...service, score };
       })
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b.score - a.score)
       .slice(0, 12);
   }, [filteredServices, filters]);
 
@@ -193,8 +171,8 @@ export default function IntelligentServiceDiscovery() {
 
   const addToComparison = useCallback((id: string) => {
     setComparisonIds(prev => {
-      if (prev.includes(id)) return prev.filter(i => i !== id);
-      if (prev.length >= 3) return prev.slice(1);
+      if (prev.includes(id)) {return prev.filter(i => i !== id);}
+      if (prev.length >= 3) {return prev.slice(1);}
       return [...prev, id];
     });
   }, []);
@@ -205,7 +183,7 @@ export default function IntelligentServiceDiscovery() {
       industries: [],
       outcomes: [],
       useCases: [],
-      priceRange: [0, 10000],
+      priceRange: [0, MAX_PRICE],
       rating: 0,
       searchQuery: '',
     });
@@ -321,7 +299,7 @@ export default function IntelligentServiceDiscovery() {
 
         {/* Service Cards Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {recommendations.map((service: any) => (
+          {recommendations.map((service) => (
             <div
               key={service.id}
               className="glass-card group hover:border-cyan-500/40 transition-all flex flex-col"
@@ -408,7 +386,7 @@ export default function IntelligentServiceDiscovery() {
               <div className="p-6">
                 {comparisonIds.map((id, index) => {
                   const service = services.find(s => s.id === id);
-                  if (!service) return null;
+                  if (!service) {return null;}
                   
                   return (
                     <div key={id} className="border-b border-slate-800 pb-4 last:border-b-0 last:pb-0">
@@ -440,4 +418,7 @@ export default function IntelligentServiceDiscovery() {
       </div>
     </section>
   );
-}
+};
+
+export default INTELLIGENT_SERVICE_DISCOVERY;
+
