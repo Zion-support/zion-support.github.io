@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 
 export const metadata = {
@@ -9,12 +8,12 @@ export const metadata = {
   }
 };
 
-export default function Service() {
+export default function servicePage() {
   return (
     <div className="min-h-[calc(100vh-4.5rem)] pb-16">
-      <BreadcrumbSchema 
-        serviceName="Advanced Cybersecurity AI Defense System"
-        serviceDescription="Defend against sophisticated cyber threats with our Advanced Cybersecurity AI Defense System. This cutting-edge platform leverages artificial intelligence and machine learning to provide proactive threat detection, automated incident response, and adaptive security posture for enterprise environments."
+      <BreadcrumbSchema
+        path="/services/advanced-cybersecurity-ai-defense-system-9a2f4c6b"
+        title={metadata.title}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
