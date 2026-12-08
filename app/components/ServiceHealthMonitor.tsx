@@ -1,43 +1,60 @@
-'use client';
-import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
-export default function ServiceHealthMonitor() {
-  const [services] = useState([
-    { name: 'AI Services API', status: 'operational', uptime: 99.99 },
-    { name: 'Cloud Platform', status: 'operational', uptime: 99.97 },
-    { name: 'Security Gateway', status: 'operational', uptime: 100.0 },
-    { name: 'Data Pipeline', status: 'operational', uptime: 99.95 },
-    { name: 'Automation Engine', status: 'degraded', uptime: 98.5 },
-  ]);
+const EXAMPLE_SERVICES = [
+  'AI Services API',
+  'Cloud Platform',
+  'Security Gateway',
+  'Data Pipeline',
+  'Automation Engine',
+];
 
-  const statusColors: Record<string, string> = {
-    operational: 'bg-green-400',
-    degraded: 'bg-yellow-400',
-    down: 'bg-red-400',
-  };
-
+const SERVICE_HEALTH_MONITOR = () => {
   return (
     <section className="py-16 bg-slate-950">
       <div className="container-page">
-        <h2 className="section-heading text-center">🔍 Live Service Monitor</h2>
-        <p className="section-subheading text-center">Real-time service health monitoring</p>
-        <div className="max-w-2xl mx-auto mt-8 space-y-3">
-          {services.map((s, i) => (
-            <div key={i} className="flex items-center justify-between bg-slate-900/60 rounded-lg p-4 border border-slate-700/50">
+        <h2 className="section-heading text-center">Service monitoring preview</h2>
+        <p className="section-subheading text-center">
+          Example services are shown below. No live monitoring data is connected to this preview.
+        </p>
+        <ul className="max-w-2xl mx-auto mt-8 space-y-3">
+          {EXAMPLE_SERVICES.map((name) => (
+            <li
+              key={name}
+              className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-slate-900/60 rounded-lg p-4 border border-slate-700/50"
+            >
               <div className="flex items-center gap-3">
-                <div className={`w-3 h-3 rounded-full ${statusColors[s.status] || 'bg-gray-400'}`} />
-                <span className="text-white font-medium">{s.name}</span>
+                <span aria-hidden="true" className="w-3 h-3 rounded-full bg-slate-500" />
+                <span className="text-white font-medium">{name}</span>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="text-gray-400 text-sm">{s.uptime}% uptime</span>
-                <span className={`text-xs px-2 py-1 rounded-full ${s.status === 'operational' ? 'bg-green-900/40 text-green-400' : 'bg-yellow-900/40 text-yellow-400'}`}>
-                  {s.status}
-                </span>
-              </div>
-            </div>
+              <span className="self-start text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">
+                No live data
+              </span>
+            </li>
           ))}
+        </ul>
+        <div className="max-w-2xl mx-auto mt-8 text-center">
+          <p className="text-slate-300 mb-5">
+            Use free online Discovery to outline the services, alert thresholds and response
+            contacts your team needs.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              href="/en/discovery/"
+              className="px-6 py-3 rounded-full bg-purple-600 text-white font-semibold hover:bg-purple-500 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-400"
+            >
+              Start free online Discovery
+            </Link>
+            <Link
+              href="/apps/"
+              className="px-6 py-3 rounded-full border border-slate-600 text-slate-200 hover:bg-slate-800 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-400"
+            >
+              Explore operations tools
+            </Link>
+          </div>
         </div>
       </div>
     </section>
   );
-}
+};
+
+export default SERVICE_HEALTH_MONITOR;
