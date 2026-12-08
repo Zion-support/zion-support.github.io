@@ -136,12 +136,19 @@ def connect(root):
         for match in matches:
             path = html.unescape(match[3])
             slug = path.rstrip('/').rsplit('/', 1)[-1]
-            if not re.fullmatch(r'/(?:[a-z]{2}/)?[a-z0-9-]+/', path) or not path.startswith(prefix) or slug in rows:
+            localized = path.startswith(prefix) or (locale == "pt" and path == "/discovery/")
+            if not re.fullmatch(r'/(?:[a-z]{2}/)?[a-z0-9-]+/', path) or not localized or slug in rows:
                 raise ValueError(f'Invalid or duplicate catalog entry: {locale} {path}')
             rows[slug] = (path, match[4])
         if len(matches) != source.count('<div class="card">') or not rows or (baseline is not None and rows.keys() != baseline):
             raise ValueError(f'Catalog entries differ across languages: {locale}')
         baseline = set(rows)
+        pt_discovery = root / "discovery/index.html"
+        pt_alias = root / "pt/discovery/index.html"
+        mirror_pt = (locale == "pt" and rows.get("discovery", (None,))[0] == "/discovery/"
+                     and pt_discovery.is_file() and pt_alias.is_file())
+        if mirror_pt and pt_discovery.read_bytes() != pt_alias.read_bytes():
+            raise ValueError("Portuguese Discovery compatibility alias differs before catalog decoration")
         names = dict(rows.values())
         # A common Discovery CTA alone does not connect two app detail pages.
         app_paths = {url for slug, (url, _) in rows.items() if slug != "discovery"}
@@ -187,6 +194,9 @@ def connect(root):
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
+        if mirror_pt and pt_discovery.read_bytes() != pt_alias.read_bytes():
+            # Preserve the same published navigation on both Portuguese routes.
+            pt_alias.write_bytes(pt_discovery.read_bytes())
         if STYLES not in source:
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
