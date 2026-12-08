@@ -123,3 +123,114 @@ test('the diagnostic sample does not reduce the total issue count', () => {
     assert.equal(report.routeIssues.unexported.length, sampleLimit);
   });
 });
+
+test('the repository static directories are classified from their public sources', () => {
+  fixture(root => {
+    writeFile(root, 'out/index.html');
+    for (const source of ['public', 'out']) {
+      writeFile(root, `${source}/.well-known/security.txt`, 'Contact: fixture@example.invalid');
+      writeFile(root, `${source}/.well-known/assetlinks.json`, '[]');
+      // The real public/assets tree includes an index; keep that required page.
+      writeFile(root, `${source}/assets/index.html`);
+      writeFile(root, `${source}/assets/css/site.css`, 'body {}');
+      writeFile(root, `${source}/assets/js/site.js`, 'fixture');
+    }
+  }, (root, run, report) => {
+    assert.equal(run.status, 0);
+    assert.deepEqual(report.routeIssues.staticDirectories, ['.well-known']);
+    assert.deepEqual(report.routeIssues.unexported, []);
+    assert.equal(fs.readFileSync(path.join(root, 'public/.well-known/assetlinks.json'), 'utf8'), '[]');
+  });
+});
+
+test('a nonempty public asset tree with no route source can omit a route index', () => {
+  fixture(root => {
+    writeFile(root, 'out/index.html');
+    writeFile(root, 'public/images/icons/logo.svg', '<svg/>');
+    writeFile(root, 'out/images/icons/logo.svg', '<svg/>');
+    writeFile(root, 'app/images/helpers.ts', 'export const color = "blue";');
+  }, (root, run, report) => {
+    assert.equal(run.status, 0);
+    assert.deepEqual(report.routeIssues.staticDirectories, ['images']);
+    assert.equal(report.routeIssues.issueCount, 0);
+  });
+});
+
+test('an asset-looking directory without source evidence remains a failure', () => {
+  fixture(root => {
+    writeFile(root, 'out/index.html');
+    writeFile(root, 'out/assets/logo.svg', '<svg/>');
+  }, (root, run, report) => {
+    assert.equal(run.status, 1);
+    assert.deepEqual(report.routeIssues.staticDirectories, []);
+    assert.deepEqual(report.routeIssues.unexported, ['assets']);
+  });
+});
+
+test('a missing public HTML export cannot be exempted as a static directory', () => {
+  fixture(root => {
+    writeFile(root, 'out/index.html');
+    writeFile(root, 'public/assets/index.html');
+    writeFile(root, 'public/assets/logo.svg', '<svg/>');
+    writeFile(root, 'out/assets/logo.svg', '<svg/>');
+  }, (root, run, report) => {
+    assert.equal(run.status, 1);
+    assert.deepEqual(report.routeIssues.staticDirectories, []);
+    assert.deepEqual(report.routeIssues.unexported, ['assets']);
+  });
+});
+
+test('route sources and uncertain dynamic prefixes prevent a static exemption', () => {
+  for (const source of [
+    'app/images/page.tsx',
+    'app/(marketing)/images/page.tsx',
+    'app/@panel/images/page.tsx',
+    'src/app/images/page.tsx',
+    'pages/images.tsx',
+    'src/pages/images/index.tsx',
+    'app/[slug]/page.tsx',
+    // Nested-only prefixes stay conservative: this limited check needs review.
+    'app/images/nested/page.tsx',
+  ]) {
+    fixture(root => {
+      writeFile(root, 'out/index.html');
+      writeFile(root, 'public/images/logo.svg', '<svg/>');
+      writeFile(root, 'out/images/logo.svg', '<svg/>');
+      writeFile(root, source, 'export default function Page() {}');
+    }, (root, run, report) => {
+      assert.equal(run.status, 1, source);
+      assert.deepEqual(report.routeIssues.staticDirectories, [], source);
+      assert.deepEqual(report.routeIssues.unexported, ['images'], source);
+    });
+  }
+});
+
+test('empty or symlinked public sources cannot justify a static exemption', () => {
+  for (const setup of [
+    root => fs.mkdirSync(path.join(root, 'public/images'), { recursive: true }),
+    root => {
+      writeFile(root, 'real-public/images/logo.svg', '<svg/>');
+      fs.symlinkSync(path.join(root, 'real-public'), path.join(root, 'public'), 'dir');
+    },
+    root => {
+      writeFile(root, 'outside/logo.svg', '<svg/>');
+      fs.mkdirSync(path.join(root, 'public'));
+      fs.symlinkSync(path.join(root, 'outside'), path.join(root, 'public/images'), 'dir');
+    },
+    root => {
+      writeFile(root, 'outside/logo.svg', '<svg/>');
+      fs.mkdirSync(path.join(root, 'public/images'), { recursive: true });
+      fs.symlinkSync(path.join(root, 'outside/logo.svg'), path.join(root, 'public/images/logo.svg'));
+    },
+  ]) {
+    fixture(root => {
+      writeFile(root, 'out/index.html');
+      writeFile(root, 'out/images/logo.svg', '<svg/>');
+      setup(root);
+    }, (root, run, report) => {
+      assert.equal(run.status, 1);
+      assert.deepEqual(report.routeIssues.staticDirectories, []);
+      assert.deepEqual(report.routeIssues.unexported, ['images']);
+    });
+  }
+});
