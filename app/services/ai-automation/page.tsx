@@ -37,7 +37,7 @@ export default function ServicePage() {
               One automation and 30 days of support. Choose Starter when you
               have a written scope, systems list and success metric.
             </p>
-            <a className="font-semibold text-purple-300 underline" href="https://buy.stripe.com/7sY00k7JScFV99Bf044ZG06">
+            <a className="font-semibold text-purple-300 underline" href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26">
               Pay $2,500 USD
             </a>
           </section>
