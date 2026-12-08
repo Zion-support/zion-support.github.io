@@ -3,8 +3,9 @@
     "title": "AI Form Builder", "heading": "Plan a request form", "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
     "promotion": "Build a field visit request that records the spare, the access window and who can authorize dispatch.",
-    "examples": "Try three intake scenarios", "pilot": "Scope your form pilot",
+    "examples": "Intake examples", "pilot": "Scope your form pilot",
     "scenarios": [
+      ["A date code is only partly legible", "In this example, the lot number prints correctly but two digits of the date are missing. Record the printer model and the expected text, and request a photo of a sample print with fictitious data. If the operator cannot identify the model, ask for the equipment label. Route the report to technical support for review."],
       ["A replacement part is on its way to a site", "Record the device, spare part and site contact. An estimated arrival time leaves the request pending. Once the site confirms receipt, record the approved access window and purchase order. The coordinator can then check technician availability and issue the dispatch release."],
       ["A customer reports a delivery exception", "Collect the shipment reference and exception type. Ask for a delivery window if another attempt is needed. Route damage reports to a reviewer who can request evidence through the approved channel."],
       ["A team requests expense approval", "Collect the amount, currency and business purpose. If it exceeds the approval threshold, assign an authorized reviewer and hold the request for their decision."]
@@ -22,16 +23,18 @@
     "title": "AI Form Builder · Guia de formulários", "heading": "Planeje um formulário de solicitação", "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
     "promotion": "Monte um pedido de visita com a peça necessária, a janela de acesso e o responsável pela liberação.",
-    "examples": "Explore três situações de triagem", "pilot": "Defina o escopo do piloto",
+    "examples": "Exemplos de triagem", "pilot": "Defina o escopo do piloto",
     "scenarios": [
+      ["A data sai incompleta na impressão", "Neste exemplo, o lote sai legível, mas faltam dois dígitos da validade. Registre o modelo da codificadora e o texto esperado. Peça uma foto de teste com dados fictícios. Se o operador desconhecer o modelo, peça a identificação da etiqueta do equipamento. A assistência técnica recebe essas informações para avaliar o chamado."],
       ["Uma peça de reposição está a caminho da unidade", "Registre o equipamento, a peça e o contato local. Enquanto houver apenas previsão de chegada, o pedido fica pendente. Quando a unidade confirmar o recebimento, registre a janela aprovada e a ordem de compra. A coordenação pode então verificar a disponibilidade do técnico e liberar a visita."],
       ["Um cliente relata um problema na entrega", "Registre a referência do envio e o tipo de ocorrência. Peça uma janela de entrega se for necessária outra tentativa. Encaminhe os relatos de avaria a quem pode solicitar evidências pelo canal aprovado."],
+      ["Um ramal parou de completar chamadas", "Em um chamado fictício, a recepção informa que o ramal 203 ficou mudo. Pergunte se os demais ramais da sala funcionam e se a falha afeta chamadas internas, externas ou ambas. Registre o horário e a identificação do ponto. Com esses dados, o suporte decide quais testes fazer remotamente e o que o técnico deve levar se uma visita for necessária."],
       ["Uma equipe pede aprovação de uma despesa", "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."]
     ],
     "partsReceipt": {
-      "link": "A peça foi entregue. Quem confirma que está disponível para a visita?",
+      "link": "Como conferir o recebimento da peça antes de agendar o técnico",
       "title": "A transportadora entregou a peça. O técnico já pode ir?",
-      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la.",
+      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la. Em outra situação, a equipe cruzou o comprovante de postagem com o rastreio e identificou que o volume havia sido devolvido. Se isso acontecer, mantenha a visita pendente e registre quem confirmará a nova entrega.",
       "next": "Se a confirmação ficar pendente, registre quem vai localizar a peça e quando dará retorno. Com a peça disponível, a coordenação confere a janela, o acesso e a autorização de compra antes de liberar a visita. Para testar esse fluxo, leve um pedido fictício ao"
     },
     "reportTitle": "Depois da visita, quem envia o relatório?",
@@ -48,8 +51,9 @@
     "title": "AI Form Builder · Guía de formularios", "heading": "Planifique un formulario de solicitudes", "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
     "promotion": "Prepare una solicitud de visita que indique el repuesto, la franja de acceso y quién autoriza el desplazamiento.",
-    "examples": "Explore tres situaciones de recepción", "pilot": "Defina el alcance del piloto",
+    "examples": "Ejemplos de solicitudes", "pilot": "Defina el alcance del piloto",
     "scenarios": [
+      ["La fecha impresa está incompleta", "En este ejemplo, el lote se lee bien, pero faltan dos dígitos de la fecha de caducidad. Registre el modelo de la codificadora y el texto esperado. Pida una foto de una impresión de prueba con datos ficticios. Si se desconoce el modelo, solicite la identificación de la placa del equipo. Envíe el parte al servicio técnico."],
       ["Un repuesto está en camino a la sede", "Registre el equipo, el repuesto y el contacto local. Con solo una hora estimada de llegada, la solicitud queda pendiente. Cuando la sede confirme la recepción, registre la franja de acceso aprobada y la orden de compra. La coordinación podrá comprobar la disponibilidad del técnico y autorizar el desplazamiento."],
       ["Un cliente comunica una incidencia en la entrega", "Recoja la referencia del envío y el tipo de incidencia. Si hace falta un nuevo intento, solicite una franja de entrega. Remita los avisos de daños a quien pueda pedir pruebas por el canal autorizado."],
       ["Un equipo pide autorización para un gasto", "Recoja el importe, la moneda y la finalidad del gasto. Si se supera el umbral de aprobación, asigne la solicitud a una persona autorizada y espere su decisión."]
@@ -67,8 +71,9 @@
     "title": "AI Form Builder · Guide de création de formulaires", "heading": "Préparer un formulaire de demande", "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
     "promotion": "Préparez une demande d’intervention précisant la pièce, le créneau d’accès et la personne qui autorise le déplacement.",
-    "examples": "Explorer trois cas de traitement des demandes", "pilot": "Définir le périmètre du pilote",
+    "examples": "Exemples de demandes", "pilot": "Définir le périmètre du pilote",
     "scenarios": [
+      ["La date imprimée est incomplète", "Dans cet exemple, le numéro de lot est lisible, mais deux chiffres de la date limite manquent. Relevez le modèle du codeur et le texte attendu. Demandez une photo d’une impression d’essai avec des données fictives. Si le modèle est inconnu, demandez la référence figurant sur la plaque de la machine. Transmettez ces éléments au service technique."],
       ["Une pièce de rechange est en cours de livraison", "Indiquez l’équipement, la pièce et le contact sur place. Tant que seule une heure de livraison estimée est connue, la demande reste en attente. Dès que le site confirme la réception, consignez le créneau approuvé et le bon de commande. La coordination peut alors vérifier la disponibilité du technicien et autoriser son déplacement."],
       ["Un client signale un incident de livraison", "Recueillez la référence de l’envoi et le type d’incident. Demandez un créneau si une nouvelle tentative est nécessaire. Transmettez les signalements de dommages à la personne habilitée à demander des justificatifs par le canal approuvé."],
       ["Une équipe demande l’autorisation d’engager une dépense", "Recueillez le montant, la devise et le motif de la dépense. Si le seuil d’approbation est dépassé, soumettez la demande à la personne habilitée et attendez sa décision."]
@@ -86,8 +91,9 @@
     "title": "AI Form Builder · Leitfaden für Formulare", "heading": "Ein Anfrageformular planen", "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
     "promotion": "Halten Sie im Einsatzauftrag das Ersatzteil, das Zugangszeitfenster und die für die Freigabe zuständige Person fest.",
-    "examples": "Drei Beispiele für die Erfassung von Anfragen", "pilot": "Den Umfang des Piloten festlegen",
+    "examples": "Beispiele für Anfragen", "pilot": "Den Umfang des Piloten festlegen",
     "scenarios": [
+      ["Das aufgedruckte Datum ist unvollständig", "In diesem Beispiel ist die Chargennummer lesbar, aber zwei Ziffern des Haltbarkeitsdatums fehlen. Erfassen Sie das Druckermodell und den erwarteten Text. Bitten Sie um ein Foto eines Testdrucks mit fiktiven Daten. Ist das Modell unbekannt, fragen Sie nach der Bezeichnung auf dem Typenschild. Leiten Sie die Angaben an den technischen Kundendienst weiter."],
       ["Ein Ersatzteil ist unterwegs zum Standort", "Erfassen Sie Gerät, Ersatzteil und Ansprechperson vor Ort. Solange nur die voraussichtliche Ankunftszeit bekannt ist, bleibt der Auftrag offen. Sobald der Standort den Empfang bestätigt, tragen Sie das vereinbarte Zugangszeitfenster und die Bestellung ein. Die Einsatzplanung kann dann die Verfügbarkeit der Fachkraft prüfen und den Einsatz freigeben."],
       ["Ein Kunde meldet ein Lieferproblem", "Erfassen Sie Sendungsreferenz und Art des Problems. Fragen Sie bei einem erneuten Zustellversuch nach einem Zeitfenster. Leiten Sie Schadensmeldungen an die Person weiter, die Belege über den freigegebenen Kanal anfordern kann."],
       ["Ein Team beantragt die Freigabe einer Ausgabe", "Erfassen Sie Betrag, Währung und geschäftlichen Zweck. Liegt der Betrag über der Freigabegrenze, weisen Sie die Anfrage einer berechtigten Person zu und warten Sie auf ihre Entscheidung."]
