@@ -590,8 +590,7 @@ const industryCatalog: IndustryDetails[] = [
   },
 ];
 
-// eslint-disable-next-line @typescript-eslint/naming-convention -- React components use PascalCase.
-export default function IndustryLanding({ industry }: IndustryLandingProps) {
+const INDUSTRY_LANDING = ({ industry }: IndustryLandingProps) => {
   const industryInfo = industryCatalog.find((entry) => entry.key === industry) ?? defaultIndustry;
   const [showAllServices, setShowAllServices] = useState(false);
   
@@ -744,4 +743,6 @@ export default function IndustryLanding({ industry }: IndustryLandingProps) {
       </div>
     </section>
   );
-}
+};
+
+export default INDUSTRY_LANDING;
