@@ -15,6 +15,7 @@ name: Apps translation family coupling
       - 'public/de/discovery/index.html'
       - 'public/apps/operations-reliability-ai-2026*.html'
       - '.github/workflows/apps-translation-family-coupling.yml'
+      - 'scripts/test-apps-translation-family-coupling.py'
   push:
     branches: [main]
     paths:
@@ -30,6 +31,7 @@ name: Apps translation family coupling
       - 'public/de/discovery/index.html'
       - 'public/apps/operations-reliability-ai-2026*.html'
       - '.github/workflows/apps-translation-family-coupling.yml'
+      - 'scripts/test-apps-translation-family-coupling.py'
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,9 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Test translation coupling decisions
+        run: python3 scripts/test-apps-translation-family-coupling.py
+
       - name: Require locale families to move together
         shell: bash
         env:
@@ -57,6 +62,75 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import os, subprocess, sys
+          from html.parser import HTMLParser
+
+          def source(ref, path):
+              return subprocess.check_output(['git', 'show', f'{ref}:{path}'], text=True)
+
+          class CanonicalAnchors(HTMLParser):
+              def __init__(self, text):
+                  super().__init__(convert_charrefs=False)
+                  self.text = text
+                  self.offsets = [0]
+                  for line in text.splitlines(keepends=True):
+                      self.offsets.append(self.offsets[-1] + len(line))
+                  self.edits = []
+                  self.feed(text)
+
+              def handle_starttag(self, tag, attrs):
+                  hrefs = [value for key, value in attrs if key == 'href']
+                  if tag != 'a' or len(hrefs) != 1 or hrefs[0] not in (
+                      '/pt/discovery/', '/pt/discovery/#dq'
+                  ):
+                      return
+                  original = self.get_starttag_text()
+                  old = f'href="{hrefs[0]}"'
+                  if original.count(old) != 1:
+                      return
+                  line, column = self.getpos()
+                  start = self.offsets[line - 1] + column
+                  self.edits.append((start, start + len(original), original.replace(
+                      old, f'href="{hrefs[0].replace("/pt/discovery/", "/discovery/", 1)}"', 1
+                  )))
+
+              def normalized(self):
+                  result = self.text
+                  for start, end, replacement in reversed(self.edits):
+                      result = result[:start] + replacement + result[end:]
+                  return result
+
+          class DiscoveryContract(HTMLParser):
+              def __init__(self, text):
+                  super().__init__()
+                  self.languages, self.canonicals, self.forms = [], [], []
+                  self.ambiguous = False
+                  self.feed(text)
+
+              def handle_starttag(self, tag, attrs):
+                  relevant = {'html': ('lang',), 'link': ('rel', 'href'), 'form': ('id',)}
+                  keys = [key for key, _ in attrs]
+                  if any(keys.count(key) > 1 for key in relevant.get(tag, ())):
+                      self.ambiguous = True
+                  values = dict(attrs)
+                  if tag == 'html':
+                      self.languages.append(values.get('lang'))
+                  if tag == 'link' and 'canonical' in (values.get('rel') or '').split():
+                      self.canonicals.append(values.get('href'))
+                  if tag == 'form':
+                      self.forms.append(values.get('id'))
+
+          def portuguese_canonical_alias_only(path):
+              before = CanonicalAnchors(source('HEAD^1', path))
+              if not before.edits or before.normalized() != source('HEAD', path):
+                  return False
+              canonical = source('HEAD', 'public/discovery/index.html')
+              alias = source('HEAD', 'public/pt/discovery/index.html')
+              if canonical != alias:
+                  return False
+              page = DiscoveryContract(canonical)
+              return (not page.ambiguous and page.languages == ['pt-BR'] and
+                      page.canonicals == ['https://ziontechgroup.com/discovery/'] and
+                      page.forms.count('dq') == 1)
 
           event=os.environ.get('EVENT_NAME','')
           if event!='pull_request':
@@ -110,6 +184,13 @@ jobs:
           errors=[]
           for name,files in families.items():
               touched=files & changed
+              # A same-language alias normalization changes no translation.
+              # Accept only the exact anchor rewrite, with identical working
+              # questionnaire sources; all other partial changes still fail.
+              if (name == 'apps-hub' and touched == {'public/pt/apps/index.html'} and
+                      portuguese_canonical_alias_only('public/pt/apps/index.html')):
+                  print('apps-hub: verified Portuguese Discovery canonical alias only; localized content unchanged.')
+                  continue
               if touched and touched != files:
                   missing=sorted(files-touched)
                   errors.append(
@@ -124,3 +205,4 @@ jobs:
 
           print('Translation family coupling: PASS')
           PY
+
