@@ -11,6 +11,10 @@ name: OpenAPI Contract Drift Detector
   schedule:
   - cron: 0 12 * * *
   workflow_dispatch: null
+concurrency:
+  group: openapi-drift-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   openapi-drift:
     name: Detect OpenAPI Drift
@@ -23,7 +27,7 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6.0.2
       with:
-        fetch-depth: 1
+        fetch-depth: 0
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:

@@ -9,6 +9,12 @@ const { spawnSync } = require('node:child_process');
 const size = require('../../automation/report-size-budget-guard.cjs');
 const adoption = require('../../automation/audit-push-helper-adoption.cjs');
 
+const bytesPerKibibyte = 1024;
+const bytesPerMebibyte = bytesPerKibibyte * bytesPerKibibyte;
+const totalBudgetBytes = 2 * bytesPerKibibyte;
+const overBudgetFileBytes = bytesPerKibibyte + 1;
+const ignoredReportBytes = 5000;
+
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'zion-report-audits-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -24,14 +30,14 @@ function put(root, name, content) {
 
 test('size budgets include nested files and enforce strict byte boundaries', t => {
   const root = fixture(t);
-  put(root, 'automation/reports/a.json', Buffer.alloc(1024));
-  put(root, 'automation/reports/nested/b.json', Buffer.alloc(1024));
-  let report = size.audit(root, { REPORT_SIZE_MAX_FILE_KB: '1', REPORT_SIZE_MAX_TOTAL_MB: String(2048 / 1048576) });
+  put(root, 'automation/reports/a.json', Buffer.alloc(bytesPerKibibyte));
+  put(root, 'automation/reports/nested/b.json', Buffer.alloc(bytesPerKibibyte));
+  let report = size.audit(root, { REPORT_SIZE_MAX_FILE_KB: '1', REPORT_SIZE_MAX_TOTAL_MB: String(totalBudgetBytes / bytesPerMebibyte) });
   assert.equal(report.status, 'ok');
-  assert.equal(report.totalBytes, 2048);
+  assert.equal(report.totalBytes, totalBudgetBytes);
   assert.equal(report.scannedFiles, 2);
-  put(root, 'automation/reports/nested/b.json', Buffer.alloc(1025));
-  report = size.audit(root, { REPORT_SIZE_MAX_FILE_KB: '1', REPORT_SIZE_MAX_TOTAL_MB: String(2048 / 1048576) });
+  put(root, 'automation/reports/nested/b.json', Buffer.alloc(overBudgetFileBytes));
+  report = size.audit(root, { REPORT_SIZE_MAX_FILE_KB: '1', REPORT_SIZE_MAX_TOTAL_MB: String(totalBudgetBytes / bytesPerMebibyte) });
   assert.equal(report.status, 'breach');
   assert.equal(report.oversizedCount, 1);
   assert.equal(report.totalExceeded, true);
@@ -39,9 +45,9 @@ test('size budgets include nested files and enforce strict byte boundaries', t =
 
 test('size guard ignores only runtime history and its own outputs', t => {
   const root = fixture(t);
-  put(root, 'automation/reports/.runtime/history.json', Buffer.alloc(5000));
-  put(root, 'automation/reports/report-size-budget-guard-latest.json', Buffer.alloc(5000));
-  put(root, 'automation/reports/report-size-budget-guard-latest.md', Buffer.alloc(5000));
+  put(root, 'automation/reports/.runtime/history.json', Buffer.alloc(ignoredReportBytes));
+  put(root, 'automation/reports/report-size-budget-guard-latest.json', Buffer.alloc(ignoredReportBytes));
+  put(root, 'automation/reports/report-size-budget-guard-latest.md', Buffer.alloc(ignoredReportBytes));
   put(root, 'automation/reports/live.json', 'real');
   assert.equal(size.audit(root, {}).totalBytes, 4);
   assert.equal(size.main(root, {}), 0);
@@ -85,10 +91,12 @@ test('report writer refuses a symlinked output directory', t => {
 
 test('size CLI fails on a real budget breach and still produces both artifacts', t => {
   const root = fixture(t);
-  put(root, 'automation/reports/large.bin', Buffer.alloc(1025));
+  put(root, 'automation/reports/large.bin', Buffer.alloc(overBudgetFileBytes));
   const result = spawnSync(process.execPath, [path.resolve(__dirname, '../../automation/report-size-budget-guard.cjs')], { cwd: root, env: { ...process.env, REPORT_SIZE_MAX_FILE_KB: '1' }, encoding: 'utf8' });
   assert.equal(result.status, 1);
-  for (const ext of ['json', 'md']) assert.ok(fs.statSync(path.join(root, `automation/reports/report-size-budget-guard-latest.${ext}`)).size > 0);
+  for (const ext of ['json', 'md']) {
+    assert.ok(fs.statSync(path.join(root, `automation/reports/report-size-budget-guard-latest.${ext}`)).size > 0);
+  }
 });
 
 test('adoption audit reads run blocks without executing or disclosing commands', t => {

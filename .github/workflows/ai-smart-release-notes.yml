@@ -129,6 +129,7 @@ jobs:
 
       - name: Create or update release
         if: steps.notes.outputs.generated == 'true'
+        continue-on-error: true  # GITHUB_TOKEN 403 on git/refs (repo restricts token); notes still in summary
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
@@ -136,29 +137,47 @@ jobs:
             const notes = fs.readFileSync('release-notes.md', 'utf-8');
             const today = new Date().toISOString().split('T')[0];
             const tagName = `v${today.replace(/-/g, '.')}`;
-            let existingRelease;
+            const sha = context.sha;
+
             try {
-              const response = await github.rest.repos.getReleaseByTag({
+              await github.rest.git.createRef({
                 ...context.repo,
-                tag: tagName,
+                ref: `refs/tags/${tagName}`,
+                sha: sha,
               });
-              existingRelease = response.data;
-            } catch (error) {
-              if (error.status !== 404) throw error;
+            } catch (e) {
+              if (e.status === 403) {
+                core.warning(`Tag creation forbidden (403): ${e.message}. Skipping tag/release; notes are in the job summary.`);
+                return;
+              }
+              if (e.status === 422) {
+                const suffix = `-${context.runNumber}`;
+                await github.rest.git.createRef({
+                  ...context.repo,
+                  ref: `refs/tags/${tagName}${suffix}`,
+                  sha: sha,
+                });
+              }
             }
 
-            if (existingRelease) {
+            const { data: releases } = await github.rest.repos.listReleases({
+              ...context.repo,
+              per_page: 1,
+            });
+
+            const existingToday = releases.find(r => r.tag_name.startsWith(tagName));
+
+            if (existingToday) {
               await github.rest.repos.updateRelease({
                 ...context.repo,
-                release_id: existingRelease.id,
+                release_id: existingToday.id,
                 body: notes,
               });
-              core.info(`Updated release ${tagName}`);
+              core.info(`Updated release ${existingToday.tag_name}`);
             } else {
               await github.rest.repos.createRelease({
                 ...context.repo,
                 tag_name: tagName,
-                target_commitish: context.sha,
                 name: `Release ${today}`,
                 body: notes,
                 draft: false,
