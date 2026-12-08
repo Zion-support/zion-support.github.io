@@ -1,7 +1,8 @@
-// app/recommendations/page.tsx - AI-Powered Service Recommendations
+'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
-import { allServices, type Service } from '@/data/servicesData';
+import { allServices } from '@/data/servicesData';
 
 // Recommendation engine based on business needs
 const RECOMMENDATION_SETS = [
@@ -37,9 +38,24 @@ const RECOMMENDATION_SETS = [
   },
 ];
 
+function getPriceLabel(pricing: unknown): string {
+  if (typeof pricing !== 'object' || pricing === null) {
+    return 'Contact';
+  }
+
+  const [price] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return price.trim();
+  }
+  if (typeof price === 'number' && Number.isFinite(price)) {
+    return String(price);
+  }
+
+  return 'Contact';
+}
+
 export default function RecommendationsPage() {
   const [selectedNeed, setSelectedNeed] = useState<string | null>(null);
-  const services: Service[] = allServices as Service[];
 
   const getRecommendedServices = () => {
     if (!selectedNeed) return [];
@@ -47,12 +63,12 @@ export default function RecommendationsPage() {
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
     if (!need) return [];
 
-    return services
+    return allServices
       .filter(s => {
         const text = `${s.title} ${s.description} ${s.benefits?.join(' ')}`.toLowerCase();
         return need.keywords.some(k => text.includes(k));
       })
-      .sort((a: any, b: any) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
+      .sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
       .slice(0, 12);
   };
 
@@ -135,7 +151,7 @@ export default function RecommendationsPage() {
               </h3>
               {recommended.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {recommended.map((service: any) => (
+                  {recommended.map((service) => (
                     <Link
                       key={service.id}
                       href={service.href}
@@ -148,7 +164,7 @@ export default function RecommendationsPage() {
                       <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                          {getPriceLabel(service.pricing)}
                         </span>
                         <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
                           View →
@@ -176,16 +192,15 @@ export default function RecommendationsPage() {
             </span>
           </h2>
           <p className="text-slate-300 mb-10 max-w-2xl mx-auto">
-            Our AI agents work 24/7 to find the perfect solution for your business. 
-            Get a free, custom proposal with pricing and implementation timeline in minutes.
+            Answer seven questions to see up to four suggested resources and request a copy by email. The online Discovery is free.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="tel:+130****0950" className="btn-primary text-lg px-10 py-4">
               ☎ +1 302 464 0950
             </a>
-            <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noopener noreferrer" className="btn-secondary text-lg px-10 py-4">
-              📅 Book Consultation
-            </a>
+            <Link href="/en/discovery/" className="btn-secondary text-lg px-10 py-4">
+              Start free Discovery
+            </Link>
           </div>
         </div>
       </section>
