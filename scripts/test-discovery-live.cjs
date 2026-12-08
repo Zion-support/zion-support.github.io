@@ -4,8 +4,25 @@ const assert = require('node:assert/strict');
 
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+const {
+  HTTP_STATUS_OK,
+  HTTP_STATUS_MOVED_PERMANENTLY,
+  HTTP_STATUS_FOUND,
+  HTTP_STATUS_SEE_OTHER,
+  HTTP_STATUS_TEMPORARY_REDIRECT,
+  HTTP_STATUS_PERMANENT_REDIRECT,
+} = require('node:http2').constants;
 
 const ORIGIN = 'https://ziontechgroup.com';
+const REQUEST_TIMEOUT_MS = 15_000;
+const MAX_REDIRECTS = 2;
+const REDIRECT_STATUSES = new Set([
+  HTTP_STATUS_MOVED_PERMANENTLY,
+  HTTP_STATUS_FOUND,
+  HTTP_STATUS_SEE_OTHER,
+  HTTP_STATUS_TEMPORARY_REDIRECT,
+  HTTP_STATUS_PERMANENT_REDIRECT,
+]);
 const PAGES = [
   ['/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
   ['/pt/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
@@ -44,23 +61,28 @@ function inspectHtml(raw, page) {
 
 async function readPage(route, fetchPage) {
   let url = new URL(route, ORIGIN);
-  for (let redirects = 0; redirects <= 2; redirects += 1) {
-    const response = await fetchPage(url, {
-      method: 'GET',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
-      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
-    });
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
+    let response;
+    try {
+      response = await fetchPage(url, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        headers: new Headers([['Accept', 'text/html'], ['Cache-Control', 'no-cache']]),
+      });
+    } catch (error) {
+      throw new Error('GET request failed: ' + String(error), { cause: error });
+    }
+    if (REDIRECT_STATUSES.has(response.status)) {
       const location = response.headers.get('location');
-      assert.ok(location && redirects < 2, route + ': valid bounded redirect');
+      assert.ok(location && redirects < MAX_REDIRECTS, route + ': valid bounded redirect');
       const next = new URL(location, url);
       const allowed = route === '/pt/discovery/' && next.pathname === '/discovery/';
       assert.ok(allowed && next.origin === ORIGIN && !next.search && !next.hash && !next.username && !next.password,
         route + ': expected same-origin canonical redirect');
       url = next;
     } else {
-      assert.equal(response.status, 200, route + ': HTTP status');
+      assert.equal(response.status, HTTP_STATUS_OK, route + ': HTTP status');
       assert.match(response.headers.get('content-type') ?? '', /^text\/html(?:;|$)/i, route + ': HTML response');
       return response.text();
     }
@@ -70,15 +92,19 @@ async function readPage(route, fetchPage) {
 
 async function smoke(fetchPage = globalThis.fetch) {
   for (const page of PAGES) {
-    inspectHtml(await readPage(page[0], fetchPage), page);
+    try {
+      inspectHtml(await readPage(page[0], fetchPage), page);
+    } catch (error) {
+      throw new Error('Checking ' + page[0] + ': ' + String(error), { cause: error });
+    }
   }
   return PAGES.map(([route]) => route);
 }
 
 if (require.main === module) {
   smoke().then((paths) => {
-    console.log('PASS: ' + paths.length + ' public Discovery routes in five languages; GET-only.');
-    console.log('No form submission, delivery-provider request or inbox validation was performed.');
+    process.stdout.write('PASS: ' + paths.length + ' public Discovery routes in five languages; GET-only.\n');
+    process.stdout.write('No form submission, delivery-provider request or inbox validation was performed.\n');
   }).catch((error) => {
     console.error('Discovery publication smoke failed: ' + error.message);
     process.exitCode = 1;
