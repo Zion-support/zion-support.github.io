@@ -82,8 +82,8 @@ def form_guide_card(locale, location):
     else:
         element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
     receipt_link = ''
-    if location == 'home' and 'partsReceipt' in copy:
-        receipt_link = f'<p><a href="{route}#confirmar-recebimento">{e(copy["partsReceipt"]["link"])}</a></p>'
+    if location == 'home' and (receipt := copy.get('partsReceipt')):
+        receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
@@ -181,8 +181,8 @@ def render_form_guide(locale):
                       for title, description in copy['scenarios'])
     receipt_section = ''
     if receipt := copy.get('partsReceipt'):
-        receipt_section = f'''<section class="process" aria-labelledby="confirmar-recebimento">
-<h2 id="confirmar-recebimento">{e(receipt['title'])}</h2>
+        receipt_section = f'''<section class="process" aria-labelledby="{e(receipt['anchor'])}">
+<h2 id="{e(receipt['anchor'])}">{e(receipt['title'])}</h2>
 <p>{e(receipt['example'])}</p>
 <p>{e(receipt['next'])} <a href="{discovery(locale)}">{e(labels['discovery'])}</a>.</p>
 </section>
