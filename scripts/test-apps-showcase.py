@@ -151,7 +151,12 @@ class Showcase(unittest.TestCase):
             lang = labels['lang']
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
-            self.assertEqual(len(page.find('details')), 3)
+            scenarios = m.FORM_GUIDE[locale]['scenarios']
+            self.assertGreaterEqual(len(scenarios), 3)
+            self.assertEqual(len(page.find('details', section='examples')), len(scenarios))
+            for title, description in scenarios:
+                self.assertIn(f'<summary>{m.e(title)}</summary><p>{m.e(description)}</p>',
+                              files['public' + route + 'index.html'])
             self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)
