@@ -65,7 +65,8 @@ jobs:
           from html.parser import HTMLParser
 
           def source(ref, path):
-              return subprocess.check_output(['git', 'show', f'{ref}:{path}'], text=True)
+              # Preserve line endings when requiring complete source equality.
+              return subprocess.check_output(['git', 'show', f'{ref}:{path}']).decode('utf-8')
 
           class CanonicalAnchors(HTMLParser):
               def __init__(self, text):

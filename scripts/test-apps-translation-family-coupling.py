@@ -39,8 +39,7 @@ class CouplingDecisions(unittest.TestCase):
             'HEAD:public/pt/discovery/index.html': alias,
         }
 
-        def git(args, *, text):
-            self.assertTrue(text)
+        def git(args, *, text=False):
             if args == ['git', 'show', '-s', '--format=%P', 'HEAD']:
                 return parents
             if args == ['git', 'diff', '--name-only', 'HEAD^1', 'HEAD']:
@@ -49,7 +48,8 @@ class CouplingDecisions(unittest.TestCase):
                 value = sources.get(args[2])
                 if value is None:
                     raise subprocess.CalledProcessError(128, args)
-                return value
+                self.assertFalse(text, 'Source equality must preserve original line endings')
+                return value.encode('utf-8')
             self.fail(f'Unexpected command: {args}')
 
         output = io.StringIO()
@@ -110,6 +110,9 @@ class CouplingDecisions(unittest.TestCase):
 
     def test_alias_must_match_canonical_source_exactly(self):
         self.assertNotEqual(self.run_workflow(alias=FORM.replace('id="dq"', 'id="other"'))[0], 0)
+
+    def test_alias_line_endings_must_match_exactly(self):
+        self.assertNotEqual(self.run_workflow(canonical=FORM + '\n', alias=FORM + '\r\n')[0], 0)
 
     def test_missing_destination_fails(self):
         for missing in ({'canonical': None}, {'alias': None}):
