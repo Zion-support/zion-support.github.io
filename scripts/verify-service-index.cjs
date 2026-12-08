@@ -3,6 +3,11 @@ const path = require('path');
 
 const OUT_DIR = path.join(process.cwd(), 'out');
 const REPORT_PATH = path.join(process.cwd(), 'service-index-report.json');
+const REPORT_ITEM_LIMIT = 200;
+
+function writeLine(message) {
+  process.stdout.write(`${message}\n`);
+}
 
 function walk(dir) {
   const results = [];
@@ -25,8 +30,8 @@ function extractServiceId(file) {
 
 function main() {
   if (!fs.existsSync(OUT_DIR)) {
-    console.log('No out/ directory.');
-    process.exit(0);
+    writeLine('No out/ directory.');
+    return;
   }
 
   const files = walk(path.join(OUT_DIR, 'services'));
@@ -52,7 +57,7 @@ function main() {
         }
       }
     } catch (e) {
-      console.log('service-index.json parse failed:', e.message);
+      writeLine(`service-index.json parse failed: ${e.message}`);
     }
   }
 
@@ -86,21 +91,22 @@ function main() {
     totalServiceFiles: fileIds.size,
     indexEntries: indexIds.size,
     sitemapEntries: sitemapIds.size,
-    missingFromIndex: missingFromIndex.slice(0, 200),
-    missingFromSitemap: missingFromSitemap.slice(0, 200),
+    missingFromIndex: missingFromIndex.slice(0, REPORT_ITEM_LIMIT),
+    missingFromSitemap: missingFromSitemap.slice(0, REPORT_ITEM_LIMIT),
   };
 
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
-  console.log(`Service files: ${fileIds.size}`);
-  console.log(`Missing from index: ${missingFromIndex.length}`);
+  writeLine(`Service files: ${fileIds.size}`);
+  writeLine(`Missing from index: ${missingFromIndex.length}`);
   for (const sid of missingFromIndex.slice(0, 10)) {
-    console.log(`  ${sid}`);
+    writeLine(`  ${sid}`);
   }
-  console.log(`Missing from sitemap: ${missingFromSitemap.length}`);
+  writeLine(`Missing from sitemap: ${missingFromSitemap.length}`);
   for (const sid of missingFromSitemap.slice(0, 10)) {
-    console.log(`  ${sid}`);
+    writeLine(`  ${sid}`);
   }
-  console.log(`Report written to ${REPORT_PATH}`);
+  writeLine(`Report written to ${REPORT_PATH}`);
 }
 
 main();
+

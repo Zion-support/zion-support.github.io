@@ -40,13 +40,7 @@ export const metadata = {
   viewport: { width: 'device-width', initialScale: 1, maximumScale: 5, userScalable: true },
   formatDetection: { telephone: false, address: false, email: false },
   appleWebApp: { capable: true, title: siteConfig.name },
-  alternates: {
-    canonical: '/',
-    languages: {
-      en: ['/', '/pt/'],
-      pt: ['/pt/', '/'],
-    },
-  },
+  alternates: { canonical: '/' },
   openGraph: { type: 'website', locale: 'en_US', url: siteConfig.url, title: siteConfig.name, description: siteConfig.description, siteName: siteConfig.name },
   twitter: { card: 'summary_large_image', title: siteConfig.name, description: siteConfig.description },
 };
