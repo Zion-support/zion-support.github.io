@@ -16,6 +16,8 @@ interface QuickJumpProps {
   className?: string;
 }
 
+const MAX_HEADING_LENGTH = 80;
+
 function generateId(text: string): string {
   return text
     .toLowerCase()
@@ -25,7 +27,7 @@ function generateId(text: string): string {
     .slice(0, 60);
 }
 
-export default function QuickJump({ contentRef, className = '' }: QuickJumpProps) {
+const QUICK_JUMP = ({ contentRef, className = '' }: QuickJumpProps) => {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const localRef = useRef<HTMLElement>(null);
@@ -38,7 +40,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     els.forEach((el) => {
       const text = (el.textContent || '').trim();
-      if (!text || text.length > 80) return;
+      if (!text || text.length > MAX_HEADING_LENGTH) {
+        return;
+      }
       let id = el.id;
       if (!id) {
         id = generateId(text);
@@ -61,11 +65,12 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
     }
   }, [extractHeadings]);
 
-  const activeId = typeof document !== 'undefined' ? document.querySelector('.opacity-100') : null; /* simplified */
   const [activeHeading, setActiveHeading] = useState<string>('');
 
   useEffect(() => {
-    if (typeof document === 'undefined' || headings.length === 0) return;
+    if (typeof document === 'undefined' || headings.length === 0) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -81,7 +86,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
 
     headings.forEach((h) => {
       const el = document.getElementById(h.id);
-      if (el) observer.observe(el);
+      if (el) {
+        observer.observe(el);
+      }
     });
 
     return () => observer.disconnect();
@@ -95,7 +102,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
     }
   };
 
-  if (headings.length === 0) return null;
+  if (headings.length === 0) {
+    return null;
+  }
 
   return (
     <nav
@@ -154,9 +163,9 @@ export default function QuickJump({ contentRef, className = '' }: QuickJumpProps
       </div>
     </nav>
   );
-}
+};
 
-export function PageJump() {
+const PAGE_JUMP = () => {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -232,4 +241,6 @@ export function PageJump() {
       )}
     </div>
   );
-}
+};
+
+export { QUICK_JUMP as default, PAGE_JUMP as PageJump };
