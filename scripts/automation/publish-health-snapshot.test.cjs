@@ -70,7 +70,7 @@ test('publishes a fresh observation over an older snapshot and dispatches once',
 });
 for(const changed of [false,true]){
   test('recovers one explicit 409 with '+(changed?'an older changed':'the unchanged')+' remote snapshot',async()=>{
-    const result=await run([read(),put(409),read(snapshot(NOW-5000),changed?NEXT_SHA:FIRST_SHA),put(),dispatch()]);
+    const result=await run([read(),put(409),read(snapshot(changed?NOW-5000:NOW-120000),changed?NEXT_SHA:FIRST_SHA),put(),dispatch()]);
     assert.equal(result.exitCode,0);
     assert.deepEqual(result.calls.map(call=>call.method),['GET','PUT','GET','PUT','POST']);
     assert.equal(result.calls[3].body.sha,changed?NEXT_SHA:FIRST_SHA);
