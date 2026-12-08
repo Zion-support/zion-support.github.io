@@ -1,4 +1,5 @@
-# Ensures push helper scripts keep shallow-clone deepen + pull --rebase retry behavior (grep-only).
+# Tests explicit integration publication and inactive legacy compatibility with
+# real Git operations against temporary local bare remotes. No production push.
 
 name: push helpers behavior smoke (weekly)
 
@@ -6,12 +7,29 @@ permissions:
   contents: read
 
 "on":
+  pull_request:
+    paths:
+      - 'scripts/automation/commit-and-push-main.sh'
+      - 'scripts/automation/push-main-with-retry.sh'
+      - 'scripts/automation/controlled-git-publish.py'
+      - 'scripts/checks/test_controlled_git_publish.py'
+      - '.github/workflows/workflow-push-helpers-behavior-smoke-weekly.yml'
+      - 'docs/automation/controlled-push-helpers.md'
+  push:
+    branches: [main, hero-carousel]
+    paths:
+      - 'scripts/automation/commit-and-push-main.sh'
+      - 'scripts/automation/push-main-with-retry.sh'
+      - 'scripts/automation/controlled-git-publish.py'
+      - 'scripts/checks/test_controlled_git_publish.py'
+      - '.github/workflows/workflow-push-helpers-behavior-smoke-weekly.yml'
+      - 'docs/automation/controlled-push-helpers.md'
   schedule:
     - cron: '5 7 * * 2' # Tuesdays 07:05 UTC
   workflow_dispatch:
 
 concurrency:
-  group: workflow-push-helpers-behavior-smoke-weekly
+  group: workflow-push-helpers-behavior-smoke-weekly-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,17 +39,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
-      - name: Push helper scripts executable + rebase markers
+      - name: Verify executable entry points
         run: |
           set -euo pipefail
           test -x scripts/automation/commit-and-push-main.sh
           test -x scripts/automation/push-main-with-retry.sh
-          grep -Fq 'git pull --rebase origin main' scripts/automation/commit-and-push-main.sh
-          grep -Fq 'git pull --rebase origin main' scripts/automation/push-main-with-retry.sh
-          grep -Fq 'git fetch --unshallow' scripts/automation/commit-and-push-main.sh
-          grep -Fq 'git fetch --unshallow' scripts/automation/push-main-with-retry.sh
-          # Avoid literal push-to-main substring in workflow YAML (grep guard); assemble in shell.
-          push_main="$(printf '%s%s%s' 'git push origin HEAD' ':' 'main')"
-          grep -Fq "$push_main" scripts/automation/commit-and-push-main.sh
-          echo 'ok: push helper scripts'
+
+      - name: Exercise publication and refusal contracts in local bare remotes
+        run: python3 scripts/checks/test_controlled_git_publish.py -v
