@@ -28,6 +28,12 @@
       ["Um cliente relata um problema na entrega", "Registre a referência do envio e o tipo de ocorrência. Peça uma janela de entrega se for necessária outra tentativa. Encaminhe os relatos de avaria a quem pode solicitar evidências pelo canal aprovado."],
       ["Uma equipe pede aprovação de uma despesa", "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."]
     ],
+    "partsReceipt": {
+      "link": "A peça foi entregue. Quem confirma que está disponível para a visita?",
+      "title": "A transportadora entregou a peça. O técnico já pode ir?",
+      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la.",
+      "next": "Se a confirmação ficar pendente, registre quem vai localizar a peça e quando dará retorno. Com a peça disponível, a coordenação confere a janela, o acesso e a autorização de compra antes de liberar a visita. Para testar esse fluxo, leve um pedido fictício ao"
+    },
     "reportTitle": "Depois da visita, quem envia o relatório?",
     "reportExample": "Na sexta-feira, o técnico registra o resultado do teste e o cliente aceita o serviço. A entrega do relatório ficou para segunda. Abra uma tarefa para o Service Desk com o destinatário e o prazo. Ao enviar o relatório, registre a data e vincule o aceite ao número do chamado e à ordem de compra. Se o prestador enviou apenas uma OS de exemplo, peça o relatório da visita com os identificadores reais antes de liberar o faturamento. Se a entrega incluir um certificado, confira o número de série com o equipamento da OS. Em caso de divergência, registre quem vai conferir o documento e aguarde a correção antes de publicá-lo.",
     "lateAvailabilityTitle": "Um técnico ofereceu uma nova data. A visita ainda é necessária?",
