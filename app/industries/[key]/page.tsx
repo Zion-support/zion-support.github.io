@@ -190,8 +190,19 @@ const INDUSTRY_CONFIG: Record<string, {
   }
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
-  const { key } = await params;
+interface IndustryParams {
+  key: string;
+}
+
+interface IndustryPageProps {
+  params: Promise<IndustryParams>;
+}
+
+export function generateMetadata({ params }: IndustryPageProps): Promise<Metadata> {
+  return params.then(buildIndustryMetadata);
+}
+
+function buildIndustryMetadata({ key }: IndustryParams): Metadata {
   const config = INDUSTRY_CONFIG[key] || INDUSTRY_CONFIG.healthcare;
   
   return {
@@ -209,8 +220,11 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   };
 }
 
-export default async function industryPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key } = await params;
+export default function industryPage({ params }: IndustryPageProps) {
+  return params.then(renderIndustryPage);
+}
+
+function renderIndustryPage({ key }: IndustryParams) {
   const config = INDUSTRY_CONFIG[key] || INDUSTRY_CONFIG.healthcare;
   
   // Get services for this industry
@@ -219,25 +233,29 @@ export default async function industryPage({ params }: { params: Promise<{ key: 
     config.services.includes(s.id)
   ).slice(0, 8);
 
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: config.title,
+    description: config.description,
+    url: `https://ziontechgroup.com/industries/${key}`,
+    isPartOf: {
+      '@type': 'WebSite',
+      url: 'https://ziontechgroup.com',
+      name: 'Zion Tech Group'
+    }
+  }).replace(/</g, '\\u003c');
+
   return (
     <main className="min-h-screen bg-slate-950">
-      {/* JSON-LD Structured Data */}
+      {/* Escaping literal < prevents dynamic route data from closing the JSON-LD script. */}
       <script
         type="application/ld+json"
         suppressHydrationWarning
+        // eslint-disable-next-line zion-autonomous/no-inner-html -- JSON-LD is serialized and escaped above before it reaches the script.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'CollectionPage',
-            name: config.title,
-            description: config.description,
-            url: `https://ziontechgroup.com/industries/${key}`,
-            isPartOf: {
-              '@type': 'WebSite',
-              url: 'https://ziontechgroup.com',
-              name: 'Zion Tech Group'
-            }
-          })
+          // eslint-disable-next-line @typescript-eslint/naming-convention -- React requires this property name.
+          __html: jsonLd
         }}
       />
 
