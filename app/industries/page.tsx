@@ -142,7 +142,7 @@ export default function IndustriesPage() {
   }, [allServices]);
 
   const filteredIndustries = useMemo(() => {
-    if (!searchQuery.trim()) {return industryStats;}
+    if (!searchQuery.trim()) return industryStats;
     const q = searchQuery.toLowerCase();
     return industryStats.filter(ind => 
       ind.label.toLowerCase().includes(q) ||

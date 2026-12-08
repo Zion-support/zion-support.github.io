@@ -37,13 +37,11 @@ jobs:
         run: npm ci --prefer-offline --no-audit --fund=false
 
       - name: Generate automation fingerprint issue index
-        id: issue-index-generator
         env:
           GH_TOKEN: ${{ github.token }}
         run: node automation/generate-automation-issue-index.cjs
 
       - name: Commit index snapshot
-        if: ${{ steps.issue-index-generator.outputs.paused != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

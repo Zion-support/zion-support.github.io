@@ -24,7 +24,7 @@ export default function AutonomousRAGKnowledgeWorkspacePage() {
   const [newDocName, setNewDocName] = useState('');
 
   const searchResults = useMemo(() => {
-    if (!query.trim() || documents.filter((d) => d.status === 'indexed').length === 0) {return [];}
+    if (!query.trim() || documents.filter((d) => d.status === 'indexed').length === 0) return [];
     const q = query.toLowerCase();
     return documents
       .filter((d) => d.status === 'indexed')
@@ -40,7 +40,7 @@ export default function AutonomousRAGKnowledgeWorkspacePage() {
   const coveragePercent = Math.round((indexedCount / documents.length) * 100);
 
   const addDocument = () => {
-    if (!newDocName.trim()) {return;}
+    if (!newDocName.trim()) return;
     const ext = newDocName.split('.').pop()?.toLowerCase() || 'txt';
     const type = ['pdf', 'md', 'txt', 'html'].includes(ext) ? ext : 'txt';
     setDocuments((prev) => [

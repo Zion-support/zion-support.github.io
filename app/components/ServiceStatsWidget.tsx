@@ -37,7 +37,7 @@ export default function ServiceStatsWidget() {
       .catch(() => {});
   }, []);
 
-  if (!stats) {return null;}
+  if (!stats) return null;
 
   const cats = Object.entries(stats.by_category).sort((a, b) => b[1] - a[1]);
   const maxCat = cats.length > 0 ? cats[0][1] : 1;

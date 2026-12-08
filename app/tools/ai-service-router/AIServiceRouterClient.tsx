@@ -26,9 +26,9 @@ const SYNONYMS: Record<string, string[]> = {
 function expandKeywords(raw: string): string[] {
   const tokens = raw.toLowerCase().replace(/[^\w\s/-]+/g, ' ').split(/\s+/).filter(Boolean);
   const expanded = new Set<string>(tokens);
-  for (let i = 0; i < tokens.length - 1; i++) {expanded.add(`${tokens[i]} ${tokens[i + 1]}`);}
+  for (let i = 0; i < tokens.length - 1; i++) expanded.add(`${tokens[i]} ${tokens[i + 1]}`);
   for (const [key, syns] of Object.entries(SYNONYMS)) {
-    if (tokens.some(t => key.includes(t) || t.includes(key))) {syns.forEach(s => expanded.add(s));}
+    if (tokens.some(t => key.includes(t) || t.includes(key))) syns.forEach(s => expanded.add(s));
   }
   return [...expanded];
 }
@@ -37,12 +37,12 @@ function scoreService(svc: Service, keywords: string[]): number {
   const text = `${svc.title} ${svc.description} ${svc.features.join(' ')} ${svc.category} ${svc.industry}`.toLowerCase();
   let score = 0;
   for (const kw of keywords) {
-    if (!kw) {continue;}
+    if (!kw) continue;
     const re = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
     score += (text.match(re) || []).length;
   }
   score *= CATEGORY_WEIGHT[svc.category] ?? 1;
-  if (svc.popular) {score *= 1.1;}
+  if (svc.popular) score *= 1.1;
   return score;
 }
 

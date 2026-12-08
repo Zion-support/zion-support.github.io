@@ -1,1 +1,3 @@
-console.log("stub: automation/route-slicer.cjs no-op - automation paused post-P0");
+// route-slicer.cjs - placeholder (Zion Agent 2026-09-20): stop module-not-found failures. No-op.
+console.log('route-slicer.cjs placeholder: nothing to do.');process.exit(0);
+

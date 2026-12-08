@@ -29,15 +29,15 @@ function loadHealth(): HealthData {
 }
 
 function ago(ts: number | null): string {
-  if (!ts) {return '—';}
+  if (!ts) return '—';
   const s = Math.floor(Date.now() / 1000 - ts);
-  if (s < 60) {return `${s}s ago`;}
-  if (s < 3600) {return `${Math.floor(s / 60)}m ago`;}
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   return `${Math.floor(s / 3600)}h ago`;
 }
 
 function fmtDur(v: number): string {
-  if (v < 0) {return '—';}
+  if (v < 0) return '—';
   return `${v}s`;
 }
 

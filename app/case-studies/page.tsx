@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 
 export const metadata = {
@@ -139,7 +141,7 @@ const studies = [
   },
 ];
 
-export default function caseStudiesPage() {
+export default function CaseStudies() {
   return (
     <main className="min-h-screen bg-slate-950">
       <div className="container-page py-20">
@@ -173,28 +175,6 @@ export default function caseStudiesPage() {
         </div>
 
         <div className="grid gap-10 max-w-5xl mx-auto">
-          <article
-            id="onsite-storage-maintenance"
-            aria-labelledby="onsite-storage-maintenance-title"
-            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8"
-          >
-            <h2 id="onsite-storage-maintenance-title" className="text-2xl font-bold text-white mb-3">
-              On-site drive replacement for enterprise storage
-            </h2>
-            <p className="text-slate-300 leading-relaxed mb-5">
-              After a client reported a failed drive in an enterprise storage system, Zion coordinated the
-              service window and the field technician. The technician replaced the drive, and Zion confirmed
-              completion in writing with photographic evidence for the support record.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/ai-field-service-automation/" className="text-purple-300 hover:text-purple-200">
-                Explore field service operations
-              </Link>
-              <Link href="/discovery/" className="text-purple-300 hover:text-purple-200">
-                Start free online Discovery
-              </Link>
-            </div>
-          </article>
           {studies.map((study) => (
             <article
               key={study.slug}

@@ -41,7 +41,7 @@ export default function ServiceComparisonTool() {
   };
 
   const getComparisonAnalysis = (): ComparisonResult => {
-    if (selectedServices.length < 2) {return { winner: '', reasoning: [], bestFor: '' };}
+    if (selectedServices.length < 2) return { winner: '', reasoning: [], bestFor: '' };
 
     const services = selectedServices.map(id => allServices.find(s => s.id === id)!);
     const reasoning: string[] = [];

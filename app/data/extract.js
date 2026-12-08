@@ -3,7 +3,7 @@ const fs = require('fs');
 const content = fs.readFileSync('app/data/servicesData.ts', 'utf8');
 
 // Extract all service objects from any service array using brace-depth tracking
-const depth0Open = (ch, d) => { if (ch === '{') { if (d === 0) {return true;} d++; } return false; };
+const depth0Open = (ch, d) => { if (ch === '{') { if (d === 0) return true; d++; } return false; };
 
 // We track { } depth from every category array start
 const arrays = ['aiServices', 'itServices', 'cloudServices', 'securityServices', 'dataServices', 'automationServices'];
@@ -12,7 +12,7 @@ const services = [];
 
 for (const arrName of arrays) {
   const start = content.indexOf(`const ${arrName}`);
-  if (start === -1) {continue;}
+  if (start === -1) continue;
   const bracketIdx = content.indexOf('[', start);
   const slice = content.slice(bracketIdx);
   let depth = 0, objStart = null;
@@ -20,7 +20,7 @@ for (const arrName of arrays) {
   for (let i = 0; i < slice.length; i++) {
     const c = slice[i];
     if (c === '{') {
-      if (depth === 0) {objStart = bracketIdx + i;}
+      if (depth === 0) objStart = bracketIdx + i;
       depth++;
     } else if (c === '}') {
       depth--;

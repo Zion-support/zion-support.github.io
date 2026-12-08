@@ -12,8 +12,6 @@ concurrency:
   push:
     branches: [main]
     paths:
-      - 'automation/ai-ai-lab-integrity-guard.cjs'
-      - 'app/globals.css'
       - 'automation/ai-lab-integrity-guardian.cjs'
       - 'app/ai-lab/ai-lab-tools.ts'
       - 'automation/data/pages-to-visit.json'

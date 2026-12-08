@@ -85,7 +85,7 @@ export default function V1006V1010Showcase() {
   const [demoResult, setDemoResult] = useState<Record<string, unknown> | null>(null);
 
   const runDemo = () => {
-    if (!demoText.trim()) {return;}
+    if (!demoText.trim()) return;
 
     const hasRequest = /\b(could you|can you|please|send)\b/i.test(demoText);
     const hasComplaint = /\b(disappointed|frustrated|problem|issue)\b/i.test(demoText);

@@ -55,7 +55,7 @@ export default function ServiceBrowser() {
 
     fetch('/data/services.json', { signal: controller.signal })
       .then(r => {
-        if (!r.ok) {throw new Error(`HTTP ${r.status}`);}
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       })
       .then((data: FeedResponse) => {
@@ -78,7 +78,7 @@ export default function ServiceBrowser() {
   const grouped = useMemo(() => {
     const map: Record<string, ServiceItem[]> = {};
     for (const s of services) {
-      if (!map[s.category]) {map[s.category] = [];}
+      if (!map[s.category]) map[s.category] = [];
       map[s.category].push(s);
     }
     return map;

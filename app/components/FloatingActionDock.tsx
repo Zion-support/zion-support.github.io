@@ -93,7 +93,7 @@ export default function FloatingActionDock() {
         {/* Action buttons */}
         <div className={`flex flex-col gap-2 transition-all duration-300 origin-right ${expanded ? 'opacity-100 scale-100 translate-x-0' : 'opacity-0 scale-90 -translate-x-4 pointer-events-none'}`}>
           {DOCK_ITEMS.map((item) => {
-            if (item.action === 'anchor' && !isHome) {return null;}
+            if (item.action === 'anchor' && !isHome) return null;
             if (item.action === 'search') {
               return searchOpen ? (
                 <div key={item.id} className="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 shadow-2xl w-72 backdrop-blur-xl">
