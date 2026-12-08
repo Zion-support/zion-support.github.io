@@ -4,8 +4,6 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '@/data/servicesData';
-import { CATEGORIES } from '@/constants/categories';
-import AnimatedCounter from '@/components/AnimatedCounter';
 
 interface IndustryLandingProps {
   industry: string;
@@ -19,7 +17,7 @@ interface IndustryLandingProps {
   };
 }
 
-const INDUSTRY_SERVICES: Record<string, {
+interface IndustryDetails {
   key: string;
   label: string;
   emoji: string;
@@ -30,8 +28,61 @@ const INDUSTRY_SERVICES: Record<string, {
   solutions: string[];
   seoKeywords?: string[];
   seoBenefits?: string[];
-}> = {
-  'healthcare-&-life-sciences': {
+}
+
+const defaultIndustry: IndustryDetails = {
+  key: 'technology-&-saas',
+  label: 'Technology & SaaS',
+  emoji: '🏭',
+  color: 'from-amber-500 to-orange-500',
+  description: 'DevOps, cloud, and SaaS solutions for modern technology companies. Accelerate development, reduce costs, and scale faster with AI-powered infrastructure.',
+  services: [
+    'devops-automation-suite',
+    'cloud-cost-optimization',
+    'saas-onboarding-ai',
+    'api-management-platform',
+    'microservice-orchestrator',
+    'ci-cd-pipeline-manager',
+    'serverless-deployment-helper',
+    'observability-dashboard',
+  ],
+  painPoints: [
+    'Complex cloud infrastructure costs',
+    'Slow deployment cycles and releases',
+    'Technical debt and legacy systems',
+    'Scaling challenges with user growth',
+    'Monitoring and alerting complexity',
+  ],
+  solutions: [
+    'Cloud cost optimization saving 30% on infrastructure',
+    'Automated CI/CD pipelines for faster releases',
+    'Microservices architecture for scalability',
+    'Centralized observability with AI insights',
+    'Serverless deployment recommendations',
+  ],
+  seoKeywords: [
+    'AI technology solutions',
+    'cloud cost optimization',
+    'DevOps automation',
+    'CI/CD pipeline AI',
+    'serverless optimization',
+    'microservices management',
+    'observability AI',
+    'SaaS onboarding',
+    'API management AI',
+    'infrastructure as code'
+  ],
+  seoBenefits: [
+    'Save 30% on cloud infrastructure with AI optimization',
+    'Deploy 5x faster with automated CI/CD pipelines',
+    'Scale seamlessly with microservices orchestration',
+    'Monitor everything with AI-powered observability',
+    'Reduce time-to-market with serverless deployments'
+  ],
+};
+
+const industryCatalog: IndustryDetails[] = [
+  {
     key: 'healthcare-&-life-sciences',
     label: 'Healthcare & Life Sciences',
     emoji: '🏥',
@@ -81,7 +132,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Improve diagnostic accuracy with medical AI imaging'
     ],
   },
-  'financial-services-&-fintech': {
+  {
     key: 'financial-services-&-fintech',
     label: 'Financial Services & FinTech',
     emoji: '💳',
@@ -131,7 +182,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Improve customer retention with personalized experiences'
     ],
   },
-  'retail-&-e-commerce': {
+  {
     key: 'retail-&-e-commerce',
     label: 'Retail & E-Commerce',
     emoji: '🛒',
@@ -181,7 +232,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Optimize pricing in real-time for maximum margins'
     ],
   },
-  'manufacturing-&-industrial': {
+  {
     key: 'manufacturing-&-industrial',
     label: 'Manufacturing & Industrial',
     emoji: '🏗️',
@@ -231,7 +282,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Scale operations with automated factory orchestration'
     ],
   },
-  'energy-&-utilities': {
+  {
     key: 'energy-&-utilities',
     label: 'Energy & Utilities',
     emoji: '⚡',
@@ -281,7 +332,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Reduce utility costs with smart optimization'
     ],
   },
-  'media-&-entertainment': {
+  {
     key: 'media-&-entertainment',
     label: 'Media & Entertainment',
     emoji: '🎬',
@@ -312,7 +363,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Personalized recommendations increasing engagement',
     ],
   },
-  'legal-&-compliance': {
+  {
     key: 'legal-&-compliance',
     label: 'Legal & Compliance',
     emoji: '⚖️',
@@ -343,7 +394,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Legal spend analytics for budget optimization',
     ],
   },
-  'logistics-&-supply-chain': {
+  {
     key: 'logistics-&-supply-chain',
     label: 'Logistics & Supply Chain',
     emoji: '🚚',
@@ -374,57 +425,8 @@ const INDUSTRY_SERVICES: Record<string, {
       'Automated carrier selection and performance tracking',
     ],
   },
-  'technology-&-saas': {
-    key: 'technology-&-saas',
-    label: 'Technology & SaaS',
-    emoji: '🏭',
-    color: 'from-amber-500 to-orange-500',
-    description: 'DevOps, cloud, and SaaS solutions for modern technology companies. Accelerate development, reduce costs, and scale faster with AI-powered infrastructure.',
-    services: [
-      'devops-automation-suite',
-      'cloud-cost-optimization',
-      'saas-onboarding-ai',
-      'api-management-platform',
-      'microservice-orchestrator',
-      'ci-cd-pipeline-manager',
-      'serverless-deployment-helper',
-      'observability-dashboard',
-    ],
-    painPoints: [
-      'Complex cloud infrastructure costs',
-      'Slow deployment cycles and releases',
-      'Technical debt and legacy systems',
-      'Scaling challenges with user growth',
-      'Monitoring and alerting complexity',
-    ],
-    solutions: [
-      'Cloud cost optimization saving 30% on infrastructure',
-      'Automated CI/CD pipelines for faster releases',
-      'Microservices architecture for scalability',
-      'Centralized observability with AI insights',
-      'Serverless deployment recommendations',
-    ],
-    seoKeywords: [
-      'AI technology solutions',
-      'cloud cost optimization',
-      'DevOps automation',
-      'CI/CD pipeline AI',
-      'serverless optimization',
-      'microservices management',
-      'observability AI',
-      'SaaS onboarding',
-      'API management AI',
-      'infrastructure as code'
-    ],
-    seoBenefits: [
-      'Save 30% on cloud infrastructure with AI optimization',
-      'Deploy 5x faster with automated CI/CD pipelines',
-      'Scale seamlessly with microservices orchestration',
-      'Monitor everything with AI-powered observability',
-      'Reduce time-to-market with serverless deployments'
-    ],
-  },
-  'education-&-research': {
+  defaultIndustry,
+  {
       key: 'education-&-research',
       label: 'Education & Research',
       emoji: '🎓',
@@ -474,7 +476,7 @@ const INDUSTRY_SERVICES: Record<string, {
         'Enable remote experimentation with virtual labs'
       ],
     },
-  'hospitality-&-tourism': {
+  {
     key: 'hospitality-&-tourism',
     label: 'Hospitality & Tourism',
     emoji: '🏨',
@@ -524,7 +526,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Automate inventory management for efficiency'
     ],
   },
-  'telecommunications': {
+  {
     key: 'telecommunications',
     label: 'Telecommunications',
     emoji: '📡',
@@ -555,7 +557,7 @@ const INDUSTRY_SERVICES: Record<string, {
       'Dynamic pricing optimizing ARPU',
     ],
   },
-  'gaming-&-interactive': {
+  {
     key: 'gaming-&-interactive',
     label: 'Gaming & Interactive Entertainment',
     emoji: '🎮',
@@ -586,24 +588,25 @@ const INDUSTRY_SERVICES: Record<string, {
       'Personalized experiences boosting LTV',
     ],
   },
-};
+];
 
-export default function IndustryLanding({ industry, industryData }: IndustryLandingProps) {
-  const industryInfo = INDUSTRY_SERVICES[industry] || INDUSTRY_SERVICES['technology-&-saas'];
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React components use PascalCase.
+export default function IndustryLanding({ industry }: IndustryLandingProps) {
+  const industryInfo = industryCatalog.find((entry) => entry.key === industry) ?? defaultIndustry;
   const [showAllServices, setShowAllServices] = useState(false);
   
   const industryServices = useMemo(() => {
-    return allServices.filter((s: any) => s.industry === industry);
+    return allServices.filter((s) => s.industry === industry);
   }, [industry]);
   
   const relatedServices = useMemo(() => {
     return allServices
-      .filter((s: any) => 
+      .filter((s) => 
         s.industry === industry || 
         industryInfo.services.includes(s.id)
       )
       .slice(0, showAllServices ? 12 : 6);
-  }, [industry, showAllServices]);
+  }, [industry, industryInfo.services, showAllServices]);
 
   return (
     <section className="py-20 bg-slate-950">
