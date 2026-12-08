@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { APPS_NETWORK_HUB, appsNetworkBySlug, relatedApps } from '../data/appsNetwork';
+import { relatedApps } from '../data/appsNetwork';
 
 export const metadata: Metadata = {
   title: 'Agent Brief — Zion Tech Group',

@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
-const React = require('react');
+const { compileFunction } = require('node:vm');
+const react = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const ts = require('typescript');
 
@@ -14,7 +15,9 @@ const cache = new Map();
 // Load the actual TSX pages with the same @/ -> app/ alias as tsconfig.json.
 function loadTsx(relative) {
   const filename = path.join(root, relative);
-  if (cache.has(filename)) return cache.get(filename);
+  if (cache.has(filename)) {
+    return cache.get(filename);
+  }
   const output = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     fileName: filename,
     compilerOptions: {
@@ -24,11 +27,13 @@ function loadTsx(relative) {
       esModuleInterop: true,
     },
   }).outputText;
-  const module = { exports: {} };
-  cache.set(filename, module.exports);
+  const loadedModule = { exports: {} };
+  cache.set(filename, loadedModule.exports);
   const localRequire = createRequire(filename);
   function resolveImport(specifier) {
-    if (!specifier.startsWith('@/')) return localRequire(specifier);
+    if (!specifier.startsWith('@/')) {
+      return localRequire(specifier);
+    }
     const base = path.join('app', specifier.slice(2));
     const target = [base, `${base}.tsx`, `${base}.ts`].find(candidate =>
       fs.existsSync(path.join(root, candidate)) && fs.statSync(path.join(root, candidate)).isFile()
@@ -36,13 +41,14 @@ function loadTsx(relative) {
     assert(target, `Existing alias must resolve: ${specifier}`);
     return loadTsx(target);
   }
-  new Function('require', 'module', 'exports', output)(resolveImport, module, module.exports);
-  return module.exports;
+  const evaluateModule = compileFunction(output, ['require', 'module', 'exports'], { filename });
+  evaluateModule(resolveImport, loadedModule, loadedModule.exports);
+  return loadedModule.exports;
 }
 
 function renderedArticle(slug, canonicalPath = `/blog/${slug}`) {
-  const Page = loadTsx(`app/blog/${slug}/page.tsx`).default;
-  const html = renderToStaticMarkup(React.createElement(Page));
+  const pageComponent = loadTsx(`app/blog/${slug}/page.tsx`).default;
+  const html = renderToStaticMarkup(react.createElement(pageComponent));
   const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map(match => JSON.parse(match[1]));
   const article = graphs.find(value => value['@type'] === 'Article');

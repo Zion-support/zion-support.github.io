@@ -1,6 +1,5 @@
 // app/5g-solutions/page.tsx
 import Link from 'next/link';
-import type { Metadata } from 'next';
 
 export const metadata = {
   title: '5G & Private Network Solutions',

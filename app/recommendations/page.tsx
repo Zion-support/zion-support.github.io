@@ -3,6 +3,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '@/data/servicesData';
 
+function getStartingPrice(pricing: unknown): string | number | undefined {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return undefined;
+  }
+  const firstPrice: unknown = Object.values(pricing)[0];
+  return typeof firstPrice === 'string' || (typeof firstPrice === 'number' && Number.isFinite(firstPrice))
+    ? firstPrice
+    : undefined;
+}
+
 // Recommendation engine based on business needs
 const RECOMMENDATION_SETS = [
   {
@@ -42,10 +52,14 @@ export default function RecommendationsPage() {
   const services: Service[] = allServices as Service[];
 
   const getRecommendedServices = () => {
-    if (!selectedNeed) return [];
+    if (!selectedNeed) {
+      return [];
+    }
     
     const need = RECOMMENDATION_SETS.find(n => n.name === selectedNeed);
-    if (!need) return [];
+    if (!need) {
+      return [];
+    }
 
     return services
       .filter(s => {
@@ -148,7 +162,7 @@ export default function RecommendationsPage() {
                       <p className="text-xs text-slate-400 line-clamp-2 mb-3">{service.description}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-purple-400">
-                          {service.pricing ? Object.values(service.pricing)[0] : 'Contact'}
+                          {getStartingPrice(service.pricing) ?? 'Contact'}
                         </span>
                         <span className="text-xs text-cyan-400 group-hover:translate-x-1 transition-transform">
                           View →

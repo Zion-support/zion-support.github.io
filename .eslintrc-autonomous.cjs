@@ -38,7 +38,7 @@ module.exports = [
       '**/node_modules/**', '**/.next/**', '**/out/**', '**/dist/**', '**/build/**',
       '**/coverage/**', '**/.hermes/**', 'automation/reports/**',
       // The committed Next.js export and Go module cache contain generated or third-party code.
-      '_next/static/chunks/**', 'go/pkg/mod/**',
+      '_next/static/**', 'go/pkg/mod/**',
       '**/*.config.js', '**/*.config.cjs', 'scripts/automation/**',
       'automation/**/*.cjs', 'eslint-rules/**',
     ],
@@ -127,6 +127,21 @@ module.exports = [
       }],
       // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
       'zion-autonomous/page-component-name': ['error', 'service-route'],
+    },
+  },
+  {
+    files: ['app/components/AgentDashboard.tsx'],
+    rules: {
+      // These React components keep PascalCase names for JSX, hooks, and DevTools.
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
+      '@typescript-eslint/naming-convention': ['error', ...namingConventions, {
+        selector: 'function',
+        filter: {
+          regex: '^(AgentDashboard|AgentCard|AchievementBadges|ActivityTimeline|AddLogEntryForm|CategoryBadge|ClientShowcaseView|ComparisonTable|ImpactMetricsGrid|PulseDot|Sparkline|StatusBadge|WeeklyHeatmap)$',
+          match: true,
+        },
+        format: ['PascalCase'],
+      }],
     },
   },
   {

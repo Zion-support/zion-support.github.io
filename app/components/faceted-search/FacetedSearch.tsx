@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { ChevronDownIcon, XMarkIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { ChevronDown as ChevronDownIcon, Moon as MoonIcon, Sun as SunIcon, X as XMarkIcon } from "lucide-react";
 import { useDarkMode } from "./useDarkMode";
 import FilterPanel from "./FilterPanel";
 import ServiceCard from "./ServiceCard";
@@ -49,7 +49,7 @@ const FilterChip = ({ label, onRemove }: FilterChipProps) => (
       className="hover:text-red-400 transition-colors"
       aria-label={`Remove ${label} filter`}
     >
-      <XMarkIcon className="w-3 h-3" />
+      <XMarkIcon aria-hidden="true" strokeWidth={1.5} className="w-3 h-3" />
     </button>
   </div>
 );
@@ -127,9 +127,9 @@ export default function FacetedSearch() {
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
           {isDark ? (
-            <SunIcon className="w-5 h-5 text-yellow-400" />
+            <SunIcon aria-hidden="true" strokeWidth={1.5} className="w-5 h-5 text-yellow-400" />
           ) : (
-            <MoonIcon className="w-5 h-5 text-slate-300" />
+            <MoonIcon aria-hidden="true" strokeWidth={1.5} className="w-5 h-5 text-slate-300" />
           )}
         </button>
       </div>
@@ -157,7 +157,7 @@ export default function FacetedSearch() {
             onClick={() => setMobileOpen(true)}
             className="sm:hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800/50 border border-slate-700/50 rounded-lg hover:bg-slate-700 transition-colors"
           >
-            <ChevronDownIcon className="w-4 h-4" />
+            <ChevronDownIcon aria-hidden="true" strokeWidth={1.5} className="w-4 h-4" />
             Filters {activeCount > 0 && `(${activeCount})`}
           </button>
         </div>
@@ -225,7 +225,7 @@ export default function FacetedSearch() {
             {filteredServices.length === 0 ? (
               <div className="text-center py-12">
                 <div className="w-16 h-16 mx-auto rounded-full bg-slate-800 flex items-center justify-center mb-4">
-                  <XMarkIcon className="w-8 h-8 text-slate-400" />
+                  <XMarkIcon aria-hidden="true" strokeWidth={1.5} className="w-8 h-8 text-slate-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">No services found</h3>
                 <p className="text-slate-400 mb-4">
@@ -290,7 +290,7 @@ export default function FacetedSearch() {
                 className="p-2 rounded-full hover:bg-slate-800 transition-colors"
                 aria-label="Close"
               >
-                <XMarkIcon className="w-5 h-5 text-slate-300" />
+                <XMarkIcon aria-hidden="true" strokeWidth={1.5} className="w-5 h-5 text-slate-300" />
               </button>
             </div>
             <div className="p-6">

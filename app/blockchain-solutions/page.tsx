@@ -1,6 +1,5 @@
 // app/blockchain-solutions/page.tsx
 import Link from 'next/link';
-import type { Metadata } from 'next';
 
 export const metadata = {
   title: 'Blockchain & Web3 Solutions',
