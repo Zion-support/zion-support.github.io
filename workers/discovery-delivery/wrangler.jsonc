@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zion-discovery-delivery",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "discovery-api.ziontechgroup.com", "custom_domain": true }],
+  "vars": { "DELIVERY_MODE": "internal_qa", "TURNSTILE_SITE_KEY": "" },
+  "version_metadata": { "binding": "VERSION_METADATA" },
+  "ratelimits": [
+    { "name": "IP_LIMITER", "namespace_id": "2026120801", "simple": { "limit": 5, "period": 60 } },
+    { "name": "EMAIL_LIMITER", "namespace_id": "2026120802", "simple": { "limit": 2, "period": 60 } },
+    { "name": "GLOBAL_LIMITER", "namespace_id": "2026120803", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1, "persist": true }
+  }
+}
