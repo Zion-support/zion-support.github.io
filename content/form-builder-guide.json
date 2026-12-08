@@ -10,6 +10,13 @@
       ["A customer reports a delivery exception", "Collect the shipment reference and exception type. Ask for a delivery window if another attempt is needed. Route damage reports to a reviewer who can request evidence through the approved channel."],
       ["A team requests expense approval", "Collect the amount, currency and business purpose. If it exceeds the approval threshold, assign an authorized reviewer and hold the request for their decision."]
     ],
+    "partsReceipt": {
+      "anchor": "confirm-parts-receipt",
+      "link": "Check the replacement part before booking a visit",
+      "title": "The carrier shows delivery. Is the part ready for the technician?",
+      "example": "In this example, the tracking record shows a delivery at reception. The technician will collect the part from a different building. Ask the site contact to match the part number on the box to the work order and confirm the pickup location. Record who checked it and when.",
+      "next": "If the box is missing, assign someone to locate it. Once the site confirms the correct part, check the access window and purchase authorization before releasing the visit. Try this scenario in the free online"
+    },
     "reportTitle": "After the visit, who sends the report?",
     "reportExample": "On Friday the technician records the test result and the customer accepts the work. The report is due on Monday. Give the service desk a separate task with the recipient and due date. Record the actual delivery time when the report is sent.",
     "lateAvailabilityTitle": "A technician offers another date. Do you still need a visit?",
@@ -32,6 +39,7 @@
       ["Uma equipe pede aprovação de uma despesa", "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."]
     ],
     "partsReceipt": {
+      "anchor": "confirmar-recebimento",
       "link": "Como conferir o recebimento da peça antes de agendar o técnico",
       "title": "A transportadora entregou a peça. O técnico já pode ir?",
       "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la. Em outra situação, a equipe cruzou o comprovante de postagem com o rastreio e identificou que o volume havia sido devolvido. Se isso acontecer, mantenha a visita pendente e registre quem confirmará a nova entrega.",
@@ -58,6 +66,13 @@
       ["Un cliente comunica una incidencia en la entrega", "Recoja la referencia del envío y el tipo de incidencia. Si hace falta un nuevo intento, solicite una franja de entrega. Remita los avisos de daños a quien pueda pedir pruebas por el canal autorizado."],
       ["Un equipo pide autorización para un gasto", "Recoja el importe, la moneda y la finalidad del gasto. Si se supera el umbral de aprobación, asigne la solicitud a una persona autorizada y espere su decisión."]
     ],
+    "partsReceipt": {
+      "anchor": "confirmar-recepcion-repuesto",
+      "link": "Comprobar que el repuesto está disponible antes de programar la visita",
+      "title": "El transportista indica que entregó el repuesto. ¿Puede acudir el técnico?",
+      "example": "En este ejemplo, el seguimiento indica que recepción recibió una caja, pero el técnico recogerá el repuesto en otro edificio. Pide al contacto local que compare la referencia de la caja con la orden de servicio y confirme el punto de recogida. Anota quién hizo la comprobación y a qué hora.",
+      "next": "Si falta la caja, asigna a alguien para localizarla. Una vez confirmado el repuesto, comprueba el horario de acceso y la autorización de compra antes de enviar al técnico. Prueba este caso en nuestro cuestionario gratuito"
+    },
     "reportTitle": "Después de la visita, ¿quién envía el informe?",
     "reportExample": "El viernes el técnico registra el resultado de la prueba y el cliente acepta el trabajo. El informe se debe entregar el lunes. Asigne a la mesa de servicio una tarea con el destinatario y el plazo. Registre la fecha de envío cuando se entregue el informe.",
     "lateAvailabilityTitle": "Un técnico ofrece otra fecha. ¿Sigue siendo necesaria la visita?",
@@ -78,6 +93,13 @@
       ["Un client signale un incident de livraison", "Recueillez la référence de l’envoi et le type d’incident. Demandez un créneau si une nouvelle tentative est nécessaire. Transmettez les signalements de dommages à la personne habilitée à demander des justificatifs par le canal approuvé."],
       ["Une équipe demande l’autorisation d’engager une dépense", "Recueillez le montant, la devise et le motif de la dépense. Si le seuil d’approbation est dépassé, soumettez la demande à la personne habilitée et attendez sa décision."]
     ],
+    "partsReceipt": {
+      "anchor": "confirmer-reception-piece",
+      "link": "Vérifier la disponibilité de la pièce avant de planifier la visite",
+      "title": "Le transporteur signale une livraison. La pièce est-elle prête pour le technicien ?",
+      "example": "Dans cet exemple, le suivi indique que le colis a été livré à l’accueil. Le technicien doit récupérer la pièce dans un autre bâtiment. Demandez au contact sur place de comparer la référence sur le carton avec celle du bon d’intervention et de confirmer le lieu de retrait. Notez qui a vérifié la pièce et à quelle heure.",
+      "next": "Si le carton est introuvable, désignez la personne qui le recherchera. Une fois la pièce confirmée, vérifiez le créneau d’accès et l’autorisation d’achat avant de déclencher la visite. Testez ce scénario avec notre questionnaire gratuit"
+    },
     "reportTitle": "Après l’intervention, qui envoie le rapport ?",
     "reportExample": "Vendredi, le technicien consigne le résultat du test et le client accepte les travaux. Le rapport est attendu lundi. Confiez au centre de services une tâche précisant le destinataire et l’échéance. Renseignez la date d’envoi une fois le rapport transmis.",
     "lateAvailabilityTitle": "Un technicien propose une autre date. Faut-il encore intervenir ?",
@@ -98,6 +120,13 @@
       ["Ein Kunde meldet ein Lieferproblem", "Erfassen Sie Sendungsreferenz und Art des Problems. Fragen Sie bei einem erneuten Zustellversuch nach einem Zeitfenster. Leiten Sie Schadensmeldungen an die Person weiter, die Belege über den freigegebenen Kanal anfordern kann."],
       ["Ein Team beantragt die Freigabe einer Ausgabe", "Erfassen Sie Betrag, Währung und geschäftlichen Zweck. Liegt der Betrag über der Freigabegrenze, weisen Sie die Anfrage einer berechtigten Person zu und warten Sie auf ihre Entscheidung."]
     ],
+    "partsReceipt": {
+      "anchor": "ersatzteil-empfang-pruefen",
+      "link": "Verfügbarkeit des Ersatzteils vor dem Einsatz prüfen",
+      "title": "Der Paketdienst meldet die Zustellung. Liegt das Ersatzteil für den Einsatz bereit?",
+      "example": "In diesem Beispiel hat der Empfang das Paket angenommen. Der Techniker soll das Teil in einem anderen Gebäude abholen. Bitten Sie die Kontaktperson vor Ort, die Teilenummer auf dem Karton mit dem Serviceauftrag abzugleichen und den Abholort zu bestätigen. Halten Sie fest, wer die Prüfung wann durchgeführt hat.",
+      "next": "Fehlt der Karton, bestimmen Sie eine Person, die ihn sucht. Sobald das richtige Teil vor Ort bestätigt ist, prüfen Sie das Zutrittszeitfenster und die Bestellfreigabe. Testen Sie den Ablauf mit unserem kostenlosen Online-Fragebogen"
+    },
     "reportTitle": "Wer verschickt den Bericht nach dem Einsatz?",
     "reportExample": "Am Freitag dokumentiert die Fachkraft das Testergebnis und der Kunde nimmt die Arbeit ab. Der Bericht ist am Montag fällig. Legen Sie für den Service Desk eine eigene Aufgabe mit Empfänger und Frist an. Tragen Sie das Versanddatum ein, sobald der Bericht verschickt wurde.",
     "lateAvailabilityTitle": "Ein Techniker bietet einen weiteren Termin an. Ist der Einsatz noch nötig?",
