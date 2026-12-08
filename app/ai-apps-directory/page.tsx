@@ -4,11 +4,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-const METADATA = {
-  title: 'AI Applications Directory | Zion Tech Group',
-  description: 'Browse 100+ AI applications and tools from Zion Tech Group. Document AI, customer service AI, analytics AI, automation AI, security AI, developer AI, and more. Free online discovery available.',
-};
-
 type Category = 'all' | 'document' | 'customer' | 'analytics' | 'automation' | 'security' | 'developer' | 'business' | 'industry';
 
 const AI_TOOLS = [
@@ -118,7 +113,7 @@ const CATEGORY_FILTERS: { key: Category; label: string; emoji: string }[] = [
   { key: 'industry', label: 'Industry AI', emoji: '🏭' },
 ];
 
-export default function AiAppsDirectory() {
+const AI_APPS_DIRECTORY = () => {
   const [activeCat, setActiveCat] = useState<Category>('all');
 
   const filtered = activeCat === 'all'
@@ -158,7 +153,7 @@ export default function AiAppsDirectory() {
               Free online discovery to map your AI opportunity — then browse 100+ AI applications and tools from Zion Tech Group. Document AI, customer service AI, analytics AI, automation AI, security AI, developer AI, and more.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/discovery" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
+              <Link href="/en/discovery/#dq" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
                 Start free discovery →
               </Link>
               <Link href="/contact" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
@@ -229,8 +224,8 @@ export default function AiAppsDirectory() {
           <h2 className="text-xl font-bold text-white mb-4">Don't see the AI tool you need?</h2>
           <p className="text-slate-400 mb-6">We build custom AI applications for businesses. Tell us what you need.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/discovery" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
-              Discovery $99 — map your AI opportunity
+            <Link href="/en/discovery/#dq" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
+              Start free online Discovery
             </Link>
             <Link href="/contact" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
               Talk to an engineer
@@ -240,4 +235,6 @@ export default function AiAppsDirectory() {
       </section>
     </div>
   );
-}
+};
+
+export default AI_APPS_DIRECTORY;
