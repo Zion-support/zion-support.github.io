@@ -3,7 +3,7 @@
 // with hreflang support. Copy stays fact-only and mirrors the English homepage.
 
 import Link from 'next/link';
-import { allServices } from './data/servicesData';
+import { allServices } from '@/data/servicesData';
 
 const serviceCount = allServices.length;
 
@@ -27,12 +27,15 @@ export default function PtHomePage() {
             <p className="text-xl text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
               {serviceCount} soluções reais de IA, TI, nuvem, segurança, dados, automação, micro-SaaS, DevOps, blockchain e IoT — da aprendizado de máquina à cibersegurança, CRM à rede 5G. Obtenha uma proposta personalizada em minutos.
             </p>
+            <p className="mb-6 text-base text-slate-300">
+              Responda ao questionário online, veja até quatro recomendações na hora e solicite um resumo por e-mail.
+            </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-              <Link href="/discovery" className="btn-primary text-lg px-10 py-4">
-                🚀 Instanciar Free Discovery Agora →
+              <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
+                Começar o Discovery gratuito
               </Link>
-              <Link href="/services" className="btn-secondary text-lg px-10 py-4">
-                🛠️ Explorar {serviceCount}+ Serviços
+              <Link href="/pt/apps-network/" className="btn-secondary text-lg px-10 py-4">
+                Explorar ferramentas e guias
               </Link>
               <a href="tel:+130****0950" className="btn-secondary text-lg px-10 py-4">
                 ☎ +1 302 464 0950
@@ -109,10 +112,10 @@ export default function PtHomePage() {
               Responda um questionário curto e receba um relatório instantâneo com recomendações de IA/IT, sugestões de aplicativos e um plano de implantação — totalmente grátis. Nenhum cartão, nenhuma chamada de vendas.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <Link href="/discovery" className="btn-primary text-lg px-10 py-4">
+              <Link href="/discovery/" className="btn-primary text-lg px-10 py-4">
                 🚀 Começar Free Discovery →
               </Link>
-              <Link href="/discovery" className="btn-secondary text-lg px-10 py-4">
+              <Link href="/discovery/" className="btn-secondary text-lg px-10 py-4">
                 📄 Discovery $99 (Deep Dive)
               </Link>
             </div>
@@ -150,7 +153,7 @@ export default function PtHomePage() {
               <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
                 📅 Agendar uma Consultoria
               </a>
-              <Link href="/discovery" className="btn-secondary text-lg">🚀 Iniciar Free Discovery</Link>
+              <Link href="/discovery/" className="btn-secondary text-lg">Começar o Discovery gratuito</Link>
             </div>
           </div>
         </div>
