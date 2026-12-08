@@ -2,6 +2,21 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { allServices, type Service } from '../../data/servicesData';
 
+function formatStartingPrice(pricing: unknown): string {
+  if (!pricing || typeof pricing !== 'object') {
+    return 'Contact for Quote';
+  }
+
+  const [price]: unknown[] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return `Starting at ${price}`;
+  }
+  if (typeof price === 'number' && Number.isFinite(price) && price > 0) {
+    return `Starting at ${price}`;
+  }
+  return 'Contact for Quote';
+}
+
 export async function generateStaticParams() {
   // Get unique industries from services data
   const industries = new Set<string>();
@@ -308,7 +323,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
                           {service.category}
                         </span>
                         <span className="text-purple-400 font-medium">
-                          Starting at {Object.values(service.pricing)[0] || 'Contact for Quote'}
+                          {formatStartingPrice(service.pricing)}
                         </span>
                       </div>
                     </div>
