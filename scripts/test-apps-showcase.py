@@ -68,7 +68,10 @@ class Showcase(unittest.TestCase):
                         [
                             '/cases/#atendimento-presencial-storage',
                             '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                            '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/#visit-report',  # Disk replacement report
+                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            m.discovery('pt'),
                         ],
                     )
                     plans = 'planos-de-automacao'
