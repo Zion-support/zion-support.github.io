@@ -15,12 +15,12 @@ const INDUSTRY_LINKS = [
   { key: 'energy', label: 'Energy', emoji: '⚡', href: '/services/?category=ai&industry=energy' },
 ];
 
-export default function NavigationQuickLinks() {
+export default function navigationQuickLinks() {
   return (
-    <section className="py-10 border-t border-slate-800/60">
+    <nav aria-label="Services by category and industry" className="py-10 border-t border-slate-800/60">
       <div className="container-page">
         <div className="flex items-center gap-3 mb-4">
-          <span className="text-xl">🗂️</span>
+          <span aria-hidden="true" className="text-xl">🗂️</span>
           <h2 className="text-xl font-bold text-white">Top Categories</h2>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -30,7 +30,7 @@ export default function NavigationQuickLinks() {
               href={`/services/?category=${cat.key}`}
               className="px-4 py-2 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-200 hover:text-white hover:border-purple-500/40 transition-colors"
             >
-              <span className="mr-1 opacity-70">{cat.emoji}</span>
+              <span aria-hidden="true" className="mr-1 opacity-70">{cat.emoji}</span>
               {cat.label}
             </Link>
           ))}
@@ -45,7 +45,7 @@ export default function NavigationQuickLinks() {
         {/* Industry Quick Links */}
         <div className="mt-6 pt-4 border-t border-slate-800">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-xl">🏭</span>
+            <span aria-hidden="true" className="text-xl">🏭</span>
             <h3 className="text-lg font-bold text-white">By Industry</h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -55,7 +55,7 @@ export default function NavigationQuickLinks() {
                 href={ind.href}
                 className="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/50 text-slate-200 hover:text-white hover:border-purple-500/40 transition-colors text-xs"
               >
-                <span className="mr-1">{ind.emoji}</span>
+                <span aria-hidden="true" className="mr-1">{ind.emoji}</span>
                 {ind.label}
               </Link>
             ))}
@@ -68,6 +68,6 @@ export default function NavigationQuickLinks() {
           </div>
         </div>
       </div>
-    </section>
+    </nav>
   );
 }
