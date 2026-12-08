@@ -173,7 +173,7 @@ const INDUSTRY_CONFIG: Record<string, {
       'Predictive occupancy modeling'
     ]
   },
-  'healthcare-lifecycle': {
+  ['healthcare-lifecycle']: {
     title: 'AI Contract Lifecycle Management',
     description: 'Automated contract review, clause analysis, renewal tracking, and compliance monitoring for enterprise legal teams.',
     emoji: '📄',
@@ -209,7 +209,7 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   };
 }
 
-export default async function IndustryPage({ params }: { params: Promise<{ key: string }> }) {
+export default async function industryPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   const config = INDUSTRY_CONFIG[key] || INDUSTRY_CONFIG.healthcare;
   
