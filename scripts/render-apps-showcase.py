@@ -337,6 +337,7 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Em um atendimento a um ambiente de TI, o técnico confirmou à equipe de suporte que a instalação da unidade de fita havia sido concluída com sucesso. A equipe comunicou o resultado por escrito. No mesmo local, uma segunda intervenção dependia de uma janela para desligar equipamentos e continuou aberta em outro chamado.</p>
   <p id="preparar-segunda-visita">O <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#dois-chamados">exemplo de relatório para dois chamados</a> mostra como registrar a instalação concluída e quem precisa confirmar a janela da segunda intervenção. Antes de agendar a segunda visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para registrar o equipamento que precisa parar, quem autoriza o desligamento e quem confirma o acesso da equipe.</p>
   <p>Para acompanhar o prazo de um atendimento, veja <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#tempos-do-incidente">como medir a reação e o restabelecimento</a>. O exemplo mostra onde registrar a chegada da peça e o teste que confirmou a recuperação.</p>
+  <p>Se o técnico atender mais de um chamado, <a href="/cases/#dois-chamados-na-mesma-visita">veja como a equipe documentou o resultado de cada um na mesma visita</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
     service_plans = '''
