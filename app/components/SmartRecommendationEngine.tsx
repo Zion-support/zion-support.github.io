@@ -97,7 +97,10 @@ const SMART_RECOMMENDATION_ENGINE = ({ className = '' }: SmartRecommendationEngi
         const pricing = Object.fromEntries(
           Object.entries(service.pricing || {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
         );
-        const minPrice = Math.min(...Object.values(pricing).map(p => parseFloat(p.replace('$', '').replace('/mo', '')) || UNPARSEABLE_PRICE_FALLBACK));
+        const minPrice = Math.min(...Object.values(pricing).map(p => {
+          const parsedPrice = parseFloat(p.replace('$', '').replace('/mo', ''));
+          return Number.isFinite(parsedPrice) ? parsedPrice : UNPARSEABLE_PRICE_FALLBACK;
+        }));
         const sizeMultiplier = BUSINESS_SIZE_MULTIPLIERS[businessSize] || 1;
         const priceCompatible = minPrice * sizeMultiplier <= (parseInt(budget) || Infinity);
 
