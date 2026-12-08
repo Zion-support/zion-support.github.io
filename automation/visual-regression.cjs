@@ -1,1 +1,3 @@
-console.log("stub: automation/visual-regression.cjs no-op - automation paused post-P0");
+// visual-regression.cjs - placeholder (Zion Agent 2026-09-20): stop module-not-found failures. No-op.
+console.log('visual-regression.cjs placeholder: nothing to do.');process.exit(0);
+
