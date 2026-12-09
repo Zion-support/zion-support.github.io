@@ -26,7 +26,6 @@ export default function AIPhoneAgentSmallBusinessPage() {
         url="https://ziontechgroup.com/blog/ai-phone-agent-for-small-business-free-tools-2026"
         datePublished="2026-07-07"
         authorName="Kleber Garcia Alcatrão"
-        authorType="Person"
         publisherName="Zion Tech Group"
       />
       <SiteBreadcrumbs

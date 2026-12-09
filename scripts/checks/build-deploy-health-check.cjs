@@ -13,8 +13,10 @@ function readJson(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
-const states = statePaths.map(readJson).filter(Boolean);
-const latest = states[states.length - 1] || null;
+const sourceReports = statePaths
+  .map((sourcePath) => ({ path: sourcePath, object: readJson(sourcePath) }))
+  .filter((source) => source.object);
+const latest = sourceReports[sourceReports.length - 1]?.object || null;
 
 const outExists = fs.existsSync(outDir);
 const indexHtmlExists = outExists && fs.existsSync(path.join(outDir, 'index.html'));
@@ -25,9 +27,9 @@ const report = {
   outExists,
   indexHtmlExists,
   artifacts: latest || null,
-  sourceReports: states.map((s, i) => ({ path: statePaths[i], object: s })),
+  sourceReports,
 };
 
 fs.mkdirSync(path.dirname(statePath), { recursive: true });
 fs.writeFileSync(statePath, JSON.stringify(report, null, 2));
-console.log(JSON.stringify(report, null, 2));
+process.stdout.write(JSON.stringify(report, null, 2) + '\n');

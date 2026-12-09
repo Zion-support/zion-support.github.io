@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - hero-carousel
     paths:
       - 'discovery/index.html'
       - 'public/discovery/index.html'
@@ -14,6 +15,11 @@ on:
       - 'public/de/discovery/index.html'
       - 'public/assets/js/discovery-delivery.js'
       - 'scripts/test-discovery-delivery-contract.cjs'
+      - 'scripts/discovery-markup-contract.cjs'
+      - 'scripts/test-discovery-markup-contract.cjs'
+      - 'scripts/test-discovery-recommendation-routes.cjs'
+      - 'scripts/prepare-pages-out.sh'
+      - 'scripts/test-free-discovery-guard.py'
       - 'scripts/test-discovery-current-form.cjs'
       - 'scripts/render-discovery-locales.cjs'
       - 'scripts/test-discovery-locales.cjs'
@@ -31,6 +37,11 @@ on:
       - 'public/de/discovery/index.html'
       - 'public/assets/js/discovery-delivery.js'
       - 'scripts/test-discovery-delivery-contract.cjs'
+      - 'scripts/discovery-markup-contract.cjs'
+      - 'scripts/test-discovery-markup-contract.cjs'
+      - 'scripts/test-discovery-recommendation-routes.cjs'
+      - 'scripts/prepare-pages-out.sh'
+      - 'scripts/test-free-discovery-guard.py'
       - 'scripts/test-discovery-current-form.cjs'
       - 'scripts/render-discovery-locales.cjs'
       - 'scripts/test-discovery-locales.cjs'
@@ -68,6 +79,9 @@ jobs:
             /public/fr/discovery/index.html
             /public/de/discovery/index.html
             /scripts/test-discovery-current-form.cjs
+            /scripts/discovery-markup-contract.cjs
+            /scripts/test-discovery-markup-contract.cjs
+            /scripts/test-discovery-recommendation-routes.cjs
           sparse-checkout-cone-mode: false
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
@@ -75,6 +89,7 @@ jobs:
           node-version: '22'
       - name: Verify free access, recipients, delivery states and failure behavior
         run: |
+          node --test scripts/test-discovery-markup-contract.cjs
           cmp public/discovery/index.html discovery/index.html
           node scripts/test-discovery-current-form.cjs public/discovery/index.html
           node scripts/test-discovery-current-form.cjs discovery/index.html
@@ -156,3 +171,24 @@ jobs:
             fi
           done
           echo "Legacy routes safely redirect to the canonical Portuguese questionnaire at /discovery/."
+
+  entry-guards:
+    name: Publication privacy and free Discovery guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout publication guards and their offline fixtures
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/prepare-pages-out.sh
+            /scripts/test-free-discovery-guard.py
+            /scripts/assert-free-discovery-home.py
+            /scripts/test-free-discovery-home.py
+          sparse-checkout-cone-mode: false
+      - name: Preserve free access, privacy, content and commercial-page guards
+        run: |
+          bash -n scripts/prepare-pages-out.sh
+          python3 scripts/test-free-discovery-guard.py
