@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface NLPService {
   id: string;
@@ -15,9 +15,13 @@ interface NaturalLanguageSearchProps {
   onSelect: (service: NLPService) => void;
 }
 
+const SEARCH_DELAY_MS = 300;
+const COST_REDUCTION_INTENT = 'cost-reduction';
+const MATCH_SCORE_KEY = '_score';
+
 // Intent mapping for natural language understanding
 const INTENT_PATTERNS: Record<string, { pattern: RegExp[]; category: string; keywords: string[] }> = {
-  'cost-reduction': {
+  [COST_REDUCTION_INTENT]: {
     pattern: [/save/i, /reduce cost/i, /cut expense/i, /optimize cost/i, /cheaper/i],
     category: 'optimization',
     keywords: ['cost', 'save', 'reduce', 'optimize', 'cheap', 'affordable']
@@ -59,10 +63,17 @@ const INTENT_PATTERNS: Record<string, { pattern: RegExp[]; category: string; key
   }
 };
 
-export default function NaturalLanguageSearch({ services, onSelect }: NaturalLanguageSearchProps) {
+const NATURAL_LANGUAGE_SEARCH = ({ services, onSelect }: NaturalLanguageSearchProps) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<NLPService[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (searchTimer.current !== null) {
+      clearTimeout(searchTimer.current);
+    }
+  }, []);
 
   // Parse natural language query to extract intent
   const parseQuery = (input: string): { intent: string; keywords: string[]; category: string } => {
@@ -90,8 +101,13 @@ export default function NaturalLanguageSearch({ services, onSelect }: NaturalLan
 
   // Search services based on parsed intent
   const searchServices = (input: string) => {
+    if (searchTimer.current !== null) {
+      clearTimeout(searchTimer.current);
+      searchTimer.current = null;
+    }
     if (!input.trim()) {
       setResults([]);
+      setIsLoading(false);
       return;
     }
 
@@ -125,16 +141,17 @@ export default function NaturalLanguageSearch({ services, onSelect }: NaturalLan
           score += 5;
         }
         
-        return { ...service, _score: score };
+        return { ...service, [MATCH_SCORE_KEY]: score };
       })
       .filter(s => s._score > 0)
-      .sort((a, b) => (b as any)._score - (a as any)._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 6);
     
-    setTimeout(() => {
+    searchTimer.current = setTimeout(() => {
+      searchTimer.current = null;
       setResults(matchedServices);
       setIsLoading(false);
-    }, 300);
+    }, SEARCH_DELAY_MS);
   };
 
   return (
@@ -177,4 +194,8 @@ export default function NaturalLanguageSearch({ services, onSelect }: NaturalLan
       )}
     </div>
   );
-}
+};
+
+NATURAL_LANGUAGE_SEARCH.displayName = 'NaturalLanguageSearch';
+
+export default NATURAL_LANGUAGE_SEARCH;
