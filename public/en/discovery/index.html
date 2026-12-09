@@ -7,8 +7,8 @@
 <fieldset class="q"><legend>4. When would you like results?</legend><label><input type="radio" name="speed" value="days" required>Days</label><label><input type="radio" name="speed" value="weeks">Weeks</label><label><input type="radio" name="speed" value="quarter">This quarter</label></fieldset>
 <fieldset class="q"><legend>5. Do you already use AI tools?</legend><label><input type="radio" name="aiuse" value="none" required>Not yet</label><label><input type="radio" name="aiuse" value="some">Some</label><label><input type="radio" name="aiuse" value="many">Many</label></fieldset>
 <fieldset class="q"><legend>6. What is the priority outcome?</legend><label><input type="radio" name="outcome" value="save-time" required>Save time</label><label><input type="radio" name="outcome" value="cut-costs">Reduce costs</label><label><input type="radio" name="outcome" value="grow-revenue">Grow revenue</label><label><input type="radio" name="outcome" value="reduce-risk">Reduce risk</label></fieldset>
-<fieldset class="q"><legend>7. Which deployment approach do you prefer?</legend><label><input type="radio" name="deploy" value="saas" required>SaaS</label><label><input type="radio" name="deploy" value="cloud">Our cloud</label><label><input type="radio" name="deploy" value="onprem">On-premises / hybrid</label></fieldset><fieldset class="q"><legend>Where should we send your summary?</legend><label>Your name<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>Work email<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>When you submit, Zion processes your name, email and answers and uses Resend to request the same summary for you and commercial@ziontechgroup.com. Cloudflare checks the security challenge. Service acceptance does not confirm inbox delivery. This browser saves only a request reference and status to prevent duplicates, without saving the report or your contact details.</p></fieldset><div class="cf-turnstile" data-sitekey="0x4AAAAAAGmwhIfI2wdrk5VT" data-action="discovery" data-theme="dark" data-language="en"></div><button class="btn" type="submit" disabled>See recommendations and request an email</button></form><div id="dq-results" hidden></div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script>
+<fieldset class="q"><legend>7. Which deployment approach do you prefer?</legend><label><input type="radio" name="deploy" value="saas" required>SaaS</label><label><input type="radio" name="deploy" value="cloud">Our cloud</label><label><input type="radio" name="deploy" value="onprem">On-premises / hybrid</label></fieldset><button class="btn" type="submit" disabled>See recommendations</button></form><div id="dq-results" tabindex="-1" hidden></div><details id="dq-copy-options" hidden><summary>Request an email copy (optional)</summary><form id="dq-copy" method="post"><fieldset class="q"><legend>Where should we send your summary?</legend><label>Your name<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>Work email<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>When you submit, Zion processes your name, email and answers and uses Resend to request the same summary for you and commercial@ziontechgroup.com. Cloudflare checks the security challenge. Service acceptance does not confirm inbox delivery. This browser saves only a request reference and status to prevent duplicates, without saving the report or your contact details.</p></fieldset><div class="cf-turnstile" data-sitekey="0x4AAAAAAGmwhIfI2wdrk5VT" data-action="discovery" data-theme="dark" data-language="en"></div><button class="btn" type="submit" disabled>Request an email copy</button></form></details>
+<script>
   (function(){
     var MAP={
       'field-service':[['Field Visit Handoff Checklist','/zion-app-network/field-visit-handoff-2026.html'],['Field Service Automation Services','/ai-field-service-automation/']],
@@ -46,34 +46,71 @@
       return 'Service';
     }
     var form=document.getElementById('dq');
-    if(!form)return;
+    var copy=document.getElementById('dq-copy');
+    var options=document.getElementById('dq-copy-options');
+    var box=document.getElementById('dq-results');
+    if(!form||!copy||!options||!box)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
     // Persist only a hashed report key, UUID and phase. Web Locks serialize tabs.
     var storagePrefix = 'zion-discovery-request-v1:';
     var acceptedRetentionMs = 24 * 60 * 60 * 1000;
     var uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     var pending = false;
-    var button = form.querySelector('button[type="submit"]');
-    form.addEventListener('submit', async function(e){
-      e.preventDefault();
-      if (pending || !form.reportValidity()) return;
+    var showButton=form.querySelector('button[type="submit"]');
+    var button=copy.querySelector('button[type="submit"]');
+    var answers, report, challengeScript;
+    function readAnswers(){
       var raw=Object.fromEntries(new FormData(form).entries());
       var a={};
       ['industry','challenge','size','speed','aiuse','outcome','deploy'].forEach(function(field){a[field]=String(raw[field]||'');});
-      a.name=String(raw.name||'').trim();
-      a.email=String(raw.email||'').trim().toLowerCase();
-      a.locale=(document.documentElement.lang||'pt').slice(0,2);
-      if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return;
+      return a;
+    }
+    // Load the third-party challenge only when a visitor opens the optional request.
+    options.addEventListener('toggle',function(){
+      if(!options.open||options.hidden||challengeScript)return;
+      challengeScript=document.createElement('script');
+      challengeScript.async=true;
+      challengeScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js';
+      challengeScript.addEventListener('error',function(){challengeScript.remove();challengeScript=null;},{once:true});
+      document.head.append(challengeScript);
+    });
+    form.addEventListener('change',function(){
+      if(pending)return;
+      answers=null;box.hidden=true;options.open=false;options.hidden=true;
+    });
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(pending||!form.reportValidity())return;
+      var a=readAnswers();
+      answers=a;
       var picks=recommendedResources(a.industry,a.challenge);
       var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
-      var box=document.getElementById('dq-results');
+      var summary='FREE AI DISCOVERY\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      report=summary;
       box.hidden=false;
-      var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
+      var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(report);
       box.innerHTML='<h3>Your suggested resources</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p><a id="dq-download" class="btn alt" href="'+esc(downloadHref)+'" download="zion-discovery-summary.txt">Download summary (.txt)</a></p><p>Save a copy of the summary on your device.</p><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
-      box.scrollIntoView({behavior:'smooth'});
+      options.open=false;options.hidden=false;
+      box.focus();
+    });
+    copy.addEventListener('submit',async function(e){
+      e.preventDefault();
+      if(pending||!answers||!options.open)return;
+      // If an answer changed during sending (or programmatically), require a fresh review.
+      if(JSON.stringify(answers)!==JSON.stringify(readAnswers())){
+        form.requestSubmit();
+        return;
+      }
+      if(!copy.reportValidity())return;
+      var raw=Object.fromEntries(new FormData(copy).entries());
+      var a={...answers,name:String(raw.name||'').trim(),email:String(raw.email||'').trim().toLowerCase(),
+        locale:(document.documentElement.lang||'pt').slice(0,2)};
+      if(!a.name){copy.elements.namedItem('name').focus();return;}
+      if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)){copy.elements.namedItem('email').focus();return;}
+      var summary=report.replace('FREE AI DISCOVERY\n','FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\n');
       var status=document.getElementById('dq-mail-status');
       var fallback=document.getElementById('dq-fallback');
+      fallback.innerHTML='';
       var accepted='Request accepted by the email service. Delivery to the customer and Commercial inboxes has not been confirmed.';
       var uncertain='Acceptance could not be confirmed. The request may have been received; no automatic retry will be made. Check your email before sending manually.';
       var storageFailure='Email sending could not start in this browser. Save the summary and contact Commercial.';
@@ -95,7 +132,7 @@
         // If this update fails, the earlier pending record still blocks a duplicate.
         try{persist();}catch{}
       }
-      pending=true;button.disabled=true;form.setAttribute('aria-busy','true');
+      pending=true;button.disabled=true;copy.setAttribute('aria-busy','true');
       try{
         if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.randomUUID!=='function'||typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('safe-storage-unavailable');
         var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a)));
@@ -156,10 +193,11 @@
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);
         status.setAttribute('data-elapsed-ms',String(Math.max(0,Date.now()-startedAt)));
-        pending=false;button.disabled=false;form.setAttribute('aria-busy','false');
+        pending=false;button.disabled=false;copy.setAttribute('aria-busy','false');
       }
     });
     // Enable sending only after the handler prevents native form submission.
+    showButton.disabled = false;
     button.disabled = false;
   })();
   </script>

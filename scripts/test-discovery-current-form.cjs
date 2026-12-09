@@ -10,6 +10,9 @@ assert.equal((html.match(/<form\b[^>]*\bid=["']dq["']/gi) || []).length, 1,
   'Exactly one current questionnaire is required');
 assert.match(html, /<form\b[^>]*\bid="dq"[^>]*\bmethod="post"/i,
   'Native fallback must never place participant data in a GET URL');
+assert.match(html, /<form\b[^>]*\bid="dq-copy"[^>]*\bmethod="post"/i, 'Optional copy is a separate POST form');
+assert.doesNotMatch(html.match(/<form id="dq"[^>]*>([\s\S]*?)<\/form>/i)[1], /name="(?:name|email)"|cf-turnstile/);
+assert.doesNotMatch(html, /<script[^>]*src="https:\/\/challenges\.cloudflare\.com/);
 assert.match(html, /<button\b[^>]*\btype="submit"[^>]*\bdisabled/i,
   'Sending starts disabled until the reviewed handler is installed');
 assert.match(html, /<noscript>[\s\S]*?commercial@ziontechgroup\.com[\s\S]*?<\/noscript>/i,
@@ -49,15 +52,24 @@ function browserLocks() {
 function fixture(mode = 'accepted', script = source, options = {}) {
   const nodes=new Map(),calls=[],timers=new Map(),storage=options.storage||new Map();
   const answers={name:'Synthetic Visitor',email:'client@example.test',industry:'finance',challenge:'costs',size:'1-10',speed:'days',aiuse:'none',outcome:'save-time',deploy:'saas'};
-  let valid=true,handler,release,serial=0,token=options.token??'synthetic-challenge-token';
-  const button={disabled:false};
+  let valid=true,release,serial=0,token=options.token??'synthetic-challenge-token';
+  const button={disabled:false}, showButton={disabled:false}, handlers=new Map(), focused=[], scripts=[];
+  const event={preventDefault(){}};
+  let reviewed=false;
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},setAttribute(k,v){this.attrs[k]=v;}});
+    if(!nodes.has(id))nodes.set(id,{hidden:true,open:false,innerHTML:'',textContent:'',attrs:{},
+      focus(){focused.push(id);},elements:{namedItem:k=>({focus(){focused.push(k);}})},
+      addEventListener(type,fn){handlers.set(id+':'+type,fn);},requestSubmit(){handlers.get(id+':submit')(event);},
+      reportValidity(){return valid;},querySelector(){return id==='dq'?showButton:button;},setAttribute(k,v){this.attrs[k]=v;}});
     return nodes.get(id);
   }
   const context={
-    document:{getElementById:get,documentElement:{lang:options.locale||'pt-BR'}},
-    FormData:class{entries(){return Object.entries({...answers,'cf-turnstile-response':token});}},
+    document:{getElementById:get,documentElement:{lang:options.locale||'pt-BR'},createElement(){return {addEventListener(){}};},head:{append(script){scripts.push(script.src);}}},
+    FormData:class{
+      constructor(form){this.form=form;}
+      entries(){const {name,email,...questions}=answers;return Object.entries(
+        this.form===get('dq')?questions:{name,email,'cf-turnstile-response':token});}
+    },
     AbortController,TextEncoder,console,
     crypto:{randomUUID,subtle:{async digest(algorithm,data){assert.equal(algorithm,'SHA-256');return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
     navigator:options.noLocks?{}:{locks:options.locks||browserLocks()},
@@ -80,7 +92,13 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     }
   };
   vm.runInNewContext(script,context);
-  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
+  const show=()=>{handlers.get('dq:submit')(event);reviewed=true;};
+  const openCopy=()=>{get('dq-copy-options').open=true;handlers.get('dq-copy-options:toggle')(event);};
+  const copy=()=>handlers.get('dq-copy:submit')(event);
+  return {answers,calls,get,button,storage,show,openCopy,copy,focused,scripts,
+    change(){handlers.get('dq:change')(event);reviewed=false;},
+    submit(){if(!reviewed)show();openCopy();return copy();},
+    setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 function downloadedReport(markup) {
@@ -162,6 +180,22 @@ async function testRecommendationMatrix(markup, locale) {
 }
 async function run() {
   {
+    const f=fixture();
+    await f.copy();assert.equal(f.calls.length,0,'No copy before local recommendations');
+    f.answers.name='';f.answers.email='';
+    f.show();assert.equal(f.get('dq-results').hidden,false);
+    assert.equal(f.get('dq-copy-options').hidden,false);assert.equal(f.get('dq-copy-options').open,false);
+    assert.deepEqual(f.focused,['dq-results']);assert.equal(f.storage.size,0);assert.deepEqual(f.scripts,[]);assert.equal(f.calls.length,0);
+    f.openCopy();f.openCopy();assert.deepEqual(f.scripts,['https://challenges.cloudflare.com/turnstile/v0/api.js']);assert.equal(f.calls.length,0);
+    await f.copy();assert.equal(f.focused.at(-1),'name');assert.equal(f.calls.length,0);
+    f.answers.name='Synthetic Visitor';f.answers.email='bad';await f.copy();
+    assert.equal(f.focused.at(-1),'email');assert.equal(f.calls.length,0);assert.equal(f.get('dq-results').hidden,false);
+    f.answers.email='client@example.test';await f.copy();assert.equal(f.calls.length,1);
+    assert.match(f.get('dq-mail-status').textContent,/entrega .* ainda não foi confirmada/);
+    f.answers.challenge='support';f.change();assert.equal(f.get('dq-copy-options').hidden,true);
+    await f.copy();assert.equal(f.calls.length,1);scenarios++;
+  }
+  {
     const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';
     const extracted = questionnaireSource(mixedCase);
     assert.equal(extracted, source, 'HTML script tag names are case-insensitive');
@@ -184,10 +218,10 @@ async function run() {
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: finance\nChallenge: costs/);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
     assert.equal(f.get('dq-results').hidden,false);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Name: Synthetic Visitor\nEmail: client@example.test/,mode+' preserves the complete local report');
+    assert.doesNotMatch(downloadedReport(f.get('dq-results').innerHTML),/Synthetic Visitor|client@example\.test/,mode+' keeps contact out of the local report');
     assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
     assert.equal(f.button.disabled,false);
-    assert.equal(f.get('dq').attrs['aria-busy'],'false');
+    assert.equal(f.get('dq-copy').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
     const status=f.get('dq-mail-status').textContent;
     const expectedPhase = {
@@ -220,7 +254,7 @@ async function run() {
     assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
       'Editing answers while sending does not change the saved report snapshot');
     f.release();await p;assert.equal(f.button.disabled,false);
-    const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
+    f.show();const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: healthcare/,'A new questionnaire result refreshes the saved report');
     f.release(); await second;
     scenarios++;
@@ -241,8 +275,8 @@ async function run() {
     scenarios++;
   }
   {
-    const f=fixture();await f.submit();f.answers.challenge='support';await f.submit();
-    assert.equal(f.calls.length,2);f.answers.challenge='costs';await f.submit();
+    const f=fixture();await f.submit();f.answers.challenge='support';f.show();await f.submit();
+    assert.equal(f.calls.length,2);f.answers.challenge='costs';f.show();await f.submit();
     assert.equal(f.calls.length,2,'earlier accepted payload remains suppressed');scenarios++;
   }
   for(const email of ['a@example.test,b@example.test','a@example.test;b@example.test','a@example.test\r\nBcc: b@example.test','bad']) {
@@ -259,7 +293,8 @@ async function run() {
     const f=fixture('rejected');f.answers.name='João D\'Ávila <img src=x onerror=alert(1)> & "QA"';await f.submit();
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
     assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);
-    assert.ok(downloadedReport(f.get('dq-results').innerHTML).includes(f.answers.name),'Unicode and HTML-sensitive characters round-trip as plain text');scenarios++;
+    assert.ok(!downloadedReport(f.get('dq-results').innerHTML).includes(f.answers.name),'Local report omits contact details');
+    assert.ok(decodeURIComponent(f.get('dq-fallback').innerHTML.replace(/&#39;/g,"'")).includes(f.answers.name),'Manual fallback retains the intentionally entered contact');scenarios++;
   }
 
   for(const mode of ['accepted','network']){
