@@ -2,11 +2,28 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { allServices, type Service } from '../../data/servicesData';
 
-export async function generateStaticParams() {
+function formatStartingPrice(pricing: unknown): string {
+  if (!pricing || typeof pricing !== 'object') {
+    return 'Contact for Quote';
+  }
+
+  const [price]: unknown[] = Object.values(pricing);
+  if (typeof price === 'string' && price.trim()) {
+    return `Starting at ${price}`;
+  }
+  if (typeof price === 'number' && Number.isFinite(price) && price > 0) {
+    return `Starting at ${price}`;
+  }
+  return 'Contact for Quote';
+}
+
+export function generateStaticParams() {
   // Get unique industries from services data
   const industries = new Set<string>();
   allServices.forEach((s: Service) => {
-    if (s.industry) industries.add(s.industry.toLowerCase());
+    if (s.industry) {
+      industries.add(s.industry.toLowerCase());
+    }
   });
   return Array.from(industries).map(key => ({ key }));
 }
@@ -156,7 +173,7 @@ const INDUSTRY_CONFIG: Record<string, {
       'Predictive occupancy modeling'
     ]
   },
-  'healthcare-lifecycle': {
+  ['healthcare-lifecycle']: {
     title: 'AI Contract Lifecycle Management',
     description: 'Automated contract review, clause analysis, renewal tracking, and compliance monitoring for enterprise legal teams.',
     emoji: '📄',
@@ -173,8 +190,19 @@ const INDUSTRY_CONFIG: Record<string, {
   }
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
-  const { key } = await params;
+interface IndustryParams {
+  key: string;
+}
+
+interface IndustryPageProps {
+  params: Promise<IndustryParams>;
+}
+
+export function generateMetadata({ params }: IndustryPageProps): Promise<Metadata> {
+  return params.then(buildIndustryMetadata);
+}
+
+function buildIndustryMetadata({ key }: IndustryParams): Metadata {
   const config = INDUSTRY_CONFIG[key] || INDUSTRY_CONFIG.healthcare;
   
   return {
@@ -192,8 +220,11 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   };
 }
 
-export default async function IndustryPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key } = await params;
+export default function industryPage({ params }: IndustryPageProps) {
+  return params.then(renderIndustryPage);
+}
+
+function renderIndustryPage({ key }: IndustryParams) {
   const config = INDUSTRY_CONFIG[key] || INDUSTRY_CONFIG.healthcare;
   
   // Get services for this industry
@@ -202,27 +233,28 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
     config.services.includes(s.id)
   ).slice(0, 8);
 
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: config.title,
+    description: config.description,
+    url: `https://ziontechgroup.com/industries/${key}`,
+    isPartOf: {
+      '@type': 'WebSite',
+      url: 'https://ziontechgroup.com',
+      name: 'Zion Tech Group'
+    }
+  }).replace(/</g, '\\u003c');
+
   return (
     <main className="min-h-screen bg-slate-950">
-      {/* JSON-LD Structured Data */}
+      {/* Escaping literal < prevents dynamic route data from closing the JSON-LD script. */}
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'CollectionPage',
-            name: config.title,
-            description: config.description,
-            url: `https://ziontechgroup.com/industries/${key}`,
-            isPartOf: {
-              '@type': 'WebSite',
-              url: 'https://ziontechgroup.com',
-              name: 'Zion Tech Group'
-            }
-          })
-        }}
-      />
+      >
+        {jsonLd}
+      </script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-y border-purple-500/20">
@@ -308,7 +340,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
                           {service.category}
                         </span>
                         <span className="text-purple-400 font-medium">
-                          Starting at {Object.values(service.pricing)[0] || 'Contact for Quote'}
+                          {formatStartingPrice(service.pricing)}
                         </span>
                       </div>
                     </div>
