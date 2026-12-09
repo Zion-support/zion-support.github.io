@@ -8,7 +8,19 @@ const postcss = require('postcss');
 const tailwind = require('@tailwindcss/postcss');
 const { chromium } = require('playwright');
 
+const RGB_MAX = 255;
+const SRGB_THRESHOLD = 0.04045;
+const SRGB_DIVISOR = 12.92;
+const SRGB_OFFSET = 0.055;
+const SRGB_SCALE = 1.055;
+const SRGB_GAMMA = 2.4;
+const RED_LUMINANCE = 0.2126;
+const GREEN_LUMINANCE = 0.7152;
+const BLUE_LUMINANCE = 0.0722;
+const CONTRAST_OFFSET = 0.05;
+
 async function main() {
+  try {
   const component = path.resolve(process.argv[2] || 'app/components/ServiceBrowser.tsx');
   const source = fs.readFileSync(component, 'utf8');
   const classes = [...source.matchAll(/className="([^"]+)"/g)]
@@ -50,7 +62,7 @@ async function main() {
           forcedColorAdjust: value.forcedColorAdjust,
         };
       });
-      console.log(JSON.stringify({tailwind: version, postcssPlugin: pluginVersion, mode: forcedColors, colorScheme, ...style}));
+      process.stdout.write(JSON.stringify({tailwind: version, postcssPlugin: pluginVersion, mode: forcedColors, colorScheme, ...style}) + '\n');
       assert.equal(style.focused, true);
       assert.equal(style.focusVisible, true);
       assert.equal(style.forced, forcedColors === 'active');
@@ -72,20 +84,21 @@ async function main() {
         const foreground = rgba(style.outlineColor), background = rgba(style.background);
         assert.equal(background[3], 1);
         assert.ok(foreground[3] > 0, 'outline must not remain transparent');
-        const luminance = channels => channels.slice(0, 3).map(v => v / 255)
-          .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-          .reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const luminance = channels => channels.slice(0, 3).map(v => v / RGB_MAX)
+          .map(v => v <= SRGB_THRESHOLD ? v / SRGB_DIVISOR : ((v + SRGB_OFFSET) / SRGB_SCALE) ** SRGB_GAMMA)
+          .reduce((total, v, i) => total + v * [RED_LUMINANCE, GREEN_LUMINANCE, BLUE_LUMINANCE][i], 0);
         const blended = foreground.slice(0, 3).map((v, i) => v * foreground[3] + background[i] * (1 - foreground[3]));
         const a = luminance(blended), b = luminance(background);
-        const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-        console.log('forced-colors outline contrast:', contrast.toFixed(2));
+        const contrast = (Math.max(a, b) + CONTRAST_OFFSET) / (Math.min(a, b) + CONTRAST_OFFSET);
+        process.stdout.write('forced-colors outline contrast: ' + contrast.toFixed(2) + '\n');
         assert.ok(contrast >= 3, 'system outline contrast must be at least 3:1');
       } else {
         assert.notEqual(style.shadow, 'none', 'normal-mode focus ring remains');
       }
       await context.close();
     }
-    console.log('PASS: compiled category focus CSS in normal and forced-colors Chromium modes.');
+    process.stdout.write('PASS: compiled category focus CSS in normal and forced-colors Chromium modes.\n');
   } finally { await browser.close(); }
+  } catch (error) { throw error; }
 }
 main().catch(error => {console.error(error); process.exitCode = 1;});

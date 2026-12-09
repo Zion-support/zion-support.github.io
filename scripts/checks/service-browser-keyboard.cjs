@@ -5,11 +5,15 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { build } = require('esbuild');
 const { chromium } = require('playwright');
-const AxeBuilder = require('@axe-core/playwright').default;
+const axeBuilder = require('@axe-core/playwright').default;
+
+const NODE_ENV_KEY = 'process.env.NODE_ENV';
+const ELEMENT_TIMEOUT_MS = 5000;
 
 async function main() {
+  try {
   const component = path.resolve(process.argv[2] || 'app/components/ServiceBrowser.tsx');
-  const services = ['cloud', 'security'].flatMap(category => Array.from({length: 10}, (_, i) => ({
+  const services = ['cloud', 'security'].flatMap(category => Array.from({length: 10}, (unusedService, i) => ({
     id: category + i, title: category + ' service ' + i, description: 'Test service',
     href: '/services/' + category + i, category, industry: 'general',
   })));
@@ -22,7 +26,7 @@ async function main() {
       createRoot(document.getElementById('fixture')).render(<><ServiceBrowser /><ServiceBrowser /></>);
     `, loader: 'tsx', resolveDir: process.cwd()},
     bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
-    define: {'process.env.NODE_ENV': '"test"'},
+    define: {[NODE_ENV_KEY]: '"test"'},
     plugins: [{name: 'navigation-boundary', setup(bundler) {
       bundler.onResolve({filter: /^next\/link$/}, () => ({path: 'link', namespace: 'fixture'}));
       bundler.onLoad({filter: /.*/, namespace: 'fixture'}, () => ({
@@ -35,7 +39,7 @@ async function main() {
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(ELEMENT_TIMEOUT_MS);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setContent('<!doctype html><html lang="en"><head><title>Service browser keyboard regression</title></head><body><main><form id="fixture"></form></main></body></html>');
@@ -87,12 +91,13 @@ async function main() {
     assert.equal(await panel.locator('a').count(), 10);
     assert.equal(await page.evaluate(() => window.fixtureSubmits), 0, 'category controls must not submit a surrounding form');
 
-    const audit = await new AxeBuilder({page}).include('#fixture').analyze();
+    const audit = await new axeBuilder({page}).include('#fixture').analyze();
     assert.deepEqual(audit.violations.map(v => ({id: v.id, impact: v.impact})), []);
     assert.deepEqual(errors, []);
-    console.log('PASS: native button, heading/name/description, unique control IDs, Tab/Shift+Tab, Enter, Space keyup, focus retention, links, no form submission, axe fixture audit.');
+    process.stdout.write('PASS: native button, heading/name/description, unique control IDs, Tab/Shift+Tab, Enter, Space keyup, focus retention, links, no form submission, axe fixture audit.\n');
   } finally {
     await browser.close();
   }
+  } catch (error) { throw error; }
 }
 main().catch(error => {console.error(error); process.exitCode = 1;});
