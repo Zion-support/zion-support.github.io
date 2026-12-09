@@ -66,9 +66,13 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
-                                '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
-                            ],
+                            '/cases/#atendimento-presencial-storage',
+                            '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/#visit-report',  # Disk replacement report
+                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            m.discovery('pt'),
+                        ],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
@@ -147,7 +151,12 @@ class Showcase(unittest.TestCase):
             lang = labels['lang']
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
-            self.assertEqual(len(page.find('details')), 3)
+            scenarios = m.FORM_GUIDE[locale]['scenarios']
+            self.assertGreaterEqual(len(scenarios), 3)
+            self.assertEqual(len(page.find('details', section='examples')), len(scenarios))
+            for title, description in scenarios:
+                self.assertIn(f'<summary>{m.e(title)}</summary><p>{m.e(description)}</p>',
+                              files['public' + route + 'index.html'])
             self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)

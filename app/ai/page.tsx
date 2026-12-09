@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Cog, Search, BarChart3 } from 'lucide-react';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata: Metadata = {
   title: 'AI Lab | Zion Tech Group',
@@ -97,9 +99,7 @@ export default function AIServicesHub() {
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             name: 'AI Services Hub - Zion Tech Group',
@@ -108,9 +108,7 @@ export default function AIServicesHub() {
             url: 'https://ziontechgroup.com/ai/',
             keywords:
               'AI services, machine learning, natural language processing, computer vision, predictive analytics, enterprise AI',
-          }),
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">
