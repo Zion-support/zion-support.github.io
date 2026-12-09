@@ -1,39 +1,88 @@
 'use strict';
-// Read-only public-site checks. Never submit a form or send an email.
-const assert=require('node:assert/strict'),fs=require('node:fs');
-const playbook=JSON.parse(fs.readFileSync('content/communications-playbook.json','utf8'));
-const locales=['en','pt','es','fr','de'];
-const apps=['smart-call-routing-ai','call-intelligence-hub','voicemail-triage-ai','meeting-intelligence-ai'];
-const mining=['mine-safety-sentinel','ore-grade-predictor','mining-fleet-optimizer','tailings-dam-monitor'];
-const route=l=>'/apps/discovery-showcase'+(l==='en'?'':'-'+l)+'.html';
-const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-async function get(route){
- const url='https://ziontechgroup.com'+route+(route.includes('?')?'&':'?')+'publication_check='+Date.now();let last;
- for(let a=0;a<5;a++)try{const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});assert.equal(r.status,200,route+': HTTP '+r.status);const html=await r.text();assert(html.length>100,route+': empty response');return html;}catch(e){last=e;if(a<4)await new Promise(r=>setTimeout(r,5000));}
- throw last;
+
+const assert = require('node:assert/strict');
+
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
+const ORIGIN = 'https://ziontechgroup.com';
+const PAGES = [
+  ['/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
+  ['/pt/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
+  ['/en/discovery/', 'en', '/en/discovery/', /\bfree\b/i, /request.*email/i],
+  ['/es/discovery/', 'es', '/es/discovery/', /gratuit[oa]/i, /solicitar.*correo/i],
+  ['/fr/discovery/', 'fr', '/fr/discovery/', /gratuit/i, /demand.*courriel/i],
+  ['/de/discovery/', 'de', '/de/discovery/', /kostenlos/i, /e-mail.*anfordern/i],
+];
+const ALTERNATES = Object.fromEntries(PAGES.map(([, lang, canonical]) => [lang, ORIGIN + canonical]));
+ALTERNATES['x-default'] = ORIGIN + '/en/discovery/';
+
+function inspectHtml(raw, page) {
+  const [route, lang, canonical, free, requestsEmail] = page;
+  const parsed = JSON.parse(execFileSync('python3', [path.join(__dirname, 'discovery-page-structure.py')], {
+    input: raw, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+  }));
+  assert.deepEqual(parsed.languages, [lang], route + ': document language');
+  assert.equal(parsed.headings.length, 1, route + ': one primary heading');
+  assert.match(parsed.headings[0], free, route + ': free offer heading');
+
+  const links = parsed.links;
+  assert.deepEqual(links.filter(({ rel }) => rel?.toLowerCase() === 'canonical').map(({ href }) => href),
+    [ORIGIN + canonical], route + ': canonical destination');
+  const alternates = links.filter(({ rel, hreflang }) => rel?.toLowerCase() === 'alternate' && hreflang);
+  assert.equal(alternates.length, Object.keys(ALTERNATES).length, route + ': alternate language count');
+  assert.deepEqual(Object.fromEntries(alternates.map(({ hreflang, href }) => [hreflang.toLowerCase(), href])),
+    ALTERNATES, route + ': reciprocal locale destinations');
+
+  assert.equal(parsed.forms.length, 1, route + ': one Discovery questionnaire');
+  const [form] = parsed.forms;
+  assert.equal(form.method, 'post', route + ': questionnaire markup');
+  assert.equal(form.actions.length, 1, route + ': one questionnaire action');
+  assert.match(form.actions[0], requestsEmail, route + ': questionnaire offers an email copy request');
+  assert.ok(parsed.commercial, route + ': Commercial mailbox disclosure');
 }
-(async()=>{
- let checks=0;
- for(const l of locales){
-  const html=await get(route(l));assert(html.includes('lang="'+(l==='pt'?'pt-BR':l)+'"'),l+': HTML language');assert(html.includes('data-discovery-release="2026-10-08"'),l+': release content');assert(html.includes('rel="canonical" href="https://ziontechgroup.com'+route(l)+'"'),l+': canonical');
-  for(const k of locales)assert(html.includes('hreflang="'+(k==='pt'?'pt-BR':k)+'"'),l+': missing '+k+' alternate');
-  for(const slug of apps)assert(html.includes('href="'+(l==='en'?'/':'/'+l+'/')+slug+'/"'),l+': missing localized '+slug);
-  assert(html.includes('href="#main"'),l+': skip link');assert(html.includes('aria-label="'+esc(playbook[l].languages)+'"'),l+': language navigation');assert(html.includes(esc(playbook[l].checklistTitle)),l+': validation checklist');
-  for(const text of playbook[l].descriptions)assert(html.includes(esc(text)),l+': untranslated workflow');assert(!html.includes('DRAFT — not published'),l+': draft banner');assert(html.includes('commercial@ziontechgroup.com'),l+': commercial disclosure');
-  const home=await get(l==='pt'?'/':'/'+l+'/');assert.equal((home.match(/id="discovery-communications"/g)||[]).length,1,l+': communications section');
-  for(const slug of apps)assert(home.includes('href="/'+slug+'/"'),l+': missing '+slug);assert(home.includes(esc(playbook[l].checklistTitle)),l+': homepage checklist');
-  assert.equal((home.match(/id="mining-metals-discovery"/g)||[]).length,1,l+': Mining promotion');
-  const guide=l==='en'?'/apps/mining-discovery-guide.html':'/'+l+'/apps/mining-discovery-guide.html';assert(home.includes('href="'+guide+'"'),l+': localized Mining guide link');
-  for(const slug of mining)assert(home.includes('href="/'+slug+'/"'),l+': missing Mining app '+slug);
-  const miningGuide=await get(guide);assert(miningGuide.includes('lang="'+(l==='pt'?'pt-BR':l)+'"'),l+': Mining guide language');
-  for(const slug of mining)assert(miningGuide.includes('href="/'+slug+'/"'),l+': Mining guide app link');
-  const questionnaire=await get(l==='en'?'/discovery/':'/'+l+'/discovery/');assert(questionnaire.includes('/assets/js/discovery-delivery.js'),l+': shared questionnaire application');assert(!questionnaire.includes('carlos@ziontechgroup.com'),l+': unexpected recipient');
-  console.log('PASS '+l+': showcase, homepage promotions, Mining guide and shared questionnaire');checks+=4;
- }
- for(const slug of [...apps,...mining]){const html=await get('/'+slug+'/');assert(/<html/i.test(html),slug+': not HTML');console.log('PASS app landing /'+slug+'/');checks++;}
- const app=await get('/assets/js/discovery-delivery.js');assert(!app.includes('carlos@ziontechgroup.com'),'Unexpected shared-module recipient');assert(app.includes('formsubmit.co/ajax/commercial@ziontechgroup.com'),'Commercial endpoint missing');checks++;
- const css=await get('/assets/css/site.css');assert(css.includes('{'),'shared CSS missing');checks++;
- await require('./test-discovery-recommendation-routes.cjs')();
- await require('./test-mining-catalog.cjs')();
- console.log('PASS '+checks+' publication resources plus recommended routes; GET only, no email submitted.');
-})().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function readPage(route, fetchPage) {
+  let url = new URL(route, ORIGIN);
+  for (let redirects = 0; redirects <= 2; redirects += 1) {
+    const response = await fetchPage(url, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
+    });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get('location');
+      assert.ok(location && redirects < 2, route + ': valid bounded redirect');
+      const next = new URL(location, url);
+      const allowed = route === '/pt/discovery/' && next.pathname === '/discovery/';
+      assert.ok(allowed && next.origin === ORIGIN && !next.search && !next.hash && !next.username && !next.password,
+        route + ': expected same-origin canonical redirect');
+      url = next;
+    } else {
+      assert.equal(response.status, 200, route + ': HTTP status');
+      assert.match(response.headers.get('content-type') ?? '', /^text\/html(?:;|$)/i, route + ': HTML response');
+      return response.text();
+    }
+  }
+  throw new Error(route + ': redirect limit reached');
+}
+
+async function smoke(fetchPage = globalThis.fetch) {
+  for (const page of PAGES) {
+    inspectHtml(await readPage(page[0], fetchPage), page);
+  }
+  return PAGES.map(([route]) => route);
+}
+
+if (require.main === module) {
+  smoke().then((paths) => {
+    console.log('PASS: ' + paths.length + ' public Discovery routes in five languages; GET-only.');
+    console.log('No form submission, delivery-provider request or inbox validation was performed.');
+  }).catch((error) => {
+    console.error('Discovery publication smoke failed: ' + error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { smoke };

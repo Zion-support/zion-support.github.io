@@ -1,0 +1,209 @@
+name: AI Smart Release Notes
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: ai-release-notes
+  cancel-in-progress: false
+
+"on":
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - '.github/workflows/**'
+      - 'automation/reports/**'
+  workflow_dispatch:
+
+jobs:
+  release-notes:
+    name: Generate AI Release Notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 50
+
+      - name: Gather recent changes
+        id: changes
+        run: |
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+
+          if [ -n "$LAST_TAG" ]; then
+            COMMITS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"%h %s" --no-merges | head -30)
+            FILES_CHANGED=$(git diff --stat "${LAST_TAG}..HEAD" -- '*.ts' '*.tsx' '*.css' '*.yml' | tail -1)
+          else
+            COMMITS=$(git log --pretty=format:"%h %s" --no-merges -20)
+            FILES_CHANGED=$(git diff --stat HEAD~20..HEAD -- '*.ts' '*.tsx' '*.css' '*.yml' 2>/dev/null | tail -1)
+          fi
+
+          if [ -z "$COMMITS" ]; then
+            echo "empty=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "empty=false" >> "$GITHUB_OUTPUT"
+          echo "last_tag=$LAST_TAG" >> "$GITHUB_OUTPUT"
+
+          EOF_MARKER=$(openssl rand -hex 16)
+          {
+            echo "commits<<${EOF_MARKER}"
+            echo "$COMMITS"
+            echo "${EOF_MARKER}"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "stats<<${EOF_MARKER}"
+            echo "$FILES_CHANGED"
+            echo "${EOF_MARKER}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate AI release notes
+        if: steps.changes.outputs.empty != 'true'
+        id: notes
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RELEASE_COMMITS: ${{ steps.changes.outputs.commits }}
+          RELEASE_STATS: ${{ steps.changes.outputs.stats }}
+        run: |
+          NOTES=
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::warning::OPENROUTER_API_KEY not set — generating basic release notes"
+          else
+            PAYLOAD=$(python3 - <<'PY'
+          import json
+          import os
+
+          system_prompt = (
+              "You are a technical writer generating release notes for Zion Tech Group, "
+              "an AI solutions platform (Next.js website). Write clear, user-facing release notes "
+              "from commit messages. Group changes into Features, Improvements, Bug Fixes, "
+              "and Infrastructure. Use emoji prefixes. Be concise and format as Markdown."
+          )
+          user_prompt = (
+              "Generate professional release notes from these commits:\n\n"
+              + os.environ["RELEASE_COMMITS"]
+              + "\n\nStats: "
+              + os.environ["RELEASE_STATS"]
+          )
+          print(json.dumps({
+              "model": "openrouter/free",
+              "max_tokens": 2048,
+              "messages": [
+                  {"role": "system", "content": system_prompt},
+                  {"role": "user", "content": user_prompt},
+              ],
+          }))
+          PY
+            )
+
+            if ! RESPONSE=$(curl -fsS --max-time 60 \
+              -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+              -H "Content-Type: application/json" \
+              -H "HTTP-Referer: https://github.com/$GITHUB_REPOSITORY" \
+              -H "X-Title: ZionTechGroup-ReleaseNotes" \
+              -d "$PAYLOAD" \
+              https://openrouter.ai/api/v1/chat/completions) ||
+              ! NOTES=$(python3 -c '
+          import json
+          import sys
+
+          try:
+              content = json.load(sys.stdin)["choices"][0]["message"]["content"]
+          except (IndexError, KeyError, TypeError, ValueError):
+              sys.exit(1)
+          if not isinstance(content, str) or not content.strip():
+              sys.exit(1)
+          print(content.strip())
+          ' <<< "$RESPONSE"); then
+              echo "::warning::OpenRouter did not return usable notes — generating basic release notes"
+            fi
+          fi
+
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > release-notes.md
+          else
+            {
+              printf "## What's Changed\n\n"
+              while IFS= read -r line; do
+                printf -- '- %s\n' "$line"
+              done <<< "$RELEASE_COMMITS"
+            } > release-notes.md
+          fi
+          echo "generated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update release
+        if: steps.notes.outputs.generated == 'true'
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const notes = fs.readFileSync('release-notes.md', 'utf-8');
+            const today = new Date().toISOString().split('T')[0];
+            const tagName = `v${today.replace(/-/g, '.')}`;
+            const findRelease = async () => {
+              try {
+                const { data } = await github.rest.repos.getReleaseByTag({
+                  ...context.repo,
+                  tag: tagName,
+                });
+                return data;
+              } catch (error) {
+                if (error.status === 404) return null;
+                throw error;
+              }
+            };
+
+            let release = await findRelease();
+            for (let attempt = 1; !release && attempt <= 2; attempt++) {
+              try {
+                const { data } = await github.rest.repos.createRelease({
+                  ...context.repo,
+                  tag_name: tagName,
+                  target_commitish: context.sha,
+                  name: `Release ${today}`,
+                  body: notes,
+                  draft: false,
+                  prerelease: false,
+                });
+                core.info(`Created release ${data.tag_name}`);
+                return;
+              } catch (error) {
+                const serverError = error.status >= 500 && error.status < 600;
+                const tagExists = error.status === 422 && error.response?.data?.errors?.some(
+                  detail => detail.field === 'tag_name' && detail.code === 'already_exists'
+                );
+                if (!serverError && !tagExists) throw error;
+
+                core.warning(`Create release returned HTTP ${error.status}. Checking ${tagName} before continuing.`);
+                await new Promise(resolve => setTimeout(resolve, 5000));
+                release = await findRelease();
+                if (!release && (attempt === 2 || !serverError)) throw error;
+              }
+            }
+
+            if (release.body !== notes) {
+              await github.rest.repos.updateRelease({
+                ...context.repo,
+                release_id: release.id,
+                body: notes,
+              });
+            }
+            core.info(`Verified release ${tagName}`);
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## AI Release Notes"
+            echo ""
+            if [ -f release-notes.md ]; then
+              cat release-notes.md
+            else
+              echo "No release notes generated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

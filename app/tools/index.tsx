@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import GeoAnswer from '../components/GeoAnswer';
 
 export const metadata: Metadata = {
   title: 'Zion Tech Tools — Free Developer Utilities & AI Tools',
@@ -220,6 +221,14 @@ export default function ToolsIndexPage() {
             <Link href="/services/" className="btn-secondary text-lg">View Services</Link>
           </div>
         </section>
+      <GeoAnswer
+        heading="What are Zion Tech Group's free tools?"
+        answer="Zion Tech Group lists free developer and business tools, including an ROI calculator, a service comparison guide and a JSON formatter. You can also use the free online Discovery to find tools and guides for a process you want to improve."
+        for={['Developers', 'IT and security teams', 'Business owners', 'Remote workers', 'Students & founders']}
+        features={['Compare IT service options', 'Estimate project costs and benefits', 'Validate or format JSON', 'Find relevant guides with free online Discovery']}
+        ctaHref="/en/discovery/"
+        ctaCopy="Start free AI Discovery →"
+      />
       </div>
     </main>
   );

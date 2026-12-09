@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Formatter · Zion Tech Group</title>
+  <meta name="description" content="Formate, minifique e valide JSON no navegador. Preserve números, textos e chaves como digitados e prepare exemplos para suas integrações.">
+  <link rel="canonical" href="https://ziontechgroup.com/tools/json-formatter/">
+  <link rel="stylesheet" href="/assets/css/discovery.css">
+  <style>
+    .json-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+    .json-text { display: block; margin-block: .75rem; }
+    .json-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }
+    #json-controls { padding: 0; border: 0; }
+    #json-controls > legend { margin-bottom: 1rem; }
+    #tool-error { font-weight: 650; border-inline-start: 3px solid currentColor; padding-inline-start: 1rem; }
+    #result-status { min-height: 1.65em; }
+  </style>
+  <script src="/tools/json-formatter/app.js" defer></script>
+</head>
+<body data-tool="json-formatter">
+  <a class="skip" href="#main">Ir para o conteúdo</a>
+  <header>
+    <nav aria-label="Navegação principal">
+      <a href="/">Zion Tech Group</a>
+      <a href="/pt/apps/">Catálogo de aplicativos</a>
+      <a href="/apps-network/">Rede de aplicativos</a>
+      <a href="/discovery/#dq">Discovery online gratuito</a>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>JSON Formatter</h1>
+    <p>Formate, minifique e confira a sintaxe de um JSON. O processamento ocorre no seu navegador; esta ferramenta não envia nem salva o texto inserido.</p>
+    <noscript><p class="card">Ative o JavaScript para usar o formatador local. Você pode continuar pelo <a href="/pt/apps/">catálogo de aplicativos</a>.</p></noscript>
+    <form id="json-form" class="card">
+      <fieldset id="json-controls" disabled>
+        <legend>Preparar um JSON</legend>
+        <label class="json-text" for="json-input">JSON de entrada</label>
+        <textarea id="json-input" class="json-code" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-help tool-error"></textarea>
+        <p id="input-help">Cole até 1 MiB de texto ou carregue o exemplo fictício. Formatar altera apenas os espaços fora das strings; minificar remove esses espaços.</p>
+        <div class="json-actions">
+          <button type="submit">Formatar</button>
+          <button type="button" class="btn alt" id="minify">Minificar</button>
+          <button type="button" class="btn alt" id="load-example">Carregar exemplo</button>
+          <button type="reset" class="btn alt">Limpar</button>
+        </div>
+        <p id="tool-error" role="alert" hidden></p>
+        <section id="json-result" aria-label="Resultado da formatação" hidden>
+          <label class="json-text" for="json-output">Resultado</label>
+          <textarea id="json-output" class="json-code" rows="10" readonly spellcheck="false" aria-describedby="result-status"></textarea>
+          <div class="json-actions"><button type="button" id="copy-result" disabled>Copiar resultado</button></div>
+        </section>
+        <p id="result-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </fieldset>
+    </form>
+    <section aria-labelledby="json-guide">
+      <h2 id="json-guide">Do exemplo à integração</h2>
+      <ol>
+        <li>Carregue o exemplo fictício de solicitação de serviço e confira a referência, o equipamento e o estado da revisão.</li>
+        <li>Formate para revisar a estrutura ou minifique para copiar uma versão compacta. Números, escapes de texto e chaves repetidas permanecem como digitados.</li>
+        <li>Defina os campos obrigatórios no <a href="/pt/ai-form-builder/">guia do AI Form Builder</a>. A sintaxe válida não confirma regras de negócio, autorização ou compatibilidade com uma API.</li>
+      </ol>
+      <p>Chaves repetidas podem ser interpretadas de formas diferentes por sistemas de destino. Revise essas ocorrências antes de usar o JSON em uma integração. Para parâmetros de uma URL, use o <a href="/tools/url-encoder-decoder/">URL Encoder &amp; Decoder</a>.</p>
+    </section>
+    <section class="card" aria-labelledby="next-step">
+      <h2 id="next-step">Conecte formulários, solicitações e relatórios</h2>
+      <p>Explore os <a href="/pt/apps/discovery-app-paths.html">caminhos de aplicativos para sua operação</a> e leve um exemplo fictício ou anonimizado ao <a href="/discovery/#dq">Discovery online gratuito</a>. A Zion pode ajudar a definir o escopo e os próximos passos por e-mail.</p>
+    </section>
+  </main>
+  <footer><p><a href="/">Zion Tech Group</a> · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></footer>
+</body>
+</html>

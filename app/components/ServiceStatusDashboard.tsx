@@ -69,7 +69,7 @@ export default function ServiceStatusDashboard() {
     setServices(generateMockServices());
     setLastUpdate(new Date().toLocaleTimeString());
 
-    if (!isLive) return;
+    if (!isLive) {return;}
     const interval = setInterval(() => {
       setServices(prev => prev.map(s => ({
         ...s,
@@ -94,7 +94,7 @@ export default function ServiceStatusDashboard() {
   }, [services]);
 
   const filtered = useMemo(() => {
-    if (!selectedCategory) return services;
+    if (!selectedCategory) {return services;}
     return services.filter(s => s.category === selectedCategory);
   }, [services, selectedCategory]);
 

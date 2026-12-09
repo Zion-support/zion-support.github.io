@@ -1,4 +1,4 @@
-# Ensures netlify.toml stays aligned with static export (out/) and Node 20 (.nvmrc).
+# Checks the legacy Netlify static-export config when present, otherwise the GitHub Pages contract.
 
 name: netlify.toml smoke (weekly)
 
@@ -41,9 +41,12 @@ jobs:
             test -f scripts/prepare-pages-out.sh
             test -s scripts/prepare-pages-out.sh
             grep -Fq 'name: Simple Static Deploy' .github/workflows/static-deploy.yml
-            grep -Fq 'name: github-pages' .github/workflows/static-deploy.yml
+            grep -Fq 'uses: ./.github/workflows/canonical-pages.yml' .github/workflows/static-deploy.yml
+            test -s .github/workflows/canonical-pages.yml
+            grep -Fq 'name: github-pages' .github/workflows/canonical-pages.yml
+            grep -Fq 'uses: actions/deploy-pages@' .github/workflows/canonical-pages.yml
             grep -Fq 'pages: write' .github/workflows/static-deploy.yml
             grep -Fq 'id-token: write' .github/workflows/static-deploy.yml
-            grep -Fq 'run: bash scripts/prepare-pages-out.sh' .github/workflows/static-deploy.yml
+            grep -Fq 'run: bash scripts/prepare-pages-out.sh' .github/workflows/canonical-pages.yml
             echo 'ok: no Netlify config; GitHub Pages publishing contract present'
           fi

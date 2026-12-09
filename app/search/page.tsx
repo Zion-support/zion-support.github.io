@@ -4,6 +4,8 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '@/data/servicesData';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 const CATEGORIES = [
   { key: 'ai', label: 'AI Services', emoji: '🧠', color: 'from-purple-500 to-indigo-500', count: 2148 },
@@ -79,9 +81,7 @@ export default function SearchPage() {
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             'name': 'AI & IT Services Search - Zion Tech Group',
@@ -97,9 +97,7 @@ export default function SearchPage() {
                 'query-input': 'required name=search_term_string'
               }
             }
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">
@@ -286,8 +284,10 @@ export default function SearchPage() {
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-slate-500">{service.category}</span>
                       {service.industry && (
-                        <span className="text-slate-500">•</span>
-                        <span className="text-slate-500">{service.industry}</span>
+                        <>
+                          <span className="text-slate-500">•</span>
+                          <span className="text-slate-500">{service.industry}</span>
+                        </>
                       )}
                     </div>
                   </Link>

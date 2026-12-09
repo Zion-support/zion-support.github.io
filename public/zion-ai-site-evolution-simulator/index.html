@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site conversion simulator | Zion Tech Group</title>
+<meta name="description" content="Estimate how many more questionnaire submissions a change could produce if your assumed completion rate is correct.">
+<link rel="canonical" href="https://ziontechgroup.com/zion-ai-site-evolution-simulator/">
+<link rel="stylesheet" href="/assets/css/apps-showcase.css">
+</head>
+<body class="zion-showcase">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><div class="top"><a class="brand" href="/en/">ZION<span>TECH GROUP</span></a>
+<nav aria-label="Main navigation"><a href="/apps/">Apps and guides</a><a href="/en/discovery/#dq">Free online Discovery</a></nav></div></header>
+<main class="wrap" id="main" tabindex="-1">
+<section class="hero"><h1>Site conversion simulator</h1><p class="intro">Estimate how many more questionnaire submissions a change could produce if your assumed completion rate is correct.</p></section>
+<link rel="stylesheet" href="/assets/css/pilot-exercises.css">
+<section class="process"><h2>Try it</h2><p>Try changing a step in your intake flow, then compare the assumed rate with the completion rate you actually observe. This model holds monthly starts constant.</p>
+<form class="pilot-exercise" id="exercise"><fieldset disabled><legend>Inputs</legend><label for="starts">Questionnaire starts per month</label><input id="starts" type="number" min="0" max="1000000000" step="1" value="200" required>
+<label for="current">Current completion rate (%)</label><input id="current" type="number" min="0" max="100" step="any" value="30" required>
+<label for="proposed">Proposed completion rate (%)</label><input id="proposed" type="number" min="0" max="100" step="any" value="36" required>
+<button type="submit">Compare scenarios</button></fieldset></form>
+<noscript>Enable JavaScript to run the exercise in this tab.</noscript>
+<output id="result" form="exercise" aria-live="polite"></output></section>
+<nav aria-label="Continue exploring"><a href="/apps/pilot-guides/">All pilot guides and tools</a> · <a href="/en/discovery/#dq">Start free online Discovery</a></nav>
+<script type="module" src="/assets/js/pilot-exercises/site-conversion.mjs"></script>
+</main>
+<footer class="wrap"><nav aria-label="Related resources"><a href="/ai-experiences/">Service team example</a><a href="/apps/">Apps catalog</a><a href="/en/plans/">Plans and prices</a></nav></footer>
+</body></html>

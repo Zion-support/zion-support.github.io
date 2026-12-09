@@ -2,12 +2,20 @@ permissions:
   contents: read
 name: TypeScript Type Coverage & Dead Code Check
 "on":
+  push:
+    branches:
+    - main
   pull_request:
     branches:
     - main
   schedule:
   - cron: 0 15 * * 1
   workflow_dispatch: null
+# Supersede stale push checks; retain independent PR, manual and scheduled runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   type-coverage:
     name: Type Coverage & Dead Code
@@ -20,58 +28,103 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6.0.2
       with:
-        fetch-depth: 0
+        fetch-depth: 1
     - name: Setup Node.js
       uses: actions/setup-node@v6.3.0
       with:
-        node-version: '20'
+        node-version: '22'
         cache: npm
     - name: Install dependencies
       run: npm ci
     - name: Run TypeScript Check
       id: type-check
-      run: 'npm run type-check
-
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
+      shell: bash
+      env:
+        NODE_OPTIONS: --max-old-space-size=12288
+      run: |
+        echo "Node: $(node --version)"
+        echo "TypeScript: $(node -p "require('typescript/package.json').version")"
+        node -p '"Effective V8 heap limit: " + Math.round(require("node:v8").getHeapStatistics().heap_size_limit / 1024 ** 2) + " MiB"'
+        awk '/^MemTotal:/ { print "Runner memory: " $2 " " $3 }' /proc/meminfo
+        status=0
+        if time_bin=$(type -P time); then
+          "$time_bin" -v npm run type-check || status=$?
+        else
+          echo "GNU time is unavailable. Running without peak memory measurement."
+          npm run type-check || status=$?
+        fi
+        echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+        exit "$status"
     - name: Run ESLint Check
       id: lint-check
-      run: 'npm run lint:check || true
-
-        echo "exit_code=$?" >> $GITHUB_OUTPUT
-
-        '
-    - name: Comment on PR if failed
-      if: github.event_name == 'pull_request' && failure()
+      if: ${{ !cancelled() && (steps.type-check.outcome == 'success' || steps.type-check.outcome == 'failure') }}
+      run: npm run lint:check
+    - name: Comment on PR if TypeScript or ESLint failed
+      if: github.event_name == 'pull_request' && failure() && (steps.type-check.outcome == 'failure' || steps.lint-check.outcome == 'failure')
       uses: actions/github-script@v7
+      env:
+        TYPE_CHECK_OUTCOME: ${{ steps.type-check.outcome }}
+        TYPE_CHECK_EXIT_CODE: ${{ steps.type-check.outputs.exit_code }}
+        LINT_CHECK_OUTCOME: ${{ steps.lint-check.outcome }}
       with:
-        script: "const body = '\U0001F6A8 **TypeScript Type Check Failed**\\n\\n'\
-          \ +\n  'The TypeScript `tsc --noEmit` check found type errors. ' +\n  'Fix\
-          \ typing issues before merging.\\n\\n' +\n  'To reproduce locally:\\n' +\n\
-          \  '```\\n' +\n  'npm run type-check\\n' +\n  '```\\n';\ngithub.rest.issues.createComment({\n\
-          \  owner: context.repo.owner,\n  repo: context.repo.repo,\n  issue_number:\
-          \ context.issue.number,\n  body\n});\n"
+        script: |
+          const { owner, repo } = context.repo;
+          const exitCode = process.env.TYPE_CHECK_EXIT_CODE;
+          const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+          const results = [];
+          if (process.env.TYPE_CHECK_OUTCOME === 'failure') {
+            results.push(exitCode === '134'
+              ? 'The TypeScript command aborted (exit 134). See the runner log for the cause and peak memory usage.'
+              : `The TypeScript check failed${exitCode ? ` (exit ${exitCode})` : ''}. See the runner log for diagnostics.`);
+          }
+          if (process.env.LINT_CHECK_OUTCOME === 'failure') {
+            results.push('The ESLint check failed. See the runner log for diagnostics.');
+          }
+          await github.rest.issues.createComment({
+            owner,
+            repo,
+            issue_number: context.issue.number,
+            body: `**Code quality checks failed**\n\n${results.join("\n\n")}\n\n[Workflow log](${runUrl})`
+          });
     - name: Open issue on main branch regression
-      if: github.event_name == 'push' && failure() && github.ref == 'refs/heads/main'
+      if: github.event_name == 'push' && failure() && steps.type-check.outcome == 'failure' && github.ref == 'refs/heads/main'
       uses: actions/github-script@v7
       with:
-        script: "const title = '\U0001F6A8 TypeScript Check Regression on Main';\n\
-          const body = '**TypeScript check failed on `main`.**\\n\\n' +\n  'Run `npm\
-          \ run type-check` locally to reproduce.\\n\\n' +\n  `*Commit: ${context.payload.headCommit?.id?.slice(0,\
-          \ 7) || 'N/A'}*\\n`;\n\nconst existing = await github.rest.issues.listForRepo({\n\
-          \  owner: context.repo.owner,\n  repo: context.repo.repo,\n  labels: ['type-coverage',\
-          \ 'autonomous'],\n  state: 'open'\n});\nconst already = existing.data.find((i:\
-          \ any) => i.title === title);\nif (!already) {\n  await github.rest.issues.create({\n\
-          \    owner: context.repo.owner,\n    repo: context.repo.repo,\n    title,\n\
-          \    body,\n    labels: ['type-coverage', 'autonomous', 'code-quality']\n\
-          \  });\n}\n"
-    - name: Notify Telegram on failure
-      if: failure()
-      run: "node automation/notify-telegram.js \"\U0001F6A8 TypeScript check failed\
-        \ \u2014 type errors detected. Review GitHub issues.\" || true\n"
+        script: |
+          const { owner, repo } = context.repo;
+          const title = '🚨 TypeScript Check Regression on Main';
+          const labels = ['type-coverage', 'autonomous', 'code-quality'];
+          const issues = await github.paginate(github.rest.issues.listForRepo, {
+            owner, repo, state: 'open', labels: 'type-coverage,autonomous', per_page: 100
+          });
+          if (issues.some(issue => !issue.pull_request && issue.title === title)) return;
+
+          const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+          const body = `The TypeScript check failed on commit \`${context.sha}\`. See the [workflow log](${runUrl}) for the compiler output and exit status.`;
+          await github.rest.issues.create({ owner, repo, title, body, labels });
+    - name: Notify Telegram on TypeScript or ESLint failure
+      if: failure() && (steps.type-check.outcome == 'failure' || steps.lint-check.outcome == 'failure')
+      shell: bash
+      env:
+        TYPE_CHECK_OUTCOME: ${{ steps.type-check.outcome }}
+        TYPE_CHECK_EXIT_CODE: ${{ steps.type-check.outputs.exit_code }}
+        LINT_CHECK_OUTCOME: ${{ steps.lint-check.outcome }}
+      run: |
+        messages=()
+        if [[ "$TYPE_CHECK_OUTCOME" == failure ]]; then
+          if [[ "$TYPE_CHECK_EXIT_CODE" == 134 ]]; then
+            messages+=("TypeScript check aborted (exit 134).")
+          else
+            messages+=("TypeScript check failed.")
+          fi
+        fi
+        if [[ "$LINT_CHECK_OUTCOME" == failure ]]; then
+          messages+=("ESLint check failed.")
+        fi
+        run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+        node automation/notify-telegram.js "${messages[*]} See the workflow log for diagnostics. $run_url" || true
     - name: Notify Telegram on success (weekly digest)
       if: success() && github.event_name == 'schedule'
       run: "node automation/notify-telegram.js \"\u2705 Weekly TypeScript Check \u2014\
         \ all clear.\" || true\n"
-    timeout-minutes: 10
+    timeout-minutes: 60
