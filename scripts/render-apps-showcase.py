@@ -71,6 +71,12 @@ def app_route(locale, slug):
     return ('/' if locale == 'en' else f'/{locale}/') + slug + '/'
 
 
+def handoff_link(locale):
+    guide = FORM_GUIDE[locale]['handoffGuide']
+    return (f'<a href="{e(guide["href"])}" hreflang="{COPY[locale]["lang"]}">'
+            f'{e(guide["label"])}</a>')
+
+
 def form_guide_card(locale, location):
     copy = FORM_GUIDE[locale]
     route = app_route(locale, 'ai-form-builder')
@@ -87,7 +93,8 @@ def form_guide_card(locale, location):
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
-            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}</{element}>')
+            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}'
+            f'<p>{handoff_link(locale)}</p></{element}>')
 
 
 def add_form_guide_to_home(content, locale, *, card=None):
@@ -233,7 +240,7 @@ def render_form_guide(locale):
 <footer class="wrap"><nav aria-label="{e(copy['related'])}">
 <a href="{catalog(locale)}discovery-app-paths.html#plan-request-form">{e(copy['paths'])}</a>
 <a href="{catalog(locale)}field-ticket-types.html">{e(copy['fieldTickets'])}</a>
-<a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{related}</nav></footer>
+<a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{handoff_link(locale)}{related}</nav></footer>
 </body></html>
 '''
 
@@ -388,7 +395,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 def promotion(locale):
     c=COPY[locale]
     return f'''<!-- {RELEASE}:start -->
-<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
+<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
 def protected_parts(content):
