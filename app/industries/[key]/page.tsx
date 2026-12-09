@@ -208,8 +208,8 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+      >
+        {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             name: config.title,
@@ -220,9 +220,8 @@ export default async function IndustryPage({ params }: { params: Promise<{ key: 
               url: 'https://ziontechgroup.com',
               name: 'Zion Tech Group'
             }
-          })
-        }}
-      />
+          }).replace(/</g, '\\u003c')}
+      </script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-y border-purple-500/20">
