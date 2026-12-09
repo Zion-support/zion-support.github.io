@@ -16,7 +16,7 @@ permissions:
       - '.github/workflows/**'
 
 concurrency:
-  group: ai-actions-pin-strict-guard
+  group: ai-actions-pin-strict-guard-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
