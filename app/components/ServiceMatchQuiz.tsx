@@ -122,7 +122,7 @@ interface QuizResult {
 function parsePrice(pricing: Record<string, string>): number {
   const firstPrice = Object.values(pricing || {})[0] || '';
   const match = firstPrice.match(/\$?([\d,]+)/);
-  if (match) {return parseInt(match[1].replace(/,/g, ''), 10);}
+  if (match) return parseInt(match[1].replace(/,/g, ''), 10);
   return 0;
 }
 
@@ -138,17 +138,17 @@ function calculateResults(answers: Record<string, string>): QuizResult {
     const sCat = s.category || '';
 
     // Industry match (strong signal)
-    if (sCat === industryCat) {score += 30;}
+    if (sCat === industryCat) score += 30;
 
     // Challenge match
-    if (challengeBoost.includes(sCat)) {score += 20;}
+    if (challengeBoost.includes(sCat)) score += 20;
 
     // Popular services get a boost
-    if (s.popular) {score += 15;}
+    if (s.popular) score += 15;
 
     // Price match
     const price = parsePrice(s.pricing);
-    if (price >= budgetTier.min && price <= budgetTier.max) {score += 10;}
+    if (price >= budgetTier.min && price <= budgetTier.max) score += 10;
 
     // Feature richness
     score += Math.min((s.features?.length || 0) * 2, 10);

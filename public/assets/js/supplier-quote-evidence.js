@@ -2,68 +2,32 @@
 (function(root){
 'use strict';
 const gates=['scope','named','availability','written','costs','terms','approval','po','zion'];
-const minimumMarkup = 40;
-const maximumMarkup = 500;
-const maximumCost = 1e9;
-const centPrecisionTolerance = 0.00001;
-const roundingTolerance = 1e-7;
-const maximumAliasLength = 80;
-const downloadCleanupDelayMs = 1000;
-
-function calculate(row, markup, taxRate, currency) {
- if (!['USD', 'BRL', 'EUR', 'GBP', 'CAD'].includes(currency)) {
-  throw new Error('Choose a supported currency.');
- }
- const rate = Number(markup);
- const tax = Number(taxRate);
- if (!Number.isFinite(rate) || rate < minimumMarkup || rate > maximumMarkup) {
-  throw new Error('Markup must be between 40% and 500%.');
- }
- if (!Number.isFinite(tax) || tax < 0 || tax > 100) {
-  throw new Error('Client tax rate must be between 0% and 100%.');
- }
- const amounts = ['base', 'travel', 'freight', 'nonrecoverable', 'other'].map(key => {
-  const raw = row[key];
-  if (raw === '' || raw === null || raw === undefined) {
-   throw new Error('Complete every cost field; use 0 only when confirmed not applicable.');
-  }
-  const amount = Number(raw);
-  if (!Number.isFinite(amount) || amount < 0 || amount > maximumCost) {
-   throw new Error('Costs must be finite, nonnegative and at most 1 billion.');
-  }
-  const cents = amount * 100;
-  if (Math.abs(cents - Math.round(cents)) > centPrecisionTolerance) {
-   throw new Error('Use at most two decimal places for costs.');
-  }
-  return Math.round(cents);
+function calculate(row,markup,taxRate,currency){
+ if(!['USD','BRL','EUR','GBP','CAD'].includes(currency))throw new Error('Choose a supported currency.');
+ const rate=Number(markup),tax=Number(taxRate);
+ if(!Number.isFinite(rate)||rate<40||rate>500)throw new Error('Markup must be between 40% and 500%.');
+ if(!Number.isFinite(tax)||tax<0||tax>100)throw new Error('Client tax rate must be between 0% and 100%.');
+ const amounts=['base','travel','freight','nonrecoverable','other'].map(k=>{
+  const raw=row[k];if(raw===''||raw===null||raw===undefined)throw new Error('Complete every cost field; use 0 only when confirmed not applicable.');
+  const n=Number(raw);if(!Number.isFinite(n)||n<0||n>1e9)throw new Error('Costs must be finite, nonnegative and at most 1 billion.');
+  if(Math.abs(n*100-Math.round(n*100))>0.00001)throw new Error('Use at most two decimal places for costs.');return Math.round(n*100);
  });
- const costCents = amounts.reduce((total, amount) => total + amount, 0);
- if (costCents <= 0) {
-  throw new Error('Complete cost must be greater than zero.');
- }
- const sellCents = Math.ceil(costCents * (100 + rate) / 100 - roundingTolerance);
- const clientTaxCents = Math.ceil(sellCents * tax / 100 - roundingTolerance);
+ const costCents=amounts.reduce((a,b)=>a+b,0);if(costCents<=0)throw new Error('Complete cost must be greater than zero.');
+ const sellCents=Math.ceil(costCents*(100+rate)/100-1e-7),clientTaxCents=Math.ceil(sellCents*tax/100-1e-7);
  const missing=gates.filter(k=>row[k]!==true);
  return {currency,cost:costCents/100,sell:sellCents/100,clientTax:clientTaxCents/100,total:(sellCents+clientTaxCents)/100,markup:rate,margin:(sellCents-costCents)/sellCents*100,missing,status:missing.length?'HOLD — planning only':'All declared gates checked — final owner review still required'};
 }
 root.ZionQuoteEvidence={calculate,gates};
-if (typeof document === 'undefined') {
- return;
-}
+if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);let lastReport='';
 function render(){
  $('errors').textContent='';lastReport='';$('export').disabled=true;
  try{
  const currency=$('currency').value,markup=$('markup').value,tax=$('client-tax').value;
  const records=['a','b'].filter(p=>p==='a'||$('include-b').checked).map(p=>{
- const row = {};
- for (const key of ['base', 'travel', 'freight', 'nonrecoverable', 'other']) {
-  row[key] = $(p + '-' + key).value;
- }
- for (const key of gates) {
-  row[key] = $(p + '-' + key).checked;
- }
- const name=$(p+'-alias').value.trim().slice(0, maximumAliasLength)||('Supplier '+p.toUpperCase());
+ const row={};for(const key of ['base','travel','freight','nonrecoverable','other'])row[key]=$(p+'-'+key).value;
+ for(const key of gates)row[key]=$(p+'-'+key).checked;
+ const name=$(p+'-alias').value.trim().slice(0,80)||('Supplier '+p.toUpperCase());
  return {name,result:calculate(row,markup,tax,currency)};
  });
  const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(n);
@@ -77,10 +41,5 @@ function render(){
 $('quote-form').addEventListener('submit',e=>{e.preventDefault();render();});
 $('include-b').addEventListener('change',()=>{$('supplier-b').hidden=!$('include-b').checked;$('supplier-b').disabled=!$('include-b').checked;lastReport='';$('export').disabled=true;$('output').textContent='Recalculate after changing the comparison.';});
 $('quote-form').addEventListener('input',()=>{lastReport='';$('export').disabled=true;$('output').textContent='Inputs changed. Recalculate to refresh the report.';});
-$('export').addEventListener('click',()=>{
- if (!lastReport) {
-  return;
- }
- const url=URL.createObjectURL(new Blob([lastReport],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='zion-supplier-evidence-internal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url), downloadCleanupDelayMs);
-});
+$('export').addEventListener('click',()=>{if(!lastReport)return;const url=URL.createObjectURL(new Blob([lastReport],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='zion-supplier-evidence-internal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 })(typeof window==='undefined'?globalThis:window);

@@ -131,7 +131,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const study = studies.find((s) => s.slug === slug);
-  if (!study) {return { title: 'Case Study Not Found | Zion Tech Group' };}
+  if (!study) return { title: 'Case Study Not Found | Zion Tech Group' };
   return {
     title: `${study.headline} | Zion Tech Group`,
     description: study.body,
@@ -141,7 +141,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CaseStudyDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const study = studies.find((s) => s.slug === slug);
-  if (!study) {return notFound();}
+  if (!study) return notFound();
 
   return (
     <main className="min-h-screen bg-slate-950">

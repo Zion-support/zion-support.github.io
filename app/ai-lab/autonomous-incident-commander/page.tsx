@@ -28,14 +28,14 @@ export default function AutonomousIncidentCommanderPage() {
   const [newSeverity, setNewSeverity] = useState<Severity>('medium');
 
   const healthScore = useMemo(() => {
-    if (incidents.length === 0) {return 100;}
+    if (incidents.length === 0) return 100;
     const totalWeight = incidents.reduce((sum, inc) => sum + SEVERITY_WEIGHTS[inc.severity], 0);
     const resolvedWeight = incidents.filter((i) => i.status === 'resolved').reduce((sum, inc) => sum + SEVERITY_WEIGHTS[inc.severity], 0);
     return Math.round((resolvedWeight / totalWeight) * 100);
   }, [incidents]);
 
   const addIncident = () => {
-    if (!newTitle.trim()) {return;}
+    if (!newTitle.trim()) return;
     setIncidents((prev) => [
       ...prev,
       {
@@ -54,7 +54,7 @@ export default function AutonomousIncidentCommanderPage() {
     const order: Status[] = ['active', 'investigating', 'mitigating', 'resolved'];
     setIncidents((prev) =>
       prev.map((inc) => {
-        if (inc.id !== id) {return inc;}
+        if (inc.id !== id) return inc;
         const idx = order.indexOf(inc.status);
         return { ...inc, status: order[(idx + 1) % order.length] };
       })

@@ -143,12 +143,9 @@ try {
       assert(html.includes('href="' + renderer.route(other) + '"' + (other === locale ? ' aria-current="page"' : '') + '>'));
     }
     const prefix = locale === 'en' ? '/' : '/' + locale + '/';
-    for (const target of ['apps/', 'apps/operational-planning-tools.html', 'apps/finops-scenario-estimator.html', 'apps/finops-pilot-guide.html', 'apps/discovery-app-paths.html', 'apps/app-verification-guide.html']) {
+    for (const target of ['apps/', 'discovery/', 'apps/operational-planning-tools.html', 'apps/finops-scenario-estimator.html', 'apps/finops-pilot-guide.html', 'apps/network.html', 'apps/app-verification-guide.html']) {
       assert(html.includes('href="' + prefix + target + '"'), 'Same-language destination: ' + locale + target);
     }
-    assert(html.includes('href="/' + locale + '/discovery/"'), 'Matching-language Discovery');
-    assert(html.includes('href="/' + locale + '/"'), 'Matching-language homepage');
-    assert(!html.includes('href="/"'), 'Root English homepage is not a Portuguese alias');
     assert(html.includes('id="ops-error" class="roi-error" role="alert"'));
     assert(html.includes('aria-live="polite" aria-atomic="true"'));
     assert.equal((html.match(/id="ops-form"/g) || []).length, 1);

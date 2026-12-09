@@ -28,7 +28,7 @@ function labelOf(item: BreadcrumbItem): string {
  *  - Last item rendered as plain text (no link) with `aria-current="page"`
  */
 export default function SiteBreadcrumbs({ items, className = '' }: SiteBreadcrumbsProps) {
-  if (!items || items.length === 0) {return null;}
+  if (!items || items.length === 0) return null;
 
   // JSON-LD structured data for Google / schema.org
   const jsonLd = {

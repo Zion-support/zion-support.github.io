@@ -1,7 +1,0 @@
-.card[id^="app-"] { scroll-margin-top: 2rem; }
-.card[id^="app-"]:target { outline: 3px solid currentColor; outline-offset: 3px; }
-.card[id^="app-"] h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
-.card .catalog-permalink { flex: none; padding: .35rem .5rem; text-decoration: none; }
-.catalog-permalink:focus-visible, .catalog-neighbors a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.catalog-neighbors { max-width: 65rem; margin: 2rem auto; padding: 1rem; border-block-start: 1px solid currentColor; }
-.catalog-neighbors ul { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; padding-inline-start: 1.25rem; }

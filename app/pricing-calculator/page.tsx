@@ -26,7 +26,7 @@ function matchServices(painPoints: string[], budget: number): Service[] {
   for (const p of painPoints) {
     keywords.add(p.toLowerCase());
     const mapped = CATEGORY_MAP[p.toLowerCase()];
-    if (mapped) {keywords.add(mapped);}
+    if (mapped) keywords.add(mapped);
   }
 
   const scored = allServices
@@ -38,12 +38,12 @@ function matchServices(painPoints: string[], budget: number): Service[] {
     .map((s) => {
       const text = `${s.title} ${s.description} ${(s.features || []).join(' ')}`.toLowerCase();
       let score = 0;
-      for (const k of keywords) {if (text.includes(k)) {score += 3;}}
-      if (s.popular) {score += 2;}
+      for (const k of keywords) if (text.includes(k)) score += 3;
+      if (s.popular) score += 2;
       const firstTier = Object.values(s.pricing || {})[0] as string | undefined;
       const numeric = firstTier ? parseInt(firstTier.replace(/[^0-9]/g, ''), 10) : NaN;
-      if (!Number.isNaN(numeric) && budget > 0 && numeric <= budget * 1.2) {score += 4;}
-      if ((s.features || []).length >= 5) {score += 1;}
+      if (!Number.isNaN(numeric) && budget > 0 && numeric <= budget * 1.2) score += 4;
+      if ((s.features || []).length >= 5) score += 1;
       return { service: s, score };
     })
     .sort((a, b) => b.score - a.score)

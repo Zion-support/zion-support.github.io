@@ -33,7 +33,7 @@ export default function ServiceCompare() {
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
-    if (!search) {return SAMPLE_SERVICES;}
+    if (!search) return SAMPLE_SERVICES;
     const q = search.toLowerCase();
     return SAMPLE_SERVICES.filter(s =>
       s.title.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)

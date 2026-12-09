@@ -111,9 +111,7 @@ async function callOpenAI(
   opts: ChatOptions
 ): Promise<{ content: string; provider: string; model: string }> {
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error('OPENAI_API_KEY not configured');
-  }
+  if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -144,9 +142,7 @@ async function callAnthropic(
   opts: ChatOptions
 ): Promise<{ content: string; provider: string; model: string }> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    throw new Error('ANTHROPIC_API_KEY not configured');
-  }
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
 
   // Transform to Anthropic format
   const systemMsg = messages.find((m) => m.role === 'system');

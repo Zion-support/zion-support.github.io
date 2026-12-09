@@ -161,7 +161,7 @@ export default function AIServiceMatcher() {
   };
 
   const recommendations = useMemo(() => {
-    if (!showResults) {return [];}
+    if (!showResults) return [];
 
     // Collect all category preferences from answers
     const categoryScores: Record<string, number> = {};

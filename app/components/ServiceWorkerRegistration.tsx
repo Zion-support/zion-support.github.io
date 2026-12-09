@@ -39,8 +39,8 @@ export default function ServiceWorkerRegistration() {
       });
   }, []);
 
-  if (status === 'unsupported') {return null;}
-  if (status === 'registered' || status === 'failed') {return null;}
+  if (status === 'unsupported') return null;
+  if (status === 'registered' || status === 'failed') return null;
 
   return null;
 }

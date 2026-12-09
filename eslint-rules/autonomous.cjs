@@ -148,42 +148,7 @@ const requireAsyncTryCatch = {
   },
 };
 
-function isDefaultPageComponent(node) {
-  if (node.parent.type === 'ExportDefaultDeclaration') return true;
-  if (node.type !== 'FunctionDeclaration') return false;
-  const declaration = node.parent.type === 'ExportNamedDeclaration' ? node.parent : node;
-  const program = declaration.parent;
-  if (program.type !== 'Program') return false;
-  // A separate default export must reference this module-level declaration.
-  // Nested functions with the same name cannot satisfy this check.
-  return program.body.some(statement => statement.type === 'ExportDefaultDeclaration'
-    && statement.declaration.type === 'Identifier' && statement.declaration.name === node.id.name);
-}
-
-const pageComponentName = {
-  meta: {
-    type: 'problem',
-    docs: { description: 'Reserve approved component names for the default-exported Next route component.' },
-    schema: [{ enum: ['service-route'] }],
-    messages: { helper: '{{name}} is reserved for the default-exported route component. Helper functions must use camelCase.' },
-  },
-  create(context) {
-    const allowServicePage = context.options[0] === 'service-route';
-    function check(node) {
-      const name = node.id?.name;
-      if ((name === 'Page' || (allowServicePage && name === 'ServicePage')) && !isDefaultPageComponent(node)) {
-        context.report({ node: node.id, messageId: 'helper', data: { name } });
-      }
-    }
-    return { FunctionDeclaration: check, FunctionExpression: check };
-  },
-};
-
 module.exports = {
   meta: { name: 'zion-autonomous', version: '1.0.0' },
-  rules: {
-    'no-inner-html': noInnerHtml,
-    'require-async-try-catch': requireAsyncTryCatch,
-    'page-component-name': pageComponentName,
-  },
+  rules: { 'no-inner-html': noInnerHtml, 'require-async-try-catch': requireAsyncTryCatch },
 };

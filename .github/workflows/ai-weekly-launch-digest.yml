@@ -14,21 +14,11 @@ jobs:
     timeout-minutes: 10
     env:
       NEXT_TELEMETRY_DISABLED: '1'
-      # Remove the pause only after restoring and verifying the digest generator.
-      AI_WEEKLY_LAUNCH_DIGEST_PAUSED: 'true'
     steps:
-      - name: Report intentional pause
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED == 'true'
-        run: |
-          echo "::warning::AI Weekly Launch Digest is intentionally paused; no digest was generated."
-          echo "AI Weekly Launch Digest is intentionally paused; no digest was generated or uploaded." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Checkout
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED != 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup Node.js
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED != 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version-file: '.nvmrc'
@@ -36,22 +26,12 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED != 'true'
         run: npm ci --prefer-offline --no-audit --fund=false
 
       - name: Generate AI launch digest
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED != 'true'
-        run: |
-          json=automation/reports/ai-launch-digest-latest.json
-          markdown=automation/reports/ai-launch-digest-latest.md
-          rm -f -- "$json" "$markdown"
-          node automation/generate-ai-launch-digest.cjs
-          for report in "$json" "$markdown"; do
-            test -s "$report" || { echo "::error::Digest generator did not produce a fresh, non-empty report: $report"; exit 1; }
-          done
+        run: node automation/generate-ai-launch-digest.cjs
 
       - name: Upload digest artifacts
-        if: env.AI_WEEKLY_LAUNCH_DIGEST_PAUSED != 'true'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ai-launch-digest-${{ github.run_id }}

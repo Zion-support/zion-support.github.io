@@ -75,9 +75,9 @@ const advice: Record<number, string[]> = {
 };
 
 function getAdvice(score: number) {
-  if (score >= 17) {return advice[17];}
-  if (score >= 12) {return advice[12];}
-  if (score >= 8) {return advice[8];}
+  if (score >= 17) return advice[17];
+  if (score >= 12) return advice[12];
+  if (score >= 8) return advice[8];
   return advice[4];
 }
 

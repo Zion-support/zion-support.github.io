@@ -1,4 +1,0 @@
-.roi-inputs, .roi-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-.roi-inputs label { display: grid; align-content: space-between; gap: .5rem; }
-.roi-inputs input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: .5rem; font: inherit; border: 1px solid #94a3b8; border-radius: .35rem; color: #f8fafc; background: #0f172a; }
-.roi-results dd { margin: .25rem 0; color: #a5f3fc; font-size: 1.65rem; font-variant-numeric: tabular-nums; }

@@ -5,7 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const requiredRoutes = require('./publication-required-routes.cjs').routes;
+const requiredRoutes = require('./render-linked-app-routes.cjs').routes;
 const origin = 'https://ziontechgroup.com';
 const catalogs = ['apps/index.html', ...['pt', 'es', 'fr', 'de'].map(locale => locale + '/apps/index.html')];
 
