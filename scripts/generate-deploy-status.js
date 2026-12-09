@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
+import { format } from 'node:util';
 
 const dir = 'automation/reports';
 const file = join(dir, 'deploy-status-latest.json');
@@ -15,4 +16,4 @@ const data = {
 };
 
 writeFileSync(file, JSON.stringify(data, null, 2));
-console.log('✅ Deploy status written:', data);
+process.stdout.write(format('✅ Deploy status written:', data) + '\n');

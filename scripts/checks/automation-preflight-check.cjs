@@ -17,4 +17,4 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log('automation preflight ok');
+process.stdout.write('automation preflight ok\n');

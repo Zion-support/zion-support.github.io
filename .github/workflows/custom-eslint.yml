@@ -11,6 +11,11 @@ name: Autonomous Custom ESLint Rules
   schedule:
   - cron: 0 16 * * 1
   workflow_dispatch: null
+# Supersede stale push checks without changing PR, manual or scheduled isolation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+
 jobs:
   custom-eslint:
     name: Custom ESLint Rules
