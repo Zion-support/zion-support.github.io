@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import { AIComponents } from './ai-components';
 
-export default function HomepageFeaturedAI() {
-  const [featuredComponents, setFeaturedComponents] = useState([]);
+type FeaturedComponent = (typeof AIComponents)[number] & { icon: string };
+
+const HOMEPAGE_FEATURED_AI = () => {
+  const [featuredComponents, setFeaturedComponents] = useState<FeaturedComponent[]>([]);
 
   useEffect(() => {
     // Dynamically showcase all active AI components with enhanced icon mapping
@@ -22,66 +24,66 @@ export default function HomepageFeaturedAI() {
   }, []);
 
   function getIconForComponent(id: string): string {
-    const iconMap: Record<string, string> = {
-      'task-optimizer': '🎯',
-      'health-monitor': '💊',
-      'financial-advisor': '💰',
-      'pattern-recognizer': '🔍',
-      'autonomous-innovation-engine': '💡',
-      'autonomous-skill-evolution': '🧠',
-      'self-healing-database-connector': '🗄️',
-      'quantum-cognitive-agent': '🧮',
-      'autonomous-brain': '🌟',
-      'autonomous-security-auditor': '🔐',
-      'autonomous-security-guardian': '🛡️',
-      'quantum-crypto-agent': '🔒',
-      'neural-symbolic-reasoning-engine': '🔗',
-      'self-optimizing-database-layer': '📊',
-      'autonomous-cognitive-architecture': '🏛️',
-      'autonomous-meta-learning-system': '🔄',
-      'predictive-security-intelligence': '👁️',
-      'predictive-analytics-engine': '📈',
-      'multi-agent-coordinator': '🤝',
-      'auto-scaling-agent-cluster': '⚡',
-      'autonomous-improvement-dashboard': '📋',
-      'quantum-threshold-response-system': '⚛️',
-      'cross-platform-sync-engine': '🔄',
-      'autonomous-learning-network': '🔥',
-      'quantum-hybrid-orchestrator': '🧩',
-      'post-quantum-security-framework': '🔐',
-      'continuous-code-evolution-system': '🔧',
-      'blockchain-provenance-tracker': '⛓️',
-      'autonomous-governance-framework': '🏛️',
-      'self-evolving-ai-agents': '🤖',
-      'neural-quantum-training-engine': '☗️',
-      'time-capsule-memory-system': '⏳',
-      'quantum-proof-data-commons': '⚛️',
-      'quantum-provenance-ledger': '🏗️',
-      'decentralized-compliance-engines': '🌐',
-      'self-enforcing-contracts': '📜',
-      'adaptive-policy-generator': '📝',
-      'hyperdimensional-computing-core': '🔮',
-      'neural-autonomy-feedback-loop': '🔄',
-      'zero-error-ackerman-protocol': '✅',
-      'self-optimizing-knowledge-distillation': '📦',
-      'multi-wavelength-ai-vision': '👁️',
-      'emotion-recognition-matrix': '😊',
-      'fractal-memory-network': '🌀',
-      'cognitive-fusion-engine': '🔗',
-      'quantum-emotion-reasoning': '💖',
-      'quantum-entangled-scheduling': '⏳',
-      'quantum-enhanced-learning-system': '🤖',
-      'cognitive-emulation-layer': '🧠',
-      'quantum-entangled-bitcoin-integration': '⚛️💰',
-      'fractal-market-intelligence': '📈',
-      'self-healing-knowledge-graph': '🌳',
-      'autonomous-quantum-security-framework': '🛡️',
-      'predictive-compliance-engine': '⚖️',
-      'self-optimizing-data-balancer': '⚖️',
-      'ethical-ai-governance-system': '⚖️',
-      'autonomous-research-engine': '🔬'
-    };
-    return iconMap[id] || '🤖';
+    const iconMap = new Map<string, string>([
+      ['task-optimizer', '🎯'],
+      ['health-monitor', '💊'],
+      ['financial-advisor', '💰'],
+      ['pattern-recognizer', '🔍'],
+      ['autonomous-innovation-engine', '💡'],
+      ['autonomous-skill-evolution', '🧠'],
+      ['self-healing-database-connector', '🗄️'],
+      ['quantum-cognitive-agent', '🧮'],
+      ['autonomous-brain', '🌟'],
+      ['autonomous-security-auditor', '🔐'],
+      ['autonomous-security-guardian', '🛡️'],
+      ['quantum-crypto-agent', '🔒'],
+      ['neural-symbolic-reasoning-engine', '🔗'],
+      ['self-optimizing-database-layer', '📊'],
+      ['autonomous-cognitive-architecture', '🏛️'],
+      ['autonomous-meta-learning-system', '🔄'],
+      ['predictive-security-intelligence', '👁️'],
+      ['predictive-analytics-engine', '📈'],
+      ['multi-agent-coordinator', '🤝'],
+      ['auto-scaling-agent-cluster', '⚡'],
+      ['autonomous-improvement-dashboard', '📋'],
+      ['quantum-threshold-response-system', '⚛️'],
+      ['cross-platform-sync-engine', '🔄'],
+      ['autonomous-learning-network', '🔥'],
+      ['quantum-hybrid-orchestrator', '🧩'],
+      ['post-quantum-security-framework', '🔐'],
+      ['continuous-code-evolution-system', '🔧'],
+      ['blockchain-provenance-tracker', '⛓️'],
+      ['autonomous-governance-framework', '🏛️'],
+      ['self-evolving-ai-agents', '🤖'],
+      ['neural-quantum-training-engine', '☗️'],
+      ['time-capsule-memory-system', '⏳'],
+      ['quantum-proof-data-commons', '⚛️'],
+      ['quantum-provenance-ledger', '🏗️'],
+      ['decentralized-compliance-engines', '🌐'],
+      ['self-enforcing-contracts', '📜'],
+      ['adaptive-policy-generator', '📝'],
+      ['hyperdimensional-computing-core', '🔮'],
+      ['neural-autonomy-feedback-loop', '🔄'],
+      ['zero-error-ackerman-protocol', '✅'],
+      ['self-optimizing-knowledge-distillation', '📦'],
+      ['multi-wavelength-ai-vision', '👁️'],
+      ['emotion-recognition-matrix', '😊'],
+      ['fractal-memory-network', '🌀'],
+      ['cognitive-fusion-engine', '🔗'],
+      ['quantum-emotion-reasoning', '💖'],
+      ['quantum-entangled-scheduling', '⏳'],
+      ['quantum-enhanced-learning-system', '🤖'],
+      ['cognitive-emulation-layer', '🧠'],
+      ['quantum-entangled-bitcoin-integration', '⚛️💰'],
+      ['fractal-market-intelligence', '📈'],
+      ['self-healing-knowledge-graph', '🌳'],
+      ['autonomous-quantum-security-framework', '🛡️'],
+      ['predictive-compliance-engine', '⚖️'],
+      ['self-optimizing-data-balancer', '⚖️'],
+      ['ethical-ai-governance-system', '⚖️'],
+      ['autonomous-research-engine', '🔬']
+    ]);
+    return iconMap.get(id) ?? '🤖';
   }
 
   return (
@@ -153,4 +155,6 @@ export default function HomepageFeaturedAI() {
       </div>
     </div>
   );
-}
+};
+
+export default HOMEPAGE_FEATURED_AI;
