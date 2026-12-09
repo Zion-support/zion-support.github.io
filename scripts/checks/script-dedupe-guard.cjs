@@ -1,156 +1,119 @@
-const fs = require('fs');
-const path = require('path');
+"use strict";
 
+const fs = require('node:fs');
+const path = require('node:path');
+
+const EXIT_INVALID_INPUT = 1;
+const EXIT_UNRESOLVED = 2;
 const repo = process.cwd();
 const packagePath = path.join(repo, 'package.json');
+const interpreterPattern = /(?:^|[\s;&|])(node|bash)(?=[\s;&|]|$)/;
+const directPattern = /^\s*(node|bash)(?=[ \t]|$)/;
+const shellSyntaxPattern = /[;&|<>`\r\n]|\$\(/;
 
-function relative(p) {
-  return path.relative(repo, p).split(path.sep).join('/');
+function isWithinRepo(target) {
+  const relative = path.relative(fs.realpathSync(repo), target);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
-function readComments(text) {
-  const comments = new Set();
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('//')) {
-      comments.add(trimmed);
-    }
+function inspectTarget(interpreter, target) {
+  const absolute = path.resolve(repo, target);
+  if (!isWithinRepo(absolute)) {
+    return { unverified: 'target is outside the repository' };
   }
-  return comments;
-}
-
-let packageText;
-try {
-  packageText = fs.readFileSync(packagePath, 'utf8');
-} catch (e) {
-  console.warn(`scripts:dedupe failed to read package.json: ${e.message}`);
-  process.exit(1);
-}
-
-const pkg = JSON.parse(packageText);
-const scripts = pkg.scripts || {};
-const commentLines = readComments(packageText);
-
-const mismatches = [];
-const fixes = [];
-
-for (const [name, command] of Object.entries(scripts)) {
-  const quoted = `"${name}"`;
-  const keyLine = packageText
-    .split(/\r?\n/)
-    .find((line) => line.trim().startsWith(quoted));
-  if (!keyLine) {
-    continue;
-  }
-
-  if ((command.includes('bash ') || command.includes('bash\t') || command.startsWith('bash')) && !command.includes('node scripts/') && !command.includes('node scripts\\')) {
-    if (!fs.existsSync(path.join(repo, 'scripts', ...command.replace(/^bash\s+/, '').split('/')))) {
-      const scriptRel = relative(command.replace(/^bash\s+/, ''));
-      mismatches.push({
-        script: name,
-        reason: 'bash script not found',
-        target: `scripts/${scriptRel}`,
-      });
-      continue;
+  try {
+    const stats = fs.statSync(absolute);
+    if (!stats.isFile()) {
+      return { reason: `${interpreter} target is not a file` };
     }
-  }
-
-  if (command.includes('node scripts/')) {
-    const target = command.replace(/^node\s+/, '');
-    const abs = command.startsWith('node ')
-      ? path.join(repo, ...target.split(path.sep))
-      : null;
-    if (!abs || !fs.existsSync(abs)) {
-      const scriptRel = relative(target);
-      mismatches.push({
-        script: name,
-        reason: 'node script not found',
-        target: `scripts/${scriptRel}`,
-      });
+    if (!isWithinRepo(fs.realpathSync(absolute))) {
+      return { unverified: 'target resolves outside the repository' };
     }
+    return {};
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return { reason: `${interpreter} script not found` };
+    }
+    return { unverified: `target could not be inspected: ${error.message}` };
   }
 }
 
-const missingFound = mismatches.length > 0;
-if (missingFound) {
-  console.warn(`Found ${mismatches.length} script reference mismatch(es). Attempting safe repair in working tree...`);
-  let fixedCount = 0;
-  let modified = false;
-  let currentPackageText = packageText;
+function inspectCommand(command) {
+  if (typeof command !== 'string') {
+    return { unverified: 'script command must be a string' };
+  }
+  if (!directPattern.test(command)) {
+    return interpreterPattern.test(command)
+      ? { unverified: 'indirect interpreter invocation requires manual review' }
+      : { skipped: true };
+  }
+  // This is a reference audit, not a shell evaluator. Never execute commands.
+  if (shellSyntaxPattern.test(command)) {
+    return { unverified: 'compound or dynamic shell command requires manual review' };
+  }
+  const invocation = command.trim().match(/^(node|bash)(?:[ \t]+--)?[ \t]+(?:"([^"$`\\]+)"|'([^'\\]+)'|([^ \t"'\\$]+))(?:[ \t]+.*)?$/);
+  if (!invocation) {
+    return { unverified: 'a literal script path is required' };
+  }
+  const [, interpreter, doubleQuoted, singleQuoted, unquoted] = invocation;
+  const target = doubleQuoted || singleQuoted || unquoted;
+  if (target.startsWith('-')) {
+    return { unverified: 'interpreter options require manual review' };
+  }
+  if (unquoted && (/[*?\[\]{}]/.test(unquoted) || unquoted.startsWith('~'))) {
+    return { unverified: 'shell-expanded script paths require manual review' };
+  }
+  return { target, ...inspectTarget(interpreter, target) };
+}
 
-  for (const item of mismatches) {
-    let fallbackCommand;
-    if (item.reason === 'bash script not found') {
-      const legacy = `echo '${item.script} ok'`;
-      fixes.push({ script: item.script, command: legacy, reason: 'missing bash script replaced with safe placeholder' });
-      fallbackCommand = legacy;
-    } else if (item.reason === 'node script not found') {
-      const legacy = `echo '${item.script} ok'`;
-      fixes.push({ script: item.script, command: legacy, reason: 'missing node script replaced with safe placeholder' });
-      fallbackCommand = legacy;
-    } else {
-      continue;
-    }
-
-    const quoted = `"${item.script}"`;
-    const oldLine = currentPackageText
-      .split(/\r?\n/)
-      .find((line) => line.trimStart().startsWith(quoted));
-    if (!oldLine) {
-      continue;
-    }
-
-    const indent = oldLine.slice(0, oldLine.indexOf(quoted));
-    const newLine = `${indent}${quoted}: "${fallbackCommand}"`;
-
-    if (oldLine.trimEnd() === newLine) {
-      continue;
-    }
-    currentPackageText = currentPackageText.replace(oldLine, newLine);
-    modified = true;
-    fixedCount++;
+function main() {
+  const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {
+    throw new Error('package.json must contain an object');
+  }
+  const scripts = pkg.scripts === undefined ? {} : pkg.scripts;
+  if (!scripts || typeof scripts !== 'object' || Array.isArray(scripts)) {
+    throw new Error('package.json scripts must be an object');
   }
 
-  if (!modified) {
-    console.error('scripts:dedupe found mismatches but nothing was safely repairable in package.json.');
-    process.exit(2);
-  }
-
-  fs.writeFileSync(packagePath, currentPackageText, 'utf8');
-  const repaired = JSON.parse(currentPackageText);
   const remaining = [];
-  for (const item of mismatches) {
-    const cmd = repaired.scripts[item.script];
-    const stillBad =
-      item.reason === 'bash script not found'
-        ? (cmd.includes('bash') && !cmd.startsWith('echo '))
-        : cmd.includes('node scripts/');
-    if (stillBad) {
-      remaining.push(item);
+  const unverified = [];
+  const skipped = [];
+  let checkedReferences = 0;
+  for (const [script, command] of Object.entries(scripts)) {
+    const result = inspectCommand(command);
+    if (result.skipped) {
+      skipped.push(script);
+    } else if (result.unverified) {
+      unverified.push({ script, reason: result.unverified, ...(result.target ? { target: result.target } : {}) });
+    } else {
+      checkedReferences++;
+      if (result.reason) {
+        remaining.push({ script, reason: result.reason, target: result.target });
+      }
     }
   }
 
+  const unresolved = remaining.length > 0 || unverified.length > 0;
   const state = {
     checkedAt: new Date().toISOString(),
-    mismatchesFound: mismatches.length,
-    repaired: fixedCount,
+    scope: 'Literal file references in direct node/bash commands; other executables are listed as skipped.',
+    checkedReferences,
+    mismatchesFound: remaining.length,
+    repaired: 0,
     remaining,
-    changes: fixes,
-    next: remaining.length === 0 ? 'package.json repaired to safe fallbacks' : 'manual follow-up required',
+    unverified,
+    skipped,
+    changes: [],
+    next: unresolved ? 'manual follow-up required; package.json unchanged' : 'checked references exist; package.json unchanged',
   };
-
-  console.log(JSON.stringify(state, null, 2));
-  process.exit(remaining.length === 0 ? 0 : 3);
+  process.stdout.write(`${JSON.stringify(state, null, 2)}\n`);
+  process.exitCode = unresolved ? EXIT_UNRESOLVED : 0;
 }
 
-const state = {
-  checkedAt: new Date().toISOString(),
-  mismatchesFound: 0,
-  repaired: 0,
-  remaining: [],
-  next: 'package.json script references are safe',
-};
-
-console.log(JSON.stringify(state, null, 2));
-process.exit(0);
+try {
+  main();
+} catch (error) {
+  console.error(`scripts:dedupe could not audit package.json: ${error.message}`);
+  process.exitCode = EXIT_INVALID_INPUT;
+}

@@ -1,1 +1,3 @@
-console.log("stub: automation/ai-ecosystem-intelligence-agent.cjs no-op - automation paused post-P0");
+// ai-ecosystem-intelligence-agent.cjs - placeholder (Zion Agent 2026-09-20): stop module-not-found failures. No-op.
+console.log('ai-ecosystem-intelligence-agent.cjs placeholder: nothing to do.');process.exit(0);
+

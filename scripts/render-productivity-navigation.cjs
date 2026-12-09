@@ -6,7 +6,7 @@ const HOME_RELEASE='productivity-home-navigation-2026-10-30-v1';
 const slugs=['agent-brief','admissions-essay-reviewer','ai-access-reviewer','ai-email-drafter','ai-meeting-notes-copilot','ai-incident-response'];
 const C={
 en:{lang:'en',home:'/en/',title:'Choose a productivity or review resource',catalog:'Capabilities and worked example',back:'Return to homepage app paths',nav:'Catalog navigation',note:'Three local browser tools and three manual-review or planning guides. Check capabilities before using fictional or authorized sanitized inputs; no automatic integration, sending or guaranteed outcome.',names:['Agent Brief','Admissions Essay Reviewer','AI Access Reviewer','AI Email Drafter','AI Meeting Notes Copilot','Incident Response']},
-pt:{lang:'pt-BR',home:'/pt/',title:'Escolha um recurso de produtividade ou revisão',catalog:'Capacidades e exemplo prático',back:'Voltar aos caminhos de apps na página inicial',nav:'Navegação do catálogo',note:'Três ferramentas locais no navegador e três guias de revisão manual ou planejamento. Confira as capacidades antes de usar dados fictícios ou anonimizados com autorização; sem integração automática, envio ou resultado garantido.',names:['Briefing de agente','Revisão de redações de admissão','Revisão de acessos','Redator de e-mails','Copiloto de atas','Resposta a incidentes']},
+pt:{lang:'pt-BR',home:'/',title:'Escolha um recurso de produtividade ou revisão',catalog:'Capacidades e exemplo prático',back:'Voltar aos caminhos de apps na página inicial',nav:'Navegação do catálogo',note:'Três ferramentas locais no navegador e três guias de revisão manual ou planejamento. Confira as capacidades antes de usar dados fictícios ou anonimizados com autorização; sem integração automática, envio ou resultado garantido.',names:['Briefing de agente','Revisão de redações de admissão','Revisão de acessos','Redator de e-mails','Copiloto de atas','Resposta a incidentes']},
 es:{lang:'es',home:'/es/',title:'Elija un recurso de productividad o revisión',catalog:'Capacidades y ejemplo práctico',back:'Volver a los recursos de la página de inicio',nav:'Navegación del catálogo',note:'Tres herramientas locales del navegador y tres guías de revisión manual o planificación. Compruebe las capacidades antes de usar datos ficticios o anonimizados con autorización; sin integración automática, envío ni resultado garantizado.',names:['Brief de agente','Revisión de ensayos de admisión','Revisión de accesos','Redactor de correos','Copiloto de notas','Respuesta a incidentes']},
 fr:{lang:'fr',home:'/fr/',title:'Choisissez une ressource de productivité ou de relecture',catalog:'Capacités et exemple pratique',back:'Retour aux ressources de la page d’accueil',nav:'Navigation du catalogue',note:'Trois outils locaux dans le navigateur et trois guides de relecture manuelle ou de préparation. Vérifiez les capacités avant d’utiliser des données fictives ou anonymisées et autorisées ; aucune intégration automatique, expédition ni garantie de résultat.',names:['Brief d’agent','Relecture de dossiers d’admission','Revue des accès','Rédacteur de courriels','Copilote de réunion','Réponse aux incidents']},
 de:{lang:'de',home:'/de/',title:'Wählen Sie eine Produktivitäts- oder Prüfressource',catalog:'Funktionen und Praxisbeispiel',back:'Zurück zu den App-Pfaden auf der Startseite',nav:'Katalognavigation',note:'Drei lokale Browserwerkzeuge und drei Leitfäden zur manuellen Prüfung oder Planung. Prüfen Sie die Funktionen vor der Nutzung erfundener oder autorisiert anonymisierter Angaben; keine automatische Integration, kein Versand und keine Ergebnisgarantie.',names:['Agentenbriefing','Prüfung von Zulassungsessays','Zugriffsprüfung','E-Mail-Entwurf','Besprechungsnotizen','Incident Response']}
@@ -29,9 +29,7 @@ function assertHomepageCards(section,l){
   return blocks[0];
  }).join('');
  const links=new Set([...cards.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi)].map(m=>m[2]));
- for(const slug of slugs){
-  assert(links.has(route(l,slug)),'Missing homepage resource card destination '+route(l,slug));
- }
+ for(const slug of slugs)assert(links.has(route(l,slug)),'Missing homepage resource card destination '+route(l,slug));
 }
 function transform(before,l,current=''){
  assert(C[l],'Known locale');
@@ -45,43 +43,30 @@ function transform(before,l,current=''){
 // Validate the whole batch before any writes; this is not a filesystem transaction.
 function plan(out='out'){
  const homes=[],pages=[],changes=[],base=fs.realpathSync(out);
- for(const l of Object.keys(C)){
-  for(const slug of ['',...slugs]){
-   const u=slug?route(l,slug):C[l].home,f=disk(out,u);
-   assert(fs.existsSync(f),'Missing maintained route '+u);
-   const real=fs.realpathSync(f);
-   assert(real.startsWith(base+path.sep),'Maintained route escapes output '+u);
-   assert(fs.statSync(f).isFile(),'Maintained route must be a file '+u);
-   const before=fs.readFileSync(f,'utf8'),after=transform(before,l,slug);
-   assert.equal(transform(after,l,slug),after,'Byte-idempotence '+u);
-   changes.push({file:f,real,before,after});
-   (slug?pages:homes).push({locale:C[l].lang,path:u,catalog:'/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l,nav:'/zion-app-network/CATALOG-NAVIGATION.html#resource-path-'+l});
-  }
+ for(const l of Object.keys(C))for(const slug of ['',...slugs]){
+  const u=slug?route(l,slug):C[l].home,f=disk(out,u);
+  assert(fs.existsSync(f),'Missing maintained route '+u);
+  const real=fs.realpathSync(f);
+  assert(real.startsWith(base+path.sep),'Maintained route escapes output '+u);
+  assert(fs.statSync(f).isFile(),'Maintained route must be a file '+u);
+  const before=fs.readFileSync(f,'utf8'),after=transform(before,l,slug);
+  assert.equal(transform(after,l,slug),after,'Byte-idempotence '+u);
+  changes.push({file:f,real,before,after});
+  (slug?pages:homes).push({locale:C[l].lang,path:u,catalog:'/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l,nav:'/zion-app-network/CATALOG-NAVIGATION.html#resource-path-'+l});
  }
  const manifestFile=path.join(out,'apps/productivity-navigation-publication.json');
  const parent=path.dirname(manifestFile);
- if(fs.existsSync(parent)){
-  assert(fs.realpathSync(parent).startsWith(base+path.sep),'Manifest directory escapes output');
- }
+ if(fs.existsSync(parent))assert(fs.realpathSync(parent).startsWith(base+path.sep),'Manifest directory escapes output');
  if(fs.existsSync(manifestFile)){assert(!fs.lstatSync(manifestFile).isSymbolicLink(),'Manifest must not be a symlink');assert(fs.statSync(manifestFile).isFile(),'Manifest must be a file');}
  const manifest={release:RELEASE,homeRelease:HOME_RELEASE,homes,pages,scope:'Five compact homepage catalog blocks reuse all six reviewed resource cards; 30 reciprocal six-resource navigation blocks stay unchanged. Existing cards, forms, scripts and all bytes outside owned additions preserved.',fullNetworkComplete:false};
  return {changes,manifestFile,manifest};
 }
 function apply(prepared){
  for(const p of prepared.changes){assert.equal(fs.realpathSync(p.file),p.real,'Route changed after preflight');assert.equal(fs.readFileSync(p.file,'utf8'),p.before,'Input changed after preflight');}
- for(const p of prepared.changes){
-  fs.writeFileSync(p.file,p.after);
- }
+ for(const p of prepared.changes)fs.writeFileSync(p.file,p.after);
  fs.mkdirSync(path.dirname(prepared.manifestFile),{recursive:true});
  fs.writeFileSync(prepared.manifestFile,JSON.stringify(prepared.manifest,null,2)+'\n');
  return prepared.manifest;
 }
-function run(out='out'){
- const manifest=apply(plan(out));
- process.stdout.write('PASS '+RELEASE+': five homepage blocks, 30 reciprocal resource blocks, full-batch preflight, protected forms/scripts and byte-idempotence.\n');
- return manifest;
-}
-module.exports={run,plan,apply,transform,block,C,slugs,route,RELEASE,HOME_RELEASE};
-if(require.main===module){
- run(process.argv[2]||'out');
-}
+function run(out='out'){const manifest=apply(plan(out));console.log('PASS '+RELEASE+': five homepage blocks, 30 reciprocal resource blocks, full-batch preflight, protected forms/scripts and byte-idempotence.');return manifest;}
+module.exports={run,plan,apply,transform,block,C,slugs,route,RELEASE,HOME_RELEASE};if(require.main===module)run(process.argv[2]||'out');
