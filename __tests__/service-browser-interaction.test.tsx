@@ -31,9 +31,10 @@ describe('ServiceBrowser category interaction', () => {
       env.IS_REACT_ACT_ENVIRONMENT = originalAct;
     });
   });
-  const header = (label: string) => Array.from(container.querySelectorAll<HTMLElement>('[role="button"]'))
-    .find(element => element.querySelector('h3')?.textContent === label)!;
-  const cards = (element: HTMLElement) => element.parentElement!.querySelectorAll('a');
+  const header = (label: string) => Array.from(container.querySelectorAll<HTMLElement>('h3 > button'))
+    .find(element => element.textContent?.includes(label))!;
+  const category = (element: HTMLElement) => element.parentElement!.parentElement!;
+  const cards = (element: HTMLElement) => category(element).querySelectorAll('a');
 
   it('collapses on the first click and restores all cards through Show more', () => {
     const cloud = header('Cloud & DevOps');
@@ -46,13 +47,13 @@ describe('ServiceBrowser category interaction', () => {
       expect(cards(cloud)).toHaveLength(9);
       expect(cards(security)).toHaveLength(10);
       expect(security.getAttribute('aria-expanded')).toBe('true');
-      const more = cloud.parentElement!.querySelector('button')!;
+      const more = category(cloud).querySelector<HTMLButtonElement>(':scope > button')!;
       expect(more.textContent).toContain('+1 more Cloud & DevOps services');
       return waitForAct(() => more.click());
     }).then(() => {
       expect(cloud.getAttribute('aria-expanded')).toBe('true');
       expect(cards(cloud)).toHaveLength(10);
-      expect(cloud.parentElement!.querySelector('button')).toBeNull();
+      expect(category(cloud).querySelector<HTMLButtonElement>(':scope > button')).toBeNull();
     });
   });
 
@@ -70,6 +71,32 @@ describe('ServiceBrowser category interaction', () => {
     }).then(() => {
       expect(cards(cloud)).toHaveLength(9);
       expect(cloud.getAttribute('aria-expanded')).toBe('false');
+    });
+  });
+
+  it('exposes native category controls with distinct accessible relationships', () => {
+    return waitForAct(() => {
+      root.render(<><ServiceBrowser /><ServiceBrowser /></>);
+      return Promise.resolve();
+    }).then(() => {
+      const headers = Array.from(container.querySelectorAll<HTMLButtonElement>('h3 > button'));
+      expect(headers).toHaveLength(12);
+      const ids = Array.from(container.querySelectorAll<HTMLElement>('[id]')).map(element => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const button of headers) {
+        expect(button.type).toBe('button');
+        expect(button.tabIndex).toBe(0);
+        expect(button.classList.contains('focus-visible:outline-hidden')).toBe(true);
+        const panel = document.getElementById(button.getAttribute('aria-controls')!);
+        const label = document.getElementById(button.getAttribute('aria-labelledby')!);
+        const description = document.getElementById(button.getAttribute('aria-describedby')!);
+        expect(container.contains(panel)).toBe(true);
+        expect(container.contains(label)).toBe(true);
+        expect(container.contains(description)).toBe(true);
+        expect(label?.textContent?.length).toBeGreaterThan(0);
+        expect(description?.textContent).toMatch(/^\d+ services$/);
+        expect(button.getAttribute('aria-expanded')).toBe('true');
+      }
     });
   });
 });
