@@ -11,23 +11,43 @@ const script = fs.readFileSync(path.join(root, 'public/assets/js/operational-too
 const copy = JSON.parse(fs.readFileSync(path.join(root, 'content/roi-baseline.json'), 'utf8'));
 const common = JSON.parse(fs.readFileSync(path.join(root, 'content/operational-tools.json'), 'utf8'));
 
+const baselineHours = 40;
+const baselineHourlyRate = 45;
+const expectedMonthly = 1800;
+const expectedYearly = 21600;
+const fractionalHours = 1.5;
+const fractionalHourlyRate = 17.25;
+const expectedFractionalMonthly = 25.875;
+const expectedFractionalYearly = 310.5;
+const maximumInput = 1e6;
+const expectedMaximumYearly = 12e12;
+const slaAvailability = 99.9;
+const slaDays = 30;
+const slaMonthlyFee = 1000;
+const expectedSlaTotal = 14;
+const slaTolerance = 1e-8;
+const editedExpectedMonthly = 3600;
+const editedExpectedYearly = 43200;
+const domIds = { copy: 'ops-copy', form: 'ops-form', result: 'ops-result', error: 'ops-error', calculate: 'roi-calculate' };
+const intlGlobalName = 'Intl';
+
 // Check numerical invariants independently of the generated UI.
 const context = { module: { exports: {} } };
 vm.runInNewContext(script, context);
 const math = context.module.exports;
-assert.equal(math.roi(40, 45).monthly, 1800);
-assert.equal(math.roi(40, 45).yearly, 21600);
-assert.equal(math.roi(1.5, 17.25).monthly, 25.875);
-assert.equal(math.roi(1.5, 17.25).yearly, 310.5);
-assert.equal(math.roi(0, 45).monthly, 0);
-assert.equal(math.roi(40, 0).yearly, 0);
-assert.equal(math.roi(1e6, 1e6).yearly, 12e12);
-for (const bad of [-1, 1e6 + 1, NaN, Infinity, -Infinity, '40']) {
-  assert.throws(() => math.roi(bad, 45));
-  assert.throws(() => math.roi(40, bad));
+assert.equal(math.roi(baselineHours, baselineHourlyRate).monthly, expectedMonthly);
+assert.equal(math.roi(baselineHours, baselineHourlyRate).yearly, expectedYearly);
+assert.equal(math.roi(fractionalHours, fractionalHourlyRate).monthly, expectedFractionalMonthly);
+assert.equal(math.roi(fractionalHours, fractionalHourlyRate).yearly, expectedFractionalYearly);
+assert.equal(math.roi(0, baselineHourlyRate).monthly, 0);
+assert.equal(math.roi(baselineHours, 0).yearly, 0);
+assert.equal(math.roi(maximumInput, maximumInput).yearly, expectedMaximumYearly);
+for (const bad of [-1, maximumInput + 1, NaN, Infinity, -Infinity, '40']) {
+  assert.throws(() => math.roi(bad, baselineHourlyRate));
+  assert.throws(() => math.roi(baselineHours, bad));
 }
 // Shared-asset smoke check: the SLA formula is unchanged.
-assert(Math.abs(math.sla(99.9, 30, 1000, 5, 1).total - 14) < 1e-8);
+assert(Math.abs(math.sla(slaAvailability, slaDays, slaMonthlyFee, 5, 1).total - expectedSlaTotal) < slaTolerance);
 
 class Element {
   constructor() { this.dataset = {}; this.attributes = {}; this.children = []; this._text = ''; }
@@ -38,7 +58,9 @@ class Element {
   setAttribute(name, value) { this.attributes[name] = value; }
   removeAttribute(name) {
     delete this.attributes[name];
-    if (name === 'data-error') delete this.dataset.error;
+    if (name === 'data-error') {
+      delete this.dataset.error;
+    }
   }
 }
 
@@ -51,28 +73,32 @@ function exerciseRuntime(config, locale) {
   const button = {
     get disabled() { return disabled; },
     set disabled(value) {
-      if (value === false) assert.equal(typeof events.submit, 'function', 'Submit interception must precede enabling');
+      if (value === false) {
+        assert.equal(typeof events.submit, 'function', 'Submit interception must precede enabling');
+      }
       disabled = value;
     }
   };
   const form = { dataset: { kind: 'roi' }, addEventListener(name, callback) {
-    if (name === 'submit') assert.equal(button.disabled, true, 'Form starts disabled');
+    if (name === 'submit') {
+      assert.equal(button.disabled, true, 'Form starts disabled');
+    }
     events[name] = callback;
   } };
   const elements = {
-    'ops-copy': { textContent: JSON.stringify(config) }, 'ops-form': form,
-    'ops-result': result, 'ops-error': error, 'roi-calculate': button, hours, rate
+    [domIds.copy]: { textContent: JSON.stringify(config) }, [domIds.form]: form,
+    [domIds.result]: result, [domIds.error]: error, [domIds.calculate]: button, hours, rate
   };
   const document = { getElementById: id => elements[id] || null, createElement: () => new Element() };
-  vm.runInNewContext(script, { document, Intl });
+  vm.runInNewContext(script, { document, [intlGlobalName]: Intl });
   assert.equal(button.disabled, false, 'Successful initialization enables the local calculation');
   const submit = () => {
     let prevented = false;
     events.submit({ preventDefault() { prevented = true; } });
     assert(prevented, 'No native navigation on submit');
   };
-  assert.equal(JSON.parse(result.dataset.metrics).monthly, 1800);
-  assert(result.textContent.includes(new Intl.NumberFormat(config.locale, { style: 'currency', currency: 'USD' }).format(1800)));
+  assert.equal(JSON.parse(result.dataset.metrics).monthly, expectedMonthly);
+  assert(result.textContent.includes(new Intl.NumberFormat(config.locale, { style: 'currency', currency: 'USD' }).format(expectedMonthly)));
   assert.equal(error.textContent, '');
 
   hours.value = '80';
@@ -81,8 +107,8 @@ function exerciseRuntime(config, locale) {
   assert.equal(result.dataset.metrics, undefined, 'Previous metrics removed immediately after editing');
   assert.equal(result.dataset.pending, 'true');
   submit();
-  assert.equal(JSON.parse(result.dataset.metrics).monthly, 3600);
-  assert.equal(JSON.parse(result.dataset.metrics).yearly, 43200);
+  assert.equal(JSON.parse(result.dataset.metrics).monthly, editedExpectedMonthly);
+  assert.equal(JSON.parse(result.dataset.metrics).yearly, editedExpectedYearly);
   assert.equal(result.dataset.pending, undefined);
 
   for (const id of ['hours', 'rate']) {
@@ -113,11 +139,11 @@ function exerciseRuntime(config, locale) {
 for (const failRegistration of [false, true]) {
   const button = { disabled: true };
   const elements = {
-    'ops-copy': { textContent: failRegistration ? JSON.stringify({ locale: 'en-US' }) : '{invalid-json' },
-    'ops-form': { dataset: { kind: 'roi' }, addEventListener() { throw new Error('Listener registration failed'); } },
-    'ops-result': new Element(), 'ops-error': new Element(), 'roi-calculate': button
+    [domIds.copy]: { textContent: failRegistration ? JSON.stringify({ locale: 'en-US' }) : '{invalid-json' },
+    [domIds.form]: { dataset: { kind: 'roi' }, addEventListener() { throw new Error('Listener registration failed'); } },
+    [domIds.result]: new Element(), [domIds.error]: new Element(), [domIds.calculate]: button
   };
-  assert.throws(() => vm.runInNewContext(script, { document: { getElementById: id => elements[id] || null }, Intl }));
+  assert.throws(() => vm.runInNewContext(script, { document: { getElementById: id => elements[id] || null }, [intlGlobalName]: Intl }));
   assert.equal(button.disabled, true, 'Initialization failure cannot enable native submission');
 }
 
@@ -151,7 +177,9 @@ try {
     assert.equal((html.match(/id="ops-form"/g) || []).length, 1);
     assert.equal((html.match(/type="number"/g) || []).length, 2);
     assert(html.includes('<button id="roi-calculate" type="submit" disabled>'), 'JavaScript-disabled and fail-load fallback stays disabled');
-    for (const input of html.match(/<input\b[^>]*>/g) || []) assert(!/\bname\s*=/i.test(input), 'Inputs are not successful native form controls');
+    for (const input of html.match(/<input\b[^>]*>/g) || []) {
+      assert(!/\bname\s*=/i.test(input), 'Inputs are not successful native form controls');
+    }
     assert(!/field-service-evidence-guide|Em breve|Coming soon|Starter\s*\$|Growth\s*\$/i.test(html));
     const config = JSON.parse(html.match(/<script id="ops-copy" type="application\/json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(config.locale, common[locale].locale);
@@ -160,11 +188,13 @@ try {
     exerciseRuntime(config, locale);
   }
   renderer.run(output);
-  for (const [file, bytes] of firstPass) assert.equal(fs.readFileSync(file, 'utf8'), bytes, 'Deterministic repeated rendering');
+  for (const [file, bytes] of firstPass) {
+    assert.equal(fs.readFileSync(file, 'utf8'), bytes, 'Deterministic repeated rendering');
+  }
   assert.equal(fs.readFileSync(unrelated, 'utf8'), 'preserve unrelated calculator');
   assert.equal(fs.readFileSync(path.join(output, 'assets/js/operational-tools.js'), 'utf8'), script);
   assert(!/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon/.test(script), 'No transmission or browser storage');
-  console.log('PASS ROI baseline: arithmetic and bounds; five translated reciprocal editions; fresh/error/pending UI states; local currency formatting; unchanged unrelated page; deterministic render.');
+  process.stdout.write('PASS ROI baseline: arithmetic and bounds; five translated reciprocal editions; fresh/error/pending UI states; local currency formatting; unchanged unrelated page; deterministic render.\n');
 } finally {
   fs.rmSync(output, { recursive: true, force: true });
 }
