@@ -1,6 +1,7 @@
 'use strict';
 // Exercise the actual generated questionnaires. Every delivery call is mocked.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {createHash,randomUUID}=require('node:crypto');
 const root=process.argv[2]||'public',locales=['en','pt','es','fr','de'];
 const renderer=require('./render-discovery-locales.cjs');
 const sourceParity=process.argv.includes('--source-parity');
@@ -20,6 +21,12 @@ async function check(l,file){
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
  assert.equal((html.match(/<form\b/gi)||[]).length,1,'Only one questionnaire handler target: '+l);
  assert.equal((html.match(/\bid="dq-results"/g)||[]).length,1,'Unique result region: '+l);
+ assert.match(html,/src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js"/,'Real Turnstile script: '+l);
+ assert.match(html,/data-sitekey="0x4[A-Za-z0-9_-]+"/,'Provisioned site key, no placeholder: '+l);
+ assert.equal(html.match(/data-sitekey="([^"]+)"/)[1],canonicalHtml.match(/data-sitekey="([^"]+)"/)[1]);
+ assert.match(html,/data-action="discovery"/);
+ assert(html.includes('Resend')&&html.includes('Cloudflare'),'Data transfer notice: '+l);
+ assert(!html.includes('FormSubmit')&&!html.includes('formsubmit.co'),'Retired provider is absent: '+l);
  assert(!html.includes('/assets/js/discovery-delivery.js'),'Do not attach incompatible dform runtime: '+l);
  assert(!html.includes('data-discovery-parity'),'No duplicate delivery handler: '+l);
  assert(!html.toLowerCase().includes('carlos@ziontechgroup.com'),'No additional recipient: '+l);
@@ -57,18 +64,38 @@ async function check(l,file){
   uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
-  let handler,calls=0;const nodes=new Map(),button={disabled:false};
+  let handler,calls=0,lastPayload;const nodes=new Map(),button={disabled:false},storage=new Map();
   const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
-  const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test'};
-  vm.runInNewContext(script,{document:{getElementById:get},FormData:class{entries(){return Object.entries(answers);}},AbortController,setTimeout,clearTimeout,console,fetch:async(url,options)=>{calls++;assert.equal(url,'https://formsubmit.co/ajax/commercial@ziontechgroup.com');assert.equal(options.method,'POST');assert.equal(options.headers['Content-Type'],'application/json');assert.equal(options.headers.Accept,'application/json');const body=JSON.parse(options.body);assert.deepEqual(Object.keys(body).sort(),['_cc','_replyto','_subject','email','name','results'].sort(),'Only reviewed recipient/report fields');assert.equal(body._cc,answers.email);assert.equal(body._replyto,answers.email);assert.match(body.results,/https:\/\/ziontechgroup.com\//);if(mode==='uncertain')throw Error('offline fixture');return{ok:true,json:async()=>({success:mode==='accepted'})};}});
+  const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
+  vm.runInNewContext(script,{
+   document:{getElementById:get,documentElement:{lang:expected}},FormData:class{entries(){return Object.entries(answers);}},
+   AbortController,TextEncoder,setTimeout,clearTimeout,console,
+   crypto:{randomUUID,subtle:{async digest(algorithm,data){return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
+   navigator:{locks:{async request(key,options,callback){return callback({name:key});}}},
+   localStorage:{getItem(k){return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}},
+   fetch:async(url,options)=>{
+    calls++;assert.equal(url,'https://discovery-api.ziontechgroup.com/v1/discovery');assert.equal(options.method,'POST');
+    assert.equal(options.headers['Content-Type'],'application/json');assert.equal(options.headers.Accept,'application/json');
+    const body=JSON.parse(options.body);lastPayload=body;
+    assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
+    assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
+    assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    if(mode==='uncertain')throw Error('offline fixture');
+    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId:body.requestId})};
+   }
+  });
   await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
-  const download = get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
-  assert(download, 'Local report download remains available: '+l+'/'+mode);
-  assert.equal(download[1], l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10], 'Localized download label: '+l);
-  if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados/,'No Portuguese state text in '+l);
-  assert.equal(get('dq-mail-status').textContent,statuses[mode],'Honest localized delivery state: '+l+'/'+mode);
+  const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
+  assert(download,'Local report download remains available: '+l+'/'+mode);
+  assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
+  if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
+  const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
+  assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
   if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  const originalId=lastPayload.requestId;
   await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+  assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
  }
+
 }
 (async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
