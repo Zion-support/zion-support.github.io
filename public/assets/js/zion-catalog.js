@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  var MAX_MONTHLY_SPEND_USD = 100000000;
+  var MAX_MONTHLY_REVIEW_HOURS = 10000;
+  var MAX_HOURLY_COST_USD = 100000;
+
   // Public, static, first-party navigation. Do not introduce historical prices or promises.
   var ITEMS = Object.freeze([
     {cat: "servico", name: "Free Discovery", href: "/discovery/", desc: "Questionario online gratuito para iniciar uma conversa sobre IA e TI."},
@@ -16,17 +20,13 @@
 
   function element(tag, text) {
     var node = document.createElement(tag);
-    if (text !== undefined) {
-      node.textContent = text;
-    }
+    if (text !== undefined) {node.textContent = text;}
     return node;
   }
 
   function renderCatalog() {
     var grid = document.getElementById("catalog-grid");
-    if (!grid) {
-      return;
-    }
+    if (!grid) {return;}
     var search = document.getElementById("catalog-q");
     var category = document.getElementById("catalog-cat");
     var empty = document.getElementById("catalog-empty");
@@ -36,13 +36,9 @@
     grid.replaceChildren();
     var shown = 0;
     ITEMS.forEach(function (item) {
-      if (selected && selected !== item.cat) {
-        return;
-      }
+      if (selected && selected !== item.cat) {return;}
       var combined = [item.name, item.desc, item.cat].join(" ").toLowerCase();
-      if (term && combined.indexOf(term) === -1) {
-        return;
-      }
+      if (term && combined.indexOf(term) === -1) {return;}
       var card = element("article");
       card.className = "card";
       var label = element("p", item.cat);
@@ -60,25 +56,19 @@
       grid.appendChild(card);
       shown++;
     });
-    if (empty) {
-      empty.hidden = shown > 0;
-    }
+    if (empty) {empty.hidden = shown > 0;}
   }
 
   function initCatalog() {
     var grid = document.getElementById("catalog-grid");
-    if (!grid) {
-      return;
-    }
+    if (!grid) {return;}
     var search = document.getElementById("catalog-q");
     var category = document.getElementById("catalog-cat");
     var chips = document.getElementById("catalog-chips");
 
     if (category && category.options.length < 2) {
       ["plano", "servico", "ferramenta", "conteudo", "empresa"].forEach(function (cat) {
-        if (!ITEMS.some(function (item) { return item.cat === cat; })) {
-          return;
-        }
+        if (!ITEMS.some(function (item) { return item.cat === cat; })) {return;}
         var option = element("option", cat);
         option.value = cat;
         category.appendChild(option);
@@ -91,9 +81,7 @@
         chip.className = "chip" + (cat ? "" : " on");
         chip.setAttribute("data-cat", cat);
         chip.addEventListener("click", function () {
-          if (category) {
-            category.value = cat;
-          }
+          if (category) {category.value = cat;}
           chips.querySelectorAll("[data-cat]").forEach(function (node) {
             node.classList.toggle("on", node === chip);
           });
@@ -102,12 +90,8 @@
         chips.appendChild(chip);
       });
     }
-    if (search) {
-      search.addEventListener("input", renderCatalog);
-    }
-    if (category) {
-      category.addEventListener("change", renderCatalog);
-    }
+    if (search) {search.addEventListener("input", renderCatalog);}
+    if (category) {category.addEventListener("change", renderCatalog);}
     renderCatalog();
   }
 
@@ -131,18 +115,16 @@
     var output = document.getElementById("finops-out");
 
     // No global auto-injection: enable the calculator only on an explicitly opted-in host.
-    if (!host && !(form && output)) {
-      return;
-    }
+    if (!host && !(form && output)) {return;}
     if (!form) {
       form = element("form");
       form.id = "finops-form";
       form.className = "diag";
       form.appendChild(element("p", "Cenario ilustrativo. Informe suas premissas, sem enviar dados."));
-      numericField(form, "Gasto mensal de nuvem (USD)", "spend", 0, 100000000);
+      numericField(form, "Gasto mensal de nuvem (USD)", "spend", 0, MAX_MONTHLY_SPEND_USD);
       numericField(form, "Percentual potencialmente ocioso", "idle", 0, 100);
-      numericField(form, "Horas mensais de revisao", "hours", 0, 10000);
-      numericField(form, "Custo por hora (USD)", "rate", 0, 100000);
+      numericField(form, "Horas mensais de revisao", "hours", 0, MAX_MONTHLY_REVIEW_HOURS);
+      numericField(form, "Custo por hora (USD)", "rate", 0, MAX_HOURLY_COST_USD);
       host.appendChild(form);
     }
     if (!output) {
@@ -155,15 +137,13 @@
       var data = new FormData(form);
       function bounded(key, maximum) {
         var n = Number(data.get(key));
-        if (!Number.isFinite(n)) {
-          return 0;
-        }
+        if (!Number.isFinite(n)) {return 0;}
         return Math.min(Math.max(n, 0), maximum);
       }
-      var spend = bounded("spend", 100000000);
+      var spend = bounded("spend", MAX_MONTHLY_SPEND_USD);
       var idle = bounded("idle", 100) / 100;
-      var hours = bounded("hours", 10000);
-      var rate = bounded("rate", 100000);
+      var hours = bounded("hours", MAX_MONTHLY_REVIEW_HOURS);
+      var rate = bounded("rate", MAX_HOURLY_COST_USD);
       var estimate = 12 * (spend * idle + hours * rate);
       output.textContent = "Cenario anual ilustrativo: USD " +
         Math.round(estimate).toLocaleString("en-US") +
@@ -182,9 +162,6 @@
     initCatalog();
     ensureFinops();
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, {once: true});
-  } else {
-    start();
-  }
+  if (document.readyState === "loading") {document.addEventListener("DOMContentLoaded", start, {once: true});}
+  else {start();}
 })();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // generate-commercial-sitemap.cjs
 // Restore public/sitemap-0.xml as the clean commercial urlset.
-// public/sitemap.xml indexes the commercial and Apps child sitemaps.
+// public/sitemap.xml is the next-sitemap index that points at sitemap-0.
 //
 // Rules:
 // - Do not invent URLs: only emit paths that exist as public/**/index.html
@@ -48,9 +48,6 @@ const EXTRA = [
   '/industries/legal/',
   '/public-roadmap/',
   '/status-page/',
-  '/solutions/healthcare/',
-  '/industries/financial-services/',
-  '/tools/phishing-analyzer/',
 ];
 
 function publicFileFor(urlPath) {
@@ -175,7 +172,7 @@ function main() {
   const outDir = path.join(ROOT, 'out');
   if (fs.existsSync(outDir)) writeBoth(outDir, pages);
   console.log(`sitemap-0.xml: ${pages.length} commercial urls`);
-  console.log('sitemap.xml: sitemapindex -> /sitemap-0.xml, /apps/apps-sitemap.xml');
+  console.log('sitemap.xml: sitemapindex -> /sitemap-0.xml');
   return pages;
 }
 

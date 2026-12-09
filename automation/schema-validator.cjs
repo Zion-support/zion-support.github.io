@@ -1,1 +1,3 @@
-console.log("stub: automation/schema-validator.cjs no-op - automation paused post-P0");
+// schema-validator.cjs - placeholder (Zion Agent 2026-09-20): stop module-not-found failures. No-op.
+console.log('schema-validator.cjs placeholder: nothing to do.');process.exit(0);
+

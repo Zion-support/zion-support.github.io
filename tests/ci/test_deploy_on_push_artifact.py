@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Canonical artifact publication regressions; no build or network requests.
+"""Offline publication-boundary regressions; no GitHub or website requests.
 
-The historical filename stays as the required workflow entry point. Production
-assembly now belongs to canonical-pages.yml (PR #71963), not Deploy on Push.
-Execute its real ordered assembly commands against a synthetic preparation
-fixture and the unchanged production privacy guard. The separate full-static
-job must subsequently assemble and inspect the real checked-out public tree.
+Execute the workflow's actual artifact commands with synthetic preparation,
+renderer, and operational guard fixtures, then the unchanged real privacy guard.
+A local marker stands in for upload. Default-success conditions are checked so a
+future continue-on-error/always override cannot invalidate that fail-closed model.
+This does not certify full renderer output or a live Pages deployment.
 """
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -15,201 +18,341 @@ import subprocess
 import tempfile
 import unittest
 
+
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOWS = ROOT / ".github/workflows"
-CANONICAL = WORKFLOWS / "canonical-pages.yml"
-PREPARE = "Prepare canonical pages from public"
-UPLOAD = "Upload canonical Pages artifact"
-EXPECTED = ["bash scripts/prepare-pages-out.sh",
-            "python3 scripts/assert-no-private-ops.py out",
-            "node scripts/verify-productivity-publication.cjs out"]
+WORKFLOW = ROOT / ".github/workflows/deploy-on-push.yml"
+PREPARE = "Overlay docs pages onto out/"
+UPLOAD = "Upload Pages artifact"
+EXPECTED = [
+    "bash scripts/prepare-pages-out.sh",
+    "node scripts/render-productivity-release.cjs out",
+    "node scripts/render-field-evidence-release.cjs out",
+    "node scripts/test-operational-tools.cjs out --artifact-only",
+    "python3 scripts/assert-no-private-ops.py out",
+    "node scripts/automation/pages-automation-health-artifact.cjs verify",
+]
 
 
-def steps(source):
-    # Keep unnamed Actions steps visible. Ignoring '- run:' here would let a
-    # publisher mutate the artifact while this contract still claims parity.
-    found = re.findall(r"(?ms)^      - ([^\n]+)\n(.*?)(?=^      - |^  [a-z][a-z0-9_-]*:\n|\Z)", source)
-    return [(header[6:], body) if header.startswith("name: ")
-            else (None, "        " + header + "\n" + body)
-            for header, body in found]
-
-def jobs(source):
-    return dict(re.findall(r"(?ms)^  ([a-z][a-z0-9_-]*):\n(.*?)(?=^  [a-z][a-z0-9_-]*:\n|\Z)", source.split("\njobs:\n", 1)[1]))
+def job(source, name):
+    match = re.search(r"(?ms)^  " + re.escape(name) + r":\n(.*?)(?=^  [\w-]+:\n|\Z)", source)
+    if not match:
+        raise AssertionError("Missing job: " + name)
+    return match.group(1)
 
 
-def command(block):
-    found = re.findall(r"(?m)^        run: (.+)$", block)
-    if len(found) != 1 or found[0] in ("|", ">", "|-", ">-"):
-        raise AssertionError("Expected one literal artifact command")
-    return found[0]
+def build_steps(source):
+    return re.findall(r"(?ms)^    - name: ([^\n]+)\n(.*?)(?=^    - |\Z)", job(source, "build"))
 
 
 def artifact_steps(source):
-    ordered = steps(jobs(source)["build"])
-    names = [name for name, _ in ordered]
-    return ordered[names.index(PREPARE):names.index(UPLOAD)]
+    steps = build_steps(source)
+    names = [name for name, _ in steps]
+    return steps[names.index(PREPARE):names.index(UPLOAD)]
 
 
-class CanonicalArtifactTests(unittest.TestCase):
+def command(block):
+    # The publication stages intentionally use single-line commands. Reject
+    # unsupported structure rather than silently testing a different command.
+    lines = re.findall(r"(?m)^      run: (.+)$", block)
+    if len(lines) != 1 or lines[0] in ("|", ">", "|-", ">-"):
+        raise AssertionError("Expected one literal publication command")
+    return lines[0]
+
+
+class ArtifactPublicationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = CANONICAL.read_text()
-        cls.qa = (WORKFLOWS / "productivity-full-build-check.yml").read_text()
+        cls.source = WORKFLOW.read_text()
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="canonical-artifact-contract-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="zion-pages-gate-")
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        (self.root / "scripts").mkdir()
-        shutil.copyfile(ROOT / "scripts/assert-no-private-ops.py",
-                        self.root / "scripts/assert-no-private-ops.py")
+        (self.root / "scripts/automation").mkdir(parents=True)
+        shutil.copyfile(ROOT / "scripts/automation/pages-automation-health-artifact.cjs",
+                        self.root / "scripts/automation/pages-automation-health-artifact.cjs")
+        stamp = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        repository = "Zion-support/zion-support.github.io"
+        report = {
+            "schemaVersion": 2, "scope": "latest_production_pages_publisher_and_github_pages_configuration",
+            "repository": repository, "branch": "main", "status": "ok", "severity": "nominal",
+            "timestamp": stamp, "generatedAt": stamp, "publicSnapshotUpdated": True,
+            "collection": {"complete": True, "errors": [], "maxRunAgeHours": 24, "sources": [
+                {"url": "https://api.github.com/repos/" + repository + endpoint,
+                 "httpStatus": 200, "checkedAt": stamp}
+                for endpoint in ("/actions/workflows/gh-pages.yml/runs",
+                                 "/actions/workflows/static-deploy.yml/runs",
+                                 "/actions/workflows/deploy-on-push.yml/runs",
+                                 "/pages", "/actions/runs/300/jobs")]},
+            "publisher": {"workflow": "gh-pages.yml", "workflowId": 400, "runId": 300, "runAttempt": 1,
+                          "headSha": "a" * 40, "branch": "main", "status": "completed", "conclusion": "success",
+                          "createdAt": stamp, "updatedAt": stamp,
+                          "runUrl": "https://github.com/" + repository + "/actions/runs/300"},
+            "checks": {name: True for name in ("build", "deploy", "pages")},
+            "details": {name: {"state": "passed", "healthy": True} for name in ("build", "deploy", "pages")},
+        }
+        # Assembly fixtures model a completed collection; the separate Node
+        # controls execute the real collector and prove failure cannot issue a receipt.
+        health = json.dumps(report).encode()
+        self.receipt = hashlib.sha256(health).hexdigest()
+        (self.root / "public/api").mkdir(parents=True)
+        (self.root / "public/api/automation-health.json").write_bytes(health)
         (self.root / "public/ops/comms").mkdir(parents=True)
-        (self.root / "public/index.html").write_text("synthetic source homepage")
-        (self.root / "public/ops/comms/index.html").write_text("synthetic approved index")
+        (self.root / "public/index.html").write_text("synthetic static homepage")
+        (self.root / "public/ops/comms/index.html").write_text("synthetic approved public index")
         (self.root / "out").mkdir()
-        (self.root / "out/unrelated-next-output.txt").write_text("discarded diagnostic output")
+        (self.root / "out/next-diagnostic-output.txt").write_text("discarded Next output")
+        shutil.copyfile(ROOT / "scripts/assert-no-private-ops.py", self.root / "scripts/assert-no-private-ops.py")
         (self.root / "scripts/prepare-pages-out.sh").write_text(
             "set -euo pipefail\n"
-            'if [ "${FAIL_PREPARE:-}" = 1 ]; then exit 42; fi\n'
+            "printf 'prepare\\n' >> trace\n"
+            "if [ \"${FAIL_STAGE:-}\" = prepare ]; then exit 42; fi\n"
             "rm -rf out\ncp -a public out\n"
-            'if [ "${INJECT_PRIVATE:-}" = 1 ]; then mkdir -p out/pt/OPS/COMMS; '
-            "printf fixture > out/pt/OPS/COMMS/private.txt; fi\n"
-            'if [ "${REMOVE_OUT:-}" = 1 ]; then rm -rf out; fi\n'
         )
-        # This suite tests the publisher's invocation and fail-closed boundary.
-        # The real semantic verifier is exercised independently below and on
-        # the complete publication artifact; this tiny fixture has no app tree.
-        (self.root / "scripts/verify-productivity-publication.cjs").write_text(
-            "const fs=require('node:fs'),assert=require('node:assert/strict');\n"
-            "assert.equal(fs.readFileSync('out/index.html','utf8'),'synthetic source homepage');\n"
-            "if(process.env.FAIL_SEMANTICS==='1')process.exit(43);\n"
-            "console.log('synthetic semantic boundary reached');\n"
+        for stage, filename in (("productivity", "render-productivity-release.cjs"),
+                                ("field", "render-field-evidence-release.cjs")):
+            (self.root / "scripts" / filename).write_text(
+                "const fs = require('node:fs');\n"
+                "const out = process.argv[2];\n"
+                "if (out !== 'out') process.exit(43);\n"
+                "const stage = " + repr(stage) + ";\n"
+                "fs.appendFileSync('trace', stage + '\\n');\n"
+                "if (process.env.FAIL_STAGE === stage) process.exit(42);\n"
+                "fs.writeFileSync(out + '/' + stage + '.txt', 'synthetic rendered output');\n"
+                "if (stage === 'field' && process.env.INJECT_PRIVATE === '1') {\n"
+                "  fs.mkdirSync(out + '/pt/OPS/COMMS', {recursive:true});\n"
+                "  fs.writeFileSync(out + '/pt/OPS/COMMS/synthetic-private.txt', 'fixture');\n"
+                "}\n"
+                "if (stage === 'field' && process.env.REMOVE_OUT === '1') fs.rmSync(out, {recursive:true});\n"
+            )
+        # Model the operational guard's command and rejection boundary without
+        # replacing the real privacy guard or duplicating content validation.
+        (self.root / "scripts/test-operational-tools.cjs").write_text(
+            "const fs = require('node:fs');\n"
+            "if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(['out', '--artifact-only'])) process.exit(43);\n"
+            "fs.appendFileSync('trace', 'operational-gate\\n');\n"
+            "if (process.env.FAIL_STAGE === 'operational-gate') {\n"
+            "  console.error('synthetic operational artifact rejected');\n"
+            "  process.exit(42);\n"
+            "}\n"
         )
 
-    def run_artifact(self, source=None, **extra):
+    def run_artifact(self, source=None, **extra_env):
         commands = [command(block) for _, block in artifact_steps(source or self.source)]
-        script = "\n".join(commands + ["test -d out", "printf verified > uploaded"])
+        script = "\n".join(commands + ["test -d out", "printf 'uploaded out\\n' > published"])
+        env = dict(os.environ, GITHUB_REPOSITORY="Zion-support/zion-support.github.io",
+                   AUTOMATION_HEALTH_ARTIFACT_SHA256=self.receipt,
+                   AUTOMATION_HEALTH_MAX_RUN_AGE_HOURS="24")
+        env.update(extra_env)
         return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script],
-                              cwd=self.root, env=dict(os.environ, **extra),
-                              text=True, capture_output=True)
+                              cwd=self.root, env=env, capture_output=True, text=True)
 
-    def test_actual_publisher_commands_and_default_success_boundary(self):
-        self.assertEqual([command(block) for _, block in artifact_steps(self.source)], EXPECTED)
-        phases = jobs(self.source)
-        self.assertEqual(set(phases), {"build", "publish"})
-        self.assertRegex(phases["publish"], r"(?m)^    needs: build$")
-        self.assertNotRegex(phases["publish"], r"(?m)^    (if|continue-on-error):")
-        self.assertNotIn("actions/deploy-pages@", phases["build"])
-        self.assertNotIn("actions/upload-pages-artifact@", phases["publish"])
-        self.assertEqual(steps(phases["build"])[-1][0], UPLOAD)
-        upload = dict(steps(phases["build"]))[UPLOAD]
-        for name, block in artifact_steps(self.source) + [(UPLOAD, upload)]:
-            self.assertNotRegex(block, r"(?m)^        (if|continue-on-error):", name)
-        self.assertIn("uses: actions/upload-pages-artifact@", upload)
-        self.assertRegex(upload, r"(?m)^          path: out$")
-        self.assertIn("name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}", upload)
-        deployment = dict(steps(phases["publish"]))["Deploy canonical artifact"]
-        self.assertIn("uses: actions/deploy-pages@v4", deployment)
-        self.assertNotRegex(deployment, r"(?m)^        (if|continue-on-error):")
-        self.assertIn("artifact_name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}", deployment)
+    def test_pipeline_uses_same_render_order_and_final_scan(self):
+        stages = artifact_steps(self.source)
+        self.assertEqual([command(block) for _, block in stages], EXPECTED)
+        upload = dict(build_steps(self.source))[UPLOAD]
+        for name, block in stages + [(UPLOAD, upload)]:
+            self.assertNotRegex(block, r"(?m)^      (if|continue-on-error):", name)
+        self.assertIn("uses: actions/upload-pages-artifact@v4", upload)
+        self.assertRegex(upload, r"(?m)^        path: out$")
+        deploy = job(self.source, "deploy")
+        self.assertRegex(deploy, r"(?m)^    needs: build$")
+        self.assertNotRegex(deploy, r"(?m)^    (if|continue-on-error):")
+        self.assertIn("uses: actions/deploy-pages@v4", deploy)
 
-    def test_valid_static_artifact_replaces_diagnostic_output(self):
+    def test_valid_static_artifact_replaces_next_output_and_reaches_upload(self):
         result = self.run_artifact()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((self.root / "uploaded").read_text(), "verified")
-        self.assertEqual((self.root / "out/index.html").read_bytes(),
-                         (self.root / "public/index.html").read_bytes())
-        self.assertFalse((self.root / "out/unrelated-next-output.txt").exists())
+        self.assertEqual((self.root / "published").read_text(), "uploaded out\n")
+        self.assertEqual((self.root / "trace").read_text(), "prepare\nproductivity\nfield\noperational-gate\n")
+        self.assertFalse((self.root / "out/next-diagnostic-output.txt").exists())
+        self.assertEqual((self.root / "out/index.html").read_text(), "synthetic static homepage")
+        for stage in ("productivity", "field"):
+            self.assertTrue((self.root / "out" / (stage + ".txt")).is_file())
         self.assertIn("OK: public ops/comms", result.stdout)
 
-    def test_unnamed_publisher_steps_cannot_hide_extra_transforms(self):
-        for injected in ("      - run: node scripts/unmodeled-renderer.cjs out\n",
-                         "      - uses: fixture/unmodeled-action@v1\n"):
-            changed = self.source.replace("      - name: " + UPLOAD + "\n",
-                                          injected + "      - name: " + UPLOAD + "\n")
-            self.assertNotEqual(changed, self.source)
-            selected = artifact_steps(changed)
-            self.assertTrue(any(name is None for name, _ in selected))
-            if "- run:" in injected:
-                actual = [command(block) for _, block in selected]
-                self.assertNotEqual(actual, EXPECTED)
-                self.assertIn("node scripts/unmodeled-renderer.cjs out", actual)
-            else:
-                with self.assertRaisesRegex(AssertionError, "literal artifact command"):
-                    [command(block) for _, block in selected]
+    def test_preparation_or_either_renderer_failure_stops_before_upload(self):
+        for stage in ("prepare", "productivity", "field"):
+            with self.subTest(stage=stage):
+                result = self.run_artifact(FAIL_STAGE=stage)
+                self.assertEqual(result.returncode, 42, result.stderr)
+                self.assertFalse((self.root / "published").exists())
 
-    def test_preparation_failure_stops_before_upload(self):
-        result = self.run_artifact(FAIL_PREPARE="1")
-        self.assertEqual(result.returncode, 42)
-        self.assertFalse((self.root / "uploaded").exists())
+    def test_operational_artifact_rejection_stops_before_privacy_scan_and_upload(self):
+        result = self.run_artifact(FAIL_STAGE="operational-gate")
+        self.assertEqual(result.returncode, 42, result.stderr)
+        self.assertEqual((self.root / "trace").read_text(), "prepare\nproductivity\nfield\noperational-gate\n")
+        self.assertIn("synthetic operational artifact rejected", result.stderr)
+        self.assertNotIn("OK: public ops/comms", result.stdout)
+        self.assertFalse((self.root / "published").exists())
 
-    def test_semantic_failure_stops_before_upload(self):
-        result = self.run_artifact(FAIL_SEMANTICS="1")
-        self.assertEqual(result.returncode, 43)
-        self.assertFalse((self.root / "uploaded").exists())
-
-    def test_private_file_added_after_preparation_cannot_reach_upload(self):
+    def test_private_file_added_after_source_preparation_blocks_upload(self):
         result = self.run_artifact(INJECT_PRIVATE="1")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("pt/OPS/COMMS/private.txt", result.stderr)
-        self.assertFalse((self.root / "uploaded").exists())
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertFalse((self.root / "public/pt/OPS/COMMS/synthetic-private.txt").exists())
+        self.assertIn("pt/OPS/COMMS/synthetic-private.txt", result.stderr)
+        self.assertFalse((self.root / "published").exists())
 
-    def test_missing_final_tree_fails_closed(self):
+    def test_missing_final_artifact_fails_closed(self):
         result = self.run_artifact(REMOVE_OUT="1")
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("missing publication tree", result.stderr)
-        self.assertFalse((self.root / "uploaded").exists())
+        self.assertFalse((self.root / "published").exists())
 
-    def test_negative_control_without_final_guard_reaches_upload(self):
-        without_guard = self.source.replace(
-            "      - name: Validate final publication boundary\n"
-            "        run: python3 scripts/assert-no-private-ops.py out\n", "")
-        self.assertNotEqual(without_guard, self.source)
-        result = self.run_artifact(without_guard, INJECT_PRIVATE="1")
+    def test_negative_control_without_final_scan_allows_late_private_file(self):
+        without_scan = self.source.replace(
+            "    - name: Reject private operational files in final Pages artifact\n"
+            "      run: python3 scripts/assert-no-private-ops.py out\n", "")
+        self.assertNotEqual(without_scan, self.source)
+        result = self.run_artifact(without_scan, INJECT_PRIVATE="1")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.root / "uploaded").exists())
-        self.assertTrue((self.root / "out/pt/OPS/COMMS/private.txt").exists())
+        self.assertTrue((self.root / "published").exists())
+        self.assertTrue((self.root / "out/pt/OPS/COMMS/synthetic-private.txt").is_file())
 
-    def test_qa_assembles_the_same_tree_without_extra_renderers(self):
-        self.assertIn("  full-static-artifact:\n", self.qa)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", self.qa)
-        self.assertIn("persist-credentials: false", self.qa)
-        self.assertIn("permissions:\n  contents: read", self.qa)
-        self.assertNotIn("pages: write", self.qa)
-        self.assertNotIn("actions/deploy-pages", self.qa)
-        self.assertNotIn("continue-on-error:", self.qa)
-        sequence = ["run: bash scripts/prepare-pages-out.sh",
-                    "run: python3 scripts/assert-no-private-ops.py out",
-                    "run: node scripts/verify-productivity-publication.cjs out",
-                    "run: node scripts/prepare-productivity-qa.cjs out productivity-qa _productivity-catalog.md",
-                    "uses: actions/upload-artifact@"]
-        positions = [self.qa.index(item) for item in sequence]
-        self.assertEqual(positions, sorted(positions))
-        for line in self.qa.splitlines():
-            self.assertFalse(re.match(r"\s*run: node scripts/render-", line),
-                             "QA must validate actual publisher bytes, not a separately rendered tree")
+    def test_missing_health_receipt_blocks_upload_even_with_fresh_fixture(self):
+        result = self.run_artifact(AUTOMATION_HEALTH_ARTIFACT_SHA256="")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("missing receipt", result.stderr)
+        self.assertFalse((self.root / "published").exists())
 
-    def test_required_semantic_and_staging_dependencies_exist(self):
-        required = ["productivity-qa-contract.cjs", "verify-productivity-publication.cjs",
-                    "test-field-evidence-release.cjs", "verify-catalog-app-routes.cjs",
-                    "publication-required-routes.cjs", "verify-operational-artifact.cjs",
-                    "prepare-productivity-qa.cjs", "test-productivity-qa.cjs"]
-        for script in required:
-            with self.subTest(script=script):
-                self.assertTrue((ROOT / "scripts" / script).is_file(), script)
+    def test_source_replaced_after_collection_cannot_reach_upload(self):
+        (self.root / "public/api/automation-health.json").write_text('{"timestamp":"2026-07-07T23:06:26.830Z"}')
+        result = self.run_artifact()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("final artifact differs", result.stderr)
+        self.assertFalse((self.root / "published").exists())
 
-    def test_semantic_checks_reject_failure_or_artifact_mutation(self):
-        result = subprocess.run(["node", "--test", "scripts/test-productivity-publication.cjs"],
-                                cwd=ROOT, text=True, capture_output=True)
+    def test_negative_control_without_health_gate_publishes_old_source(self):
+        without_gate = self.source.replace(
+            "    - name: Validate collected automation health in final Pages artifact\n"
+            "      env:\n"
+            "        AUTOMATION_HEALTH_ARTIFACT_SHA256: ${{ steps.automation-health.outputs.snapshot_sha256 }}\n"
+            "      run: node scripts/automation/pages-automation-health-artifact.cjs verify\n", "")
+        self.assertNotEqual(without_gate, self.source)
+        (self.root / "public/api/automation-health.json").write_text('{"timestamp":"2026-07-07T23:06:26.830Z"}')
+        result = self.run_artifact(without_gate)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / "published").exists())
+
+    def test_next_diagnostic_failure_is_visible_but_static_gate_is_independent(self):
+        next_step = [(name, block) for name, block in build_steps(self.source)
+                     if "run: npm run build" in block]
+        self.assertEqual(len(next_step), 1)
+        name, block = next_step[0]
+        self.assertIn("diagnostic", name)
+        self.assertRegex(block, r"(?m)^      continue-on-error: true$")
+        executable = self.root / "bin/npm"
+        executable.parent.mkdir()
+        executable.write_text("#!/bin/sh\nprintf 'synthetic Next build failed\\n' >&2\nexit 2\n")
+        executable.chmod(0o755)
+        result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", command(block)],
+                                cwd=self.root,
+                                env=dict(os.environ, PATH=str(executable.parent) + os.pathsep + os.environ["PATH"]),
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("synthetic Next build failed", result.stderr)
+        self.assertFalse((self.root / "published").exists())
+        static_result = self.run_artifact()
+        self.assertEqual(static_result.returncode, 0, static_result.stderr)
+        self.assertTrue((self.root / "published").exists())
+
+
+class CheckoutScopeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = WORKFLOW.read_text()
+
+    def checkout(self, name):
+        block = re.search(r"(?ms)^    - name: Checkout\n(.*?)(?=^    - |\Z)", job(self.source, name))
+        self.assertIsNotNone(block, name)
+        return block.group(1)
+
+    def test_exact_refs_and_complete_tree_settings_are_preserved(self):
+        refs = {
+            "build": "${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}",
+            "smoke-tests": "${{ needs.build.outputs.sha }}",
+        }
+        for name, ref in refs.items():
+            with self.subTest(job=name):
+                block = self.checkout(name)
+                self.assertRegex(block, r"(?m)^      uses: actions/checkout@v4$")
+                self.assertRegex(block, r"(?m)^        fetch-depth: 1$")
+                self.assertIn("        ref: " + ref + "\n", block)
+                self.assertNotRegex(block, r"(?m)^        (sparse-checkout|filter):")
+        self.assertIn("      sha: ${{ steps.resolve-sha.outputs.sha }}", job(self.source, "build"))
+        self.assertIn('echo "sha=$sha" >> "$GITHUB_OUTPUT"', job(self.source, "build"))
+
+    def test_all_checkout_contexts_keep_exact_sha_full_tree_and_one_commit(self):
+        def git(cwd, *args):
+            result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout.strip()
+
+        with tempfile.TemporaryDirectory(prefix="zion-checkout-depth-") as td:
+            root = Path(td)
+            origin = root / "origin"
+            origin.mkdir()
+            git(origin, "init", "-b", "main")
+            git(origin, "config", "user.name", "Synthetic Checkout Fixture")
+            git(origin, "config", "user.email", "fixture@example.invalid")
+            git(origin, "config", "commit.gpgsign", "false")
+            for path in ("public/index.html", "public/old.txt", "scripts/render.cjs", ".github/workflows/example.yml"):
+                target = origin / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("synthetic first revision: " + path)
+            git(origin, "add", ".")
+            git(origin, "commit", "-m", "fixture ancestor")
+            ancestor = git(origin, "rev-parse", "HEAD")
+            git(origin, "tag", "unrelated-release", ancestor)
+            git(origin, "branch", "unrelated-history", ancestor)
+            (origin / "public/old.txt").rename(origin / "public/renamed.txt")
+            (origin / "public/index.html").write_text("synthetic workflow-run revision")
+            git(origin, "add", "-A")
+            git(origin, "commit", "-m", "fixture workflow-run head")
+            earlier_sha = git(origin, "rev-parse", "HEAD")
+            (origin / "public/renamed.txt").unlink()
+            (origin / "public/new.txt").write_text("synthetic later main revision")
+            git(origin, "add", "-A")
+            git(origin, "commit", "-m", "fixture advanced main")
+            main_sha = git(origin, "rev-parse", "HEAD")
+            cases = (
+                ("push", "build", main_sha, main_sha),
+                ("workflow_dispatch", "build", "refs/heads/main", main_sha),
+                ("workflow_run", "build", earlier_sha, earlier_sha),
+                ("smoke-tests", "smoke-tests", earlier_sha, earlier_sha),
+            )
+            for event, name, ref, expected_sha in cases:
+                with self.subTest(context=event):
+                    destination = root / event
+                    destination.mkdir()
+                    git(destination, "init")
+                    git(destination, "remote", "add", "origin", origin.as_uri())
+                    depth = re.search(r"(?m)^        fetch-depth: (\d+)$", self.checkout(name)).group(1)
+                    git(destination, "fetch", "--no-tags", "--depth=" + depth, "origin", ref)
+                    git(destination, "checkout", "--detach", "FETCH_HEAD")
+                    self.assertEqual(git(destination, "rev-parse", "HEAD"), expected_sha)
+                    self.assertEqual(git(destination, "rev-list", "--count", "HEAD"), "1")
+                    self.assertEqual(git(destination, "ls-tree", "-r", "HEAD"), git(origin, "ls-tree", "-r", expected_sha))
+                    self.assertEqual(git(destination, "tag", "--list"), "")
+                    for path in git(origin, "ls-tree", "-r", "--name-only", expected_sha).splitlines():
+                        self.assertEqual((destination / path).read_text(), git(origin, "show", expected_sha + ":" + path))
+            # Full-history negative control has the same tree but three commits.
+            full = root / "full-history"
+            full.mkdir()
+            git(full, "init")
+            git(full, "remote", "add", "origin", origin.as_uri())
+            git(full, "fetch", "--no-tags", "origin", "refs/heads/main")
+            git(full, "checkout", "--detach", "FETCH_HEAD")
+            self.assertEqual(git(full, "rev-list", "--count", "HEAD"), "3")
+            self.assertEqual(git(full, "ls-tree", "-r", "HEAD"), git(origin, "ls-tree", "-r", main_sha))
+
+
+class HealthReceiptContractTests(unittest.TestCase):
+    def test_real_collector_receipts_and_all_publisher_boundaries(self):
+        result = subprocess.run(
+            ["node", "--test", "scripts/automation/test-pages-automation-health-artifact.cjs"],
+            cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-    def test_only_canonical_publisher_assembles_and_uploads_pages(self):
-        for filename in ("gh-pages.yml", "static-deploy.yml"):
-            source = (WORKFLOWS / filename).read_text()
-            self.assertIn("uses: ./.github/workflows/canonical-pages.yml", source)
-            self.assertNotIn("actions/upload-pages-artifact@", source)
-            self.assertNotIn("actions/deploy-pages@", source)
-        self.assertNotIn("actions/upload-pages-artifact@", (WORKFLOWS / "deploy-on-push.yml").read_text())
 
 
 if __name__ == "__main__":
