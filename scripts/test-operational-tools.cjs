@@ -7,6 +7,26 @@ const os = require('node:os');
 const cp = require('node:child_process');
 const vm = require('node:vm');
 
+const example = Object.freeze({
+  hours: 40,
+  hourlyRate: 45,
+  monthlyValue: 1800,
+  yearlyValue: 21600,
+  availability: 99.9,
+  days: 30,
+  monthlyFee: 1000,
+  allowedHours: 0.72,
+  excessHours: 0.28,
+  hoursTolerance: 1e-9,
+  hourlyPenalty: 50,
+  totalPenalty: 14,
+  penaltyTolerance: 1e-8,
+  withinBudgetHours: 0.5,
+  invalidAvailability: 101,
+  validAvailability: 99,
+  invalidIncidentHours: 721,
+});
+
 const copy = JSON.parse(fs.readFileSync('content/operational-tools.json', 'utf8'));
 const baselineCopy = JSON.parse(fs.readFileSync('content/roi-baseline.json', 'utf8'));
 const baselineRenderer = require('./render-roi-baseline.cjs');
@@ -18,6 +38,52 @@ const prefix = locale => locale === 'en' ? '/' : '/' + locale + '/';
 const home = locale => locale === 'pt' ? '/' : '/' + locale + '/';
 const disk = (out, route) => path.join(out, route.slice(1) + (route.endsWith('/') ? 'index.html' : ''));
 const script = fs.readFileSync('public/assets/js/operational-tools.js', 'utf8');
+
+function verifyToolControls(html, locale, route, slug) {
+  const embedded = html.match(/<script id="ops-copy" type="application\/json">([\s\S]*?)<\/script>/);
+  assert(embedded, 'Localized runtime copy: ' + route);
+  const expectedCopy = slug === 'roi-calc/' ? {
+    locale: copy[locale].locale, labels: baselineCopy[locale].labels,
+    outputs: baselineCopy[locale].outputs, error: baselineCopy[locale].error,
+    pending: baselineCopy[locale].pending
+  } : copy[locale];
+  assert.deepEqual(JSON.parse(embedded[1]), expectedCopy, 'Complete locale copy: ' + route);
+  if (slug === 'roi-calc/') {
+    assert(html.includes('data-roi-baseline="' + baselineVersion + '"'), 'Baseline release marker: ' + route);
+    assert(html.includes('<button id="roi-calculate" type="submit" disabled>'), 'Baseline button remains disabled before runtime initialization: ' + route);
+    for (const input of html.match(/<input\b[^>]*>/g) || []) {
+      assert(!/\bname\s*=/i.test(input), 'Baseline controls cannot transmit through native form submission: ' + route);
+    }
+    const reviewed = baselineRenderer.page(locale);
+    assert.equal((html.match(/\bid="ops-form"/g) || []).length, 1, 'Unique baseline form: ' + route);
+    assert.equal((html.match(/\bid="ops-copy"/g) || []).length, 1, 'Unique baseline runtime copy: ' + route);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Unique baseline heading: ' + route);
+    const fragments = [
+      ['form', /<form\b[^>]*\sid="ops-form"(?:\s|>)[\s\S]*?<\/form>/],
+      ['runtime copy', /<script id="ops-copy" type="application\/json">[\s\S]*?<\/script>/],
+      ['runtime loader', /<script src="\/assets\/js\/operational-tools\.js"[^>]*>[\s\S]*?<\/script>/],
+      ['heading and introduction', /<section class="roi-hero">[\s\S]*?<\/section>/],
+      ['method and example', /<section class="card"><h2>[\s\S]*?<\/section>/],
+      ['result region', /<section class="card" aria-labelledby="roi-result-title">[\s\S]*?<\/section>/],
+      ['JavaScript fallback', /<noscript>[\s\S]*?<\/noscript>/]
+    ];
+    for (const [name, pattern] of fragments) {
+      const expected = reviewed.match(pattern);
+      const served = html.match(new RegExp(pattern.source, 'g')) || [];
+      assert(expected, 'Reviewed baseline fragment exists: ' + name);
+      assert.equal(served.length, 1, 'Unique served baseline fragment: ' + name + ' ' + route);
+      assert.equal(served[0], expected[0], 'Reviewed baseline ' + name + ': ' + route);
+    }
+    for (const [, href] of reviewed.matchAll(/href="(\/[^"]*)"/g)) {
+      assert(html.includes('href="' + href + '"'), 'Baseline navigation preserved: ' + route + ' -> ' + href);
+    }
+  }
+  assert(html.includes('id="ops-form"'), 'Interactive form: ' + route);
+  assert(html.includes('src="/assets/js/operational-tools.js"'), 'Runtime dependency: ' + route);
+  const expectedControls = slug === 'roi-calc/' ? 2 : slug === 'sla-calculator/' ? 5 : 10;
+  const inputType = slug === 'ai-governance-checklist/' ? 'checkbox' : 'number';
+  assert.equal((html.match(new RegExp('type="' + inputType + '"', 'g')) || []).length, expectedControls, 'Complete controls: ' + route);
+}
 
 // This mode checks the actual publication directory, including stale files
 // copied from public/. The isolated renderer test below cannot establish this.
@@ -48,49 +114,7 @@ function verifyArtifact(out) {
       assert(html.includes('href="' + prefix(locale) + 'apps/finops-scenario-estimator.html"'), 'Local FinOps: ' + route);
       assert(!/Coming soon|Em breve|Próximamente|Bientôt disponible|Demnächst verfügbar|static fallback|finance-insurance-paths\.html|operations-baseline\.html/.test(html), 'No placeholder or unverified related route: ' + route);
       if (slug.endsWith('/')) {
-        const embedded = html.match(/<script id="ops-copy" type="application\/json">([\s\S]*?)<\/script>/);
-        assert(embedded, 'Localized runtime copy: ' + route);
-        const expectedCopy = slug === 'roi-calc/' ? {
-          locale: copy[locale].locale, labels: baselineCopy[locale].labels,
-          outputs: baselineCopy[locale].outputs, error: baselineCopy[locale].error,
-          pending: baselineCopy[locale].pending
-        } : copy[locale];
-        assert.deepEqual(JSON.parse(embedded[1]), expectedCopy, 'Complete locale copy: ' + route);
-        if (slug === 'roi-calc/') {
-          assert(html.includes('data-roi-baseline="' + baselineVersion + '"'), 'Baseline release marker: ' + route);
-          assert(html.includes('<button id="roi-calculate" type="submit" disabled>'), 'Baseline button remains disabled before runtime initialization: ' + route);
-          for (const input of html.match(/<input\b[^>]*>/g) || []) {
-            assert(!/\bname\s*=/i.test(input), 'Baseline controls cannot transmit through native form submission: ' + route);
-          }
-          const reviewed = baselineRenderer.page(locale);
-          assert.equal((html.match(/\bid="ops-form"/g) || []).length, 1, 'Unique baseline form: ' + route);
-          assert.equal((html.match(/\bid="ops-copy"/g) || []).length, 1, 'Unique baseline runtime copy: ' + route);
-          assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Unique baseline heading: ' + route);
-          const fragments = [
-            ['form', /<form\b[^>]*\sid="ops-form"(?:\s|>)[\s\S]*?<\/form>/],
-            ['runtime copy', /<script id="ops-copy" type="application\/json">[\s\S]*?<\/script>/],
-            ['runtime loader', /<script src="\/assets\/js\/operational-tools\.js"[^>]*>[\s\S]*?<\/script>/],
-            ['heading and introduction', /<section class="roi-hero">[\s\S]*?<\/section>/],
-            ['method and example', /<section class="card"><h2>[\s\S]*?<\/section>/],
-            ['result region', /<section class="card" aria-labelledby="roi-result-title">[\s\S]*?<\/section>/],
-            ['JavaScript fallback', /<noscript>[\s\S]*?<\/noscript>/]
-          ];
-          for (const [name, pattern] of fragments) {
-            const expected = reviewed.match(pattern);
-            const served = html.match(new RegExp(pattern.source, 'g')) || [];
-            assert(expected, 'Reviewed baseline fragment exists: ' + name);
-            assert.equal(served.length, 1, 'Unique served baseline fragment: ' + name + ' ' + route);
-            assert.equal(served[0], expected[0], 'Reviewed baseline ' + name + ': ' + route);
-          }
-          for (const [, href] of reviewed.matchAll(/href="(\/[^"]*)"/g)) {
-            assert(html.includes('href="' + href + '"'), 'Baseline navigation preserved: ' + route + ' -> ' + href);
-          }
-        }
-        assert(html.includes('id="ops-form"'), 'Interactive form: ' + route);
-        assert(html.includes('src="/assets/js/operational-tools.js"'), 'Runtime dependency: ' + route);
-        const expectedControls = slug === 'roi-calc/' ? 2 : slug === 'sla-calculator/' ? 5 : 10;
-        const inputType = slug === 'ai-governance-checklist/' ? 'checkbox' : 'number';
-        assert.equal((html.match(new RegExp('type="' + inputType + '"', 'g')) || []).length, expectedControls, 'Complete controls: ' + route);
+        verifyToolControls(html, locale, route, slug);
       }
     }
     const html = fs.readFileSync(disk(out, home(locale)), 'utf8');
@@ -121,25 +145,27 @@ function verifyArtifact(out) {
 
 if (process.argv.includes('--artifact-only')) {
   assert(process.argv[2] && !process.argv[2].startsWith('--'), 'Supply the assembled publication directory');
-  console.log('PASS operational publication artifact: ' + verifyArtifact(process.argv[2]) + ' pages, five homepage promotions, locale targets and runtime assets.');
+  process.stdout.write('PASS operational publication artifact: ' + verifyArtifact(process.argv[2]) + ' pages, five homepage promotions, locale targets and runtime assets.\n');
   process.exit(0);
 }
 
 const sandbox = {module: {exports: {}}};
 vm.runInNewContext(script, sandbox);
 const math = sandbox.module.exports;
-assert.equal(math.roi(40, 45).monthly, 1800);
-assert.equal(math.roi(40, 45).yearly, 21600);
+assert.equal(math.roi(example.hours, example.hourlyRate).monthly, example.monthlyValue);
+assert.equal(math.roi(example.hours, example.hourlyRate).yearly, example.yearlyValue);
 assert.equal(math.roi(0, 0).yearly, 0);
-for (const bad of [-1, Infinity, NaN]) assert.throws(() => math.roi(bad, 45));
-const sla = math.sla(99.9, 30, 1000, 5, 1);
-assert(Math.abs(sla.allowed - 0.72) < 1e-9);
-assert(Math.abs(sla.excess - 0.28) < 1e-9);
-assert.equal(sla.hourly, 50);
-assert(Math.abs(sla.total - 14) < 1e-8);
-assert.equal(math.sla(99.9, 30, 1000, 5, 0.5).total, 0);
-assert.equal(math.sla(100, 30, 1000, 5, 1).total, 50);
-for (const input of [[101,30,1000,5,1], [99,0,1000,5,1], [99,30,1000,5,721], [99,30,-1,5,1]]) {
+for (const bad of [-1, Infinity, NaN]) {
+  assert.throws(() => math.roi(bad, example.hourlyRate));
+}
+const sla = math.sla(example.availability, example.days, example.monthlyFee, 5, 1);
+assert(Math.abs(sla.allowed - example.allowedHours) < example.hoursTolerance);
+assert(Math.abs(sla.excess - example.excessHours) < example.hoursTolerance);
+assert.equal(sla.hourly, example.hourlyPenalty);
+assert(Math.abs(sla.total - example.totalPenalty) < example.penaltyTolerance);
+assert.equal(math.sla(example.availability, example.days, example.monthlyFee, 5, example.withinBudgetHours).total, 0);
+assert.equal(math.sla(100, example.days, example.monthlyFee, 5, 1).total, example.hourlyPenalty);
+for (const input of [[example.invalidAvailability,example.days,example.monthlyFee,5,1], [example.validAvailability,0,example.monthlyFee,5,1], [example.validAvailability,example.days,example.monthlyFee,5,example.invalidIncidentHours], [example.validAvailability,example.days,-1,5,1]]) {
   assert.throws(() => math.sla(...input));
 }
 new vm.Script(script);
@@ -155,7 +181,11 @@ for (const locale of locales) {
       textContent: '',
       replaceChildren() { this.textContent = ''; },
       append() {},
-      removeAttribute(name) { if (name === 'data-error') delete metrics.error; }
+      removeAttribute(name) {
+        if (name === 'data-error') {
+          delete metrics.error;
+        }
+      }
     };
     const values = {hours:'40', rate:'45', u:'99.9', d:'30', f:'1000', p:'5', a:'1'};
     const govscore = {textContent: ''};
@@ -169,15 +199,28 @@ for (const locale of locales) {
     };
     const document = {
       getElementById(id) {
-        if (id === 'ops-copy') return {textContent: JSON.stringify(copy[locale])};
-        if (id === 'ops-form') return form;
-        if (id === 'ops-result') return result;
-        if (id === 'govscore') return govscore;
+        if (id === 'ops-copy') {
+          return {textContent: JSON.stringify(copy[locale])};
+        }
+        if (id === 'ops-form') {
+          return form;
+        }
+        if (id === 'ops-result') {
+          return result;
+        }
+        if (id === 'govscore') {
+          return govscore;
+        }
         return {value: values[id]};
       },
       createElement: () => ({textContent: '', append() {}})
     };
-    vm.runInNewContext(script, {document, Intl});
+    // VM global names are fixed; retain the host Intl implementation for locale fixtures.
+    const browserGlobals = Object.fromEntries([
+      ['document', document],
+      ['Intl', Intl]
+    ]);
+    vm.runInNewContext(script, browserGlobals);
     const initial = JSON.parse(metrics.metrics);
     if (kind === 'governance') {
       assert.equal(initial.checked, 3);
@@ -185,8 +228,12 @@ for (const locale of locales) {
       assert.equal(result.textContent, copy[locale].outputs[6] + ': 3 / 10', 'Governance result card shows the localized count');
       events.change();
     } else {
-      if (kind === 'roi') assert.equal(initial.monthly, 1800);
-      else assert(Math.abs(initial.total - 14) < 1e-8);
+      if (kind === 'roi') {
+        assert.equal(initial.monthly, example.monthlyValue);
+      }
+      else {
+        assert(Math.abs(initial.total - example.totalPenalty) < example.penaltyTolerance);
+      }
       events.input();
       assert.equal(metrics.metrics, undefined, 'Stale metrics removed on input');
       assert.equal(result.textContent, copy[locale].recalculate, 'Localized recalculation prompt');
@@ -223,13 +270,17 @@ try {
   write(path.join(out, 'apps/network-publication-coverage.json'), JSON.stringify({source: 'fixture-sentinel', groups: [unrelatedCoverage, existingCoverage]}));
   for (const locale of locales) {
     write(disk(out, home(locale)), '<html><body><main>' + original + '</main></body></html>');
-    for (const slug of slugs) write(disk(out, prefix(locale) + slug + '/'), '<h1>Tools</h1><p>Coming soon.</p>' + finopsPromotion(locale));
+    for (const slug of slugs) {
+      write(disk(out, prefix(locale) + slug + '/'), '<h1>Tools</h1><p>Coming soon.</p>' + finopsPromotion(locale));
+    }
   }
   for (let run = 0; run < 2; run++) {
     cp.execFileSync(process.execPath, [renderer, out], {cwd: root, stdio: 'pipe', timeout: 20000});
     verifyArtifact(out);
     for (const locale of locales) {
-      for (const slug of slugs) assert(fs.readFileSync(disk(out, prefix(locale) + slug + '/'), 'utf8').includes(finopsPromotion(locale)), 'Reviewed FinOps fragment preserved byte-for-byte');
+      for (const slug of slugs) {
+        assert(fs.readFileSync(disk(out, prefix(locale) + slug + '/'), 'utf8').includes(finopsPromotion(locale)), 'Reviewed FinOps fragment preserved byte-for-byte');
+      }
     }
   }
   // A calculator retaining all operational controls must still fail if the
@@ -251,11 +302,13 @@ try {
   const unrelatedFinops = '/apps/finops-scenario-estimator.html';
   write(disk(out, unrelatedFinops), '<main>Preserve this independent calculator.</main><script>const sentinel = true;</script>');
   const untouchedFinops = fs.readFileSync(disk(out, unrelatedFinops), 'utf8');
-  for (const locale of locales) for (const slug of slugs) {
-    const route = prefix(locale) + slug + '/';
-    const html = fs.readFileSync(disk(out, route), 'utf8').replace(finopsPromotion(locale), '');
-    write(disk(out, route), html);
-    repairedTools.set(route, {protected: protectedParts(html)});
+  for (const locale of locales) {
+    for (const slug of slugs) {
+      const route = prefix(locale) + slug + '/';
+      const html = fs.readFileSync(disk(out, route), 'utf8').replace(finopsPromotion(locale), '');
+      write(disk(out, route), html);
+      repairedTools.set(route, {protected: protectedParts(html)});
+    }
   }
   assert.throws(() => verifyArtifact(out), /One FinOps promotion/);
   for (let run = 0; run < 2; run++) {
@@ -264,13 +317,21 @@ try {
     for (const [route, before] of repairedTools) {
       const html = fs.readFileSync(disk(out, route), 'utf8');
       assert.deepEqual(protectedParts(html), before.protected, 'Tool forms and scripts preserved during crosslink repair');
-      if (run) assert.equal(html, before.repaired, 'Repeated promotion repair is byte-stable');
-      else before.repaired = html;
+      if (run) {
+        assert.equal(html, before.repaired, 'Repeated promotion repair is byte-stable');
+      }
+      else {
+        before.repaired = html;
+      }
     }
-    for (const [route, html] of savedHomes) assert.equal(fs.readFileSync(disk(out, route), 'utf8'), html, 'Tool-only repair preserves homepages');
+    for (const [route, html] of savedHomes) {
+      assert.equal(fs.readFileSync(disk(out, route), 'utf8'), html, 'Tool-only repair preserves homepages');
+    }
     assert.equal(fs.readFileSync(disk(out, unrelatedFinops), 'utf8'), untouchedFinops, 'Tool-only repair preserves independent calculator');
   }
-  for (const locale of locales) assert(fs.readFileSync(disk(out, home(locale)), 'utf8').includes(original), 'Existing homepage form preserved');
+  for (const locale of locales) {
+    assert(fs.readFileSync(disk(out, home(locale)), 'utf8').includes(original), 'Existing homepage form preserved');
+  }
   const coverage = JSON.parse(fs.readFileSync(path.join(out, 'apps/network-publication-coverage.json'), 'utf8'));
   assert.equal(coverage.groups.length, 5, 'Four generated page families plus the untouched unrelated row');
   assert.equal(coverage.source, 'fixture-sentinel', 'Unrelated report metadata preserved');
@@ -300,7 +361,7 @@ try {
   // the exact placeholder regression even if the renderer itself is still healthy.
   write(disk(out, '/pt/roi-calc/'), '<h1>Ferramentas</h1><p>Em breve.</p>');
   assert.throws(() => verifyArtifact(out), /Page language/);
-  console.log('PASS: formula boundaries, five-locale result invalidation, scoped governance controls, stale-placeholder replacement, 20-page artifact acceptance, accurate locale inventory with preserved metadata, preserved homepage forms, idempotency and no network/storage.');
+  process.stdout.write('PASS: formula boundaries, five-locale result invalidation, scoped governance controls, stale-placeholder replacement, 20-page artifact acceptance, accurate locale inventory with preserved metadata, preserved homepage forms, idempotency and no network/storage.\n');
 } finally {
   fs.rmSync(root, {recursive: true, force: true});
 }
