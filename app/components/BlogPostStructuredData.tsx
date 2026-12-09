@@ -1,3 +1,4 @@
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
 interface BlogPostStructuredDataProps {
   title: string;
   description: string;
@@ -43,8 +44,6 @@ export default function BlogPostStructuredData({
 
   return (
     <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema, null, 2) }}
-    />
+      type="application/ld+json">{escapeJsonLd(JSON.stringify(schema, null, 2))}</script>
   );
 }
