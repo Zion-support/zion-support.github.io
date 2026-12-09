@@ -5,6 +5,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote, urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
@@ -278,6 +279,28 @@ def insert_multi_site(content, locale):
     assert protected_parts(after) == protected_parts(content), 'Planning promotion preserves page behavior'
     return after
 
+def pt_home_field_actions():
+    """Render the two routes without sending an email or reserving a visit."""
+    commercial = 'commercial@ziontechgroup.com'
+    draft = urlencode({
+        'subject': 'Solicitação de atendimento de campo',
+        'body': '\r\n'.join((
+            'Olá, equipe Comercial da Zion,',
+            '',
+            'Cidade/UF: ',
+            'Janela de atendimento: ',
+            'Equipamento e escopo do serviço: ',
+            '',
+        )),
+    }, quote_via=quote)
+    return f'''<nav class="actions home-field-actions" aria-label="Atendimento de campo em TI">
+  <a class="button" href="mailto:{commercial}?{e(draft)}" aria-describedby="home-field-request-note">Solicitar atendimento de campo</a>
+  <a class="button secondary" href="/pt/parceiros-tecnicos-de-campo/">Quero prestar atendimento</a>
+</nav>
+<p class="home-field-note" id="home-field-request-note">Para solicitar atendimento, abra um rascunho de e-mail para o Comercial.</p>
+'''
+
+
 def render(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A page belongs to one route family'
     c = COPY[locale]
@@ -364,6 +387,8 @@ def render(locale, is_home=False, *, is_catalog=False):
         f'<p><a href="/apps/experiment-brief.html" hreflang="en">{e(planner_labels[locale])}</a></p>\n'
         if is_catalog else ''
     )
+    field_actions = pt_home_field_actions() if locale == 'pt' and is_home else ''
+    hero_actions_break = '\n' if field_actions else ''
     catalog_style = CATALOG_STYLE if is_catalog else ''
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
@@ -376,7 +401,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <body class="zion-showcase" data-apps-showcase="{RELEASE}">
 <a class="skip" href="#main">{e(c['skip'])}</a>
 <header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
-<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
+<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1>{field_actions}<p class="intro">{e(intro)}</p>{hero_actions_break}<div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
 {expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}

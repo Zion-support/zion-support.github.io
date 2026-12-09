@@ -4,6 +4,7 @@ import json
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('showcase',ROOT/'scripts/render-apps-showcase.py')
@@ -120,6 +121,31 @@ class Showcase(unittest.TestCase):
         for path in ['public/index.html','public/en/index.html','public/apps/index.html']:
             s=(ROOT/path).read_text();self.assertEqual(s.count('id="zion-apps-showcase"'),1)
             self.assertEqual(s.count('id="zion-apps-showcase-title"'),1)
+
+    def test_pt_home_field_actions_are_rendered_without_affecting_other_routes(self):
+        page = Page(m.render('pt', is_home=True))
+        self.assertEqual(
+            [n['aria-label'] for n in page.find('nav') if n.get('class') == 'actions home-field-actions'],
+            ['Atendimento de campo em TI'],
+        )
+        buyer, = [a for a in page.find('a') if a.get('aria-describedby') == 'home-field-request-note']
+        draft = urlsplit(buyer['href'])
+        self.assertEqual((draft.scheme, draft.path), ('mailto', 'commercial@ziontechgroup.com'))
+        self.assertEqual(parse_qs(draft.query), {
+            'subject': ['Solicitação de atendimento de campo'],
+            'body': ['Olá, equipe Comercial da Zion,\r\n\r\nCidade/UF: \r\nJanela de atendimento: '
+                     '\r\nEquipamento e escopo do serviço: \r\n'],
+        })
+        self.assertEqual(
+            [a['href'] for a in page.find('a') if a['href'] == '/pt/parceiros-tecnicos-de-campo/'],
+            ['/pt/parceiros-tecnicos-de-campo/'],
+        )
+        self.assertIn(m.discovery('pt'), [a['href'] for a in page.find('a')])
+        for locale in m.COPY:
+            for is_home, is_catalog in ((False, False), (True, False), (False, True)):
+                if (locale, is_home) == ('pt', True):
+                    continue
+                self.assertNotIn('home-field-request-note', m.render(locale, is_home, is_catalog=is_catalog))
 
     def test_all_selected_resources_have_matching_locale(self):
         for l in m.COPY:
