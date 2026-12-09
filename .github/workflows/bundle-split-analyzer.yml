@@ -11,6 +11,12 @@ name: Autonomous Bundle Split Analyzer
   schedule:
   - cron: 0 17 * * 2
   workflow_dispatch: null
+# Only successive push runs share a ref group; other events remain independent.
+# Unique run IDs also prevent replacement of pending PR, scheduled or manual runs.
+concurrency:
+  group: bundle-split-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   bundle-split:
     name: Bundle Split Analyzer
