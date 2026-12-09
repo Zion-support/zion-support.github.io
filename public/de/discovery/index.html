@@ -7,7 +7,7 @@
 <fieldset class="q"><legend>4. Wann wünschen Sie Ergebnisse?</legend><label><input type="radio" name="speed" value="days" required>Tage</label><label><input type="radio" name="speed" value="weeks">Wochen</label><label><input type="radio" name="speed" value="quarter">Dieses Quartal</label></fieldset>
 <fieldset class="q"><legend>5. Nutzen Sie bereits KI-Werkzeuge?</legend><label><input type="radio" name="aiuse" value="none" required>Noch nicht</label><label><input type="radio" name="aiuse" value="some">Einige</label><label><input type="radio" name="aiuse" value="many">Viele</label></fieldset>
 <fieldset class="q"><legend>6. Welches Ergebnis hat Vorrang?</legend><label><input type="radio" name="outcome" value="save-time" required>Zeit sparen</label><label><input type="radio" name="outcome" value="cut-costs">Kosten senken</label><label><input type="radio" name="outcome" value="grow-revenue">Umsatz steigern</label><label><input type="radio" name="outcome" value="reduce-risk">Risiken verringern</label></fieldset>
-<fieldset class="q"><legend>7. Welche Bereitstellung bevorzugen Sie?</legend><label><input type="radio" name="deploy" value="saas" required>SaaS</label><label><input type="radio" name="deploy" value="cloud">Unsere Cloud</label><label><input type="radio" name="deploy" value="onprem">Vor Ort / hybrid</label></fieldset><fieldset class="q"><legend>Wohin sollen wir Ihre Zusammenfassung senden?</legend><label>Ihr Name<input type="text" name="name" autocomplete="name" maxlength="160" required></label><label>Geschäftliche E-Mail<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>Beim Absenden werden Ihr Name, Ihre E-Mail-Adresse, Antworten und Empfehlungen an FormSubmit übertragen, um Kopien für Sie und commercial@ziontechgroup.com anzufordern. Die Annahme durch den Dienst bestätigt keine Zustellung in den Postfächern.</p></fieldset><button class="btn" type="submit" disabled>Empfehlungen anzeigen und E-Mail anfordern</button></form><div id="dq-results" hidden></div>
+<fieldset class="q"><legend>7. Welche Bereitstellung bevorzugen Sie?</legend><label><input type="radio" name="deploy" value="saas" required>SaaS</label><label><input type="radio" name="deploy" value="cloud">Unsere Cloud</label><label><input type="radio" name="deploy" value="onprem">Vor Ort / hybrid</label></fieldset><fieldset class="q"><legend>Wohin sollen wir Ihre Zusammenfassung senden?</legend><label>Ihr Name<input type="text" name="name" autocomplete="name" maxlength="160" required></label><label>Geschäftliche E-Mail<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>Beim Absenden werden Ihr Name, Ihre E-Mail-Adresse, Antworten und Empfehlungen an FormSubmit übertragen, um Kopien für Sie und commercial@ziontechgroup.com anzufordern. Die Annahme durch den Dienst bestätigt keine Zustellung in den Postfächern.</p></fieldset><button class="btn" type="submit" disabled>Empfehlungen anzeigen und eine Kopie per E-Mail anfordern</button></form><div id="dq-results" hidden></div>
 <script>
   (function(){
     var MAP={
@@ -64,7 +64,8 @@
       var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
       var box=document.getElementById('dq-results');
       box.hidden=false;
-      box.innerHTML='<h3>Ihre vorgeschlagenen Ressourcen</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
+      var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
+      box.innerHTML='<h3>Ihre vorgeschlagenen Ressourcen</h3><ul>'+picks.map(function(p){return '<li><strong>'+esc(recommendationKind(p[1]))+'</strong>: <a href="'+esc(p[1])+'">'+esc(p[0])+'</a></li>';}).join('')+'</ul><p><a id="dq-download" class="btn alt" href="'+esc(downloadHref)+'" download="zion-discovery-summary.txt">Zusammenfassung herunterladen (.txt)</a></p><p>Speichern Sie eine Kopie der Zusammenfassung auf Ihrem Gerät.</p><p id="dq-mail-status" role="status" aria-live="polite"></p><p id="dq-fallback"></p>';
       box.scrollIntoView({behavior:'smooth'});
       var status = document.getElementById('dq-mail-status');
       var fallback = document.getElementById('dq-fallback');
@@ -86,6 +87,10 @@
       status.textContent = 'E-Mail wird angefordert…';
       var controller = new AbortController();
       var timer;
+      var startedAt = Date.now();
+      var phase = 'request';
+      var httpClass = 'none';
+      var timedOut = false;
       try {
         var response = await Promise.race([
           (async function(){
@@ -95,21 +100,27 @@
               headers:{'Content-Type':'application/json','Accept':'application/json'},
               body:JSON.stringify({name:a.name,email:a.email,_cc:a.email.toLowerCase() === 'commercial@ziontechgroup.com' ? '' : a.email,_replyto:a.email,_subject:'Free AI Discovery — '+a.name,results:summary})
             });
+            httpClass = r.status ? Math.floor(r.status / 100) + 'xx' : 'none';
+            phase = 'http';
             if (!r.ok) throw new Error('uncertain-http');
+            phase = 'body';
             return r.json();
           })(),
           new Promise(function(resolve, reject){
-            timer = setTimeout(function(){ controller.abort(); reject(new Error('timeout')); }, 15000);
+            timer = setTimeout(function(){ timedOut = true; controller.abort(); reject(new Error('timeout')); }, 15000);
           })
         ]);
         if (response && (response.success === true || response.success === 'true')) {
+          phase = 'accepted';
           status.textContent = 'Die Anfrage wurde vom E-Mail-Dienst angenommen. Die Zustellung beim Kunden und beim Vertrieb ist noch nicht bestätigt.';
           submissions.set(key, status.textContent);
         } else if (response && (response.success === false || response.success === 'false')) {
+          phase = 'rejected';
           status.textContent = 'Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.';
           submissions.delete(key);
           manual();
         } else {
+          phase = 'unrecognized-response';
           throw new Error('uncertain-response');
         }
       } catch (error) {
@@ -117,6 +128,10 @@
         manual();
       } finally {
         clearTimeout(timer);
+        // Page-local diagnostic for support. Never include the report or provider response.
+        status.setAttribute('data-request-phase', timedOut ? phase + '-timeout' : phase);
+        status.setAttribute('data-http-class', httpClass);
+        status.setAttribute('data-elapsed-ms', String(Math.max(0, Date.now() - startedAt)));
         pending = false;
         button.disabled = false;
         form.setAttribute('aria-busy', 'false');

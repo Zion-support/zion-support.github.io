@@ -10,7 +10,7 @@ DATA = ROOT / "content/apps-network-localized-overviews.json"
 SITE = "https://ziontechgroup.com"
 
 
-def render(slug, locale, apps, ui):
+def render(slug, locale, apps, ui, details, companions):
     title, intro, *steps = apps[slug][locale]
     copy = ui[locale]
     path = f"/{locale}/{slug}/"
@@ -28,6 +28,15 @@ def render(slug, locale, apps, ui):
     related = "".join(
         f'<li><a href="/{locale}/{other}/">{escape(values[locale][0])}</a></li>\n'
         for other, values in apps.items() if other != slug
+    )
+    related += "".join(
+        f'<li><a href="/{locale}/{item["slug"]}/">{escape(item["labels"][locale])}</a></li>\n'
+        for item in companions.get(slug, ())
+    )
+    detail = details[slug][locale]
+    features = "\n".join(
+        f"<dt><strong>{escape(name)}</strong></dt>\n<dd>{escape(description)}</dd>"
+        for name, description in detail["items"]
     )
     items = "\n".join(f"<li>{escape(step)}</li>" for step in steps)
     return f"""<!doctype html>
@@ -48,8 +57,16 @@ def render(slug, locale, apps, ui):
 <main class="wrap">
 <h1>{escape(title)}</h1>
 <p class="lead">{escape(intro)}</p>
-<p>{copy['scope']}</p>
-<a class="button" href="{english}" hreflang="en">{copy['english']}</a>
+<div class="actions">
+<a class="button" href="/{locale}/discovery/">{escape(copy['action'])}</a>
+<a href="{english}" hreflang="en">{escape(copy['english'])}</a>
+</div>
+<section aria-labelledby="product">
+<h2 id="product">{escape(detail['heading'])}</h2>
+<dl>
+{features}
+</dl>
+</section>
 <section aria-labelledby="practice">
 <h2 id="practice">{copy['practice']}</h2>
 <ol>
@@ -74,12 +91,19 @@ def main():
     args = parser.parse_args()
     model = json.loads(DATA.read_text())
     apps, ui = model["apps"], model["ui"]
+    details, companions = model["details"], model["related"]
+    for items in companions.values():
+        for item in items:
+            if set(item["labels"]) != set(ui):
+                raise SystemExit(f"Incomplete companion link translations for {item['slug']}")
     for slug, locales in apps.items():
         if set(locales) != set(ui) or any(len(values) != 5 for values in locales.values()):
             raise SystemExit(f"Incomplete translations for {slug}")
+        if set(details.get(slug, {})) != set(ui):
+            raise SystemExit(f"Incomplete product details for {slug}")
         for locale in ui:
             path = ROOT / "public" / locale / slug / "index.html"
-            html = render(slug, locale, apps, ui)
+            html = render(slug, locale, apps, ui, details, companions)
             if args.check:
                 if not path.is_file() or path.read_text() != html:
                     raise SystemExit(f"Stale overview: {path.relative_to(ROOT)}")

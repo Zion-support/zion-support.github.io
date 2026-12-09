@@ -113,8 +113,8 @@ assert_money_path() {
     echo "ERROR: out/$rel is stub-sized (${sz}B < 5KB)" >&2
     exit 1
   fi
-  if ! grep -Fq '7sY00k7JScFV99Bf044ZG06' "$f"; then
-    echo "ERROR: out/$rel lacks live Starter Pay link 7sY00k7JScFV99Bf044ZG06" >&2
+  if ! grep -Fq 'eVqcN6fck5dtfxZdW04ZR26' "$f"; then
+    echo "ERROR: out/$rel lacks live Starter Pay link eVqcN6fck5dtfxZdW04ZR26" >&2
     exit 1
   fi
   if grep -Fi 'http-equiv="refresh"' "$f" >/dev/null \
@@ -146,6 +146,7 @@ node scripts/render-legacy-service-aliases.cjs out/
 node scripts/render-productivity-release.cjs out/
 node scripts/render-field-evidence-release.cjs out/
 node scripts/render-finops-scenario.cjs out/ --tool-promotions-only
+python3 scripts/connect-app-catalog.py out/
 node scripts/normalize-zion-contact.cjs out/
 node scripts/test-discovery-current-form.cjs out/discovery/index.html
 node scripts/test-discovery-locales.cjs out/

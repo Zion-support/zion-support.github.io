@@ -57,7 +57,7 @@ function fixture(mode = 'accepted', script = source) {
     clearTimeout(id){timers.delete(id);},
     fetch:async(url,options)=>{
       calls.push({url,options,data:JSON.parse(options.body)});
-      const response = {ok:mode!=='http-error',json:async()=>{
+      const response = {ok:mode!=='http-error',status:mode==='http-error'?503:200,json:async()=>{
         if(mode==='invalid-json')throw new SyntaxError('Synthetic invalid JSON');
         if(mode==='json-pending')return new Promise(r=>{release=r;});
         return mode==='missing' ? {} : mode==='null' ? null : {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true};
@@ -73,6 +73,13 @@ function fixture(mode = 'accepted', script = source) {
     release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
+function downloadedReport(markup) {
+  const links = [...markup.matchAll(/<a\b[^>]*\bid="dq-download"[^>]*href="([^"]+)"[^>]*download="zion-discovery-summary\.txt"[^>]*>/g)];
+  assert.equal(links.length, 1, 'One local download with a fixed, non-personal filename');
+  const prefix = 'data:text/plain;charset=utf-8,';
+  assert.ok(links[0][1].startsWith(prefix), 'The report download must stay local and plain text');
+  return decodeURIComponent(links[0][1].slice(prefix.length).replace(/&#39;/g, "'"));
+}
 const resourceKinds = {
   pt: ['Ferramenta', 'Guia ou catálogo', 'Serviço'],
   en: ['Tool', 'Guide or catalog', 'Service'],
@@ -131,6 +138,8 @@ async function testRecommendationMatrix(markup, locale) {
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
       for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
       assert.equal(form.calls.length, 1, pair);
+      assert.equal(downloadedReport(form.get('dq-results').innerHTML), form.calls[0].data.results,
+        pair + ' saved report includes the same answers and recommendations as the email request');
       const emailLines = form.calls[0].data.results.split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
@@ -162,11 +171,23 @@ async function run() {
     assert.match(f.calls[0].data.results,/Industry: finance\nChallenge: costs/);
     assert.match(f.calls[0].data.results,/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
     assert.equal(f.get('dq-results').hidden,false);
+    assert.equal(downloadedReport(f.get('dq-results').innerHTML), f.calls[0].data.results,
+      mode + ' preserves the complete local report regardless of email state');
     assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
     assert.equal(f.button.disabled,false);
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
     const status=f.get('dq-mail-status').textContent;
+    const expectedPhase = {
+      accepted:'accepted','string-true':'accepted',rejected:'rejected','string-false':'rejected',
+      'http-error':'http','invalid-json':'body',missing:'unrecognized-response',
+      null:'unrecognized-response',network:'request'
+    };
+    const diagnostic = f.get('dq-mail-status').attrs;
+    assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
+    assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
+    assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':'2xx');
+    assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
     if(['accepted','string-true'].includes(mode)){
       assert.match(status,/aceita pelo serviço/);
       assert.match(status,/ainda não foi confirmada/);
@@ -181,9 +202,15 @@ async function run() {
   {
     const f=fixture('pending'), p=f.submit();await f.submit();
     assert.equal(f.calls.length,1);assert.equal(f.button.disabled,true);
+    const saved = downloadedReport(f.get('dq-results').innerHTML);
+    assert.equal(saved, f.calls[0].data.results, 'The download is ready before the provider responds');
     f.answers.industry='healthcare';await f.submit();assert.equal(f.calls.length,1);
+    assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
+      'Editing answers while sending does not change the saved report snapshot');
     f.release();await p;assert.equal(f.button.disabled,false);
     const second=f.submit();assert.equal(f.calls.length,2); // changed answers allowed
+    assert.equal(downloadedReport(f.get('dq-results').innerHTML), f.calls[1].data.results,
+      'A new questionnaire result refreshes the saved report');
     f.release(); await second;
     scenarios++;
   }
@@ -193,7 +220,11 @@ async function run() {
     assert.equal(f.button.disabled,false);
     assert.match(f.get('dq-mail-status').textContent,/nenhum reenvio automático/);
     const status=f.get('dq-mail-status').textContent;
+    const diagnostic = {...f.get('dq-mail-status').attrs};
+    assert.equal(diagnostic['data-request-phase'],mode==='pending'?'request-timeout':'body-timeout');
+    assert.equal(diagnostic['data-http-class'],mode==='pending'?'none':'2xx');
     f.release({success:true});await flush();
+    assert.deepEqual(f.get('dq-mail-status').attrs,diagnostic,'late response cannot change diagnostics');
     assert.equal(f.get('dq-mail-status').textContent,status,'late response cannot change timeout state');
     await f.submit();assert.equal(f.calls.length,1);
     scenarios++;
@@ -214,9 +245,11 @@ async function run() {
     const f=fixture();f.setValid(false);await f.submit();assert.equal(f.calls.length,0);scenarios++;
   }
   {
-    const f=fixture('rejected');f.answers.name='<img src=x onerror=alert(1)>';await f.submit();
+    const f=fixture('rejected');f.answers.name='João D\'Ávila <img src=x onerror=alert(1)> & "QA"';await f.submit();
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
-    assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);scenarios++;
+    assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);
+    assert.equal(downloadedReport(f.get('dq-results').innerHTML), f.calls[0].data.results,
+      'Unicode and HTML-sensitive characters round-trip as plain text');scenarios++;
   }
   await testRecommendationMatrix(html, 'pt');
   for (const locale of Object.keys(resourceKinds)) {
