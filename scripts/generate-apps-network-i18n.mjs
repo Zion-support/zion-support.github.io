@@ -79,6 +79,13 @@ function publishedSitemap() {
       const source = path.join(ROOT, 'public', url.pathname, 'index.html');
       if (fs.existsSync(source)) {
         const page = fs.readFileSync(source, 'utf8');
+        const hubLinks = [...page.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
+          .map(match => new URL(match[1], url))
+          .filter(link => link.origin === SITE && /\/apps-network\/$/.test(link.pathname));
+        for (const link of hubLinks) {
+          assert.equal(link.pathname, `/${lang.prefix}apps-network/`,
+            `Catalog return opens a malformed or different-language route: ${url.href}`);
+        }
         const discoveryLinks = [...page.matchAll(/<a class="btn" href="(\/(?:[a-z]{2}\/)?discovery\/)"/g)];
         for (const [, href] of discoveryLinks) {
           assert.equal(href, discovery, `Discovery button opens a different language: ${url.href}`);
