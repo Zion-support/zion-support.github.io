@@ -3,6 +3,7 @@ const path = require('path');
 
 const root = path.join('/data/data/com.termux/files/home/zion-support.github.io/app');
 const industriesDir = path.join(root, 'industries');
+const MATCH_LIMIT = 20;
 
 const indMeta = [
   { key: 'technology-&-saas', label: 'Technology & SaaS', emoji: '🏭', sample: 'AI analytics, DevOps, and platform engineering' },
@@ -17,18 +18,18 @@ const indMeta = [
   { key: 'healthcare-&-life-sciences', label: 'Healthcare & Life Sciences', emoji: '🏥', sample: 'Claims automation, clinical workflow, and molecular analytics' },
 ];
 
-const indMap = {
-  'technology-&-saas': ['it','cloud','devops','automation','data'],
-  'media-&-entertainment': ['ai','data','automation'],
-  'legal-&-compliance': ['ai','security','automation'],
-  'energy-&-utilities': ['ai','iot','data'],
-  'retail-&-e-commerce': ['ai','data','automation'],
-  'logistics-&-supply-chain': ['ai','iot','data'],
-  'manufacturing-&-industrial': ['ai','iot','data','automation'],
-  'financial-services-&-fintech': ['ai','security','data'],
-  'education-&-research': ['ai','data','automation','cloud'],
-  'healthcare-&-life-sciences': ['ai','data','automation'],
-};
+const indMap = new Map([
+  ['technology-&-saas', ['it','cloud','devops','automation','data']],
+  ['media-&-entertainment', ['ai','data','automation']],
+  ['legal-&-compliance', ['ai','security','automation']],
+  ['energy-&-utilities', ['ai','iot','data']],
+  ['retail-&-e-commerce', ['ai','data','automation']],
+  ['logistics-&-supply-chain', ['ai','iot','data']],
+  ['manufacturing-&-industrial', ['ai','iot','data','automation']],
+  ['financial-services-&-fintech', ['ai','security','data']],
+  ['education-&-research', ['ai','data','automation','cloud']],
+  ['healthcare-&-life-sciences', ['ai','data','automation']],
+]);
 
 const services = JSON.parse(fs.readFileSync(path.join(root, 'data/servicesData.json'), 'utf8'));
 const catCounts = {};
@@ -39,12 +40,10 @@ const label = (c) => catCounts[c]||0;
 
 for (const meta of indMeta) {
   const key = meta.key;
-  const cats = indMap[key];
-  const matched = services.filter(s => cats.includes(s.category)).slice(0,20);
+  const cats = indMap.get(key);
+  const matched = services.filter(s => cats.includes(s.category)).slice(0, MATCH_LIMIT);
   const sample = matched.slice(0,6);
 
-  const catsJson = JSON.stringify(cats);
-  const metaJson = JSON.stringify(meta);
   const sampleRows = JSON.stringify(sample.map(s => {
     const tier = Object.entries(s.pricing || {})[0];
     const price = tier ? '$' + tier[1] + '/mo' : 'Contact for quote';
@@ -246,4 +245,4 @@ export default function IndustriesHub() {
 `;
 
 fs.writeFileSync(path.join(industriesDir, 'page.tsx'), hub);
-console.log(`created hub + ${indMeta.length} industry pages`);
+process.stdout.write(`created hub + ${indMeta.length} industry pages\n`);
