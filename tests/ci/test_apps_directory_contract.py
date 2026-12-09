@@ -21,6 +21,10 @@ showcase = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(showcase)
 
 
+def discovery_destination(locale):
+    return '/discovery/#dq' if locale == 'pt' else '/' + locale + '/discovery/#dq'
+
+
 def route(locale, family):
     prefix = '/' if locale == 'en' else '/' + locale + '/'
     if family == 'home':
@@ -88,7 +92,7 @@ def validate_page(text, locale, family):
         assert '/apps/content-hub.html' in links, 'Content hub entry'
         assert route(locale, 'catalog') + 'discovery-app-paths.html' in links, 'Published next-step map'
         assert all(link in links for link in showcase.resource_routes(locale)), 'Every localized resource destination'
-    discovery_url = '/' + locale + '/discovery/#dq'
+    discovery_url = discovery_destination(locale)
     assert any(x.get('href') == discovery_url and x.get('hreflang') == LANGUAGES[locale]
                for x in page.find('a')), 'Discovery language disclosure'
     # The English legacy homepage/catalog retain their additive showcase
@@ -193,7 +197,7 @@ class CurrentDirectoryContract(unittest.TestCase):
         text = self.source()
         for bad in (text.replace('/pt/apps/field-service-evidence-guide.html', '/missing-guide.html'),
                     text.replace('/pt/apps/multi-site-it-support-planning.html', '/missing-guide.html'),
-                    text.replace('href="/pt/discovery/#dq"', 'href="/en/discovery/#dq"'),
+                    text.replace('href="/discovery/#dq"', 'href="/en/discovery/#dq"'),
                     text.replace('href="/apps/operations-reliability-ai-2026-pt.html"', 'href="/missing-operations.html"')):
             with self.assertRaises(AssertionError):
                 validate_page(bad, 'pt', 'catalog')
@@ -201,9 +205,10 @@ class CurrentDirectoryContract(unittest.TestCase):
     def test_showcase_discovery_must_keep_the_selected_language(self):
         for locale in LANGUAGES:
             text = self.source(locale, 'showcase')
-            current = 'href="/' + locale + '/discovery/#dq"'
+            current = f'href="{discovery_destination(locale)}"'
             self.assertIn(current, text)
-            wrong = text.replace(current, 'href="/discovery/"')
+            other = '/pt/discovery/#dq' if locale == 'pt' else '/discovery/#dq'
+            wrong = text.replace(current, f'href="{other}"')
             with self.subTest(locale=locale), self.assertRaisesRegex(AssertionError, 'Discovery language disclosure'):
                 validate_page(wrong, locale, 'showcase')
 

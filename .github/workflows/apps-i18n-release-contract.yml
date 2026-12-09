@@ -65,6 +65,7 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           import sys
+          import xml.etree.ElementTree as ET
 
           root=Path('.')
           errors=[]
@@ -167,10 +168,11 @@ jobs:
           if not sitemap.is_file():
             errors.append('missing public/apps/apps-sitemap.xml')
           else:
-            text=sitemap.read_text(encoding='utf-8')
+            namespace={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+            locations=[node.text for node in ET.parse(sitemap).findall('./s:url/s:loc',namespace)]
             required=[
               '/apps/','/pt/apps/','/es/apps/','/fr/apps/','/de/apps/',
-              '/discovery/','/en/discovery/','/pt/discovery/','/es/discovery/','/fr/discovery/','/de/discovery/',
+              '/discovery/','/en/discovery/','/es/discovery/','/fr/discovery/','/de/discovery/',
               '/apps/operations-reliability-ai-2026.html',
               '/apps/operations-reliability-ai-2026-pt.html',
               '/apps/operations-reliability-ai-2026-es.html',
@@ -179,8 +181,10 @@ jobs:
               '/zion-app-network/app-network-operations-evidence-checklist-2026.html',
             ]
             for route in required:
-              if f'https://ziontechgroup.com{route}' not in text:
+              if f'https://ziontechgroup.com{route}' not in locations:
                 errors.append(f'apps sitemap missing {route}')
+            if 'https://ziontechgroup.com/pt/discovery/' in locations:
+              errors.append('Portuguese Discovery compatibility alias must not be indexed in the Apps sitemap')
 
           index=Path('public/sitemap.xml')
           if not index.is_file() or index.stat().st_size < 100:
