@@ -73,6 +73,7 @@ class Showcase(unittest.TestCase):
                             '/pt/ai-form-builder/#visit-report',  # Disk replacement report
                             '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
                             m.discovery('pt'),
+                            '/cases/restabelecimento-storage/',
                         ],
                     )
                     plans = 'planos-de-automacao'
