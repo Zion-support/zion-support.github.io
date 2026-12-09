@@ -11,14 +11,11 @@ interface BreadcrumbItem {
 const HOME_LABEL = 'Home';
 
 function pathToSegments(pathname: string | null): BreadcrumbItem[] {
-  if (!pathname || pathname === '/') {
+  if (pathname === null || pathname === '/') {
     return [];
   }
 
-  const segments: BreadcrumbItem[] = [];
-
-  segments.push({ label: HOME_LABEL, href: '/' });
-
+  const segments: BreadcrumbItem[] = [{ label: HOME_LABEL, href: '/' }];
   const raw = pathname.split('/').filter(Boolean);
 
   for (let i = 0; i < raw.length; i++) {
@@ -44,11 +41,11 @@ interface BreadcrumbProps {
   items?: BreadcrumbItem[];
 }
 
-const BREADCRUMB = ({ className, items }: BreadcrumbProps) => {
+const BREADCRUMB = ({ className, items: customItems }: BreadcrumbProps) => {
   const pathname = usePathname();
-  const breadcrumbs = items ?? pathToSegments(pathname);
+  const items = customItems ?? pathToSegments(pathname);
 
-  if (breadcrumbs.length === 0) {
+  if (items.length === 0) {
     return (
       <nav aria-label="Breadcrumb" className={className}>
         <span className="text-sm text-slate-500">Home</span>
@@ -59,21 +56,22 @@ const BREADCRUMB = ({ className, items }: BreadcrumbProps) => {
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol className="flex items-center flex-wrap gap-x-1 gap-y-0.5 text-sm text-slate-500">
-        {breadcrumbs.map((item, i) => {
-          const isLast = i === breadcrumbs.length - 1;
-          const { href, label } = item;
+        {items.map((item, i) => {
+          const isLast = i === items.length - 1;
           const content = (
             <>
-              {isLast ? (
-                <span className="text-slate-200 font-medium" aria-current="page">
-                  {label}
+              {isLast || !item.href ? (
+                <span className="text-slate-200 font-medium" aria-current={isLast ? 'page' : undefined}>
+                  {item.label}
                 </span>
-              ) : href ? (
-                <Link href={href} className="text-blue-400 hover:text-blue-300 transition-colors truncated">
-                  {label}
-                </Link>
               ) : (
-                <span>{label}</span>
+                <Link
+                  href={item.href}
+                  className="text-blue-400 hover:text-blue-300 transition-colors truncated"
+                  aria-current={undefined}
+                >
+                  {item.label}
+                </Link>
               )}
             </>
           );
