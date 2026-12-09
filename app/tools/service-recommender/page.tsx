@@ -12,7 +12,7 @@ const questions = [
   { id: 'timeline',label: 'When do you need to go live?', options: ['ASAP', '1–3 months', '3–6 months', '6+ months'] },
 ];
 
-export default function ServiceRecommenderPage() {
+const SERVICE_RECOMMENDER_PAGE = () => {
   useEffect(() => { pingTool('service-recommender'); }, []);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -24,13 +24,13 @@ export default function ServiceRecommenderPage() {
     if (Object.keys(next).length === questions.length) {
       const catKey = Object.keys(next).find((k) => k === 'category');
       const cat = catKey ? next[catKey] : '';
-      const catMap: Record<string, string> = {
-        'AI & Automation': 'ai',
-        'IT Infrastructure': 'it',
-        'Cloud & DevOps': 'cloud',
-        'Data & Analytics': 'data',
-        'Cybersecurity': 'security',
-      };
+      const catMap: Record<string, string> = Object.fromEntries([
+        ['AI & Automation', 'ai'],
+        ['IT Infrastructure', 'it'],
+        ['Cloud & DevOps', 'cloud'],
+        ['Data & Analytics', 'data'],
+        ['Cybersecurity', 'security'],
+      ]);
       const matched = allServices.filter(
         (s: Service) => s.category === (catMap[cat] || 'ai')
       ).slice(0, 6);
@@ -91,4 +91,6 @@ export default function ServiceRecommenderPage() {
       )}
     </div>
   );
-}
+};
+
+export default SERVICE_RECOMMENDER_PAGE;
