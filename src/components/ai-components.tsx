@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 interface AIComponent {
   id: string;
   name: string;
@@ -10,7 +8,7 @@ interface AIComponent {
   aiInsight: string;
 }
 
-export const AIComponents: AIComponent[] = [
+const aiComponents: AIComponent[] = [
   {
     id: 'quantum-enhanced-memory-vault-v2',
     name: 'Quantum-Enhanced Memory Vault v2',
@@ -447,75 +445,77 @@ export const AIComponents: AIComponent[] = [
   }
 ];
 
+const componentIcons = new Map<string, string>([
+  ['task-optimizer', '🎯'],
+  ['health-monitor', '💊'],
+  ['financial-advisor', '💰'],
+  ['pattern-recognizer', '🔍'],
+  ['autonomous-innovation-engine', '💡'],
+  ['autonomous-skill-evolution', '🧬'],
+  ['self-healing-database-connector', '🗄️'],
+  ['quantum-cognitive-agent', '🧠'],
+  ['autonomous-brain', '🌟'],
+  ['autonomous-security-auditor', '🔒'],
+  ['autonomous-security-guardian', '🛡️'],
+  ['quantum-crypto-agent', '🔐'],
+  ['neural-symbolic-reasoning-engine', '🔗'],
+  ['self-optimizing-database-layer', '📊'],
+  ['autonomous-cognitive-architecture', '🏗️'],
+  ['autonomous-meta-learning-system', '🧩'],
+  ['predictive-security-intelligence', '👁️'],
+  ['predictive-analytics-engine', '📈'],
+  ['multi-agent-coordinator', '🤝'],
+  ['auto-scaling-agent-cluster', '⚡'],
+  ['autonomous-improvement-dashboard', '📋'],
+  ['quantum-threshold-response-system', '⚛️'],
+  ['cross-platform-sync-engine', '🔄'],
+  ['autonomous-learning-network', '🔥'],
+  ['quantum-hybrid-orchestrator', '🎛️'],
+  ['post-quantum-security-framework', '🛡️'],
+  ['continuous-code-evolution-system', '🔧'],
+  ['autonomous-product-suggestion-engine', '🎯'],
+  ['blockchain-provenance-tracker', '⛓️'],
+  ['autonomous-governance-framework', '🏛️'],
+  ['self-evolving-ai-agents', '🧬'],
+  ['neural-quantum-training-engine', '⚗️'],
+  ['time-capsule-memory-system', '⏳'],
+  ['quantum-proof-data-commons', '🔐'],
+  ['quantum-provenance-ledger', '📜'],
+  ['decentralized-compliance-engines', '🌐'],
+  ['self-enforcing-contracts', '📋'],
+  ['adaptive-policy-generator', '📝'],
+  ['hyperdimensional-computing-core', '🔮'],
+  ['neural-autonomy-feedback-loop', '🔄'],
+  ['zero-error-ackerman-protocol', '✅'],
+  ['self-optimizing-knowledge-distillation', '📦'],
+  ['multi-wavelength-ai-vision', '👁️'],
+  ['emotion-recognition-matrix', '😊'],
+  ['fractal-memory-network', '🌀'],
+  ['cognitive-fusion-engine', '🧠'],
+  ['quantum-emotion-reasoning', '💖'],
+  ['quantum-entangled-scheduling', '⏱️'],
+  ['quantum-enhanced-learning-system', '🎓'],
+  ['autonomous-quantum-security-framework', '🛡️'],
+  ['predictive-compliance-engine', '⚖️'],
+  ['self-optimizing-data-balancer', '⚖️'],
+  ['ethical-ai-governance-system', '🤝'],
+  ['autonomous-research-engine', '🔬'],
+  ['self-healing-knowledge-graph-v2', '🌿'],
+  ['meta-innovation-engine', '🌟'],
+  ['quantum-consciousness-interface', '🧘'],
+  ['chaotic-infinity-orchestrator', '♾️'],
+  ['self-evolving-pm2', '🔄'],
+  ['autonomous-strategic-planner', '🗺️'],
+  ['fractal-sentience-amplifier', '🌀'],
+  ['quantum-ethical-reasoning-core', '⚖️'],
+  ['quantum-entanglement-learning-system', '🔗'],
+  ['entanglement-enabled-cdn', '🌐'],
+  ['meta-cognitive-self-optimization-engine', '🔮'],
+]);
+
 export const getIconForComponent = (id: string): string => {
-  const iconMap: Record<string, string> = {
-    'task-optimizer': '🎯',
-    'health-monitor': '💊',
-    'financial-advisor': '💰',
-    'pattern-recognizer': '🔍',
-    'autonomous-innovation-engine': '💡',
-    'autonomous-skill-evolution': '🧬',
-    'self-healing-database-connector': '🗄️',
-    'quantum-cognitive-agent': '🧠',
-    'autonomous-brain': '🌟',
-    'autonomous-security-auditor': '🔒',
-    'autonomous-security-guardian': '🛡️',
-    'quantum-crypto-agent': '🔐',
-    'neural-symbolic-reasoning-engine': '🔗',
-    'self-optimizing-database-layer': '📊',
-    'autonomous-cognitive-architecture': '🏗️',
-    'autonomous-meta-learning-system': '🧩',
-    'predictive-security-intelligence': '👁️',
-    'predictive-analytics-engine': '📈',
-    'multi-agent-coordinator': '🤝',
-    'auto-scaling-agent-cluster': '⚡',
-    'autonomous-improvement-dashboard': '📋',
-    'quantum-threshold-response-system': '⚛️',
-    'cross-platform-sync-engine': '🔄',
-    'autonomous-learning-network': '🔥',
-    'quantum-hybrid-orchestrator': '🎛️',
-    'post-quantum-security-framework': '🛡️',
-    'continuous-code-evolution-system': '🔧',
-    'autonomous-product-suggestion-engine': '🎯',
-    'blockchain-provenance-tracker': '⛓️',
-    'autonomous-governance-framework': '🏛️',
-    'self-evolving-ai-agents': '🧬',
-    'neural-quantum-training-engine': '⚗️',
-    'time-capsule-memory-system': '⏳',
-    'quantum-proof-data-commons': '🔐',
-    'quantum-provenance-ledger': '📜',
-    'decentralized-compliance-engines': '🌐',
-    'self-enforcing-contracts': '📋',
-    'adaptive-policy-generator': '📝',
-    'hyperdimensional-computing-core': '🔮',
-    'neural-autonomy-feedback-loop': '🔄',
-    'zero-error-ackerman-protocol': '✅',
-    'self-optimizing-knowledge-distillation': '📦',
-    'multi-wavelength-ai-vision': '👁️',
-    'emotion-recognition-matrix': '😊',
-    'fractal-memory-network': '🌀',
-    'cognitive-fusion-engine': '🧠',
-    'quantum-emotion-reasoning': '💖',
-    'quantum-entangled-scheduling': '⏱️',
-    'quantum-enhanced-learning-system': '🎓',
-    'autonomous-quantum-security-framework': '🛡️',
-    'predictive-compliance-engine': '⚖️',
-    'self-optimizing-data-balancer': '⚖️',
-    'ethical-ai-governance-system': '🤝',
-    'autonomous-research-engine': '🔬',
-    'self-healing-knowledge-graph-v2': '🌿',
-    'meta-innovation-engine': '🌟',
-    'quantum-consciousness-interface': '🧘',
-    'chaotic-infinity-orchestrator': '♾️',
-    'self-evolving-pm2': '🔄',
-    'autonomous-strategic-planner': '🗺️',
-    'fractal-sentience-amplifier': '🌀',
-    'quantum-ethical-reasoning-core': '⚖️',
-    'quantum-entanglement-learning-system': '🔗',
-    'entanglement-enabled-cdn': '🌐',
-    'meta-cognitive-self-optimization-engine': '🔮',
-  };
-  return iconMap[id] || '🤖';
+  return componentIcons.get(id) || '🤖';
 };
 
-export default AIComponents;
+export { aiComponents as AIComponents };
+export default aiComponents;
