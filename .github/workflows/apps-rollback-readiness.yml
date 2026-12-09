@@ -8,6 +8,10 @@ name: Apps rollback readiness
   schedule:
     - cron: '17 14 * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/apps-rollback-readiness.yml'
+      - 'scripts/ci/test_rollback_triggered_verifier.py'
   push:
     branches: [main]
     paths:
@@ -23,8 +27,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  triggered-verifier-tests:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/apps-rollback-readiness.yml
+            scripts/ci/test_rollback_triggered_verifier.py
+          sparse-checkout-cone-mode: false
+      - name: Verify triggering run collection without network access
+        run: python3 scripts/ci/test_rollback_triggered_verifier.py
+
   readiness:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -35,8 +54,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p automation/reports
-          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ai-post-push-route-verify.yml/runs?branch=main&status=success&per_page=50" > /tmp/verifiers.json
-          gh api "repos/${GITHUB_REPOSITORY}/commits/main" > /tmp/main.json
 
           python3 - <<'PY'
           import json, os, subprocess, sys, urllib.request
@@ -46,6 +63,42 @@ jobs:
           repo=os.environ['GITHUB_REPOSITORY']
           def api(path):
               return json.loads(subprocess.check_output(['gh','api',path],text=True))
+
+          def verifiers_from_trigger(indexed):
+              # workflow_run already identifies the completed probe. Do not rely on
+              # that run appearing in the workflow listing before this observer starts.
+              if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_run':
+                  return indexed,None
+              event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+              if (not isinstance(event,dict) or event.get('action') != 'completed'
+                      or event.get('repository',{}).get('full_name') != repo):
+                  raise RuntimeError('Invalid triggering verifier event')
+
+              def validate(run):
+                  if not isinstance(run,dict):
+                      raise RuntimeError('Missing triggering verifier run')
+                  if any(type(run.get(key)) is not int or run[key] <= 0
+                         for key in ('id','workflow_id','run_attempt')):
+                      raise RuntimeError('Invalid triggering verifier identity')
+                  sha=run.get('head_sha')
+                  if (run.get('path') != '.github/workflows/ai-post-push-route-verify.yml'
+                          or run.get('head_branch') != 'main'
+                          or run.get('status') != 'completed' or run.get('conclusion') != 'success'
+                          or run.get('repository',{}).get('full_name') != repo
+                          or run.get('head_repository',{}).get('full_name') != repo
+                          or not isinstance(sha,str) or len(sha) != 40
+                          or any(char not in '0123456789abcdef' for char in sha)):
+                      raise RuntimeError('Untrusted or unsuccessful triggering verifier')
+
+              expected=event.get('workflow_run')
+              validate(expected)
+              current=api(f"repos/{repo}/actions/runs/{expected['id']}")
+              validate(current)
+              if any(current[key] != expected[key]
+                     for key in ('id','workflow_id','head_sha','run_attempt')):
+                  raise RuntimeError('Triggering verifier changed identity or attempt')
+              print(f"Resolved triggering verifier {current['id']} attempt {current['run_attempt']} directly")
+              return [current]+[run for run in indexed if run.get('id') != current['id']],current
 
           def utc_time(value):
               if not isinstance(value,str):
@@ -57,14 +110,23 @@ jobs:
               return parsed.astimezone(timezone.utc) if parsed.tzinfo is not None else None
 
           def jobs_for(run):
-              result=api(f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
+              triggered=triggered_verifier is not None and run['id'] == triggered_verifier['id']
+              if triggered:
+                  result=api(f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
+              else:
+                  result=api(f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
               jobs=result.get('jobs',[])
               if result.get('total_count') != len(jobs):
                   raise RuntimeError(f"Incomplete job evidence for run {run['id']}")
+              if triggered and any(job.get('run_id') != run['id']
+                                   or job.get('run_attempt') != run['run_attempt']
+                                   or job.get('head_sha') != run['head_sha'] for job in jobs):
+                  raise RuntimeError(f"Mismatched triggering verifier job evidence for run {run['id']}")
               return jobs
 
-          verifies=json.load(open('/tmp/verifiers.json',encoding='utf-8')).get('workflow_runs',[])
-          main=json.load(open('/tmp/main.json',encoding='utf-8'))
+          verifies=api(f'repos/{repo}/actions/workflows/ai-post-push-route-verify.yml/runs?branch=main&status=success&per_page=50').get('workflow_runs',[])
+          verifies,triggered_verifier=verifiers_from_trigger(verifies)
+          main=api(f'repos/{repo}/commits/main')
 
           # A successful source-gate-only run did not publish a Pages artifact.
           # Require the actual deployment step in the latest attempt of each configured publisher.
@@ -201,3 +263,4 @@ jobs:
           path: automation/reports/apps-rollback-readiness.json
           if-no-files-found: error
           retention-days: 30
+
