@@ -71,6 +71,12 @@ def app_route(locale, slug):
     return ('/' if locale == 'en' else f'/{locale}/') + slug + '/'
 
 
+def handoff_link(locale):
+    guide = FORM_GUIDE[locale]['handoffGuide']
+    return (f'<a href="{e(guide["href"])}" hreflang="{COPY[locale]["lang"]}">'
+            f'{e(guide["label"])}</a>')
+
+
 def form_guide_card(locale, location):
     copy = FORM_GUIDE[locale]
     route = app_route(locale, 'ai-form-builder')
@@ -87,7 +93,8 @@ def form_guide_card(locale, location):
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
-            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}</{element}>')
+            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}'
+            f'<p>{handoff_link(locale)}</p></{element}>')
 
 
 def add_form_guide_to_home(content, locale, *, card=None):
@@ -233,7 +240,7 @@ def render_form_guide(locale):
 <footer class="wrap"><nav aria-label="{e(copy['related'])}">
 <a href="{catalog(locale)}discovery-app-paths.html#plan-request-form">{e(copy['paths'])}</a>
 <a href="{catalog(locale)}field-ticket-types.html">{e(copy['fieldTickets'])}</a>
-<a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{related}</nav></footer>
+<a href="{catalog(locale)}ai-it-ops-command-center.html">{e(copy['ops'])}</a>{handoff_link(locale)}{related}</nav></footer>
 </body></html>
 '''
 
@@ -326,6 +333,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 ''' if is_home and locale == 'pt' else ''
     storage_case = '''<section class="process" aria-labelledby="aceite-storage">
   <h2 id="aceite-storage">Como foi encerrado um atendimento de storage</h2>
+  <p>Em um <a href="/cases/#substituicao-bateria-storage">caso documentado de substituição de bateria de storage</a>, a Zion coordenou o envio do componente e combinou a janela de atendimento. Depois da intervenção, o cliente confirmou por escrito a conclusão da substituição e da validação.</p>
   <p>Em um atendimento de campo, um técnico da Zion acompanhou a intervenção em um sistema de armazenamento empresarial junto com um engenheiro do fabricante. Depois do trabalho, o técnico verificou o estado do sistema, comunicou o resultado satisfatório ao cliente e recebeu seu aceite para encerrar o chamado.</p>
   <p>Em outro <a href="/cases/#atendimento-presencial-storage">chamado de storage em data center</a>, a equipe de TI confirmou a resolução e dispensou uma segunda visita. Para preparar um atendimento semelhante, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para definir o que verificar e quem dará o aceite. Se quiser organizar esse registro em um formulário, comece pelo <a href="/pt/ai-form-builder/">AI Form Builder</a>.</p>
   <p id="relatorio-visita-disco">Quem recebe o relatório depois da visita? Neste <a href="/cases/#falha-de-disco-em-servidor">atendimento por falha de disco em servidor</a>, o Service Desk comunicou a conclusão da visita e enviou o relatório à equipe de TI no dia seguinte. No <a href="/pt/ai-form-builder/#visit-report">exemplo do AI Form Builder</a>, você pode planejar os campos de destinatário e data de entrega do relatório.</p>
@@ -388,7 +396,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 def promotion(locale):
     c=COPY[locale]
     return f'''<!-- {RELEASE}:start -->
-<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
+<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
 def protected_parts(content):

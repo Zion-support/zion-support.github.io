@@ -262,7 +262,7 @@ ${relatedCards}
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
         <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
-        <a class="btn alt" href="${lang.prefix ? `/${lang.prefix}` : ''}/apps-network/">${esc(t.hubLink)}</a>
+        <a class="btn alt" href="/${lang.prefix}apps-network/">${esc(t.hubLink)}</a>
       </div>
     </section>
   </div>

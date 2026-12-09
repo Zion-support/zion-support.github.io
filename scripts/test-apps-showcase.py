@@ -66,6 +66,7 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
+                            '/cases/#substituicao-bateria-storage',
                             '/cases/#atendimento-presencial-storage',
                             '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
                             '/cases/#falha-de-disco-em-servidor',
