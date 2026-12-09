@@ -42,7 +42,7 @@ export default function Page() {
       <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Get Started</h2>
       <p className="text-slate-300 mb-4">
         Ready to explore how this AI experience can transform your business?
-        Book a free 30-minute AI Discovery session with our specialists.
+        Start with our free online AI Discovery questionnaire.
       </p>
 
       <div className="flex flex-wrap gap-4 mt-6">
@@ -52,8 +52,8 @@ export default function Page() {
         <Link href="/services/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
           Explore services
         </Link>
-        <Link href="/book/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Book $99 Discovery
+        <Link href="/en/discovery/#dq" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
+          Start free online Discovery
         </Link>
         <Link href="/ai-lab/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
           AI Lab

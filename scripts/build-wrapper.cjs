@@ -5,6 +5,8 @@ const path = require('node:path');
 const repo = process.cwd();
 const statePath = path.join(repo, 'automation/reports/build-state.json');
 const statDir = path.dirname(statePath);
+const MILLISECONDS_PER_SECOND = 1000;
+const OUTPUT_TAIL_LENGTH = 4000;
 
 function writeState(patch) {
   const base = {
@@ -12,12 +14,12 @@ function writeState(patch) {
     buildExitCode: 1,
     durationMs: 0,
     artifacts: {
-      out_exists: false,
-      out_index_html_exists: false,
-      out_404_html_exists: false,
-      out_service_index_exists: false,
-      out_services_data_exists: false,
-      docs_index_html_exists: false,
+      'out_exists': false,
+      'out_index_html_exists': false,
+      'out_404_html_exists': false,
+      'out_service_index_exists': false,
+      'out_services_data_exists': false,
+      'docs_index_html_exists': false,
     },
     lastLines: '',
     nextLog: '',
@@ -50,18 +52,18 @@ function main() {
   const start = Date.now();
 
   if (!safeStat('node_modules')) {
-    console.log('[build-wrapper] node_modules missing; emitting docs-fallback state.');
+    process.stdout.write('[build-wrapper] node_modules missing; emitting docs-fallback state.\n');
     writeState({
       phase: 'docs-fallback',
       buildExitCode: 0,
       durationMs: Date.now() - start,
       artifacts: {
-        out_exists: safeStat('out'),
-        out_index_html_exists: safeStat(path.join('out', 'index.html')),
-        out_404_html_exists: safeStat(path.join('out', '404.html')),
-        out_service_index_exists: safeStat(path.join('out', 'services', 'index.html')),
-        out_services_data_exists: safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
-        docs_index_html_exists: safeStat(path.join('docs', 'index.html')),
+        'out_exists': safeStat('out'),
+        'out_index_html_exists': safeStat(path.join('out', 'index.html')),
+        'out_404_html_exists': safeStat(path.join('out', '404.html')),
+        'out_service_index_exists': safeStat(path.join('out', 'services', 'index.html')),
+        'out_services_data_exists': safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
+        'docs_index_html_exists': safeStat(path.join('docs', 'index.html')),
       },
       lastLines: 'missing-node_modules',
       nextLog: 'missing-node_modules',
@@ -76,7 +78,7 @@ function main() {
   const buildEnv = { ...process.env, NODE_OPTIONS: '--max-old-space-size=15360', NEXT_TURBOPACK_USE_WORKER: '0', NEXT_TELEMETRY_DISABLED: '1' };
   for (const c of candidates) {
     attempted.push(c.method);
-    console.log(`[build-wrapper] trying ${c.method}: ${c.cmd}`);
+    process.stdout.write(`[build-wrapper] trying ${c.method}: ${c.cmd}\n`);
     let attemptCode = 0;
     let attemptOut = '';
     try {
@@ -84,13 +86,13 @@ function main() {
         cwd: repo,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
-        timeout: 60 * 60 * 1000,
+        timeout: 60 * 60 * MILLISECONDS_PER_SECOND,
         env: buildEnv,
       });
-      attemptOut = ((out.stdout || '') + (out.stderr || '')).slice(-4000);
+      attemptOut = out.slice(-OUTPUT_TAIL_LENGTH);
       attemptCode = 0;
     } catch (err) {
-      attemptOut = ((err.stdout || '') + (err.stderr || '')).slice(-4000);
+      attemptOut = ((err.stdout || '') + (err.stderr || '')).slice(-OUTPUT_TAIL_LENGTH);
       attemptCode = err.status || 1;
     }
 
@@ -108,18 +110,18 @@ function main() {
   const docsIndexExists = safeStat(path.join('docs', 'index.html'));
 
   if (exitCode !== 0) {
-    console.log(`[build-wrapper] build failed after attempts: ${attempted.join(', ')}; emitting docs-fallback state.`);
+    process.stdout.write(`[build-wrapper] build failed after attempts: ${attempted.join(', ')}; emitting docs-fallback state.\n`);
     writeState({
       phase: 'docs-fallback',
       buildExitCode: exitCode,
       durationMs: Date.now() - start,
       artifacts: {
-        out_exists: safeStat('out'),
-        out_index_html_exists: safeStat(path.join('out', 'index.html')),
-        out_404_html_exists: safeStat(path.join('out', '404.html')),
-        out_service_index_exists: safeStat(path.join('out', 'services', 'index.html')),
-        out_services_data_exists: safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
-        docs_index_html_exists: docsIndexExists,
+        'out_exists': safeStat('out'),
+        'out_index_html_exists': safeStat(path.join('out', 'index.html')),
+        'out_404_html_exists': safeStat(path.join('out', '404.html')),
+        'out_service_index_exists': safeStat(path.join('out', 'services', 'index.html')),
+        'out_services_data_exists': safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
+        'docs_index_html_exists': docsIndexExists,
       },
       lastLines,
       nextLog,
@@ -132,12 +134,12 @@ function main() {
     buildExitCode: 0,
     durationMs: Date.now() - start,
     artifacts: {
-      out_exists: safeStat('out'),
-      out_index_html_exists: safeStat(path.join('out', 'index.html')),
-      out_404_html_exists: safeStat(path.join('out', '404.html')),
-      out_service_index_exists: safeStat(path.join('out', 'services', 'index.html')),
-      out_services_data_exists: safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
-      docs_index_html_exists: docsIndexExists,
+      'out_exists': safeStat('out'),
+      'out_index_html_exists': safeStat(path.join('out', 'index.html')),
+      'out_404_html_exists': safeStat(path.join('out', '404.html')),
+      'out_service_index_exists': safeStat(path.join('out', 'services', 'index.html')),
+      'out_services_data_exists': safeStat(path.join('out', '_next', 'static', 'chunks', 'pages')),
+      'docs_index_html_exists': docsIndexExists,
     },
     lastLines,
     nextLog,
@@ -147,3 +149,4 @@ function main() {
 }
 
 main();
+

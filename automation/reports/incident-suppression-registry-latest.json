@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T20:33:56.650Z",
+  "generatedAt": "2026-12-08T18:26:15.528Z",
   "status": "observed",
   "mode": "read_only",
   "scope": "Open GitHub issues labelled automation-incident. No issues are suppressed, modified or closed by this report.",
@@ -98,7 +98,7 @@
     {
       "number": 34463,
       "url": "https://github.com/Zion-support/zion-support.github.io/issues/34463",
-      "updatedAt": "2026-10-29T02:58:31Z",
+      "updatedAt": "2026-12-02T14:58:57Z",
       "fingerprints": []
     }
   ],
