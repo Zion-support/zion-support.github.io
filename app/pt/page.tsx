@@ -1,13 +1,18 @@
 // app/pt/page.tsx — Página inicial em português (locale starter).
-// Brazil is the largest LATAM AI market; a first-pass localized landing page
-// with hreflang support. Copy stays fact-only and mirrors the English homepage.
+// Keep Discovery and contact copy aligned with the published Portuguese experience.
 
 import Link from 'next/link';
 import { allServices } from '@/data/servicesData';
 
+export const metadata = {
+  title: 'Serviços de TI e Discovery de IA gratuito | Zion Tech Group',
+  description: 'Explore serviços de TI, ferramentas de planejamento e o Discovery online gratuito da Zion. Continue a avaliação por e-mail com o Comercial.',
+  alternates: { canonical: 'https://ziontechgroup.com/pt/' },
+};
+
 const serviceCount = allServices.length;
 
-export default function ptHomePage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       {/* ── Hero ── */}
@@ -17,7 +22,7 @@ export default function ptHomePage() {
         <div className="relative container-page pt-32 pb-24">
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-900/30 border border-purple-500/30 text-purple-300 text-sm mb-6">
-              <span className="text-green-400">●</span> {serviceCount}+ Serviços — Ativos
+              <span className="text-green-400">●</span> {serviceCount} itens no catálogo de serviços
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               <span className="gradient-text">Serviços de IA e TI</span>
@@ -25,13 +30,13 @@ export default function ptHomePage() {
               <span className="text-white">para o seu negócio</span>
             </h1>
             <p className="text-xl text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-              {serviceCount} soluções reais de IA, TI, nuvem, segurança, dados, automação, micro-SaaS, DevOps, blockchain e IoT — do aprendizado de máquina à cibersegurança, CRM à rede 5G.
+              Explore {serviceCount} itens no catálogo de IA e TI. A Zion ajuda a detalhar o processo, os requisitos e o próximo passo antes de definir uma implementação.
             </p>
             <p className="mb-6 text-base text-slate-300">
               Responda ao questionário online, veja até quatro recomendações na hora e solicite um resumo por e-mail.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-              <Link href="/pt/discovery/#dq" className="btn-primary text-lg px-10 py-4">
+              <Link href="/discovery/#dq" className="btn-primary text-lg px-10 py-4">
                 Começar o Discovery gratuito
               </Link>
               <Link href="/pt/apps-network-showcase/" className="btn-secondary text-lg px-10 py-4">
@@ -54,7 +59,7 @@ export default function ptHomePage() {
               </Link>
             </div>
             <div className="flex flex-wrap justify-center gap-8 text-slate-400 text-sm mb-12">
-              {['Equipe base EUA', 'SLA Garantido', 'HIPAA Conforme', 'Suporte 24/7', `${serviceCount}+ Serviços`].map((t) => (
+              {['Discovery gratuito', 'Avaliação por e-mail', 'Escopo por escrito', 'Condições confirmadas antes da execução'].map((t) => (
                 <div key={t} className="flex items-center gap-2">
                   <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -69,21 +74,21 @@ export default function ptHomePage() {
                 <div className="text-sm text-slate-400 mt-1">Serviços e soluções</div>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-6 border border-slate-700/50 hover:border-purple-500/30 transition-colors">
-                <div className="text-3xl font-bold gradient-text">16</div>
-                <div className="text-sm text-slate-400 mt-1">Categorias (IA, TI, Cloud, Segurança, Dados, Automatização, Micro-SaaS...)</div>
+                <div className="text-3xl font-bold gradient-text">IA + TI</div>
+                <div className="text-sm text-slate-400 mt-1">Serviços, ferramentas e guias</div>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-6 border border-slate-700/50 hover:border-purple-500/30 transition-colors">
-                <div className="text-3xl font-bold gradient-text">9</div>
-                <div className="text-sm text-slate-400 mt-1">Agents vivos trabalhando nesta página</div>
+                <div className="text-3xl font-bold gradient-text">Online</div>
+                <div className="text-sm text-slate-400 mt-1">Questionário gratuito</div>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-6 border border-slate-700/50 hover:border-purple-500/30 transition-colors">
-                <div className="text-3xl font-bold gradient-text">99.9%</div>
-                <div className="text-sm text-slate-400 mt-1">SLA</div>
+                <div className="text-3xl font-bold gradient-text">Por escrito</div>
+                <div className="text-sm text-slate-400 mt-1">Escopo e condições combinados</div>
               </div>
             </div>
             <div className="mt-10 flex flex-wrap justify-center gap-6 text-sm">
-              <a href="mailto:kleber@ziontechgroup.com" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">
-                ✉ kleber@ziontechgroup.com
+              <a href="mailto:commercial@ziontechgroup.com" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">
+                ✉ commercial@ziontechgroup.com
               </a>
               <a href="https://wa.me/5511976140076" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-purple-300 hover:border-purple-500/30 transition-all">WhatsApp comercial</a>
               <span className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/60 border border-slate-700/50 text-slate-400">
@@ -108,7 +113,7 @@ export default function ptHomePage() {
               Em uma visita com acesso pendente, o <Link href="/pt/apps/field-service-evidence-guide.html" className="underline">guia de evidências de campo</Link> ajuda a registrar a chegada e quem pode liberar a entrada. Use o <Link href="/pt/ai-form-builder/#visit-report" className="underline">exemplo de relatório do AI Form Builder</Link> para planejar a entrega ao responsável pelo aceite. O Discovery gratuito também indica recursos para outros processos.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
-              <Link href="/pt/discovery/#dq" className="btn-primary text-lg px-10 py-4">
+              <Link href="/discovery/#dq" className="btn-primary text-lg px-10 py-4">
                 Começar o Discovery gratuito
               </Link>
               <Link href="/plans/" className="btn-secondary text-lg px-10 py-4">
@@ -146,10 +151,10 @@ export default function ptHomePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="https://wa.me/5511976140076" className="btn-primary text-lg">WhatsApp comercial</a>
-              <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
-                📅 Agendar uma Consultoria
+              <a href="mailto:commercial@ziontechgroup.com" className="btn-secondary text-lg">
+                Falar com o Comercial por e-mail
               </a>
-              <Link href="/pt/discovery/#dq" className="btn-secondary text-lg">Começar o Discovery gratuito</Link>
+              <Link href="/discovery/#dq" className="btn-secondary text-lg">Começar o Discovery gratuito</Link>
             </div>
           </div>
         </div>

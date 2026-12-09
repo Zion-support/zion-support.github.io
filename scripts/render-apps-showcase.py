@@ -82,8 +82,8 @@ def form_guide_card(locale, location):
     else:
         element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
     receipt_link = ''
-    if location == 'home' and 'partsReceipt' in copy:
-        receipt_link = f'<p><a href="{route}#confirmar-recebimento">{e(copy["partsReceipt"]["link"])}</a></p>'
+    if location == 'home' and (receipt := copy.get('partsReceipt')):
+        receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
@@ -181,8 +181,8 @@ def render_form_guide(locale):
                       for title, description in copy['scenarios'])
     receipt_section = ''
     if receipt := copy.get('partsReceipt'):
-        receipt_section = f'''<section class="process" aria-labelledby="confirmar-recebimento">
-<h2 id="confirmar-recebimento">{e(receipt['title'])}</h2>
+        receipt_section = f'''<section class="process" aria-labelledby="{e(receipt['anchor'])}">
+<h2 id="{e(receipt['anchor'])}">{e(receipt['title'])}</h2>
 <p>{e(receipt['example'])}</p>
 <p>{e(receipt['next'])} <a href="{discovery(locale)}">{e(labels['discovery'])}</a>.</p>
 </section>
@@ -337,15 +337,17 @@ def render(locale, is_home=False, *, is_catalog=False):
   <p>Em um atendimento a um ambiente de TI, o técnico confirmou à equipe de suporte que a instalação da unidade de fita havia sido concluída com sucesso. A equipe comunicou o resultado por escrito. No mesmo local, uma segunda intervenção dependia de uma janela para desligar equipamentos e continuou aberta em outro chamado.</p>
   <p id="preparar-segunda-visita">O <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#dois-chamados">exemplo de relatório para dois chamados</a> mostra como registrar a instalação concluída e quem precisa confirmar a janela da segunda intervenção. Antes de agendar a segunda visita, use o <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> para registrar o equipamento que precisa parar, quem autoriza o desligamento e quem confirma o acesso da equipe.</p>
   <p>Para acompanhar o prazo de um atendimento, veja <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#tempos-do-incidente">como medir a reação e o restabelecimento</a>. O exemplo mostra onde registrar a chegada da peça e o teste que confirmou a recuperação.</p>
+  <p>Se o técnico atender mais de um chamado, <a href="/cases/#dois-chamados-na-mesma-visita">veja como a equipe documentou o resultado de cada um na mesma visita</a>.</p>
 </section>
 ''' if is_home and locale == 'pt' else ''
     service_plans = '''
 <section class="path" aria-labelledby="planos-de-automacao">
   <h2 id="planos-de-automacao">Do chamado de campo à primeira automação</h2>
+  <p id="triagem-de-telefonia">Um ramal ficou mudo. O defeito afeta um ponto ou a sala inteira? Use o <a href="/pt/ai-form-builder/#examples">exemplo de triagem de telefonia do AI Form Builder</a> para definir as perguntas antes da visita. O guia também mostra o que pedir ao operador de uma codificadora quando o lote sai legível e a validade, incompleta.</p>
   <p id="visita-com-acesso-impedido">Se a portaria ainda aguarda autorização quando o técnico chega, registre o horário, quem recebeu o aviso e quem pode liberar o acesso. O <a href="/pt/apps/field-service-evidence-guide.html">guia de evidências de campo</a> ajuda a documentar a pendência. Use o <a href="/pt/ai-form-builder/#visit-report">exemplo de relatório do AI Form Builder</a> para definir quem receberá o registro e dará o aceite.</p>
   <p id="diagnostico-e-troca-de-disco">Em um atendimento documentado em duas visitas, a primeira serviu para diagnosticar o equipamento. Na segunda, o técnico substituiu o disco e a equipe comunicou a conclusão do serviço. Para acompanhar um chamado assim, registre na ordem de serviço o diagnóstico, a peça trocada e o resultado. Quando o faturamento depender do aceite, vincule a ordem de serviço, o aceite e a ordem de compra antes de emitir a nota fiscal. Você pode <a href="/pt/discovery/#dq" hreflang="pt-BR">explorar esse fluxo no Discovery gratuito</a>.</p>
   <div class="cards">
-    <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Use o <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>. Se as séries divergirem, <a href="/pt/ai-form-builder/#visit-report">veja como registrar a pendência antes de entregar o certificado</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
+    <div class="resource"><h3>Consulting</h3><p id="consultoria-devolucao-locacao">Em três sessões, escolha um processo, defina como medir o resultado e planeje um piloto. Na devolução de um instrumento alugado, confira a série no equipamento e no certificado de calibração e registre quem pode liberá-lo. Use o <a href="/zion-app-network/asset-return-verification-guide-pt-br.html">guia de devolução de ativos</a>. Se as séries divergirem, <a href="/pt/ai-form-builder/#visit-report">veja como registrar a pendência antes de entregar o certificado</a>. Para revisões anuais, <a href="/pt/ai-form-builder/#examples">veja a ficha de dois instrumentos do mesmo modelo</a>.</p><a href="https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e">Pagar R$ 499 pelo Consulting</a></div>
     <div class="resource"><h3>Starter</h3><p>Implementação de uma automação para um processo definido, com 30 dias de suporte. Para testar o fluxo de acesso, <a href="/pt/ai-form-builder/#pilot">defina quem registra a liberação da portaria e o horário da saída do técnico</a>. <a href="/pt/ai-form-builder/#late-availability">Confira se há necessidade de uma segunda visita</a> e <a href="/pt/ai-form-builder/#visit-report">quais registros permitem faturar a visita concluída</a>.</p><a href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28">Pagar R$ 2.500 pelo Starter</a></div>
     <div class="resource"><h3 id="reincidencia-em-campo">Growth</h3><p>Operação contínua, com escopo e níveis de serviço definidos com a equipe. Para acompanhar a assistência técnica, meça quantas ordens encerradas geram outro chamado pelo mesmo sintoma no mesmo equipamento em até 30 dias. Use o <a href="/pt/apps/discovery-first-win-guide.html">guia de medição do piloto</a> para escolher o período de comparação.</p><a href="https://buy.stripe.com/aFacN6e8geO399B3hm4ZR27">Assinar o Growth por R$ 8.000 por mês</a></div>
   </div>
