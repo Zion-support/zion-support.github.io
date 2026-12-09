@@ -176,7 +176,7 @@ export default function ServiceComparisonPage() {
             <div className="grid md:grid-cols-3 gap-6">
               {compareIds.map(id => {
                 const s = allServices.find((x: Service) => x.id === id);
-                if (!s) return null;
+                if (!s) {return null;}
                 return (
                   <div key={id} className="bg-slate-900/60 rounded-xl border border-slate-700/50 p-6">
                     <Link href={`/services/${id}`} className="text-lg font-bold text-white hover:text-purple-300">
@@ -208,7 +208,7 @@ export default function ServiceComparisonPage() {
             <div className="grid md:grid-cols-3 gap-6">
               {compareIds.map(id => {
                 const s = allServices.find((x: Service) => x.id === id);
-                if (!s) return null;
+                if (!s) {return null;}
                 return (
                   <div key={id} className="bg-slate-900/60 rounded-xl border border-slate-700/50 p-6">
                     <h3 className="font-semibold text-white mb-4">{s.title}</h3>
@@ -231,7 +231,7 @@ export default function ServiceComparisonPage() {
             <div className="grid md:grid-cols-3 gap-6">
               {compareIds.map(id => {
                 const s = allServices.find((x: Service) => x.id === id);
-                if (!s) return null;
+                if (!s) {return null;}
                 const tiers = [
                   { key:'basic',      label:'Basic',      color:'text-slate-300', bg:'bg-slate-800' },
                   { key:'pro',        label:'Pro',        color:'text-emerald-400', bg:'bg-emerald-900/30' },
@@ -263,7 +263,7 @@ export default function ServiceComparisonPage() {
             <div className="grid md:grid-cols-3 gap-6">
               {compareIds.map(id => {
                 const s = allServices.find((x: Service) => x.id === id);
-                if (!s) return null;
+                if (!s) {return null;}
                 return (
                   <div key={id} className="bg-slate-900/60 rounded-xl border border-slate-700/50 p-6">
                     <h3 className="font-semibold text-white mb-4">{s.title}</h3>
@@ -286,7 +286,7 @@ export default function ServiceComparisonPage() {
             <div className="relative">
               {compareIds.map((id, si) => {
                 const s = allServices.find((x: Service) => x.id === id);
-                if (!s || s.category !== 'security') return null; // refine later
+                if (!s || s.category !== 'security') {return null;} // refine later
                 return null;
               })}
               <p className="text-slate-400 text-sm">

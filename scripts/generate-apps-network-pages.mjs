@@ -105,10 +105,12 @@ function relatedFor(app, lang = LANGS[0]) {
   const seen = new Set([app.slug]);
   const hrefFor = (slug) =>
     lang.code !== 'en' && fs.existsSync(path.join(PUBLIC, lang.prefix, slug, 'index.html'))
-      ? `${lang.prefix}${slug}/`
+      ? `/${lang.prefix}${slug}/`
       : `/${slug}/`;
   const push = (slug, meta) => {
-    if (seen.has(slug) || !AVAILABLE.has(slug)) return;
+    if (seen.has(slug) || !AVAILABLE.has(slug)) {
+      return;;
+    }
     seen.add(slug);
     out.push({ ...meta, href: hrefFor(slug) });
   };
@@ -119,17 +121,23 @@ function relatedFor(app, lang = LANGS[0]) {
       continue;
     }
     const known = RELATED_CATALOG.find((r) => r.slug === slug);
-    if (known) push(slug, known);
+    if (known) {
+      push(slug, known);;
+    }
   }
   for (const slug of FILLER_SLUGS) {
-    if (out.length >= 4) break;
+    if (out.length >= 4) {
+      break;;
+    }
     const mine = APPS.find((a) => a.slug === slug);
     if (mine) {
       push(slug, { slug, name: mine.name.en, href: `/${slug}/`, group: mine.group, description: mine.description.en });
       continue;
     }
     const known = RELATED_CATALOG.find((r) => r.slug === slug);
-    if (known) push(slug, known);
+    if (known) {
+      push(slug, known);;
+    }
   }
   return out.slice(0, 6);
 }
@@ -212,7 +220,7 @@ ${hreflangBlock(app)}
       <h1>${esc(app.name[lang.code])}</h1>
       <p class="lede">${esc(app.tagline[lang.code])}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/pricing/">${esc(t.ctaSecondary)}</a>
       </div>
       <div class="badges">
@@ -253,7 +261,7 @@ ${relatedCards}
       <h2>${esc(t.ctaTitle)}</h2>
       <p class="note">${esc(t.ctaBody)}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="${lang.prefix ? `/${lang.prefix}` : ''}/apps-network/">${esc(t.hubLink)}</a>
       </div>
     </section>
@@ -287,7 +295,9 @@ for (const app of APPS) {
 // Localized index pages for the new apps, so every language has a real landing
 // page under /<lang>/apps-network/ that interlinks back into the network.
 for (const lang of LANGS) {
-  if (lang.code === 'en') continue;
+  if (lang.code === 'en') {
+    continue;;
+  }
   const t = T[lang.code];
   const cards = APPS.map((app) => {
     const related = relatedFor(app, lang)
@@ -328,7 +338,7 @@ ${hreflangBlock({ slug: 'apps-network' })}
       <h1>Zion Apps Network</h1>
       <p class="lede">${APPS.length} ${lang.code === 'pt' ? 'aplicativos publicados em cinco idiomas, todos interligados.' : lang.code === 'es' ? 'aplicaciones publicadas en cinco idiomas, todas interconectadas.' : lang.code === 'fr' ? 'applications publiées en cinq langues, toutes interconnectées.' : 'Apps in fünf Sprachen veröffentlicht und alle vernetzt.'}</p>
       <div class="cta-row">
-        <a class="btn" href="/discovery/">${esc(t.ctaPrimary)}</a>
+        <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
         <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
       </div>
     </div>
@@ -360,7 +370,8 @@ for (const app of APPS) {
   }
 }
 for (const lang of LANGS) {
-  sitemapUrls.push(`  <url><loc>${lang.prefix ? `${SITE}/${lang.prefix}` : SITE}/apps-network/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
+  const base = lang.prefix ? `${SITE}/${lang.prefix}` : `${SITE}/`;
+  sitemapUrls.push(`  <url><loc>${base}apps-network/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
 }
 write(
   path.join(PUBLIC, 'apps-network-sitemap.xml'),

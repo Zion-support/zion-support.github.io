@@ -56,9 +56,9 @@ export default function ServiceConfigurator() {
     
     // Bundle discount: 10% for 3+ services, 15% for 5+ services, 20% for 8+ services
     let discount = 0;
-    if (selectedServices.length >= 8) discount = 0.20;
-    else if (selectedServices.length >= 5) discount = 0.15;
-    else if (selectedServices.length >= 3) discount = 0.10;
+    if (selectedServices.length >= 8) {discount = 0.20;}
+    else if (selectedServices.length >= 5) {discount = 0.15;}
+    else if (selectedServices.length >= 3) {discount = 0.10;}
     
     const discountAmount = Math.round(subtotal * discount);
     const total = subtotal - discountAmount;

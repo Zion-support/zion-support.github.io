@@ -16,7 +16,7 @@ const routes = content.split(/\r?\n/).filter((line) => {
   return trimmed.length > 0 && !trimmed.startsWith('#');
 });
 
-console.log(`smoke routes routes=${routes.length} file=${path.relative(process.cwd(), routesPath)}`);
+process.stdout.write(`smoke routes routes=${routes.length} file=${path.relative(process.cwd(), routesPath)}\n`);
 
 if (routes.length === 0) {
   console.error('smoke routes catalog is empty after filtering comments');

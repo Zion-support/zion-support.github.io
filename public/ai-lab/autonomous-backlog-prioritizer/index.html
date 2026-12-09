@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations backlog prioritizer | Zion Tech Group</title>
+  <meta name="description" content="Compare operational improvements by impact and effort. Separate blocked work and choose what to test in a free online Discovery.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-lab/autonomous-backlog-prioritizer/">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #192d32; background: #f2f5f2; }
+    * { box-sizing: border-box; }
+    body { max-width: 65rem; margin: auto; padding: 1.25rem; }
+    nav, footer { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+    nav { border-bottom: 1px solid #b7c7bf; padding: .75rem 0 1.25rem; }
+    a { color: #095c52; text-underline-offset: .18em; }
+    main { margin: 2.8rem 0; }
+    h1 { max-width: 15em; font-size: clamp(2.3rem, 6vw, 4.4rem); line-height: 1.03; letter-spacing: -.055em; margin: .5rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 0 0 .6rem; }
+    p, li { line-height: 1.55; }
+    p { max-width: 65ch; }
+    section { background: white; border: 1px solid #c1d1c8; border-radius: 1rem; margin-top: 1.4rem; padding: clamp(1rem, 3vw, 2rem); }
+    fieldset { margin: 1rem 0; padding: 1rem; border: 1px solid #c1d1c8; border-radius: .6rem; }
+    legend { font-weight: 650; }
+    .row { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(6rem, .6fr)) auto; align-items: end; gap: .85rem; }
+    label { display: grid; gap: .3rem; }
+    input, select, button { min-height: 2.65rem; border: 1px solid #77958b; border-radius: .4rem; font: inherit; background: white; color: inherit; padding: .45rem .6rem; }
+    .check { display: flex; align-items: center; }
+    button { cursor: pointer; }
+    button[type=submit] { background: #16584b; color: white; }
+    .actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .remove { margin-top: .5rem; font-size: .9rem; min-height: 2rem; }
+    output { display: block; }
+    @media (max-width: 46rem) { .row { grid-template-columns: 1fr 1fr; } .name { grid-column: 1 / -1; } }
+    @media print { nav, footer, form, .intro { display: none; } body, section { background: white; } }
+  </style>
+</head>
+<body>
+  <nav aria-label="Site navigation"><a href="/">Zion Tech Group</a><a href="/apps-network-showcase/">Apps network</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  <main>
+    <h1>Operations backlog prioritizer</h1>
+    <p class="intro">Which improvement should the team try first? Compare the expected impact with the effort involved. Start with the fictional examples or enter your own. Entries stay in this browser tab.</p>
+    <section aria-labelledby="compare">
+      <h2 id="compare">Compare work items</h2>
+      <p>Use the same scale for every item. Rate impact from 1 (small benefit) to 5 (large benefit) and effort from 1 (quick change) to 5 (substantial work). Mark a dependency when something must happen before work can start.</p>
+      <noscript>Enable JavaScript to rank items. You can also divide impact by effort on paper and set blocked items aside.</noscript>
+      <form id="planner" hidden>
+        <div id="items"></div>
+        <div class="actions"><button type="button" id="add">Add an item</button><button type="submit">Rank the work</button></div>
+      </form>
+    </section>
+    <section aria-labelledby="result-title" id="results" hidden>
+      <h2 id="result-title" tabindex="-1">Priority review</h2>
+      <p>Ready items are ordered by impact divided by effort. Equal scores keep their entry order. A dependency moves an item to the blocked list.</p>
+      <output id="ranking"></output>
+    </section>
+  </main>
+  <footer><a href="/apps/discovery-first-win-guide.html">Plan a measurable pilot</a><a href="/ai-lab/roi-ops-scorecard/">Estimate pilot payback</a><a href="/en/discovery/#dq">Take one idea into Discovery</a></footer>
+  <template id="item-template">
+    <fieldset><legend>Work item</legend><div class="row">
+      <label class="name">Work item name<input name="item" required maxlength="140"></label>
+      <label>Impact<select name="impact"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Effort<select name="effort"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="check"><input type="checkbox" name="blocked"> Blocked</label>
+    </div><button type="button" class="remove">Remove item</button></fieldset>
+  </template>
+  <script>
+    const form = document.querySelector('#planner');
+    const items = document.querySelector('#items');
+    const results = document.querySelector('#results');
+    const ranking = document.querySelector('#ranking');
+    function addItem(name = '', impact = 3, effort = 3, blocked = false) {
+      const row = document.querySelector('#item-template').content.firstElementChild.cloneNode(true);
+      const fields = row.elements;
+      fields.namedItem('item').value = name;
+      fields.namedItem('impact').value = impact;
+      fields.namedItem('effort').value = effort;
+      fields.namedItem('blocked').checked = blocked;
+      row.querySelector('.remove').addEventListener('click', () => {
+        row.remove();
+        results.hidden = true;
+        if (!items.children.length) addItem();
+        items.lastElementChild.elements.namedItem('item').focus();
+      });
+      items.append(row);
+      results.hidden = true;
+      return fields.namedItem('item');
+    }
+    function showList(title, entries) {
+      if (!entries.length) return;
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      const list = document.createElement(title === 'Ready' ? 'ol' : 'ul');
+      for (const entry of entries) {
+        const li = document.createElement('li');
+        li.textContent = entry.name + ' — impact ' + entry.impact + ', effort ' + entry.effort + ', score ' + entry.score.toFixed(2);
+        list.append(li);
+      }
+      ranking.append(heading, list);
+    }
+    addItem('Collect missing equipment details before a site visit', 4, 2);
+    addItem('Standardize the service handover email', 3, 1);
+    addItem('Pilot a return check after the asset list is ready', 5, 2, true);
+    form.hidden = false;
+    document.querySelector('#add').addEventListener('click', () => addItem().focus());
+    form.addEventListener('input', event => {
+      results.hidden = true;
+      if (event.target.name === 'item') event.target.setCustomValidity('');
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const entries = [];
+      for (const row of items.children) {
+        const fields = row.elements;
+        const name = fields.namedItem('item');
+        if (!name.value.trim()) {
+          name.setCustomValidity('Enter a work item name.');
+          name.reportValidity();
+          return;
+        }
+        const impact = Number(fields.namedItem('impact').value);
+        const effort = Number(fields.namedItem('effort').value);
+        entries.push({name: name.value.trim(), impact, effort, score: impact / effort, blocked: fields.namedItem('blocked').checked});
+      }
+      ranking.replaceChildren();
+      showList('Ready', entries.filter(entry => !entry.blocked).sort((a, b) => b.score - a.score));
+      showList('Blocked by a dependency', entries.filter(entry => entry.blocked));
+      results.hidden = false;
+      document.querySelector('#result-title').focus();
+    });
+  </script>
+</body>
+</html>
