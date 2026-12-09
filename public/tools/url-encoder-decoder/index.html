@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Encoder &amp; Decoder · Zion Tech Group</title>
+  <meta name="description" content="Encode or decode a URL, a component or query parameters for free. Convert text locally in your browser and copy the result.">
+  <link rel="canonical" href="https://ziontechgroup.com/tools/url-encoder-decoder/">
+  <link rel="stylesheet" href="/assets/css/discovery.css">
+  <style>
+    .url-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+    .url-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+    .url-operation label { display: inline-flex; align-items: center; gap: .4rem; margin-right: 1rem; }
+    .url-text { display: block; margin-top: 1rem; }
+    .url-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }
+    #url-controls { padding: 0; border: 0; }
+    #url-controls > legend { margin-bottom: 1rem; }
+    #tool-error { color: #ffb4b8; }
+    #result-status { min-height: 1.65em; }
+  </style>
+  <script src="/tools/url-encoder-decoder/app.js" defer></script>
+</head>
+<body data-tool="url-encoder-decoder">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="/">Zion Tech Group</a>
+      <a href="/apps/">Apps catalog</a>
+      <a href="/apps-network/">App network</a>
+      <a href="/discovery/#dq">Free online Discovery</a>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>URL Encoder &amp; Decoder</h1>
+    <p>Convert a complete URL, one URL value or a set of query parameters. Processing happens in your browser; this tool does not send or save the text you enter.</p>
+    <noscript><p class="card">Enable JavaScript to use this local converter. You can still explore the <a href="/apps/">apps catalog</a>.</p></noscript>
+    <form id="url-form" class="card">
+      <fieldset id="url-controls" disabled>
+        <legend>Convert text</legend>
+        <div class="url-options">
+          <fieldset class="url-operation">
+            <legend>Operation</legend>
+            <label><input type="radio" name="operation" value="encode" checked> Encode</label>
+            <label><input type="radio" name="operation" value="decode"> Decode</label>
+          </fieldset>
+          <div>
+            <label for="url-scope">Text type</label>
+            <select id="url-scope" aria-describedby="scope-help">
+              <option value="component">URL component (one value)</option>
+              <option value="full">Complete URL</option>
+              <option value="query">Query parameters</option>
+            </select>
+          </div>
+        </div>
+        <p id="scope-help">Encode reserved characters in one value. When decoding, a literal + stays a +.</p>
+        <label class="url-text" for="url-input">Input</label>
+        <textarea id="url-input" class="url-code" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="scope-help tool-error"></textarea>
+        <div class="url-actions">
+          <button type="submit" id="convert">Encode text</button>
+          <button type="button" class="btn alt" id="load-example">Load example</button>
+          <button type="reset" class="btn alt">Clear</button>
+        </div>
+        <p id="tool-error" role="alert" hidden></p>
+        <label class="url-text" for="url-output">Result</label>
+        <textarea id="url-output" class="url-code" rows="7" readonly spellcheck="false" aria-describedby="result-status"></textarea>
+        <div class="url-actions"><button type="button" id="copy-result" disabled>Copy result</button></div>
+        <p id="result-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </fieldset>
+    </form>
+    <section aria-labelledby="query-notes">
+      <h2 id="query-notes">Working with query parameters</h2>
+      <p>Paste fields such as <code>name=John Doe&amp;city=São Paulo</code>, without a leading <code>?</code> or a complete URL. Each new line is a separate query. Repeated keys, empty values and fields without <code>=</code> are preserved.</p>
+      <p>Encoding keeps <code>&amp;</code> between fields and encodes each key and value separately. Decoding treats <code>+</code> as a space and <code>%2B</code> as a literal plus. A decoded <code>%26</code> or <code>%3D</code> becomes readable text that can resemble a separator; keep the original encoded query when its exact structure matters.</p>
+    </section>
+    <section class="card" aria-labelledby="next-step">
+      <h2 id="next-step">Explore a workflow for your team</h2>
+      <p>Use the <a href="/apps/">apps catalog</a> to find related tools and guides, or describe a process in the <a href="/discovery/#dq">free online Discovery</a>. Discuss scope and next steps with Zion by email.</p>
+    </section>
+  </main>
+  <footer><p><a href="/">Zion Tech Group</a> · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></footer>
+</body>
+</html>
