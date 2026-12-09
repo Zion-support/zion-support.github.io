@@ -1,8 +1,9 @@
 'use strict';
 // Artifact-only consistency checks and localized homepage journeys.
-// Questionnaires share one tested source module; never inject another submit handler.
+// Questionnaires preserve the reviewed transactional runtime; never inject a submit handler.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const out=path.resolve(process.argv[2]||'out');
+const {validateMarkup,routes}=require('./discovery-markup-contract.cjs');
 const journey=JSON.parse(fs.readFileSync('content/discovery-journey.json','utf8'));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const explorerCopy={en:['Explore related apps before a paid project','Search registered tools, follow related links, and keep your pilot small and human-reviewed. Registry membership is not a production-readiness guarantee.','Search the app registry','Connected-app guide'],pt:['Explore apps relacionados antes de contratar','Pesquise ferramentas registradas, siga links relacionados e mantenha o piloto pequeno com revisão humana. Estar no registro não garante prontidão para produção.','Pesquisar apps registrados','Guia de apps conectados'],es:['Explore apps relacionados antes de contratar','Busque herramientas registradas, siga enlaces relacionados y mantenga un piloto pequeño con revisión humana. El registro no garantiza preparación para producción.','Buscar apps registrados','Guía de apps conectados'],fr:['Explorez les applications avant de vous engager','Recherchez des outils répertoriés, suivez les liens associés et gardez un petit pilote avec validation humaine. Le registre ne garantit pas la préparation à la production.','Rechercher les applications','Guide des applications liées'],de:['Erkunden Sie Apps vor einer Beauftragung','Suchen Sie registrierte Tools, folgen Sie verwandten Links und prüfen Sie einen kleinen Pilot mit menschlicher Freigabe. Registrierung garantiert keine Produktionsreife.','Registrierte Apps suchen','Leitfaden für verknüpfte Apps']};
@@ -14,16 +15,12 @@ const miningCopy={
  de:['Bergbau und Metalle: vier Wege zu einem verantwortungsvollen Pilot','Erkunden Sie dokumentierte Konzepte mit Verantwortlichen, gemessenen Ausgangswerten und menschlicher Prüfung. Die Repositories enthalten Dokumentation und Links, keine validierte operative KI.','Bergbau-Leitfaden lesen','Kostenloses Discovery starten','Planen Sie menschlich geprüfte Gefahrenkategorien und Eskalation.','Prüfen Sie Probenqualität und Unsicherheit vor Entscheidungen.','Vergleichen Sie Einsatzszenarien mit gemessenen Ausgangswerten.','Organisieren Sie Nachweise ohne zertifizierte Überwachung oder Ingenieure zu ersetzen.','Nicht für Notfälle, Dammstabilitätsentscheidungen oder autonome Gerätesteuerung einsetzen.']
 };
 const miningApps=[['Mine Safety Sentinel','mine-safety-sentinel'],['Ore Grade Predictor','ore-grade-predictor'],['Mining Fleet Optimizer','mining-fleet-optimizer'],['Tailings Dam Monitor','tailings-dam-monitor']];
-const asset=path.join(out,'assets/js/discovery-delivery.js');assert(fs.existsSync(asset),'Shared Discovery application missing');
-const source=fs.readFileSync(asset,'utf8');assert(source.includes('https://formsubmit.co/ajax/commercial@ziontechgroup.com'),'Delivery endpoint missing');assert(!source.includes('carlos@ziontechgroup.com'),'Unexpected extra recipient');
+validateMarkup(fs.readFileSync(path.join(out,'discovery/index.html'),'utf8'),'pt');
 for(const locale of ['en','pt','es','fr','de']){
- const rel=locale==='en'?'discovery/index.html':locale+'/discovery/index.html',html=fs.readFileSync(path.join(out,rel),'utf8');
- assert(html.includes('src="/assets/js/discovery-delivery.js"'),rel+' must use shared application');
- assert(!html.includes('const APPMAP='),rel+' has obsolete duplicate application');assert(!html.includes('data-discovery-parity'),rel+' has obsolete duplicate submit handler');
- for(const id of ['dform','form-errors','rscore','rbar','rsummary','rapps','rnext','report-text','email-fallback','result','copy-report','rsent','submit-report','download-report'])assert(html.includes('id="'+id+'"'),rel+' missing '+id);
- assert(!html.includes('carlos@ziontechgroup.com'),'Unexpected recipient in '+rel);
+ const rel=locale+'/discovery/index.html',html=fs.readFileSync(path.join(out,rel),'utf8');
+ validateMarkup(html,locale);
  const home=path.join(out,locale==='pt'?'index.html':locale+'/index.html');let page=fs.readFileSync(home,'utf8');
- const c=journey[locale];assert(c&&c.steps.length===3&&c.benefits.length===4);
+ const c={...journey[locale],discoveryUrl:routes[locale]};assert(c&&c.steps.length===3&&c.benefits.length===4);
  if(!page.includes('id="discovery-pilot-journey"')){
   const section='<section class="section section-soft" id="discovery-pilot-journey" data-discovery-parity="2026-10-08"><div class="wrap"><h2>'+esc(c.title)+'</h2><p>'+esc(c.intro)+'</p><ul>'+c.benefits.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><ol>'+c.steps.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ol><p><a class="btn" href="'+esc(c.discoveryUrl)+'">'+esc(c.cta)+'</a> · <a href="/apps/">'+esc(c.related)+'</a></p></div></section>';
   assert(page.includes('</main>'),'Homepage insertion anchor missing');page=page.replace('</main>',section+'\n</main>');
@@ -44,4 +41,4 @@ for(const locale of ['en','pt','es','fr','de']){
  assert(page.includes('href="'+guide+'"'),'Missing local Mining guide link');
  fs.writeFileSync(home,page);
 }
-console.log('Five shared questionnaires, five localized Discovery/registry journeys and five Mining promotions validated. No email sent.');
+console.log('Six transactional questionnaire routes, five localized Discovery/registry journeys and five Mining promotions validated. No email sent.');

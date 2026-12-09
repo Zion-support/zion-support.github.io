@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const playbook=JSON.parse(fs.readFileSync('content/communications-playbook.json','utf8'));
 const locales=['en','pt','es','fr','de'];
+const {validateMarkup,routes}=require('./discovery-markup-contract.cjs');
 const apps=['smart-call-routing-ai','call-intelligence-hub','voicemail-triage-ai','meeting-intelligence-ai'];
 const mining=['mine-safety-sentinel','ore-grade-predictor','mining-fleet-optimizer','tailings-dam-monitor'];
 const route=l=>'/apps/discovery-showcase'+(l==='en'?'':'-'+l)+'.html';
@@ -27,11 +28,11 @@ async function get(route){
   for(const slug of mining)assert(home.includes('href="/'+slug+'/"'),l+': missing Mining app '+slug);
   const miningGuide=await get(guide);assert(miningGuide.includes('lang="'+(l==='pt'?'pt-BR':l)+'"'),l+': Mining guide language');
   for(const slug of mining)assert(miningGuide.includes('href="/'+slug+'/"'),l+': Mining guide app link');
-  const questionnaire=await get(l==='en'?'/discovery/':'/'+l+'/discovery/');assert(questionnaire.includes('/assets/js/discovery-delivery.js'),l+': shared questionnaire application');assert(!questionnaire.includes('carlos@ziontechgroup.com'),l+': unexpected recipient');
-  console.log('PASS '+l+': showcase, homepage promotions, Mining guide and shared questionnaire');checks+=4;
+  const questionnaire=await get(routes[l]);validateMarkup(questionnaire,l);
+  if(l==='pt')validateMarkup(await get('/pt/discovery/'),'pt');
+  console.log('PASS '+l+': showcase, homepage promotions, Mining guide and transactional questionnaire');checks+=4;
  }
  for(const slug of [...apps,...mining]){const html=await get('/'+slug+'/');assert(/<html/i.test(html),slug+': not HTML');console.log('PASS app landing /'+slug+'/');checks++;}
- const app=await get('/assets/js/discovery-delivery.js');assert(!app.includes('carlos@ziontechgroup.com'),'Unexpected shared-module recipient');assert(app.includes('formsubmit.co/ajax/commercial@ziontechgroup.com'),'Commercial endpoint missing');checks++;
  const css=await get('/assets/css/site.css');assert(css.includes('{'),'shared CSS missing');checks++;
  await require('./test-discovery-recommendation-routes.cjs')();
  await require('./test-mining-catalog.cjs')();

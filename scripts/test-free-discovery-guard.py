@@ -29,16 +29,25 @@ MANAGED = ('<!doctype html><html><head>' + OFFER + '</head><body>'
            '<p>Optional Consulting $499; Starter $2,500; Growth $8,000/mo.</p>'
            '<table><tr><td>Discovery</td><td>$0</td></tr>'
            '<tr><td>Starter</td><td>$2,500</td></tr></table></body></html>')
-FREE = ('<!doctype html><html lang="en"><head>'
-        '<link rel="stylesheet" href="/assets/css/discovery.css">'
-        '<script defer src="/assets/js/discovery-delivery.js"></script></head><body>'
-        '<h1>Free AI &amp; Automation Discovery</h1>'
-        '<p>Free AI & Automation Discovery</p><p>No payment or meeting is required.</p>'
-        '<p>Discovery remains free.</p><form id="dform">'
-        '<input name="name"><input name="email" type="email">'
-        '<select name="process"></select><select name="hours"></select>'
-        '<button type="submit">Free report</button></form><section id="result">Report</section>'
+DISCOVERY_OFFER = '<script type="application/ld+json">' + json.dumps({
+    '@type': 'Service', 'name': 'Discovery', 'url': 'https://ziontechgroup.com/discovery/',
+    'offers': {'price': '0', 'priceCurrency': 'USD', 'url': 'https://ziontechgroup.com/discovery/'},
+}) + '</script>'
+FREE = ('<!doctype html><html lang="pt-BR"><head>'
+        '<link rel="canonical" href="https://ziontechgroup.com/discovery/">'
+        '<style>body { margin: 0; }</style>' + DISCOVERY_OFFER + '</head><body>'
+        '<h1>Discovery de Automação e IA online e gratuito</h1>'
+        '<p>Não é necessário pagamento.</p><p>não é obrigatório agendar reunião.</p>'
+        '<form id="dq" method="post"><input name="name"><input name="email" type="email">'
+        + ''.join('<input type="radio" name="' + field + '" required>' for field in
+                  ['industry', 'challenge', 'size', 'speed', 'aiuse', 'outcome', 'deploy']) +
+        '<div data-sitekey="0x4AAAAAAGmwhIfI2wdrk5VT" data-action="discovery"></div>'
+        '<button type="submit" disabled>Free report</button></form><div id="dq-results">Report</div>'
+        '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+        "<script>var MAP={}; form.addEventListener('submit',function(){"
+        "/* https://discovery-api.ziontechgroup.com/v1/discovery */});</script>"
         + PAD + '</body></html>')
+
 BASE = {
     'index.html': HOME,
     'managed-it-services/index.html': MANAGED,
@@ -46,27 +55,36 @@ BASE = {
     'plans/index.html': '<a href="https://buy.stripe.com/' + PAY + '">Optional Starter $2,500</a>' + PAD,
     'services/ai-automation/index.html': '<a href="https://buy.stripe.com/' + PAY + '">Optional implementation</a>' + PAD,
     'autonomous-ai-agents/index.html': 'Optional Consulting $499; Starter $2,500; Growth $8,000/mo.',
-    'assets/js/discovery-delivery.js': '// Synthetic dependency, not runtime validation.\n',
-    'assets/css/discovery.css': 'body { margin: 0; }\n',
 }
 CASES = [
     ('free_questionnaire_without_payment_link', {}, True),
     ('optional_paid_implementation_remains_allowed', {'discovery/index.html': FREE.replace('</body>', '<p>Optional Consulting $499, Starter $2,500, Growth $8,000/mo.</p><a href="https://buy.stripe.com/' + PAY + '">Optional implementation $2,500</a></body>')}, True),
-    ('single_quotes_multiline_attributes', {'discovery/index.html': FREE.replace(' id="dform"', "\n id='dform'").replace(' id="result"', "\n id='result'")}, True),
+    ('single_quotes_multiline_attributes', {'discovery/index.html': FREE.replace(' id="dq"', "\n id='dq'").replace(' id="dq-results"', "\n id='dq-results'")}, True),
     ('zero_discovery_structured_price', {'discovery/index.html': FREE.replace('</head>', OFFER + '</head>')}, True),
     ('anonymized_renewal_case', {'index.html': HOME.replace('Documented maintenance scope.', 'Anonymized renewal example with no customer details.')}, True),
     ('generic_po_requirement_without_reference', {'index.html': HOME.replace('Documented maintenance scope.', 'A formal purchase order is required before paid implementation.')}, True),
-    ('missing_form', {'discovery/index.html': FREE.replace('id="dform"', 'id="other"')}, False),
-    ('duplicate_form', {'discovery/index.html': FREE.replace('</body>', '<form id="dform"></form></body>')}, False),
+    ('missing_form', {'discovery/index.html': FREE.replace('id="dq"', 'id="other"')}, False),
+    ('duplicate_form', {'discovery/index.html': FREE.replace('</body>', '<form id="dq"></form></body>')}, False),
     ('unclosed_form', {'discovery/index.html': FREE.replace('</form>', '')}, False),
-    ('missing_result', {'discovery/index.html': FREE.replace('id="result"', 'id="other"')}, False),
+    ('missing_result', {'discovery/index.html': FREE.replace('id="dq-results"', 'id="other"')}, False),
     ('missing_email_control', {'discovery/index.html': FREE.replace('name="email"', 'name="other"')}, False),
-    ('missing_no_payment_disclosure', {'discovery/index.html': FREE.replace('No payment or meeting is required.', 'Contact sales.')}, False),
-    ('missing_free_disclosure', {'discovery/index.html': FREE.replace('Discovery remains free.', 'See plans.')}, False),
-    ('missing_delivery_script_reference', {'discovery/index.html': FREE.replace('/assets/js/discovery-delivery.js', '/assets/js/unrelated.js')}, False),
-    ('missing_stylesheet_reference', {'discovery/index.html': FREE.replace('/assets/css/discovery.css', '/assets/css/unrelated.css')}, False),
-    ('missing_script_asset', {'assets/js/discovery-delivery.js': None}, False),
-    ('empty_stylesheet_asset', {'assets/css/discovery.css': ''}, False),
+    ('missing_no_payment_disclosure', {'discovery/index.html': FREE.replace('Não é necessário pagamento.', 'Contact sales.')}, False),
+    ('missing_free_disclosure', {'discovery/index.html': FREE.replace('Discovery de Automação e IA online e gratuito', 'See plans.')}, False),
+    ('missing_security_loader', {'discovery/index.html': FREE.replace('https://challenges.cloudflare.com/turnstile/v0/api.js', '/assets/js/unrelated.js')}, False),
+    ('missing_inline_style', {'discovery/index.html': FREE.replace('<style>body { margin: 0; }</style>', '')}, False),
+    ('missing_transactional_application', {'discovery/index.html': FREE.replace('var MAP=', 'var MISSING=')}, False),
+    ('empty_inline_style', {'discovery/index.html': FREE.replace('body { margin: 0; }', '')}, False),
+    ('wrong_canonical_language', {'discovery/index.html': FREE.replace('lang="pt-BR"', 'lang="en"')}, False),
+    ('native_get_leaks_participant', {'discovery/index.html': FREE.replace('method="post"', 'method="get"')}, False),
+    ('missing_question_group', {'discovery/index.html': FREE.replace('name="deploy"', 'name="unknown"')}, False),
+    ('wrong_canonical_route', {'discovery/index.html': FREE.replace('rel="canonical" href="https://ziontechgroup.com/discovery/"', 'rel="canonical" href="https://ziontechgroup.com/plans/"')}, False),
+    ('wrong_challenge_sitekey', {'discovery/index.html': FREE.replace('0x4AAAAAAGmwhIfI2wdrk5VT', '1x00000000000000000000AA')}, False),
+    ('wrong_challenge_action', {'discovery/index.html': FREE.replace('data-action="discovery"', 'data-action="other"')}, False),
+    ('wrong_transactional_endpoint', {'discovery/index.html': FREE.replace('https://discovery-api.ziontechgroup.com/v1/discovery', 'https://example.test/collect')}, False),
+    ('duplicate_legacy_application', {'discovery/index.html': FREE.replace('</body>', '<script src="/assets/js/discovery-delivery.js"></script></body>')}, False),
+    ('unapproved_extra_recipient', {'discovery/index.html': FREE.replace('</body>', '<a href="mailto:carlos@ziontechgroup.com">Contact</a></body>')}, False),
+    ('missing_free_structured_offer', {'discovery/index.html': FREE.replace(DISCOVERY_OFFER, '')}, False),
+    ('missing_no_meeting_disclosure', {'discovery/index.html': FREE.replace('não é obrigatório agendar reunião.', 'Book a meeting.')}, False),
     ('missing_discovery', {'discovery/index.html': None}, False),
     ('stub_discovery', {'discovery/index.html': '<h1>Free Discovery</h1>'}, False),
     ('redirect_discovery', {'discovery/index.html': FREE + '<meta http-equiv="refresh" content="0;url=/plans/">'}, False),
