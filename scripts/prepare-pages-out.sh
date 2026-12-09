@@ -143,9 +143,9 @@ assert_free_discovery_path() {
     echo "ERROR: out/discovery/index.html is stub-sized (${sz}B < 5KB)" >&2
     exit 1
   fi
-  if ! grep -Fq 'Free AI & Automation Discovery' "$f" \
-    || ! grep -Fq 'No payment or meeting is required.' "$f" \
-    || ! grep -Fq 'Discovery remains free.' "$f"; then
+  if ! grep -Fq 'Discovery de Automação e IA online e gratuito' "$f" \
+    || ! grep -Fq 'Não é necessário pagamento.' "$f" \
+    || ! grep -Fq 'não é obrigatório agendar reunião.' "$f"; then
     echo "ERROR: out/discovery/index.html missing approved Free Discovery contract" >&2
     exit 1
   fi
@@ -234,6 +234,9 @@ class Entry(HTMLParser):
         self.text, self.metadata, self.scripts, self.styles = [], [], [], []
         self.links, self.anchor, self.json_blocks, self.json_open = [], None, [], None
         self.form_open, self.controls = False, set()
+        self.forms, self.head_links, self.widgets, self.script_urls = [], [], [], []
+        self.inline_scripts, self.inline_open, self.inline_styles, self.style_open = [], None, [], None
+        self.language = None
         self.rows, self.row, self.cell = [], None, None
         self.section_depth, self.proofs, self.proof_open = 0, [], []
 
@@ -243,18 +246,31 @@ class Entry(HTMLParser):
             self.ids[(tag, a['id'])] += 1
             if a['id'].startswith('proof-'):
                 assert a['id'] in {'proof-h', 'proof-anonymized', 'proof-managed-it', 'proof-maintenance'}, 'Customer-specific proof anchor'
+        if tag == 'html':
+            self.language = a.get('lang')
+        if 'data-sitekey' in a:
+            self.widgets.append(a)
+        if tag == 'link':
+            self.head_links.append(a)
+        if tag == 'style':
+            self.style_open = []
         if tag == 'meta':
             self.metadata.append(a.get('content', ''))
         if tag == 'script':
             self.scripts.append(urlsplit(a.get('src', '')).path)
+            self.script_urls.append(a.get('src', ''))
+            if not a.get('src') and a.get('type', '').lower() != 'application/ld+json':
+                assert self.inline_open is None, 'Nested inline application'
+                self.inline_open = []
             if a.get('type', '').lower() == 'application/ld+json':
                 assert self.json_open is None, 'Nested structured data'
                 self.json_open = []
         if tag == 'link' and 'stylesheet' in a.get('rel', '').lower().split():
             self.styles.append(urlsplit(a.get('href', '')).path)
-        if tag == 'form' and a.get('id') == 'dform':
-            assert not self.form_open, 'Nested Discovery form'
+        if tag == 'form':
+            assert not self.form_open, 'Nested form'
             self.form_open = True
+            self.forms.append(a)
         if self.form_open and tag in {'input', 'select', 'textarea'}:
             self.controls.add(a.get('name', ''))
         if tag == 'a':
@@ -271,6 +287,12 @@ class Entry(HTMLParser):
                 self.proof_open.append((self.section_depth, len(self.proofs) - 1))
 
     def handle_endtag(self, tag):
+        if tag == 'script' and self.inline_open is not None:
+            self.inline_scripts.append(''.join(self.inline_open))
+            self.inline_open = None
+        if tag == 'style' and self.style_open is not None:
+            self.inline_styles.append(''.join(self.style_open))
+            self.style_open = None
         if tag == 'script' and self.json_open is not None:
             self.json_blocks.append(''.join(self.json_open))
             self.json_open = None
@@ -290,6 +312,10 @@ class Entry(HTMLParser):
             self.section_depth -= 1
 
     def handle_data(self, data):
+        if self.inline_open is not None:
+            self.inline_open.append(data)
+        if self.style_open is not None:
+            self.style_open.append(data)
         if self.json_open is not None:
             self.json_open.append(data)
         else:
@@ -318,7 +344,7 @@ for rel in ['index.html', 'managed-it-services/index.html', 'discovery/index.htm
         p = Entry()
         p.feed(raw)
         p.close()
-        assert not p.form_open and p.anchor is None and p.json_open is None and not p.proof_open, 'Unclosed form, link, structured data or proof section'
+        assert not p.form_open and p.anchor is None and p.json_open is None and p.inline_open is None and p.style_open is None and not p.proof_open, 'Unclosed form, link, structured data or proof section'
         text = re.sub(r'\s+', ' ', ' '.join(p.text + p.metadata))
         assert not policy['NEGATED'].search(text), 'Negated free Discovery claim'
         for match in policy['PAID'].finditer(text):
@@ -341,11 +367,23 @@ for rel in ['index.html', 'managed-it-services/index.html', 'discovery/index.htm
             for match in policy['PAID'].finditer(json.dumps(data, ensure_ascii=False)):
                 assert not any(nonzero(x) for x in match.groups() if x), 'Paid Discovery structured copy'
         if rel == 'discovery/index.html':
-            assert p.ids[('form', 'dform')] == 1 and p.ids[('section', 'result')] == 1, 'Missing or duplicate questionnaire/report container'
-            assert {'name', 'email', 'process', 'hours'} <= p.controls, 'Incomplete Discovery questionnaire'
-            assert '/assets/js/discovery-delivery.js' in p.scripts and '/assets/css/discovery.css' in p.styles, 'Missing canonical Discovery dependencies'
-            for asset in ['assets/js/discovery-delivery.js', 'assets/css/discovery.css']:
-                assert (Path('out') / asset).is_file() and (Path('out') / asset).stat().st_size > 0, 'Missing or empty Discovery dependency'
+            assert p.language == 'pt-BR', 'Canonical Discovery language must match the maintained Portuguese route'
+            assert len(p.forms) == 1 and p.ids[('form', 'dq')] == 1 and p.ids[('div', 'dq-results')] == 1, 'Missing or duplicate questionnaire/report container'
+            assert p.forms[0].get('method') == 'post', 'Participant data must never use a native GET submission'
+            assert {'name', 'email', 'industry', 'challenge', 'size', 'speed', 'aiuse', 'outcome', 'deploy'} <= p.controls, 'Incomplete seven-question Discovery contract'
+            canonical = [x for x in p.head_links if x.get('rel') == 'canonical']
+            assert len(canonical) == 1 and canonical[0].get('href') == 'https://ziontechgroup.com/discovery/', 'Wrong Discovery canonical'
+            assert len(p.widgets) == 1 and p.widgets[0].get('data-sitekey') == '0x4AAAAAAGmwhIfI2wdrk5VT' and p.widgets[0].get('data-action') == 'discovery', 'Missing or unapproved Turnstile challenge'
+            assert p.script_urls.count('https://challenges.cloudflare.com/turnstile/v0/api.js') == 1, 'Missing real Turnstile loader'
+            applications = [x for x in p.inline_scripts if 'var MAP=' in x]
+            assert len(applications) == 1 and "form.addEventListener('submit'" in applications[0], 'Missing or duplicate reviewed application'
+            assert 'https://discovery-api.ziontechgroup.com/v1/discovery' in applications[0], 'Transactional endpoint missing'
+            assert not re.search(r'formsubmit\.co|/assets/js/discovery-delivery\.js|data-discovery-parity|carlos@ziontechgroup\.com', raw, re.I), 'Incompatible application or unapproved recipient'
+            assert any(x.strip() for x in p.inline_styles), 'Missing or empty Discovery style'
+            services = [json.loads(x) for x in p.json_blocks]
+            services = [x for x in services if isinstance(x, dict) and x.get('@type') == 'Service' and x.get('url') == 'https://ziontechgroup.com/discovery/']
+            assert len(services) == 1 and Decimal(str(services[0].get('offers', {}).get('price'))) == 0, 'Free Discovery structured offer missing'
+            assert services[0]['offers'].get('url') == 'https://ziontechgroup.com/discovery/', 'Free offer must target the questionnaire'
         print('OK public entry content: ' + rel)
     except (AssertionError, OSError, ValueError, InvalidOperation) as exc:
         raise SystemExit('ERROR public entry content (' + rel + '): ' + str(exc))
