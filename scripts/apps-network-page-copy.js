@@ -640,6 +640,6 @@ export const RELATED_CATALOG = [
   { slug: 'zion-project-master', name: 'Zion Project Master', href: '/zion-project-master/', group: 'ops', description: 'Run delivery with automated reporting, capacity planning and risk scoring.' },
   { slug: 'zion-lead-magnet', name: 'Zion Lead Magnet', href: '/zion-lead-magnet/', group: 'hub', description: 'Turn a page into a qualified, tracked lead engine.' },
   { slug: 'zion-crm-intelligence', name: 'Zion CRM Intelligence', href: '/zion-crm-intelligence/', group: 'hub', description: 'Single source of truth for accounts, contacts, pipeline and engagement history.' },
-  { slug: 'zion-invoice-genius', name: 'Zion Invoice Genius', href: '/zion-invoice-genius/', group: 'money', description: 'Invoice generation, smart formatting and PORTO compliance for service delivery.' },
+  { slug: 'zion-invoice-genius', name: 'Zion Invoice Genius', href: '/zion-invoice-genius/', group: 'money', description: 'Create and format invoices for services rendered.' },
   { slug: 'zion-security-shield', name: 'Zion Security Shield', href: '/zion-security-shield/', group: 'govern', description: 'Managed security monitoring: SIEM, threat intel and 24/7 response for SMBs and enterprises.' },
 ];
