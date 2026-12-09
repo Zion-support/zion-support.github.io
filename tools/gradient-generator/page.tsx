@@ -1,33 +1,33 @@
+'use client';
+
 import { useState } from 'react';
 
-export default function GradientGeneratorPage() {
+type GradientSize = 'closest-side' | 'closest-corner' | 'farthest-side' | 'farthest-corner';
+
+const GRADIENT_GENERATOR_PAGE = () => {
   const [gradientType, setGradientType] = useState<'linear' | 'radial'>('linear');
   const [direction, setDirection] = useState('to right');
   const [shape, setShape] = useState<'circle' | 'ellipse'>('ellipse');
-  const [size, setSize] = useState<'closest-side' | 'closest-corner' | 'farthest-side' | 'farthest-corner'>('farthest-corner');
+  const [size, setSize] = useState<GradientSize>('farthest-corner');
   const [position, setPosition] = useState('center');
   const [colorStops, setColorStops] = useState<Array<{color: string; position: string}>>([
     { color: '#ff0000', position: '0%' },
     { color: '#0000ff', position: '100%' }
   ]);
-  const [gradientCss, setGradientCss] = useState('');
-
-  const generateGradientCss = () => {
-    const css = gradientType === 'linear'
-      ? `linear-gradient(${direction}, ${colorStops.map(stop => `${stop.color} ${stop.position}`).join(', ')})`
-      : `radial-gradient(${shape} ${size} at ${position}, ${colorStops.map(stop => `${stop.color} ${stop.position}`).join(', ')})`;
-
-    setGradientCss(css);
-    return css;
-  };
+  const stopsCss = colorStops.map(stop => `${stop.color} ${stop.position}`).join(', ');
+  const gradientCss = gradientType === 'linear'
+    ? `linear-gradient(${direction}, ${stopsCss})`
+    : `radial-gradient(${shape} ${size} at ${position}, ${stopsCss})`;
 
   const addColorStop = () => {
     setColorStops([...colorStops, { color: '#ffffff', position: '50%' }]);
   };
 
   const removeColorStop = (index: number) => {
-    if (colorStops.length <= 2) return; // Keep at least 2 stops
-    setColorStops(colorStops.filter((_, i) => i !== index));
+    if (colorStops.length <= 2) {
+      return; // Keep at least 2 stops
+    }
+    setColorStops(colorStops.filter((stop, i) => i !== index));
   };
 
   const updateColorStop = (index: number, field: 'color' | 'position', value: string) => {
@@ -35,9 +35,6 @@ export default function GradientGeneratorPage() {
       i === index ? { ...stop, [field]: value } : stop
     ));
   };
-
-  // Initial generation
-  // generateGradientCss();
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -59,7 +56,6 @@ export default function GradientGeneratorPage() {
                   checked={gradientType === 'linear'}
                   onChange={() => {
                     setGradientType('linear');
-                    generateGradientCss();
                   }}
                   className="h-4 w-4 text-blue-600"
                 />
@@ -71,7 +67,6 @@ export default function GradientGeneratorPage() {
                   checked={gradientType === 'radial'}
                   onChange={() => {
                     setGradientType('radial');
-                    generateGradientCss();
                   }}
                   className="h-4 w-4 text-blue-600"
                 />
@@ -89,7 +84,6 @@ export default function GradientGeneratorPage() {
                 value={direction}
                 onChange={(e) => {
                   setDirection(e.target.value);
-                  generateGradientCss();
                 }}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
@@ -119,7 +113,6 @@ export default function GradientGeneratorPage() {
                   value={shape}
                   onChange={(e) => {
                     setShape(e.target.value as 'circle' | 'ellipse');
-                    generateGradientCss();
                   }}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
@@ -135,8 +128,7 @@ export default function GradientGeneratorPage() {
                 <select
                   value={size}
                   onChange={(e) => {
-                    setSize(e.target.value as any);
-                    generateGradientCss();
+                    setSize(e.target.value as GradientSize);
                   }}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
@@ -155,7 +147,6 @@ export default function GradientGeneratorPage() {
                   value={position}
                   onChange={(e) => {
                     setPosition(e.target.value);
-                    generateGradientCss();
                   }}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
@@ -187,7 +178,6 @@ export default function GradientGeneratorPage() {
                       value={stop.color}
                       onChange={(e) => {
                         updateColorStop(index, 'color', e.target.value);
-                        generateGradientCss();
                       }}
                       className="h-8 w-10 rounded border border-slate-300"
                     />
@@ -196,7 +186,6 @@ export default function GradientGeneratorPage() {
                       value={stop.color}
                       onChange={(e) => {
                         updateColorStop(index, 'color', e.target.value);
-                        generateGradientCss();
                       }}
                       className="flex-1 px-2 py-1 border border-slate-300 rounded text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
@@ -217,7 +206,6 @@ export default function GradientGeneratorPage() {
                       value={stop.position}
                       onChange={(e) => {
                         updateColorStop(index, 'position', e.target.value);
-                        generateGradientCss();
                       }}
                       className="w-20 px-2 py-1 border border-slate-300 rounded text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="0%"
@@ -275,4 +263,7 @@ export default function GradientGeneratorPage() {
       </div>
     </div>
   );
-}
+};
+
+GRADIENT_GENERATOR_PAGE.displayName = 'GradientGeneratorPage';
+export default GRADIENT_GENERATOR_PAGE;
