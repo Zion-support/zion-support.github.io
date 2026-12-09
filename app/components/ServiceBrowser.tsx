@@ -29,10 +29,6 @@ const CATEGORIES: { key: string; label: string; emoji: string; color: string }[]
   { key: 'automation',label:'Automation',           emoji: '⚡', color: 'from-amber-500 to-yellow-500' },
 ];
 
-const CATEGORY_ICON: Record<string, string> = {
-  ai: '🧠', it: '🖥️', cloud: '☁️', security: '🔐', data: '📊', automation: '⚡',
-};
-
 const CATEGORY_COLORS: Record<string, string> = {
   ai: 'bg-purple-500',
   it: 'bg-blue-500',
@@ -42,7 +38,9 @@ const CATEGORY_COLORS: Record<string, string> = {
   automation: 'bg-orange-500',
 };
 
-export default function ServiceBrowser() {
+const SERVICE_FEED_TIMEOUT_MS = 8000;
+
+function serviceBrowser() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
@@ -51,11 +49,11 @@ export default function ServiceBrowser() {
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), SERVICE_FEED_TIMEOUT_MS);
 
     fetch('/data/services.json', { signal: controller.signal })
       .then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (!r.ok) {throw new Error(`HTTP ${r.status}`);}
         return r.json();
       })
       .then((data: FeedResponse) => {
@@ -64,13 +62,13 @@ export default function ServiceBrowser() {
           setLoading(false);
         }
       })
-      .catch((e: Error) => {
+      .finally(() => clearTimeout(timer))
+      .catch((e: unknown) => {
         if (!cancelled) {
-          setErr(e.message);
+          setErr(e instanceof Error ? e.message : 'Unable to load services');
           setLoading(false);
         }
-      })
-      .finally(() => clearTimeout(timer));
+      });
 
     return () => { cancelled = true; controller.abort(); };
   }, []);
@@ -78,7 +76,7 @@ export default function ServiceBrowser() {
   const grouped = useMemo(() => {
     const map: Record<string, ServiceItem[]> = {};
     for (const s of services) {
-      if (!map[s.category]) map[s.category] = [];
+      if (!map[s.category]) {map[s.category] = [];}
       map[s.category].push(s);
     }
     return map;
@@ -197,3 +195,6 @@ export default function ServiceBrowser() {
     </section>
   );
 }
+
+serviceBrowser.displayName = 'ServiceBrowser';
+export default serviceBrowser;
