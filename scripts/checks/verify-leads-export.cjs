@@ -4,14 +4,10 @@ const path = require('path');
 const repo = process.cwd();
 const outDir = path.join(repo, 'out');
 const statePath = path.join(repo, 'automation/reports/leads-verification-state.json');
-
-function safeName(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
+const MAX_REPORTED_ROUTE_ISSUES = 50;
 
 function checkRouteFiles() {
   try {
-    fs.mkdirSync(outDir, { recursive: true });
     const entries = fs.readdirSync(outDir).filter(name => name && name !== '__next' && name !== '_not-found' && !name.startsWith('_'));
     const unexported = [];
     for (const name of entries) {
@@ -20,21 +16,28 @@ function checkRouteFiles() {
         unexported.push(name);
       }
     }
-    return { total: entries.length, unexported: Array.from(new Set(unexported)).slice(0, 50) };
+    return {
+      inspected: true,
+      total: entries.length,
+      unexported: Array.from(new Set(unexported)).slice(0, MAX_REPORTED_ROUTE_ISSUES),
+    };
   } catch (err) {
-    return { total: 0, unexported: [err.message] };
+    return { inspected: false, total: 0, unexported: [err.message] };
   }
 }
 
 const issues = checkRouteFiles();
+// This remains an advisory report: route-file presence is not proof of a build
+// or a leads export. Inspect existing output without creating build artifacts.
 const state = {
   checkedAt: new Date().toISOString(),
-  buildStatus: 'verified_local_outputs_present',
-  leadsExportStatus: 'verified',
+  buildStatus: 'not_verified',
+  leadsExportStatus: 'not_checked',
+  verificationScope: 'top_level_index_file_presence_only',
   routeIssues: issues,
-  next: 'If build-and-verify state exists, use it for full verification; otherwise status is route-check only.'
+  next: 'Verify the build and the leads export separately; this advisory report only inspects top-level index-file candidates.',
 };
 fs.mkdirSync(path.dirname(statePath), { recursive: true });
 fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
-console.log(JSON.stringify(state, null, 2));
+process.stdout.write(`${JSON.stringify(state, null, 2)}\n`);
 process.exit(0);
