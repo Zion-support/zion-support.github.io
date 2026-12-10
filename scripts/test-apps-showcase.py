@@ -91,6 +91,23 @@ class Showcase(unittest.TestCase):
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
 
+    def test_showcase_resource_links_include_the_localized_destination(self):
+        for locale, copy in m.COPY.items():
+            with self.subTest(locale=locale):
+                source = m.render(locale)
+                links = Page(source).find('a', section='resources')
+                self.assertEqual(len(links), len(copy['cards']))
+                self.assertEqual(len({card[0] for card in copy['cards']}), len(links))
+                for i, (link, card) in enumerate(zip(links, copy['cards']), 1):
+                    title_id = f'showcase-resource-{i}-title'
+                    action_id = f'showcase-resource-{i}-action'
+                    self.assertEqual(link['aria-labelledby'].split(), [action_id, title_id])
+                    self.assertEqual(link['href'], m.resource_routes(locale)[i-1])
+                    self.assertIn(f'<h4 id="{title_id}">{m.e(card[0])}</h4>', source)
+                    self.assertIn(f'<span id="{action_id}">{m.e(copy["open"])}</span>', source)
+                for unchanged in (m.render(locale, is_home=True), m.render(locale, is_catalog=True)):
+                    self.assertNotIn('aria-labelledby="showcase-resource-', unchanged)
+
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
         after = '<article data-batch113-promo="insurance"><h3>Insurance promotion</h3></article>'
