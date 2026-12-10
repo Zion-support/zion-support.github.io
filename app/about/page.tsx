@@ -54,7 +54,7 @@ export default function AboutPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <a href="/contact/" className="btn-primary text-center">Talk to an engineer</a>
             <Link href="/discovery" className="btn-secondary text-center">🎯 Free AI Discovery</Link>
-            <a href="/case-studies/" className="btn-secondary text-center">See results</a>
+            <Link href="/case-studies/" className="btn-secondary text-center">See results</Link>
           </div>
         </div>
       </div>
