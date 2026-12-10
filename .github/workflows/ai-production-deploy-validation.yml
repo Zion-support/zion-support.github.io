@@ -60,6 +60,44 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           echo "Diagnostics source: $EXPECTED_SHA. Live responses may reflect a later release." >> "$GITHUB_STEP_SUMMARY"
 
+      # This is live evidence tied to the publisher's exact source SHA,
+      # not a claim that a CDN serves those exact bytes.
+      - name: Verify published critical Apps routes
+        id: critical_routes
+        if: ${{ inputs.source_sha != '' && inputs.source_sha == github.sha }}
+        continue-on-error: true
+        env:
+          EXPECTED_SHA: ${{ inputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          count=0
+          failed=0
+          while IFS= read -r path || [[ -n "$path" ]]; do
+            [[ -z "$path" || "$path" == \#* ]] && continue
+            if [[ ! "$path" =~ ^/[A-Za-z0-9/_-]*$ || "$path" == //* ]]; then
+              echo "::error::Invalid critical route in config/smoke-routes.txt"
+              exit 1
+            fi
+            count=$((count + 1))
+            code=$(curl --silent --show-error --max-time 12 -o /dev/null -w '%{http_code}' -- "https://ziontechgroup.com$path") || code=000
+            if [[ "$code" == 200 ]]; then
+              printf 'OK %s (%s)\n' "$path" "$code"
+            else
+              printf 'FAIL %s (%s)\n' "$path" "$code"
+              failed=1
+            fi
+          done < config/smoke-routes.txt
+          test "$count" -gt 0
+          test "$failed" -eq 0
+
+      # A check made nonblocking for the publisher can have conclusion=success
+      # in Jobs API even on failure. Attest only its unmasked outcome.
+      - name: Attest successful published Apps route probe
+        if: ${{ inputs.source_sha != '' && inputs.source_sha == github.sha && steps.critical_routes.outcome == 'success' }}
+        run: echo 'Critical Apps routes passed after publication in this exact publisher run.'
+
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
