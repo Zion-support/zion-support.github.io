@@ -101,6 +101,14 @@ async function testRecommendationMatrix(markup, locale) {
   const runtime = questionnaireSource(markup);
   assert.ok(runtime, locale + ' questionnaire script');
   const [tool, guide, service] = resourceKinds[locale];
+  const roiRoute = locale === 'en' ? '/roi-calculator/' : `/roi-calculator/${locale}/`;
+  const roiLabel = {
+    en: 'Illustrative AI ROI Calculator',
+    pt: 'Calculadora ilustrativa de ROI de IA',
+    es: 'Calculadora ilustrativa de ROI de IA',
+    fr: 'Calculateur de ROI indicatif de l’IA',
+    de: 'Beispielrechner für den KI-ROI',
+  }[locale];
   const choices = name => [...markup.matchAll(new RegExp('name="' + name + '"\\s+value="([^"]+)"', 'g'))]
     .map(match => match[1]);
   const industries = choices('industry');
@@ -109,7 +117,7 @@ async function testRecommendationMatrix(markup, locale) {
   assert.equal(new Set(challenges).size, 5);
   const overlappingRoutes = {
     'healthcare/data': ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/'],
-    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/roi-calculator/'],
+    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', roiRoute],
     'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
     'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
   };
@@ -123,7 +131,7 @@ async function testRecommendationMatrix(markup, locale) {
   const sectorOrder = {
     'field-service': ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/'],
     healthcare: ['/ai-readiness-assessment/'],
-    finance: ['/finops-consulting/', '/roi-calculator/'],
+    finance: ['/finops-consulting/', roiRoute],
     energy: ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html'],
     retail: ['/ai-lead-generation/'],
     other: ['/zion-app-network/', '/services/'],
@@ -132,7 +140,7 @@ async function testRecommendationMatrix(markup, locale) {
     '/apps/cloud-cost-optimizer.html', '/ai-readiness-framework/', '/lead-score-copilot/',
     '/zion-app-network/', '/zion-app-network/field-visit-handoff-2026.html',
   ]);
-  const expectedKind = url => url === '/roi-calculator/' ? tool :
+  const expectedKind = url => url === roiRoute ? tool :
     (guideRoutes.has(url) ? guide : service);
   const represented = new Set();
   for (const industry of industries) {
@@ -147,6 +155,9 @@ async function testRecommendationMatrix(markup, locale) {
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
       for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      const roi = screen.filter(([, , url]) => url === roiRoute);
+      assert.equal(roi.length, industry === 'finance' ? 1 : 0, pair + ' ROI recommendation count');
+      if (roi.length) assert.equal(roi[0][3], roiLabel, pair + ' locale-specific illustrative ROI label');
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
