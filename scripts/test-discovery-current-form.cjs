@@ -115,12 +115,12 @@ async function testRecommendationMatrix(markup, locale) {
   const challenges = choices('challenge');
   assert.equal(new Set(industries).size, 6);
   assert.equal(new Set(challenges).size, 5);
-  const overlappingRoutes = {
-    'healthcare/data': ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/'],
-    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', roiRoute],
-    'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
-    'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
-  };
+  const overlappingRoutes = new Map([
+    ['healthcare/data', ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/']],
+    ['finance/costs', ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', roiRoute]],
+    ['energy/costs', ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/']],
+    ['retail/sales', ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/']],
+  ]);
   const challengeOrder = {
     support: ['/ai-powered-customer-support/', '/ai-observability-and-incident-management/'],
     sla: ['/ai-observability-and-incident-management/', '/ai-incident-response/'],
@@ -153,11 +153,13 @@ async function testRecommendationMatrix(markup, locale) {
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
-      assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
+      assert.deepEqual(paths, overlappingRoutes.get(pair) || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
       for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
       const roi = screen.filter(([, , url]) => url === roiRoute);
       assert.equal(roi.length, industry === 'finance' ? 1 : 0, pair + ' ROI recommendation count');
-      if (roi.length) assert.equal(roi[0][3], roiLabel, pair + ' locale-specific illustrative ROI label');
+      if (roi.length) {
+        assert.equal(roi[0][3], roiLabel, pair + ' locale-specific illustrative ROI label');
+      }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
