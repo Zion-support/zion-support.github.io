@@ -29,7 +29,7 @@ export default function Page() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
               <Link href="/discovery" className="btn-primary text-lg px-10 py-4">
-                🚀 Instanciar Free Discovery Agora →
+                Começar o Discovery gratuito
               </Link>
               <Link href="/services" className="btn-secondary text-lg px-10 py-4">
                 🛠️ Explorar {serviceCount}+ Serviços
@@ -48,7 +48,7 @@ export default function Page() {
               <Link href="/services/" className="px-4 py-2 rounded-full bg-slate-800/60 border border-slate-700/60 text-slate-300 text-sm hover:bg-slate-700/80 hover:text-purple-300 hover:border-purple-500/30 transition-all">
                 🏭 Soluções
               </Link>
-              <Link href="/pricing/" className="px-4 py-2 rounded-full bg-slate-800/60 border border-slate-700/60 text-slate-300 text-sm hover:bg-slate-700/80 hover:text-purple-300 hover:border-purple-500/30 transition-all">
+              <Link href="/plans/" className="px-4 py-2 rounded-full bg-slate-800/60 border border-slate-700/60 text-slate-300 text-sm hover:bg-slate-700/80 hover:text-purple-300 hover:border-purple-500/30 transition-all">
                 💰 Preços
               </Link>
             </div>
@@ -103,34 +103,34 @@ export default function Page() {
               <span className="text-green-400">●</span> Sempre Grátis · Online · Sem compromisso
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-              Free AI Discovery — Mapee sua oportunidade em minutos
+              Discovery de IA e automação gratuito
             </h2>
             <p className="text-slate-300 text-lg mb-8 max-w-3xl mx-auto leading-relaxed">
-              Responda um questionário curto e receba um relatório instantâneo com recomendações de IA/IT, sugestões de aplicativos e um plano de implantação — totalmente grátis. Nenhum cartão, nenhuma chamada de vendas.
+              Conte o que você quer melhorar e veja até quatro recomendações de serviços ou apps. Você também pode solicitar uma cópia do resumo por e-mail para você e para o Comercial da Zion.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mb-8">
               <Link href="/discovery" className="btn-primary text-lg px-10 py-4">
-                🚀 Começar Free Discovery →
+                Responder ao questionário
               </Link>
-              <Link href="/discovery" className="btn-secondary text-lg px-10 py-4">
-                📄 Discovery $99 (Deep Dive)
+              <Link href="/plans/" className="btn-secondary text-lg px-10 py-4">
+                Ver planos de implantação e suporte
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">⚡</div>
-                <h3 className="text-white font-semibold mb-1">Relatório Instantâneo</h3>
-                <p className="text-slate-400 text-sm">Receba o mapa de sua oportunidade de IA imediatamente após concluir o questionário.</p>
+                <h3 className="text-white font-semibold mb-1">Recomendações na tela</h3>
+                <p className="text-slate-400 text-sm">Veja quais recursos podem ajudar no processo que você descreveu.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">🔒</div>
                 <h3 className="text-white font-semibold mb-1">Sem Compromisso</h3>
-                <p className="text-slate-400 text-sm">Free discovery sem obrigação. Seus dados ficam no seu navegador.</p>
+                <p className="text-slate-400 text-sm">Preencha online, sem cartão. Você pode continuar a avaliação por e-mail.</p>
               </div>
               <div className="bg-slate-900/60 rounded-xl p-5 border border-emerald-500/20">
                 <div className="text-2xl mb-2">📋</div>
-                <h3 className="text-white font-semibold mb-1">Plano de Ação</h3>
-                <p className="text-slate-400 text-sm">Receba recomendações de aplicativos, estimativas de ROI e um plano de piloto passo a passo.</p>
+                <h3 className="text-white font-semibold mb-1">Rede de apps</h3>
+                <p className="text-slate-400 text-sm">Explore os <Link href="/apps/" className="underline">apps da Zion</Link> para testar uma etapa do processo.</p>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function Page() {
               <a href="https://calendly.com/kleber-ziontechgroup" target="_blank" rel="noreferrer" className="btn-secondary text-lg">
                 📅 Agendar uma Consultoria
               </a>
-              <Link href="/discovery" className="btn-secondary text-lg">🚀 Iniciar Free Discovery</Link>
+              <Link href="/discovery" className="btn-secondary text-lg">Iniciar o Discovery gratuito</Link>
             </div>
           </div>
         </div>
