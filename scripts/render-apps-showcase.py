@@ -71,10 +71,12 @@ def app_route(locale, slug):
     return ('/' if locale == 'en' else f'/{locale}/') + slug + '/'
 
 
-def handoff_link(locale):
+def handoff_link(locale, *, label=None):
     guide = FORM_GUIDE[locale]['handoffGuide']
+    if label is None:
+        label = guide['label']
     return (f'<a href="{e(guide["href"])}" hreflang="{COPY[locale]["lang"]}">'
-            f'{e(guide["label"])}</a>')
+            f'{e(label)}</a>')
 
 
 def form_guide_card(locale, location):
@@ -91,10 +93,13 @@ def form_guide_card(locale, location):
     if location == 'home' and (receipt := copy.get('partsReceipt')):
         receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
+    home_copy = copy.get('home', {}) if location == 'home' else {}
+    promotion = home_copy.get('promotion', copy['promotion'])
+    handoff = handoff_link(locale, label=home_copy.get('handoffLabel'))
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
-            f'<p>{e(copy["promotion"])}</p>'
+            f'<p>{e(promotion)}</p>'
             f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}'
-            f'<p>{handoff_link(locale)}</p></{element}>')
+            f'<p>{handoff}</p></{element}>')
 
 
 def add_form_guide_to_home(content, locale, *, card=None):
