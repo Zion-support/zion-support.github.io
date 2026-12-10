@@ -194,6 +194,18 @@ class Showcase(unittest.TestCase):
                     self.assertIn('plan-request-form', [a.get('id') for a in source.find('h2')])
         self.assertEqual(files['public/index.html'].count('data-form-builder="home"'), 1)
 
+    def test_portuguese_home_hero_opens_full_catalog_directly(self):
+        home = m.render('pt', is_home=True)
+        hero = home.split('<section class="hero">', 1)[1].split('</section>', 1)[0]
+        links = Page(hero).find('a')
+        self.assertIn({'href': '/pt/apps-network/', 'hreflang': 'pt-BR'}, links)
+        self.assertNotIn(m.network('pt'), [a.get('href') for a in links])
+        for region in ('header', 'footer'):
+            nav = home.split('<' + region, 1)[1].split('</' + region + '>', 1)[0]
+            self.assertIn(f'<a href="{m.network("pt")}" hreflang="pt-BR">Guias por objetivo</a>', nav)
+        for other in (m.render('pt'), m.render('pt', is_catalog=True), m.render('es', is_home=True)):
+            self.assertNotIn('Explorar o catálogo completo', other)
+
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):
             source=(ROOT/('public'+m.home(locale)+'index.html')).read_text()
