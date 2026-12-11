@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build failure explainer | Zion Tech Group</title>
+  <meta name="description" content="Read the first failing line from a CI run and identify what to check next. All processing stays in your browser.">
+  <link rel="canonical" href="https://ziontechgroup.com/apps/build-failure-review.html">
+  <style>
+    :root { color-scheme:dark; --bg:#101521; --panel:#192233; --edge:#48566c; --ink:#edf3fa; --muted:#bccada; --link:#a2e4dc; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.6 Inter,system-ui,sans-serif; }
+    .wrap { max-width:66rem; margin:auto; padding:0 1.25rem; } nav,footer { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.5rem; padding:1.25rem 0; }
+    nav { border-bottom:1px solid var(--edge); } nav a:first-child { margin-right:auto; font-weight:750; color:var(--ink); }
+    a { color:var(--link); text-underline-offset:.2em; } header { max-width:48rem; padding:2.6rem 0 1.8rem; } h1,h2,p { margin:0; }
+    h1 { font-size:clamp(2.35rem,5.5vw,4rem); letter-spacing:-.04em; line-height:1.05; margin-bottom:.85rem; }
+    header p,.hint { color:var(--muted); } .layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1.2rem; }
+    form,.result { background:var(--panel); border:1px solid var(--edge); border-radius:.8rem; padding:clamp(1.2rem,3vw,1.9rem); }
+    h2 { font-size:1.35rem; } label { font-weight:650; display:block; } textarea,select,button { font:inherit; }
+    textarea,select { width:100%; color:var(--ink); border:1px solid var(--edge); background:var(--bg); border-radius:.35rem; padding:.65rem; margin:.35rem 0 .8rem; }
+    textarea { resize:vertical; font-family:ui-monospace,monospace; } button { border:0; background:var(--link); color:#0c2827; font-weight:700; padding:.6rem 1.1rem; border-radius:.35rem; cursor:pointer; }
+    :focus-visible { outline:3px solid #f6cd91; outline-offset:3px; } .result p { margin:.65rem 0; } .hint { font-size:.92rem; } footer { margin:1rem 0; }
+    @media(max-width:43rem) { .layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body><div class="wrap">
+  <nav aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/apps/">Apps catalog</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  <main><header><h1>Build failure explainer</h1><p>Paste the first error from a failed CI step, or try an example. Match a known message to a specific follow-up check. The excerpt stays in this tab.</p></header>
+    <div class="layout">
+      <form id="review">
+        <label for="example">Try an example</label>
+        <select id="example"><option value="">Choose a recorded error pattern</option><option value="eslint">ESLint configuration</option><option value="memory">Compiler memory</option><option value="typescript">TypeScript diagnostics</option><option value="route">Published route</option></select>
+        <label for="excerpt">Error excerpt</label>
+        <textarea id="excerpt" rows="5" maxlength="12000" required placeholder="Paste the error text from the first failed step."></textarea>
+        <button type="submit">Explain the error</button>
+      </form>
+      <section class="result" aria-live="polite" aria-atomic="true"><h2 id="finding">What to check next</h2><p id="detail">Choose an example or enter an excerpt to see a diagnostic.</p><p id="next"></p></section>
+    </div>
+    <footer><a href="/ai-lab/implementation-readiness-checker/">Review release readiness</a><a href="/ai-lab/autonomous-backlog-prioritizer/">Prioritize follow-up work</a></footer>
+  </main>
+</div>
+<script>
+'use strict';
+const patterns = [
+  {key:'eslint', example:'ConfigError: Key "root": This appears to be in eslintrc format rather than flat config format.', match:/eslintrc format|key ["']?root["']?.*flat config/i, title:'ESLint stopped while loading configuration', detail:'The runner found a legacy configuration setting while reading flat configuration. Linting may have stopped before any source file was checked.', next:'Check the ESLint version and the configuration file selected by the failing command. Compare that configuration with the one used locally.'},
+  {key:'memory', example:'FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory', match:/heap out of memory|reached heap limit/i, title:'The Node.js process exhausted its heap', detail:'The process reached its memory limit. If the compiler stopped here, this line cannot establish whether type errors exist.', next:'Check the runner memory limit and the compiler input set. Re-run the same command on the same revision and capture any source diagnostics separately.'},
+  {key:'typescript', example:"src/index.ts(7,9): error TS2305: Module './types' has no exported member 'JobState'.", match:/\berror TS\d{4,5}\b/i, title:'TypeScript emitted a source diagnostic', detail:'The compiler identified a specific issue at a file and location. Later messages may refer to the same cause.', next:'Start at the first file and line shown. Compare its types or imports with the declarations in this revision, then run the same compiler command again.'},
+  {key:'route', example:'FAIL /apps/sample-tool/ (404)', match:/(?:FAIL\s+\/\S*[^\n]*\b404\b|\b404\s+Not Found\b)/i, title:'A requested URL returned HTTP 404', detail:'The server could not find the requested path. A successful source build alone does not establish that the page was published.', next:'Compare the exact URL with the generated artifact and the deployed revision. After publication, open the destination and confirm its page title and main action.'}
+];
+const example = document.getElementById('example');
+const excerpt = document.getElementById('excerpt');
+function show(title, detail, next = '') {
+  document.getElementById('finding').textContent = title;
+  document.getElementById('detail').textContent = detail;
+  document.getElementById('next').textContent = next;
+}
+function reset() { show('What to check next', 'Choose Explain the error to review the current excerpt.'); }
+example.addEventListener('change', () => {
+  const item = patterns.find(p => p.key === example.value);
+  excerpt.value = item ? item.example : '';
+  excerpt.setCustomValidity(''); reset();
+});
+excerpt.addEventListener('input', () => { example.value = ''; excerpt.setCustomValidity(''); reset(); });
+document.getElementById('review').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = excerpt.value.trim();
+  if (!input) { excerpt.setCustomValidity('Enter an error excerpt.'); excerpt.reportValidity(); return; }
+  for (const line of input.split(/\r?\n/)) {
+    const found = patterns.find(item => item.match.test(line));
+    if (found) { show(found.title, found.detail, found.next); return; }
+  }
+  show('No recognized error pattern', 'Find the first failed step, then copy the earliest specific error before the exit-code summary.', 'Record the command, revision and runner environment so another person can reproduce the check.');
+});
+</script></body></html>

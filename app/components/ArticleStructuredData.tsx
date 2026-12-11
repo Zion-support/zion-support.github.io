@@ -4,36 +4,78 @@ import React from 'react';
 
 const BASE_URL = 'https://ziontechgroup.com';
 
-interface ArticleStructuredDataProps {
-  headline: string;
+type ArticleProps = {
   description: string;
+  authorType?: 'Person' | 'Organization';
+};
+
+type SlugArticleProps = ArticleProps & {
+  headline: string;
   datePublished: string;
   slug: string;
   author?: string;
-}
+};
 
-export default function ArticleStructuredData({
-  headline,
-  description,
-  datePublished,
-  slug,
-  author = 'Zion Tech Group',
-}: ArticleStructuredDataProps) {
+type CanonicalArticleProps = ArticleProps & {
+  title: string;
+  canonical: string;
+  datePublished?: string;
+  publishedAt?: string;
+  publishDate?: string;
+  updatedAt?: string;
+  authorName?: string;
+  publisherName?: string;
+};
+
+type LinkedArticleProps = ArticleProps & {
+  title: string;
+  url: string;
+  datePublished: string;
+  authorName?: string;
+  publisherName?: string;
+};
+
+type ArticleStructuredDataProps =
+  | SlugArticleProps
+  | CanonicalArticleProps
+  | LinkedArticleProps;
+
+export default function ArticleStructuredData(props: ArticleStructuredDataProps) {
+  const organization = 'Zion Tech Group';
+  const { description } = props;
+  const headline = 'headline' in props ? props.headline : props.title;
+  const datePublished = 'canonical' in props
+    ? props.datePublished ?? props.publishedAt ?? props.publishDate
+    : props.datePublished;
+  const dateModified = 'canonical' in props
+    ? props.updatedAt ?? datePublished
+    : datePublished;
+  const author = 'slug' in props ? props.author ?? organization : props.authorName ?? organization;
+  const publisher = 'slug' in props ? author : props.publisherName ?? organization;
+  const authorType = props.authorType ?? 'Organization';
+  let articleUrl: string;
+  if ('slug' in props) {
+    articleUrl = `${BASE_URL}/blog/${props.slug}`;
+  } else {
+    const canonical = 'canonical' in props ? props.canonical : props.url;
+    articleUrl = new URL(canonical, BASE_URL).href;
+  }
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline,
     description,
     datePublished,
-    dateModified: datePublished,
+    dateModified,
     author: {
-      '@type': 'Organization',
+      '@type': authorType,
       name: author,
-      url: BASE_URL,
+      ...(authorType === 'Organization' ? { url: BASE_URL } : {}),
     },
     publisher: {
       '@type': 'Organization',
-      name: author,
+      name: publisher,
       logo: {
         '@type': 'ImageObject',
         url: `${BASE_URL}/icon.svg`,
@@ -41,7 +83,7 @@ export default function ArticleStructuredData({
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${BASE_URL}/blog/${slug}`,
+      '@id': articleUrl,
     },
   };
 
