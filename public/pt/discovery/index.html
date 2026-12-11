@@ -246,8 +246,8 @@
       var status=document.getElementById('dq-mail-status');
       var fallback=document.getElementById('dq-fallback');
       var accepted='Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.';
-      var uncertain='Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.';
-      var storageFailure='Não foi possível iniciar o envio neste navegador. Salve o resumo e escreva ao Commercial.';
+      var uncertain='Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail e guarde o resumo e a referência.';
+      var storageFailure='Não foi possível verificar o histórico de envio neste navegador. Confira seu e-mail e guarde o resumo.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referência: '+record.requestId : '';}
@@ -283,7 +283,7 @@
             if(record.phase==='accepted'&&Number.isFinite(record.acceptedAt)&&Date.now()-record.acceptedAt>=acceptedRetentionMs)record=null;
             if(record&&record.phase!=='rejected'){
               phase=record.phase==='accepted'?'accepted':'previous-unknown';
-              status.textContent=(record.phase==='accepted'?accepted:uncertain)+' Reenvio bloqueado para esta mesma solicitação.'+reference();manual();return;
+              status.textContent=(record.phase==='accepted'?accepted:uncertain)+' Reenvio bloqueado para esta mesma solicitação.'+reference();return;
             }
           }
           var token=String(raw['cf-turnstile-response']||'');
@@ -309,11 +309,12 @@
             ]);
             if(responseStatus===202&&receipt&&receipt.success===true&&receipt.status==='accepted'&&receipt.requestId===record.requestId){
               phase='accepted';rememberPhase('accepted');status.textContent=accepted+reference();
-            }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'){
+            }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'&&
+              (!Object.prototype.hasOwnProperty.call(receipt,'requestId')||receipt.requestId===record.requestId)){
               phase='rejected';rememberPhase('rejected');status.textContent='O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.'+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
-            rememberPhase('unknown');status.textContent=uncertain+reference();manual();
+            rememberPhase('unknown');status.textContent=uncertain+reference();
           }finally{
             clearTimeout(timer);
             if(typeof window!=='undefined'&&window.turnstile)try{window.turnstile.reset();}catch{}
@@ -322,7 +323,6 @@
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
         else{phase='local-unavailable';status.textContent=storageFailure;}
-        manual();
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

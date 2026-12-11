@@ -61,9 +61,9 @@ async function check(l,file){
  const statuses=l==='pt'?{
   accepted:'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.',
   rejected:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.',
-  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
+  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail e guarde o resumo e a referência.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
- for(const mode of ['accepted','rejected','uncertain']){
+ for(const mode of ['accepted','rejected','rejected-mismatched-id','accepted-missing-id','uncertain']){
   let handler,calls=0,lastPayload;const nodes=new Map(),button={disabled:false},storage=new Map();
   const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
@@ -81,7 +81,9 @@ async function check(l,file){
     assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
     assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     if(mode==='uncertain')throw Error('offline fixture');
-    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId:body.requestId})};
+    if(mode.startsWith('rejected'))return{status:403,json:async()=>({success:false,status:'rejected',code:'challenge_failed',
+     ...(mode==='rejected-mismatched-id'?{requestId:'00000000-0000-4000-8000-000000000001'}:{})})};
+    return{status:202,json:async()=>({success:true,status:'accepted',...(mode==='accepted'?{requestId:body.requestId}:{})})};
    }
   });
   await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
@@ -90,12 +92,14 @@ async function check(l,file){
   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
   if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
-  assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  assert.equal(get('dq-mail-status').textContent,(statuses[mode]??statuses.uncertain)+reference,'Honest localized delivery state: '+l+'/'+mode);
+  if(mode==='rejected')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  else assert.equal(get('dq-fallback').innerHTML,'','No manual report email after acceptance or uncertainty: '+l);
   const originalId=lastPayload.requestId;
   await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
   assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  if(mode!=='rejected')assert.equal(get('dq-fallback').innerHTML,'','Duplicate suppression must also hide the manual report email: '+l);
  }
 
 }
-(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (25 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
