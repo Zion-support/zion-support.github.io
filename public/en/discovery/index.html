@@ -76,7 +76,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Request accepted by the email service. Delivery to the customer and Commercial inboxes has not been confirmed.';
       var uncertain='Acceptance could not be confirmed. The request may have been received; no automatic retry will be made. Check your inbox and keep the summary and reference.';
-      var storageFailure='Email sending could not start in this browser. Save the summary and contact Commercial.';
+      var storageFailure='Previous email requests could not be verified in this browser. Check your inbox and save the summary.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Reference: '+record.requestId : '';}
@@ -150,7 +150,7 @@
         });
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
-        else{phase='local-unavailable';status.textContent=storageFailure;manual();}
+        else{phase='local-unavailable';status.textContent=storageFailure;}
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

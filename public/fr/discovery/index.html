@@ -76,7 +76,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Demande acceptée par le service de messagerie. La réception par le client et l’équipe Commercial n’est pas confirmée.';
       var uncertain='L’acceptation n’a pas pu être confirmée. La demande a peut-être été reçue ; aucun nouvel envoi automatique ne sera effectué. Vérifiez votre messagerie et conservez le récapitulatif et la référence.';
-      var storageFailure='L’envoi ne peut pas démarrer dans ce navigateur. Enregistrez le récapitulatif et contactez notre équipe Commercial.';
+      var storageFailure='L’historique des envois n’a pas pu être vérifié dans ce navigateur. Consultez votre messagerie et conservez le récapitulatif.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Référence : '+record.requestId : '';}
@@ -150,7 +150,7 @@
         });
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
-        else{phase='local-unavailable';status.textContent=storageFailure;manual();}
+        else{phase='local-unavailable';status.textContent=storageFailure;}
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

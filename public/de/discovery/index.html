@@ -76,7 +76,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Die Anfrage wurde vom E-Mail-Dienst angenommen. Die Zustellung beim Kunden und beim Vertrieb ist noch nicht bestätigt.';
       var uncertain='Die Annahme konnte nicht bestätigt werden. Die Anfrage wurde möglicherweise empfangen; sie wird nicht automatisch erneut gesendet. Prüfen Sie Ihr Postfach und bewahren Sie die Zusammenfassung und die Referenz auf.';
-      var storageFailure='Der E-Mail-Versand konnte in diesem Browser nicht gestartet werden. Speichern Sie die Zusammenfassung und kontaktieren Sie den Vertrieb.';
+      var storageFailure='Der Versandverlauf konnte in diesem Browser nicht geprüft werden. Prüfen Sie Ihr Postfach und speichern Sie die Zusammenfassung.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referenz: '+record.requestId : '';}
@@ -150,7 +150,7 @@
         });
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
-        else{phase='local-unavailable';status.textContent=storageFailure;manual();}
+        else{phase='local-unavailable';status.textContent=storageFailure;}
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

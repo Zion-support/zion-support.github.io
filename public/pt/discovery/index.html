@@ -247,7 +247,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.';
       var uncertain='Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail e guarde o resumo e a referência.';
-      var storageFailure='Não foi possível iniciar o envio neste navegador. Salve o resumo e escreva ao Commercial.';
+      var storageFailure='Não foi possível verificar o histórico de envio neste navegador. Confira seu e-mail e guarde o resumo.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referência: '+record.requestId : '';}
@@ -321,7 +321,7 @@
         });
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
-        else{phase='local-unavailable';status.textContent=storageFailure;manual();}
+        else{phase='local-unavailable';status.textContent=storageFailure;}
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

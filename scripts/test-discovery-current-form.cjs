@@ -311,7 +311,18 @@ async function run() {
   }
   for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
     const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FREE AI DISCOVERY/);scenarios++;
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FREE AI DISCOVERY/);
+    assert.equal(f.get('dq-fallback').innerHTML,'','Unverified local history must not offer manual email');scenarios++;
+  }
+  for(const unreadable of ['{broken JSON', JSON.stringify({version:2,phase:'unknown'}), JSON.stringify({version:1,phase:'unknown',requestId:'00000000-0000-4000-8000-000000000001',acceptedAt:'invalid'})]){
+    const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
+    assert.equal(first.calls.length,1,'A previous request may have left the browser');
+    const [key]=storage.keys();storage.set(key,unreadable);
+    const reopen=fixture('accepted',source,{storage});await reopen.submit();
+    assert.equal(reopen.calls.length,0,'Unreadable history must block a repeat request');
+    assert.equal(reopen.get('dq-fallback').innerHTML,'','Unreadable history must not offer manual report email');
+    assert.match(downloadedReport(reopen.get('dq-results').innerHTML),/FREE AI DISCOVERY/);
+    assert.equal(reopen.get('dq-mail-status').attrs['data-request-phase'],'local-unavailable');scenarios++;
   }
   await testRecommendationMatrix(html, 'pt');
   for (const locale of Object.keys(resourceKinds)) {
