@@ -205,10 +205,12 @@ async function run() {
       assert.match(status,/ainda não foi confirmada/);
     } else {
       assert.doesNotMatch(status,/Solicitação aceita/);
-      assert.match(f.get('dq-fallback').innerHTML,/mailto:client%40example.test\?cc=commercial@ziontechgroup.com/);
+      if(mode==='rejected')assert.match(f.get('dq-fallback').innerHTML,/mailto:client%40example.test\?cc=commercial@ziontechgroup.com/);
+      else assert.ok(!f.get('dq-fallback').innerHTML, mode+' must not provide a manual report email');
     }
     await f.submit();
     assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
+    if(mode!=='rejected')assert.ok(!f.get('dq-fallback').innerHTML, mode+' duplicate must not provide a manual report email');
     scenarios++;
   }
   {
@@ -237,6 +239,7 @@ async function run() {
     f.release({success:true});await flush();
     assert.deepEqual(f.get('dq-mail-status').attrs,diagnostic,'late response cannot change diagnostics');
     assert.equal(f.get('dq-mail-status').textContent,status,'late response cannot change timeout state');
+    assert.ok(!f.get('dq-fallback').innerHTML, mode+' timeout preserves download without providing a manual report email');
     await f.submit();assert.equal(f.calls.length,1);
     scenarios++;
   }

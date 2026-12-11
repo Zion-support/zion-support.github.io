@@ -75,7 +75,7 @@
       var status=document.getElementById('dq-mail-status');
       var fallback=document.getElementById('dq-fallback');
       var accepted='Die Anfrage wurde vom E-Mail-Dienst angenommen. Die Zustellung beim Kunden und beim Vertrieb ist noch nicht bestätigt.';
-      var uncertain='Die Annahme konnte nicht bestätigt werden. Die Anfrage wurde möglicherweise empfangen; sie wird nicht automatisch erneut gesendet. Prüfen Sie vor dem manuellen Versand Ihr Postfach.';
+      var uncertain='Die Annahme konnte nicht bestätigt werden. Die Anfrage wurde möglicherweise empfangen; sie wird nicht automatisch erneut gesendet. Prüfen Sie Ihr Postfach und bewahren Sie die Zusammenfassung und die Referenz auf.';
       var storageFailure='Der E-Mail-Versand konnte in diesem Browser nicht gestartet werden. Speichern Sie die Zusammenfassung und kontaktieren Sie den Vertrieb.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
@@ -112,7 +112,7 @@
             if(record.phase==='accepted'&&Number.isFinite(record.acceptedAt)&&Date.now()-record.acceptedAt>=acceptedRetentionMs)record=null;
             if(record&&record.phase!=='rejected'){
               phase=record.phase==='accepted'?'accepted':'previous-unknown';
-              status.textContent=(record.phase==='accepted'?accepted:uncertain)+' Erneutes Senden derselben Anfrage ist gesperrt.'+reference();manual();return;
+              status.textContent=(record.phase==='accepted'?accepted:uncertain)+' Erneutes Senden derselben Anfrage ist gesperrt.'+reference();return;
             }
           }
           var token=String(raw['cf-turnstile-response']||'');
@@ -142,7 +142,7 @@
               phase='rejected';rememberPhase('rejected');status.textContent='Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.'+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
-            rememberPhase('unknown');status.textContent=uncertain+reference();manual();
+            rememberPhase('unknown');status.textContent=uncertain+reference();
           }finally{
             clearTimeout(timer);
             if(typeof window!=='undefined'&&window.turnstile)try{window.turnstile.reset();}catch{}
@@ -150,8 +150,7 @@
         });
       }catch{
         if(attempted){phase='request';rememberPhase('unknown');status.textContent=uncertain+reference();}
-        else{phase='local-unavailable';status.textContent=storageFailure;}
-        manual();
+        else{phase='local-unavailable';status.textContent=storageFailure;manual();}
       }finally{
         status.setAttribute('data-request-phase',timedOut?phase+'-timeout':phase);
         status.setAttribute('data-http-class',httpClass);

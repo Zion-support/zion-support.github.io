@@ -61,7 +61,7 @@ async function check(l,file){
  const statuses=l==='pt'?{
   accepted:'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.',
   rejected:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.',
-  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
+  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail e guarde o resumo e a referência.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
   let handler,calls=0,lastPayload;const nodes=new Map(),button={disabled:false},storage=new Map();
@@ -91,10 +91,12 @@ async function check(l,file){
   if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
   assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  if(mode==='rejected')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  else assert.equal(get('dq-fallback').innerHTML,'','No manual report email after acceptance or uncertainty: '+l);
   const originalId=lastPayload.requestId;
   await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
   assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  if(mode!=='rejected')assert.equal(get('dq-fallback').innerHTML,'','Duplicate suppression must also hide the manual report email: '+l);
  }
 
 }
