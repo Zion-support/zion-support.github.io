@@ -45,7 +45,7 @@ function runtime(source,l){
  return result;
 }
 const guideJump={"en":"View practical guides","es":"Ver guías prácticas","fr":"Voir les guides pratiques","de":"Praxisleitfäden ansehen"};
-const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Usa estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
+const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Use estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
 const fieldServiceCards = {
   en: [
     "<section aria-labelledby=\"prepare-onsite-service\">",
