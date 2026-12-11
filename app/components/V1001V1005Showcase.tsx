@@ -81,7 +81,7 @@ export default function V1001V1005Showcase() {
   const [demoResult, setDemoResult] = useState<Record<string, unknown> | null>(null);
 
   const runDemo = () => {
-    if (!demoText.trim()) return;
+    if (!demoText.trim()) {return;}
 
     const hasUrgency = /\b(urgent|asap|immediately)\b/i.test(demoText);
     const hasQuestions = demoText.includes('?');
@@ -98,10 +98,10 @@ export default function V1001V1005Showcase() {
     else if (hasDeal) { category = 'DEAL_FLOW'; riskScore = 10; }
     else { riskScore = 5; }
 
-    if (hasQuestions) triggers.push('Questions need answers');
-    if (hasCommitments) triggers.push('Commitments to track');
-    if (hasDeal) triggers.push('Deal indicators detected');
-    if (hasUrgency) triggers.push('Urgency flagged');
+    if (hasQuestions) {triggers.push('Questions need answers');}
+    if (hasCommitments) {triggers.push('Commitments to track');}
+    if (hasDeal) {triggers.push('Deal indicators detected');}
+    if (hasUrgency) {triggers.push('Urgency flagged');}
 
     setDemoResult({
       category,

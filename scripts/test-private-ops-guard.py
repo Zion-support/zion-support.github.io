@@ -156,6 +156,13 @@ class GuardTests(unittest.TestCase):
         # Family renderers need the complete authored app tree and have their
         # own runtime/real-artifact suites. Keep them explicit fixture doubles
         # here; contact, redirects, aliases, export and privacy use real code.
+        (root / 'scripts/connect-app-catalog.py').write_text(
+            'import os\n'
+            'import sys\n'
+            'from pathlib import Path\n'
+            'with Path(os.environ["ZION_FIXTURE_TRACE"]).open("a") as trace:\n'
+            '    print("python3 scripts/connect-app-catalog.py", *sys.argv[1:], file=trace)\n'
+        )
         real_node = shutil.which('node')
         self.assertIsNotNone(real_node)
         (root / 'bin').mkdir()
@@ -184,7 +191,7 @@ fi
         for rel in ('services/ai-automation/index.html', 'plans/index.html', 'discovery/index.html'):
             file = root / 'public' / rel
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text('<p>+1 302 464 0950</p>7sY00k7JScFV99Bf044ZG06' + 'x' * 6000)
+            file.write_text('<p>+1 302 464 0950</p>eVqcN6fck5dtfxZdW04ZR26' + 'x' * 6000)
         (root / 'public/services/index.html').write_text('<h1>Synthetic services catalog</h1>')
         for route in ('why-ai-consulting-firm', 'enterprise-ai-services', 'stripe'):
             file = root / 'public' / route / 'index.html'
@@ -254,6 +261,7 @@ fi
             'scripts/render-productivity-release.cjs out/',
             'scripts/render-field-evidence-release.cjs out/',
             'scripts/render-finops-scenario.cjs out/ --tool-promotions-only',
+            'python3 scripts/connect-app-catalog.py out/',
             'scripts/normalize-zion-contact.cjs out/',
             'scripts/test-discovery-current-form.cjs out/discovery/index.html',
             'scripts/test-discovery-locales.cjs out/',
