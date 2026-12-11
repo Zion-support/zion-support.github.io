@@ -45,7 +45,65 @@ function runtime(source,l){
  return result;
 }
 const guideJump={"en":"View practical guides","es":"Ver guías prácticas","fr":"Voir les guides pratiques","de":"Praxisleitfäden ansehen"};
-const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Usa estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
+const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Use estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
+const fieldServiceCards = {
+  en: [
+    "<section aria-labelledby=\"prepare-onsite-service\">",
+    "<h2 id=\"prepare-onsite-service\">Need on-site support?</h2>",
+    "<p>Gather four details before contacting our commercial team:</p>",
+    "<ul>",
+    "<li><strong>City and state or region:</strong> where on-site support is needed.</li>",
+    "<li><strong>Equipment:</strong> type, make and model, if known.</li>",
+    "<li><strong>Access window:</strong> the date and time when the technical team can access the site.</li>",
+    "<li><strong>Impact:</strong> what is down or impaired and whether a workaround is available.</li>",
+    "</ul>",
+    "<p>Do not include passwords, serial numbers or customer data in your first message. Discovery does not book site visits.</p>",
+    "<p><a href=\"/apps/field-services-smart-hands-playbook.html#remote-to-onsite\">See how to prepare the handoff to the technician</a>.</p>",
+    "</section>",
+  ].join(''),
+  es: [
+    "<section aria-labelledby=\"preparar-servicio-en-campo\">",
+    "<h2 id=\"preparar-servicio-en-campo\">¿Necesita asistencia en sitio?</h2>",
+    "<p>Antes de contactar con el equipo comercial, reúna estos cuatro datos:</p>",
+    "<ul>",
+    "<li><strong>Ciudad y región:</strong> dónde se necesita la intervención.</li>",
+    "<li><strong>Equipo:</strong> tipo, marca y modelo, si los conoce.</li>",
+    "<li><strong>Horario de acceso:</strong> fecha y franja horaria en que el equipo técnico puede acceder al sitio.</li>",
+    "<li><strong>Impacto:</strong> qué dejó de funcionar o funciona con limitaciones, y si hay una solución temporal.</li>",
+    "</ul>",
+    "<p>No incluya contraseñas, números de serie ni datos de clientes en el primer contacto. Discovery no programa visitas.</p>",
+    "<p><a href=\"/es/apps/field-services-smart-hands-playbook.html#remote-to-onsite\">Vea cómo preparar el traspaso de la solicitud al técnico</a>.</p>",
+    "</section>",
+  ].join(''),
+  fr: [
+    "<section aria-labelledby=\"preparer-intervention-sur-site\">",
+    "<h2 id=\"preparer-intervention-sur-site\">Besoin d’une intervention sur site ?</h2>",
+    "<p>Avant de contacter l’équipe commerciale, réunissez ces quatre informations :</p>",
+    "<ul>",
+    "<li><strong>Ville et région :</strong> le lieu de l’intervention.</li>",
+    "<li><strong>Équipement :</strong> le type, la marque et le modèle, si vous les connaissez.</li>",
+    "<li><strong>Créneau d’accès :</strong> la date et les heures où l’équipe technique peut accéder au site.</li>",
+    "<li><strong>Impact :</strong> ce qui est à l’arrêt ou fonctionne en mode dégradé, et s’il existe une solution provisoire.</li>",
+    "</ul>",
+    "<p>Ne communiquez ni mots de passe, ni numéros de série, ni données clients au premier contact. Discovery ne réserve pas de visite.</p>",
+    "<p><a href=\"/fr/apps/field-services-smart-hands-playbook.html#remote-to-onsite\">Voyez comment transmettre la demande au technicien</a>.</p>",
+    "</section>",
+  ].join(''),
+  de: [
+    "<section aria-labelledby=\"vor-ort-einsatz-vorbereiten\">",
+    "<h2 id=\"vor-ort-einsatz-vorbereiten\">Benötigen Sie Vor-Ort-Service?</h2>",
+    "<p>Halten Sie vor der Kontaktaufnahme mit dem Vertrieb diese vier Angaben bereit:</p>",
+    "<ul>",
+    "<li><strong>Ort und Region:</strong> wo der Einsatz benötigt wird.</li>",
+    "<li><strong>Gerät:</strong> Typ, Hersteller und Modell, falls bekannt.</li>",
+    "<li><strong>Zugangszeit:</strong> Datum und Uhrzeit, zu denen das Technikteam Zugang zum Standort hat.</li>",
+    "<li><strong>Auswirkungen:</strong> was ausgefallen oder eingeschränkt ist und ob es eine Übergangslösung gibt.</li>",
+    "</ul>",
+    "<p>Geben Sie beim ersten Kontakt keine Passwörter, Seriennummern oder Kundendaten an. Discovery bucht keine Vor-Ort-Termine.</p>",
+    "<p><a href=\"/de/apps/field-services-smart-hands-playbook.html#remote-to-onsite\">So bereiten Sie die Übergabe an das Technikteam vor</a>.</p>",
+    "</section>",
+  ].join(''),
+};
 function page(l,source){
  const c=C[l],u=route(l);
  const alternates=Object.keys(languages).map(k=>'<link rel="alternate" hreflang="'+lang(k)+'" href="'+origin+route(k)+'">').join('')+'<link rel="alternate" hreflang="x-default" href="'+origin+route('en')+'">';
@@ -53,7 +111,7 @@ function page(l,source){
  const schema={'@context':'https://schema.org','@type':'Service',name:c.title,description:c.intro,url:origin+u,inLanguage:lang(l),provider:{'@type':'Organization',name:'Zion Tech Group',url:origin},offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:origin+u}};
  const noScript={en:'Enable JavaScript to view recommendations and request an email here, or contact our team directly. This form stays disabled without JavaScript.',es:'Active JavaScript para ver recomendaciones y solicitar el correo, o contacte directamente con nuestro equipo. El formulario permanece desactivado sin JavaScript.',fr:'Activez JavaScript pour voir les recommandations et demander le courriel, ou contactez directement notre équipe. Sans JavaScript, le formulaire reste désactivé.',de:'Aktivieren Sie JavaScript für Empfehlungen und die E-Mail-Anfrage, oder kontaktieren Sie unser Team direkt. Ohne JavaScript bleibt dieses Formular deaktiviert.'};
  const questions=fields.map(([name,values],i)=>'<fieldset class="q"><legend>'+(i+1)+'. '+esc(c.questions[i])+'</legend>'+values.map((v,j)=>'<label><input type="radio" name="'+name+'" value="'+v+'"'+(j===0?' required':'')+'>'+esc(c.answers[i][j])+'</label>').join('')+'</fieldset>').join('\n');
- return '<!DOCTYPE html>\n<html lang="'+lang(l)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.title)+' | Zion Tech Group</title><meta name="description" content="'+esc(c.intro)+'"><link rel="canonical" href="'+origin+u+'">'+alternates+'<meta property="og:title" content="'+esc(c.title)+'"><meta property="og:description" content="'+esc(c.intro)+'"><meta property="og:url" content="'+origin+u+'"><style>'+css+'</style><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body>\n<header><p><strong>Zion Tech Group</strong></p><nav aria-label="'+esc(c.home)+'"><a href="/'+(l==='en'?'':l+'/')+'">'+esc(c.home)+'</a><a href="'+app(l)+'">'+esc(c.catalog)+'</a><a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></nav><nav aria-label="Language">'+languageNav+'</nav></header>\n<main id="main"><span class="badge">Discovery · '+esc(l==='en'?'Free':l==='es'?'Gratuito':l==='fr'?'Gratuit':'Kostenlos')+'</span><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.intro)+'</p><a class="btn" href="#dq">'+esc(c.start)+'</a><p><a href="#discovery-practical-guides">'+esc(guideJump[l])+'</a></p><section><h2>'+esc(c.how)+'</h2><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section><h2>'+esc(c.section)+'</h2><p>'+esc(c.limits)+'</p><noscript><p>'+esc(noScript[l])+' <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></noscript><form id="dq" method="post">'+questions+'<fieldset class="q"><legend>'+esc(c.contact)+'</legend><label>'+esc(c.name)+'<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>'+esc(c.email)+'<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>'+esc(c.notice)+'</p></fieldset><div class="cf-turnstile" data-sitekey="'+turnstileSiteKey+'" data-action="discovery" data-theme="dark" data-language="'+(l==='pt'?'pt-br':l)+'"></div><button class="btn" type="submit" disabled>'+esc(c.submit)+'</button></form><div id="dq-results" hidden></div>\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script>'+runtime(source,l)+'</script>\n<section aria-labelledby="discovery-practical-guides"><h2 id="discovery-practical-guides">'+esc(c.related)+'</h2><p>'+esc(relatedIntro[l])+'</p><div class="grid">'+['discovery-first-win-guide','field-services-smart-hands-playbook','ai-it-ops-command-center'].map((slug,i)=>'<a href="'+app(l)+slug+'.html">'+esc(c.links[i])+'</a>').join('')+'</div></section></main><footer><p>© 2026 Zion Tech Group · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a> · <a href="https://wa.me/5511976140076">WhatsApp +55 11 97614-0076</a></p><a href="/privacy/">'+esc(l==='en'?'Privacy':l==='es'?'Privacidad':l==='fr'?'Confidentialité':'Datenschutz')+'</a></footer></body></html>\n';
+ return '<!DOCTYPE html>\n<html lang="'+lang(l)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.title)+' | Zion Tech Group</title><meta name="description" content="'+esc(c.intro)+'"><link rel="canonical" href="'+origin+u+'">'+alternates+'<meta property="og:title" content="'+esc(c.title)+'"><meta property="og:description" content="'+esc(c.intro)+'"><meta property="og:url" content="'+origin+u+'"><style>'+css+'</style><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body>\n<header><p><strong>Zion Tech Group</strong></p><nav aria-label="'+esc(c.home)+'"><a href="/'+(l==='en'?'':l+'/')+'">'+esc(c.home)+'</a><a href="'+app(l)+'">'+esc(c.catalog)+'</a><a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></nav><nav aria-label="Language">'+languageNav+'</nav></header>\n<main id="main"><span class="badge">Discovery · '+esc(l==='en'?'Free':l==='es'?'Gratuito':l==='fr'?'Gratuit':'Kostenlos')+'</span><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.intro)+'</p><a class="btn" href="#dq">'+esc(c.start)+'</a><p><a href="#discovery-practical-guides">'+esc(guideJump[l])+'</a></p>'+fieldServiceCards[l]+'<section><h2>'+esc(c.how)+'</h2><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section><h2>'+esc(c.section)+'</h2><p>'+esc(c.limits)+'</p><noscript><p>'+esc(noScript[l])+' <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></noscript><form id="dq" method="post">'+questions+'<fieldset class="q"><legend>'+esc(c.contact)+'</legend><label>'+esc(c.name)+'<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>'+esc(c.email)+'<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>'+esc(c.notice)+'</p></fieldset><div class="cf-turnstile" data-sitekey="'+turnstileSiteKey+'" data-action="discovery" data-theme="dark" data-language="'+(l==='pt'?'pt-br':l)+'"></div><button class="btn" type="submit" disabled>'+esc(c.submit)+'</button></form><div id="dq-results" hidden></div>\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script>'+runtime(source,l)+'</script>\n<section aria-labelledby="discovery-practical-guides"><h2 id="discovery-practical-guides">'+esc(c.related)+'</h2><p>'+esc(relatedIntro[l])+'</p><div class="grid">'+['discovery-first-win-guide','field-services-smart-hands-playbook','ai-it-ops-command-center'].map((slug,i)=>'<a href="'+app(l)+slug+'.html">'+esc(c.links[i])+'</a>').join('')+'</div></section></main><footer><p>© 2026 Zion Tech Group · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a> · <a href="https://wa.me/5511976140076">WhatsApp +55 11 97614-0076</a></p><a href="/privacy/">'+esc(l==='en'?'Privacy':l==='es'?'Privacidad':l==='fr'?'Confidentialité':'Datenschutz')+'</a></footer></body></html>\n';
 }
 function render(root='public'){
  const canonical=fs.readFileSync(path.join(root,'discovery/index.html'),'utf8');
