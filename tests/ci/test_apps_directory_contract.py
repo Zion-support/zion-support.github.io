@@ -156,6 +156,20 @@ class CurrentDirectoryContract(unittest.TestCase):
             self.assertEqual(text.count('id="zion-apps-showcase"'), 1, path)
             self.assertEqual(text.count(showcase.promotion('en')), 1, path)
 
+    def test_english_home_catalog_ctas_open_the_full_english_directory(self):
+        directory = '/apps-network/'
+        for path in ('index.html', 'en/index.html'):
+            with self.subTest(path=path):
+                page = Page((PUBLIC / path).read_text(encoding='utf-8'))
+                targets = [(a.get('href'), a.get('hreflang')) for a in page.find('a')
+                           if 'data-home-app-catalog' in a]
+                self.assertEqual(targets, [(directory, 'en')])
+        destination = Page((PUBLIC / directory.lstrip('/') / 'index.html').read_text(encoding='utf-8'))
+        self.assertEqual([tag.get('lang') for tag in destination.find('html')], ['en'])
+        self.assertEqual([tag.get('href') for tag in destination.find('link')
+                          if tag.get('rel') == 'canonical'], [ORIGIN + directory])
+        self.assertTrue(any(schema.get('@type') == 'CollectionPage' for schema in destination.schemas))
+
     def test_current_sitemap_index_and_all_maintained_routes(self):
         validate_sitemaps(*self.sitemap_sources())
 
