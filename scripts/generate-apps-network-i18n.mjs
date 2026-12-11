@@ -51,7 +51,7 @@ function publishedSitemap() {
     const html = fs.readFileSync(path.join(ROOT, 'public', lang.prefix, 'apps-network', 'index.html'), 'utf8');
     const allAppsLink = html.match(/<a class="btn alt" href="([^"]+)"/)?.[1];
     assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
-    const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
+    const cards = [...html.matchAll(/<div class="card"(?: id="app-agent-brief")?>\s*<h3><a href="([^"]+)"/g)]
       .map(match => catalogUrl(match[1], catalog));
     const discovery = `/${lang.code}/discovery/`;
     const discoveryButtons = [...html.matchAll(/<a class="btn" href="([^"]+)"/g)].map(match => match[1]);
@@ -290,7 +290,8 @@ for (const lang of LANGS) {
     }
     const cards = items.map((app) => {
       const rel = relatedFor(app, lang, 4).map((r) => `<a href="${r.href}">${esc(r.name)}</a>`).join('');
-      return `<div class="card">
+      const anchor = lang.code === 'pt' && app.slug === 'agent-brief' ? ' id="app-agent-brief"' : '';
+      return `<div class="card"${anchor}>
   <h3><a href="${hrefFor(lang, app.href)}">${esc(nameOf(app, lang.code))}</a></h3>
   <p>${esc(descOf(app, lang.code))}</p>
   ${rel ? `<div class="rel">${rel}</div>` : ''}
