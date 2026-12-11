@@ -89,7 +89,13 @@ class Showcase(unittest.TestCase):
                 alt={a['hreflang']:a['href'] for a in p.find('link') if a.get('rel')=='alternate'}
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
-                self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+                hrefs = [a['href'] for a in p.find('a')]
+                if locale == 'pt' and is_home:
+                    self.assertEqual(hrefs.count('/zion-app-network/directory-pt.html'), 3)
+                    self.assertNotIn(m.network(locale), hrefs)
+                else:
+                    self.assertIn(m.network(locale), hrefs)
+                    self.assertNotIn('/zion-app-network/directory-pt.html', hrefs)
 
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
