@@ -38,7 +38,7 @@ module.exports = [
       '**/node_modules/**', '**/.next/**', '**/out/**', '**/dist/**', '**/build/**',
       '**/coverage/**', '**/.hermes/**', 'automation/reports/**',
       // The committed Next.js export and Go module cache contain generated or third-party code.
-      '_next/static/chunks/**', 'go/pkg/mod/**',
+      '_next/static/**', 'go/pkg/mod/**',
       '**/*.config.js', '**/*.config.cjs', 'scripts/automation/**',
       'automation/**/*.cjs', 'eslint-rules/**',
     ],
