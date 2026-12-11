@@ -295,7 +295,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     hero_directory_label = directory_label
     hero_directory_lang = ''
     if is_home and locale == 'pt':
-        directory_label = 'Guias por objetivo'
+        directory_url = '/zion-app-network/directory-pt.html'
         directory_lang = ' hreflang="pt-BR"'
         hero_directory_url = '/pt/apps-network/'
         hero_directory_label = 'Explorar o catálogo completo'

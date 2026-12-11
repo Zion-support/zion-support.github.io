@@ -89,7 +89,13 @@ class Showcase(unittest.TestCase):
                 alt={a['hreflang']:a['href'] for a in p.find('link') if a.get('rel')=='alternate'}
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
-                self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+                hrefs = [a['href'] for a in p.find('a')]
+                if locale == 'pt' and is_home:
+                    self.assertEqual(hrefs.count('/zion-app-network/directory-pt.html'), 2)
+                    self.assertNotIn(m.network(locale), hrefs)
+                else:
+                    self.assertIn(m.network(locale), hrefs)
+                    self.assertNotIn('/zion-app-network/directory-pt.html', hrefs)
 
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
@@ -202,9 +208,19 @@ class Showcase(unittest.TestCase):
         self.assertNotIn(m.network('pt'), [a.get('href') for a in links])
         for region in ('header', 'footer'):
             nav = home.split('<' + region, 1)[1].split('</' + region + '>', 1)[0]
-            self.assertIn(f'<a href="{m.network("pt")}" hreflang="pt-BR">Guias por objetivo</a>', nav)
+            self.assertIn('<a href="/zion-app-network/directory-pt.html" hreflang="pt-BR">Explorar o diretório</a>', nav)
         for other in (m.render('pt'), m.render('pt', is_catalog=True), m.render('es', is_home=True)):
             self.assertNotIn('Explorar o catálogo completo', other)
+
+    def test_portuguese_home_planning_links_remain_distinct(self):
+        source = (ROOT / 'public/pt/index.html').read_text()
+        home = m.compose_home('pt', source)
+        self.assertEqual(home, source)
+        routes = Page(home).find('a')
+        self.assertEqual([a['href'] for a in routes if 'data-home-app-catalog' in a], ['/pt/apps-network/'])
+        self.assertEqual(home.count('<a href="/pt/apps/" hreflang="pt-BR">Guias de planejamento</a>'), 1)
+        self.assertIn(m.discovery('pt'), [a['href'] for a in routes])
+        self.assertIn(m.showcase('pt'), [a['href'] for a in routes])
 
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):
