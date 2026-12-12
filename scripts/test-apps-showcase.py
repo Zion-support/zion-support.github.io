@@ -217,4 +217,19 @@ class Showcase(unittest.TestCase):
         self.assertIn('/en/discovery/#dq',links)
         self.assertIn('/discovery/#dq',links)
 
+    def test_home_catalog_links_open_the_full_localized_directories(self):
+        for locale in ('es', 'fr', 'de'):
+            with self.subTest(locale=locale):
+                prefix = '/' + locale + '/'
+                directory = prefix + 'apps-network/'
+                home = Page((ROOT / ('public' + prefix + 'index.html')).read_text(encoding='utf-8'))
+                targets = [(a.get('href'), a.get('hreflang')) for a in home.find('a')
+                           if 'data-home-app-catalog' in a]
+                self.assertEqual(targets, [(directory, locale)])
+                catalog = Page((ROOT / ('public' + directory + 'index.html')).read_text(encoding='utf-8'))
+                self.assertEqual([tag.get('lang') for tag in catalog.find('html')], [locale])
+                self.assertEqual([tag.get('href') for tag in catalog.find('link')
+                                  if tag.get('rel') == 'canonical'],
+                                 ['https://ziontechgroup.com' + directory])
+
 if __name__=='__main__':unittest.main()
