@@ -1,0 +1,29 @@
+name: Weekly live ideas commit control
+
+permissions:
+  contents: read
+
+"on":
+  pull_request:
+    paths:
+      - '.github/workflows/ai-weekly-live-ideas-implement.yml'
+      - '.github/workflows/weekly-live-ideas-commit-control.yml'
+      - 'scripts/checks/test_weekly_live_ideas_commit_gate.py'
+  push:
+    branches: [main, hero-carousel]
+    paths:
+      - '.github/workflows/ai-weekly-live-ideas-implement.yml'
+      - '.github/workflows/weekly-live-ideas-commit-control.yml'
+      - 'scripts/checks/test_weekly_live_ideas_commit_gate.py'
+
+jobs:
+  commit-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Exercise caller control in isolated Git fixtures
+        run: python3 scripts/checks/test_weekly_live_ideas_commit_gate.py -v
