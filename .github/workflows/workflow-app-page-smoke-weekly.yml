@@ -1,4 +1,4 @@
-# Ensures app/page.tsx keeps the homepage entry (Home export + key imports; grep-only).
+# Checks the homepage entry and rendered app-network sections (grep-only).
 
 name: app/page.tsx smoke (weekly)
 
@@ -27,8 +27,9 @@ jobs:
           set -euo pipefail
           test -f app/page.tsx
           test -s app/page.tsx
-          grep -Fq "import Banner from './components/Banner';" app/page.tsx
-          grep -Fq "import Link from 'next/link';" app/page.tsx
-          grep -Fq 'export default function Home()' app/page.tsx
-          grep -Fq 'aria-label="Automation health"' app/page.tsx
+          grep -Fq "import Link from 'next/link';" app/page.tsx || { echo "::error::Missing homepage invariant 1"; exit 1; }
+          grep -Fq 'export default function HomePage()' app/page.tsx || { echo "::error::Missing homepage invariant 2"; exit 1; }
+          grep -Fq '{homepageFeaturedApps.map((app) => (' app/page.tsx || { echo "::error::Missing homepage invariant 3"; exit 1; }
+          grep -Fq '{APPS_NETWORK_HUB.hubs.map((h) => (' app/page.tsx || { echo "::error::Missing homepage invariant 4"; exit 1; }
+          grep -Fq 'href="/agents-monitoring/"' app/page.tsx || { echo "::error::Missing homepage invariant 5"; exit 1; }
           echo 'ok: app/page.tsx'
