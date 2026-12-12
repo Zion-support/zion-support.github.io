@@ -116,6 +116,29 @@ class Showcase(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 m.add_form_guide_to_home(result.replace(fresh, fresh + fresh), locale)
 
+    def test_home_industry_planning_card_is_localized_and_preserves_existing_content(self):
+        suffixes = {'en': '', 'pt': '-pt-br', 'es': '-es', 'fr': '-fr', 'de': '-de'}
+        homepages = [('en', 'public/index.html')]
+        homepages += [(locale, 'public' + m.home(locale) + 'index.html') for locale in suffixes]
+        for locale, path in homepages:
+            with self.subTest(locale=locale, path=path):
+                source = (ROOT / path).read_text()
+                prefix = '<article class="zhg-card" data-home-industry-planning="true">'
+                self.assertEqual(source.count(prefix), 1)
+                prefix_at = source.index(prefix)
+                end_at = source.index('</article>', prefix_at) + len('</article>')
+                start_at = prefix_at - 2
+                card = source[start_at:end_at]
+                baseline = source[:start_at] + source[end_at + 1:]
+                self.assertEqual(m.add_industry_planning_to_home(baseline, locale), source)
+                self.assertEqual(m.add_industry_planning_to_home(source, locale), source)
+                self.assertEqual(m.protected_parts(baseline), m.protected_parts(source))
+                path = '/zion-app-network/app/network-industry-planning' + suffixes[locale] + '.html#planning-paths'
+                self.assertEqual(Page(card).find('a'), [{'href': path, 'hreflang': m.COPY[locale]['lang']}])
+                self.assertIn(path, [link['href'] for link in Page(source).find('a', section='app-paths-home')])
+                with self.assertRaises(AssertionError):
+                    m.add_industry_planning_to_home(source.replace(card, card + '\\n' + card), locale)
+
     def test_generated_sources_are_current_and_promotions_unique(self):
         for path,s in m.files().items():self.assertEqual((ROOT/path).read_text(),s,path)
         for path in ['public/index.html','public/en/index.html','public/apps/index.html']:
