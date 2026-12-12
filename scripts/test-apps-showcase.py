@@ -71,7 +71,7 @@ class Showcase(unittest.TestCase):
                             '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
                             '/cases/#falha-de-disco-em-servidor',
                             '/pt/ai-form-builder/#visit-report',  # Disk replacement report
-                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            '/zion-app-network/field-service-completion-pack-2026-pt-br.html#report',  # Field-to-workshop handoff template
                             m.discovery('pt'),
                         ],
                     )
