@@ -9,18 +9,18 @@ const SKIP = 'SKIP artifact staging: supply the pinned catalog Markdown path; na
 function load(cli) {
   const output = [];
   const denied = new Proxy({}, { get() { throw new Error('No staging without catalog'); } });
-  const module = { exports: {} };
+  const moduleStub = { exports: {} };
   const requireStub = (id) => {
     if (id === 'node:assert/strict') { return assert; }
     if (id === 'node:path') { return path; }
     if (id === 'node:fs' || id === 'node:os' || id.startsWith('./')) { return denied; }
     throw new Error(`Unexpected dependency: ${id}`);
   };
-  requireStub.main = cli ? module : {};
-  vm.runInNewContext(source, { module, require: requireStub,
+  requireStub.main = cli ? moduleStub : {};
+  vm.runInNewContext(source, { module: moduleStub, require: requireStub,
     process: { argv: ['node', 'test-productivity-qa.cjs'], stdout: { write(message) { output.push(message); } } }
   }, { timeout: 1000 });
-  return { api: module.exports, output };
+  return { api: moduleStub.exports, output };
 }
 test('import is silent and exposes the existing test entry point', () => {
   const loaded = load(false);
