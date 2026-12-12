@@ -399,6 +399,20 @@ def promotion(locale):
 <section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
+ENGLISH_HOME_EQUIPMENT_LINK = '<p class="wrap"><a href="/zion-app-network/equipment-lifecycle-decision-guide-2026.html#equipment-availability-example" hreflang="en" style="color:#c4b5fd;text-decoration:underline">Compare repair, rental and purchase in a sample work window</a></p>'
+
+def add_english_home_equipment_link(content):
+    """Keep the shared promotion intact; add the shortcut immediately after it."""
+    marker = f'<!-- {RELEASE}:end -->'
+    link = ENGLISH_HOME_EQUIPMENT_LINK
+    assert content.count(marker) == 1, 'Unique English homepage promotion end'
+    adjacent = marker + '\n' + link
+    if adjacent in content:
+        assert content.count(link) == 1, 'Unique English homepage equipment shortcut'
+        return content
+    assert link not in content, 'Equipment shortcut must follow the promotion'
+    return content.replace(marker, adjacent, 1)
+
 def protected_parts(content):
     return re.findall(r'<script\b[^>]*>[\s\S]*?</script\s*>|<form\b[^>]*>[\s\S]*?</form\s*>', content, re.I)
 
@@ -513,6 +527,7 @@ def files():
             assert closing in content, path
             content=content.replace(closing,promotion('en')+'\n'+closing,1)
         if path != 'public/apps/index.html':
+            content = add_english_home_equipment_link(content)
             card = None
             if path == 'public/index.html':
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
