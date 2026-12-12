@@ -1,6 +1,7 @@
 """Translation, navigation and publication checks for the maintained showcase."""
 import importlib.util
 import json
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -89,7 +90,30 @@ class Showcase(unittest.TestCase):
                 alt={a['hreflang']:a['href'] for a in p.find('link') if a.get('rel')=='alternate'}
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
-                self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+                directory_links = [a for a in p.find('a') if '/directory-' in a['href']]
+                expected = {'href': f'/zion-app-network/directory-{locale}.html',
+                            'hreflang': c['lang']}
+                self.assertEqual(directory_links, [expected] * 3)
+                self.assertIn(m.showcase(locale), [a['href'] for a in p.find('a')])
+
+    def test_directory_labels_use_localized_destinations_in_all_generated_surfaces(self):
+        pages = [('en', 'public/index.html', 1), ('en', 'public/en/index.html', 1),
+                 ('en', 'public/apps/index.html', 1), ('en', 'apps-network-showcase/index.html', 3)]
+        for locale in m.COPY:
+            pages.append((locale, 'public' + m.showcase(locale) + 'index.html', 3))
+            if locale != 'en':
+                pages.extend((locale, path, 3) for path in (
+                    'public' + m.home(locale) + 'index.html',
+                    'public' + m.catalog(locale) + 'index.html'))
+        for locale, path, count in pages:
+            with self.subTest(path=path):
+                content = (ROOT / path).read_text()
+                label = re.escape(m.e(m.COPY[locale]['directory']))
+                opening_tags = re.findall(r'(<a\b[^>]*>)\s*' + label + r'(?=\s*<)', content)
+                attrs = [Page(tag).find('a')[0] for tag in opening_tags]
+                self.assertEqual(len(attrs), count)
+                self.assertEqual({(a['href'], a.get('hreflang')) for a in attrs},
+                                 {(f'/zion-app-network/directory-{locale}.html', m.COPY[locale]['lang'])})
 
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
