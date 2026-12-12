@@ -1,5 +1,6 @@
 {
   "en": {
+    "appsNetworkCatalog": "Browse the full apps catalog",
     "nextStepGuide": "Choose your next step after Discovery",
     "lang": "en",
     "name": "English",
@@ -117,6 +118,7 @@
     "multiSiteLink": "Read the multi-site support planning guide"
   },
   "pt": {
+    "appsNetworkCatalog": "Ver o catálogo completo de aplicativos",
     "nextStepGuide": "Escolha seu próximo passo após o Discovery",
     "lang": "pt-BR",
     "name": "Português",
@@ -234,6 +236,7 @@
     "multiSiteLink": "Ler o guia de planejamento de suporte em várias localidades"
   },
   "es": {
+    "appsNetworkCatalog": "Ver el catálogo completo de aplicaciones",
     "nextStepGuide": "Elija su siguiente paso después de Discovery",
     "lang": "es",
     "name": "Español",
@@ -351,6 +354,7 @@
     "multiSiteLink": "Leer la guía de planificación de soporte en varias ubicaciones"
   },
   "fr": {
+    "appsNetworkCatalog": "Voir le catalogue complet des applications",
     "nextStepGuide": "Choisissez votre prochaine étape après Discovery",
     "lang": "fr",
     "name": "Français",
@@ -468,6 +472,7 @@
     "multiSiteLink": "Lire le guide de préparation du support multisite"
   },
   "de": {
+    "appsNetworkCatalog": "Den vollständigen App-Katalog ansehen",
     "nextStepGuide": "Wählen Sie Ihren nächsten Schritt nach Discovery",
     "lang": "de",
     "name": "Deutsch",

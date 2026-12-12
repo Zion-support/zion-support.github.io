@@ -22,7 +22,7 @@ class Page(HTMLParser):
         entry = (tag, attrs)
         self.tags.append(entry)
         if tag == 'section':
-            self.section_stack.append(attrs.get('id') or attrs.get('aria-labelledby'))
+            self.section_stack.append(attrs.get('id') or attrs.get('aria-labelledby') or attrs.get('class'))
         for section in self.section_stack:
             if section:
                 self.section_tags.setdefault(section, []).append(entry)
@@ -90,6 +90,24 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+
+    def test_showcase_hero_links_to_same_language_full_apps_catalog(self):
+        for locale, copy in m.COPY.items():
+            with self.subTest(locale=locale):
+                expected = '/apps-network/' if locale == 'en' else f'/{locale}/apps-network/'
+                src = m.render(locale)
+                page = Page(src)
+                links = [a for a in page.find('a') if a.get('href') == expected]
+                self.assertEqual(len(links), 1)
+                self.assertIn(links[0], page.find('a', section='hero'))
+                self.assertIn('data-showcase-catalog', links[0])
+                self.assertEqual(links[0]['hreflang'], copy['lang'])
+                self.assertIn(f'>{m.e(copy["appsNetworkCatalog"])}</a>', src)
+                self.assertTrue((ROOT / ('public' + expected + 'index.html')).is_file())
+                for page_mode in ('is_home', 'is_catalog'):
+                    other = Page(m.render(locale, **{page_mode: True}))
+                    self.assertFalse(any('data-showcase-catalog' in a for a in other.find('a')))
+        self.assertEqual(len({v['appsNetworkCatalog'] for v in m.COPY.values()}), len(m.COPY))
 
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
