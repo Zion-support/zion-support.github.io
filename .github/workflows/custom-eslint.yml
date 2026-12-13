@@ -68,6 +68,43 @@ jobs:
         name: eslint-autonomous-report
         path: /tmp/eslint-report.json
         retention-days: 7
+    - name: Summarize ESLint failure
+      if: ${{ !cancelled() && steps.eslint.outputs.exit_code != '0' }}
+      continue-on-error: true
+      env:
+        ESLINT_EXIT_CODE: ${{ steps.eslint.outputs.exit_code }}
+      shell: bash
+      run: |
+        node <<'NODE'
+        const fs = require('node:fs');
+        const code = process.env.ESLINT_EXIT_CODE || '';
+        const out = process.env.GITHUB_STEP_SUMMARY;
+        if (code === '0' || !out) process.exit(0);
+        let status = 'ESLint did not report an exit code; check setup and execution.';
+        if (code === '1') {
+          try {
+            const report = JSON.parse(fs.readFileSync('/tmp/eslint-report.json', 'utf8'));
+            if (!Array.isArray(report) || report.some(f => !Number.isSafeInteger(f?.errorCount) ||
+                f.errorCount < 0 || !Number.isSafeInteger(f?.warningCount) || f.warningCount < 0)) {
+              throw new Error('Invalid lint report');
+            }
+            const errors = report.reduce((n, f) => n + f.errorCount, 0);
+            const warnings = report.reduce((n, f) => n + f.warningCount, 0);
+            if (!Number.isSafeInteger(errors) || !Number.isSafeInteger(warnings) || (!errors && !warnings)) {
+              throw new Error('Missing lint diagnostics');
+            }
+            status = `Policy violations: ${errors} error(s), ${warnings} warning(s). This check allows zero warnings.`;
+          } catch {
+            status = 'ESLint exited with code 1, but the diagnostic report was missing or invalid.';
+          }
+        } else if (code === '2') {
+          status = 'ESLint exited with code 2: configuration or execution error.';
+        } else if (code) {
+          status = 'ESLint reported an unexpected exit code; check the lint log.';
+        }
+        fs.appendFileSync(out, '### Autonomous ESLint\n\n' + status + '\n');
+        NODE
+
     - name: Check for errors
       env:
         ESLINT_EXIT_CODE: ${{ steps.eslint.outputs.exit_code }}
