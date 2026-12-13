@@ -23,7 +23,7 @@ const RESOURCE_GROUPS = [
   { title: 'Company', items: [{ name: '🤝 Partners', href: '/partners' }, { name: '❓ FAQ', href: '/faq' }, { name: 'ℹ️ About Us', href: '/about' }, { name: '💬 Help', href: '/help' }] },
 ];
 
-export default function Navigation() {
+const NAVIGATION = () => {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -59,7 +59,7 @@ export default function Navigation() {
     return pathname?.startsWith(href) ?? false;
   }
 
-  function NavLink({ link, onClick }: { link: NavigationLink; onClick?: () => void }) {
+  const NAV_LINK = ({ link, onClick }: { link: NavigationLink; onClick?: () => void }) => {
     const active = isActive(link.href);
     return (
       <Link
@@ -74,7 +74,8 @@ export default function Navigation() {
         {link.name}
       </Link>
     );
-  }
+  };
+  NAV_LINK.displayName = 'NavLink';
 
   return (
     <header id="site-navigation" className="sticky top-0 z-50 w-full border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
@@ -207,7 +208,7 @@ export default function Navigation() {
           </div>
 
           {PRIMARY_NAV_LINKS.filter(l => !['/', '/services', '/solutions', '/agents-monitoring', '/ai'].includes(l.href)).map((link, i) => (
-            <NavLink key={i} link={link} />
+            <NAV_LINK key={i} link={link} />
           ))}
 
           <Link href="/agents-monitoring" className="relative ml-2 px-4 py-2 rounded-full bg-gradient-to-r from-violet-600/80 to-purple-600/80 text-xs font-semibold text-white hover:from-violet-500 hover:to-purple-500 transition-all flex items-center gap-1.5">
@@ -251,30 +252,30 @@ export default function Navigation() {
       {mobileOpen && (
         <div ref={mobilePanelRef} className="lg:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur-xl px-4 py-4 space-y-1 max-h-[80vh] overflow-y-auto">
           {PRIMARY_NAV_LINKS.map((link, i) => (
-            <NavLink key={i} link={link} onClick={() => setMobileOpen(false)} />
+            <NAV_LINK key={i} link={link} onClick={() => setMobileOpen(false)} />
           ))}
           <div className="border-t border-slate-800 pt-2 mt-2">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1 px-3">Solutions</div>
             {SOLUTION_LINKS.map((link, i) => (
-              <NavLink key={i} link={link} onClick={() => setMobileOpen(false)} />
+              <NAV_LINK key={i} link={link} onClick={() => setMobileOpen(false)} />
             ))}
           </div>
           <div className="border-t border-slate-800 pt-2 mt-2">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1 px-3">Featured AI</div>
             {FEATURED_AI_SERVICE_LINKS.slice(0, 5).map((link, i) => (
-              <NavLink key={i} link={link} onClick={() => setMobileOpen(false)} />
+              <NAV_LINK key={i} link={link} onClick={() => setMobileOpen(false)} />
             ))}
           </div>
           <div className="border-t border-slate-800 pt-2 mt-2">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1 px-3">AI Lab</div>
             {AI_LAB_LINKS.map((link, i) => (
-              <NavLink key={i} link={link} onClick={() => setMobileOpen(false)} />
+              <NAV_LINK key={i} link={link} onClick={() => setMobileOpen(false)} />
             ))}
           </div>
           <div className="border-t border-slate-800 pt-2 mt-2">
             <div className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1 px-3">Resources</div>
             {RESOURCE_LINKS.map((link, i) => (
-              <NavLink key={i} link={link} onClick={() => setMobileOpen(false)} />
+              <NAV_LINK key={i} link={link} onClick={() => setMobileOpen(false)} />
             ))}
           </div>
           <div className="pt-3">
@@ -295,4 +296,7 @@ export default function Navigation() {
       )}
     </header>
   );
-}
+};
+
+NAVIGATION.displayName = 'Navigation';
+export default NAVIGATION;
