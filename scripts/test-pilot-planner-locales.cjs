@@ -36,7 +36,9 @@ for (const [locale, [title, firstLabel, decision, copied]] of Object.entries(loc
     assert.equal((html.match(/rel="alternate"/g) || []).length, 6);
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
     assert(html.includes('href="' + route + '" hreflang="' + locale + '" lang="' + locale + '" aria-current="page"'));
-    for (const href of [discovery, catalog, evidence]) assert(html.includes('href="' + href + '"'));
+    for (const href of [discovery, catalog, evidence]) {
+      assert(html.includes('href="' + href + '"'));
+    }
     assert.doesNotMatch(html, /<form\b|<script\b[^>]*\bsrc=|<meta\b[^>]*http-equiv="refresh"/i);
     const source = html.match(/<script id="pilot-copy" type="application\/json">([\s\S]*?)<\/script>/)[1];
     const code = html.match(/<script>([\s\S]+?)<\/script>/)[1];
@@ -53,7 +55,9 @@ for (const [locale, [title, firstLabel, decision, copied]] of Object.entries(loc
     const ids = [...fields, 'build', 'copy', 'download', 'result', 'plan', 'status', 'pilot-copy'];
     const nodes = Object.fromEntries(ids.map(id => [id, {value: '', textContent: '', hidden: true}]));
     assert(fields.every(id => html.includes('for="' + id + '"') && html.includes('id="' + id + '"')));
-    for (const id of ['build', 'copy', 'download']) assert(html.includes('id="' + id + '" type="button"'));
+    for (const id of ['build', 'copy', 'download']) {
+      assert(html.includes('id="' + id + '" type="button"'));
+    }
     nodes['pilot-copy'].textContent = source;
     let file, revoked, appliedSelection, scrollBehavior, dataCopied, anchor;
     nodes.result.scrollIntoView = options => { scrollBehavior = options.behavior; };
@@ -70,51 +74,65 @@ for (const [locale, [title, firstLabel, decision, copied]] of Object.entries(loc
         createRange: () => ({selectNodeContents(node) { appliedSelection = node; }}),
       },
       navigator,
-      fetch: noNetwork, XMLHttpRequest: noNetwork, WebSocket: noNetwork,
-      EventSource: noNetwork, localStorage: {setItem: noNetwork},
+      fetch: noNetwork,
+      localStorage: {setItem: noNetwork},
       sessionStorage: {setItem: noNetwork},
       window: {getSelection: () => ({removeAllRanges() {}, addRange() {}})},
       matchMedia: () => ({matches: true}),
-      Blob,
       URL: {
         createObjectURL(blob) { file = blob; return 'blob:local-plan'; },
         revokeObjectURL(url) { revoked = url; },
       },
       setTimeout(fn) { fn(); },
     };
+    context.XMLHttpRequest = noNetwork;
+    context.WebSocket = noNetwork;
+    context.EventSource = noNetwork;
+    context.Blob = Blob;
     vm.runInNewContext(code, context, {timeout: 1000});
-    await nodes.copy.onclick();
-    nodes.download.onclick();
-    assert.equal(nodes.status.textContent, copy.empty);
-    assert.equal(file, undefined);
-    nodes.build.onclick();
-    assert.equal(nodes.result.hidden, false);
-    assert.equal(scrollBehavior, 'auto');
-    assert(nodes.plan.textContent.startsWith(title + '\n'));
-    assert(nodes.plan.textContent.includes(firstLabel + ': ' + copy.defaults[0]));
-    for (const stage of copy.stages) assert(nodes.plan.textContent.includes(stage));
+    try {
+      await nodes.copy.onclick();
+      nodes.download.onclick();
+      assert.equal(nodes.status.textContent, copy.empty);
+      assert.equal(file, undefined);
+      nodes.build.onclick();
+      assert.equal(nodes.result.hidden, false);
+      assert.equal(scrollBehavior, 'auto');
+      assert(nodes.plan.textContent.startsWith(title + '\n'));
+      assert(nodes.plan.textContent.includes(firstLabel + ': ' + copy.defaults[0]));
+      for (const stage of copy.stages) {
+        assert(nodes.plan.textContent.includes(stage));
+      }
 
-    const typed = ['<b>Sample process</b>', '2 days', 'QA reviewer', 'Inbox', 'Low', '12 items', 'Pause if unknown'];
-    fields.forEach((id, index) => { nodes[id].value = typed[index]; });
-    nodes.build.onclick();
-    const generated = nodes.plan.textContent;
-    typed.forEach((value, index) => assert(generated.includes(copy.labels[index] + ': ' + value)));
-    assert.equal(nodes.plan.innerHTML, undefined);
-    await nodes.copy.onclick();
-    assert.equal(nodes.status.textContent, copy.failed);
-    assert.equal(appliedSelection, nodes.plan);
-    navigator.clipboard = {writeText() { return Promise.reject(Error('permission denied')); }};
-    await nodes.copy.onclick();
-    assert.equal(nodes.status.textContent, copy.failed);
-    navigator.clipboard = {async writeText(value) { dataCopied = value; }};
-    await nodes.copy.onclick();
-    assert.equal(dataCopied, generated);
-    assert.equal(nodes.status.textContent, copied);
-    nodes.download.onclick();
-    assert.equal(anchor.download, 'zion-automation-pilot-plan-' + locale + '.txt');
-    assert.equal(await file.text(), generated);
-    assert.equal(file.type, 'text/plain;charset=utf-8');
-    assert.equal(revoked, 'blob:local-plan');
-    assert.deepEqual(fields.map(id => nodes[id].value), typed);
+      const typed = ['<b>Sample process</b>', '2 days', 'QA reviewer', 'Inbox', 'Low', '12 items', 'Pause if unknown'];
+      fields.forEach((id, index) => { nodes[id].value = typed[index]; });
+      nodes.build.onclick();
+      const generated = nodes.plan.textContent;
+      typed.forEach((value, index) => assert(generated.includes(copy.labels[index] + ': ' + value)));
+      assert.equal(nodes.plan.innerHTML, undefined);
+      await nodes.copy.onclick();
+      assert.equal(nodes.status.textContent, copy.failed);
+      assert.equal(appliedSelection, nodes.plan);
+      navigator.clipboard = {writeText() { return Promise.reject(Error('permission denied')); }};
+      await nodes.copy.onclick();
+      assert.equal(nodes.status.textContent, copy.failed);
+      navigator.clipboard = {
+        writeText(value) {
+          dataCopied = value;
+          return Promise.resolve();
+        },
+      };
+      await nodes.copy.onclick();
+      assert.equal(dataCopied, generated);
+      assert.equal(nodes.status.textContent, copied);
+      nodes.download.onclick();
+      assert.equal(anchor.download, 'zion-automation-pilot-plan-' + locale + '.txt');
+      assert.equal(await file.text(), generated);
+      assert.equal(file.type, 'text/plain;charset=utf-8');
+      assert.equal(revoked, 'blob:local-plan');
+      assert.deepEqual(fields.map(id => nodes[id].value), typed);
+    } catch (error) {
+      throw new Error('Browser-local planner assertions failed for ' + locale, {cause: error});
+    }
   });
 }
