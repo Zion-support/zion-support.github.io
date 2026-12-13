@@ -339,7 +339,7 @@ ${hreflangBlock({ slug: 'apps-network' })}
       <p class="lede">${APPS.length} ${lang.code === 'pt' ? 'aplicativos publicados em cinco idiomas, todos interligados.' : lang.code === 'es' ? 'aplicaciones publicadas en cinco idiomas, todas interconectadas.' : lang.code === 'fr' ? 'applications publiées en cinq langues, toutes interconnectées.' : 'Apps in fünf Sprachen veröffentlicht und alle vernetzt.'}</p>
       <div class="cta-row">
         <a class="btn" href="/${lang.code}/discovery/">${esc(t.ctaPrimary)}</a>
-        <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.allApps)}</a>
+        <a class="btn alt" href="/${lang.prefix}apps/">${esc(t.planningGuides)}</a>
       </div>
     </div>
     <section id="apps">
