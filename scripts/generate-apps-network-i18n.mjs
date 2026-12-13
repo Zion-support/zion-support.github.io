@@ -41,6 +41,10 @@ function catalogUrl(href, catalog) {
   return url;
 }
 
+function categoryCount(count, labels) {
+  return `${count} ${count === 1 ? labels.categoryApp : labels.categoryApps}`;
+}
+
 function publishedSitemap() {
   const entries = new Map();
   const localePrefixes = LANGS.map(lang => lang.code + '/');
@@ -49,6 +53,14 @@ function publishedSitemap() {
     const route = `/${lang.prefix}apps-network/`;
     const catalog = SITE + route;
     const html = fs.readFileSync(path.join(ROOT, 'public', lang.prefix, 'apps-network', 'index.html'), 'utf8');
+    const labels = T[lang.code];
+    for (const group of Object.keys(GROUP_LABEL[lang.code])) {
+      const section = html.match(new RegExp(`<section id="${group}">([\\s\\S]*?)</section>`));
+      assert(section, `Missing catalog category ${group}: ${catalog}`);
+      const count = [...section[1].matchAll(/<div class="card">/g)].length;
+      const caption = section[1].match(/<h2>[^<]*<\/h2>\s*<p class="sub">([^<]*)<\/p>/)?.[1];
+      assert.equal(caption, categoryCount(count, labels), `Incorrect category caption for ${group}: ${catalog}`);
+    }
     const allAppsLink = html.match(/<a class="btn alt" href="([^"]+)"/)?.[1];
     assert.equal(allAppsLink, `/${lang.prefix}apps/`, `Incorrect live catalog link: ${catalog}`);
     const cards = [...html.matchAll(/<div class="card">\s*<h3><a href="([^"]+)"/g)]
@@ -56,6 +68,8 @@ function publishedSitemap() {
     const discovery = `/${lang.code}/discovery/`;
     const discoveryButtons = [...html.matchAll(/<a class="btn" href="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(discoveryButtons, [discovery, discovery], `Incorrect Discovery buttons: ${catalog}`);
+    const discoveryLabels = [...html.matchAll(/<a class="btn" href="[^"]+">([^<]*)<\/a>/g)].map(match => match[1]);
+    assert.deepEqual(discoveryLabels, [labels.ctaPrimary, labels.ctaPrimary], `Incorrect Discovery button labels: ${catalog}`);
     assert(cards.some(url => url.pathname === discovery), `Missing localized Discovery card: ${catalog}`);
     const structured = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert(structured, `Missing catalog structured data: ${catalog}`);
@@ -298,7 +312,7 @@ for (const lang of LANGS) {
     }).join('\n');
     return `<section id="${g}">
   <h2>${esc(GROUP_LABEL[lang.code][g] || g)}</h2>
-  <p class="sub">${items.length} ${lang.code === 'en' ? 'apps' : esc(t.allApps.toLowerCase())}</p>
+  <p class="sub">${esc(categoryCount(items.length, t))}</p>
   <div class="grid">
 ${cards}
   </div>
