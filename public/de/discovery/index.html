@@ -11,14 +11,14 @@
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><script>
   (function(){
     var MAP={
-      'field-service':[['Field Visit Handoff Checklist','/zion-app-network/field-visit-handoff-2026.html'],['Field Service Automation Services','/ai-field-service-automation/']],
+      'field-service':[['Checkliste für Vor-Ort-Einsätze','/zion-app-network/field-visit-handoff-2026-de.html'],['Automatisierung des Außendienstes (Seite auf Englisch)','/ai-field-service-automation/']],
       'healthcare':[['AI Readiness Assessment Service','/ai-readiness-assessment/']],
       'finance':[['FinOps Consulting','/finops-consulting/'],['Illustrative AI ROI Calculator','/roi-calculator/']],
       'energy':[['Energy Optimization Services','/ai-energy-optimization/'],['Cloud Cost Optimization Overview','/apps/cloud-cost-optimizer.html']],
       'retail':[['AI Lead Generation Services','/ai-lead-generation/']],
       'other':[['Zion Tools and Guides Catalog','/zion-app-network/'],['Full Service Catalog','/services/']],
-      'support':[['Customer Support Automation Services','/ai-powered-customer-support/'],['Observability and Incident Management Services','/ai-observability-and-incident-management/']],
-      'sla':[['Observability and Incident Management Services','/ai-observability-and-incident-management/'],['Incident Response and Review Services','/ai-incident-response/']],
+      'support':[['Customer Support Automation Services','/ai-powered-customer-support/'],['Observability und Incident Management (Seite auf Englisch)','/ai-observability-and-incident-management/']],
+      'sla':[['Observability und Incident Management (Seite auf Englisch)','/ai-observability-and-incident-management/'],['Incident Response: Planungsleitfaden','/de/ai-incident-response/']],
       'costs':[['FinOps Consulting','/finops-consulting/'],['Cloud Cost Optimization Overview','/apps/cloud-cost-optimizer.html']],
       'sales':[['AI Lead Generation Services','/ai-lead-generation/'],['Lead Scoring Planning Guide','/lead-score-copilot/']],
       'data':[['AI Readiness Assessment Service','/ai-readiness-assessment/'],['Manual AI Readiness Guide','/ai-readiness-framework/']]
@@ -42,7 +42,7 @@
     }
     function recommendationKind(path){
       if (/^\/(?:pt\/|es\/|fr\/|de\/)?(?:roi-calc|roi-calculator|sla-calculator)\//.test(path)) return 'Werkzeug';
-      if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/')) return 'Leitfaden oder Katalog';
+      if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/') || path.endsWith('/ai-incident-response/')) return 'Leitfaden oder Katalog';
       return 'Dienstleistung';
     }
     var form=document.getElementById('dq');

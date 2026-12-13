@@ -113,15 +113,25 @@ async function testRecommendationMatrix(markup, locale) {
     'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
     'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
   };
+  const checklistSuffix = locale === 'pt' ? '-pt-br' : locale === 'en' ? '' : '-' + locale;
+  const fieldChecklist = '/zion-app-network/field-visit-handoff-2026' + checklistSuffix + '.html';
+  const incidentGuide = (locale === 'en' ? '' : '/' + locale) + '/ai-incident-response/';
+  const englishOnlyNotice = {
+    pt: '(página em inglês)',
+    es: '(página en inglés)',
+    fr: '(page en anglais)',
+    de: '(Seite auf Englisch)',
+  }[locale];
+  const englishOnlyPaths = new Set(['/ai-field-service-automation/', '/ai-observability-and-incident-management/']);
   const challengeOrder = {
     support: ['/ai-powered-customer-support/', '/ai-observability-and-incident-management/'],
-    sla: ['/ai-observability-and-incident-management/', '/ai-incident-response/'],
+    sla: ['/ai-observability-and-incident-management/', incidentGuide],
     costs: ['/finops-consulting/', '/apps/cloud-cost-optimizer.html'],
     sales: ['/ai-lead-generation/', '/lead-score-copilot/'],
     data: ['/ai-readiness-assessment/', '/ai-readiness-framework/'],
   };
   const sectorOrder = {
-    'field-service': ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/'],
+    'field-service': [fieldChecklist, '/ai-field-service-automation/'],
     healthcare: ['/ai-readiness-assessment/'],
     finance: ['/finops-consulting/', '/roi-calculator/'],
     energy: ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html'],
@@ -130,7 +140,7 @@ async function testRecommendationMatrix(markup, locale) {
   };
   const guideRoutes = new Set([
     '/apps/cloud-cost-optimizer.html', '/ai-readiness-framework/', '/lead-score-copilot/',
-    '/zion-app-network/', '/zion-app-network/field-visit-handoff-2026.html',
+    '/zion-app-network/', fieldChecklist, incidentGuide,
   ]);
   const expectedKind = url => url === '/roi-calculator/' ? tool :
     (guideRoutes.has(url) ? guide : service);
@@ -146,7 +156,12 @@ async function testRecommendationMatrix(markup, locale) {
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      for (const [, kind, url, label] of screen) {
+        assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+        if (englishOnlyNotice && englishOnlyPaths.has(url)) {
+          assert.ok(label.endsWith(englishOnlyNotice), pair + ' English destination disclosure: ' + url);
+        }
+      }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
