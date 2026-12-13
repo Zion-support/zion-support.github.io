@@ -5,6 +5,18 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const {createHash,randomUUID}=require('node:crypto');
+const httpAccepted = 202;
+const httpBadRequest = 400;
+const httpUnavailable = 503;
+const resourceDestinationCount = 15;
+const millisecondsPerSecond = 1000;
+const uncertainRetentionDays = 30;
+// Preserve async mock contracts, including synchronous throws and promise adoption.
+function promiseResult(operation) {
+  return new Promise((resolve, reject) => {
+    try { resolve(operation()); } catch (caughtError) { reject(caughtError); }
+  });
+}
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../public/discovery/index.html'), 'utf8');
 assert.equal((html.match(/<form\b[^>]*\bid=["']dq["']/gi) || []).length, 1,
   'Exactly one current questionnaire is required');
@@ -42,8 +54,8 @@ function browserLocks() {
   const held=new Set();
   return {async request(key,options,callback){
     assert.equal(options.ifAvailable,true);
-    if(held.has(key))return callback(null);
-    held.add(key);try{return await callback({name:key});}finally{held.delete(key);}
+    if(held.has(key)){return callback(null);}
+    held.add(key);try{return await callback({name:key});}catch(caughtError){throw caughtError;}finally{held.delete(key);}
   }};
 }
 function fixture(mode = 'accepted', script = source, options = {}) {
@@ -52,35 +64,38 @@ function fixture(mode = 'accepted', script = source, options = {}) {
   let valid=true,handler,release,serial=0,token=options.token??'synthetic-challenge-token';
   const button={disabled:false};
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},setAttribute(k,v){this.attrs[k]=v;}});
+    if(!nodes.has(id)){nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},setAttribute(k,v){this.attrs[k]=v;}});}
     return nodes.get(id);
   }
   const context={
     document:{getElementById:get,documentElement:{lang:options.locale||'pt-BR'}},
-    FormData:class{entries(){return Object.entries({...answers,'cf-turnstile-response':token});}},
-    AbortController,TextEncoder,console,
-    crypto:{randomUUID,subtle:{async digest(algorithm,data){assert.equal(algorithm,'SHA-256');return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
+    console,
+    crypto:{randomUUID,subtle:{digest(algorithm,data){return promiseResult(()=>{assert.equal(algorithm,'SHA-256');return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;});}}},
     navigator:options.noLocks?{}:{locks:options.locks||browserLocks()},
-    localStorage:{getItem(k){if(options.storageFails)throw Error('storage blocked');return storage.get(k)??null;},setItem(k,v){if(options.storageFails)throw Error('storage blocked');storage.set(k,v);}},
+    localStorage:{getItem(k){if(options.storageFails){throw Error('storage blocked');}return storage.get(k)??null;},setItem(k,v){if(options.storageFails){throw Error('storage blocked');}storage.set(k,v);}},
     window:{turnstile:{reset(){}}},
     setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);},
-    fetch:async(url,init)=>{
+    fetch:(url,init)=>promiseResult(()=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
-      const status=mode==='rejected'?400:mode==='http-error'?503:202;
-      const response={ok:status<400,status,json:async()=>{
-        if(mode==='invalid-json')throw new SyntaxError('Synthetic invalid JSON');
-        if(mode==='json-pending')return new Promise(r=>{release=r;});
-        if(mode==='missing'||mode==='http-error')return {};
-        if(mode==='null')return null;
+      const status=mode==='rejected'?httpBadRequest:mode==='http-error'?httpUnavailable:httpAccepted;
+      const response={ok:status<httpBadRequest,status,json:()=>promiseResult(()=>{
+        if(mode==='invalid-json'){throw new SyntaxError('Synthetic invalid JSON');}
+        if(mode==='json-pending'){return new Promise(r=>{release=r;});}
+        if(mode==='missing'||mode==='http-error'){return {};}
+        if(mode==='null'){return null;}
         return {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true,status:mode==='rejected'?'rejected':'accepted',requestId:mode==='mismatched-id'?'00000000-0000-4000-8000-000000000001':data.requestId};
-      }};
-      if(mode==='network')throw Error('Synthetic offline');
-      if(mode==='pending')return new Promise(r=>{release=()=>r(response);});
+      })};
+      if(mode==='network'){throw Error('Synthetic offline');}
+      if(mode==='pending'){return new Promise(r=>{release=()=>r(response);});}
       return response;
-    }
+    })
   };
+  // Preserve the browser APIs' canonical global names.
+  Reflect.set(context, 'FormData', class { entries(){return Object.entries(answers).concat([['cf-turnstile-response',token]]);} });
+  Reflect.set(context, 'AbortController', AbortController);
+  Reflect.set(context, 'TextEncoder', TextEncoder);
   vm.runInNewContext(script,context);
-  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
+  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()]){fn();}},release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 function downloadedReport(markup) {
@@ -98,21 +113,30 @@ const resourceKinds = {
   de: ['Werkzeug', 'Leitfaden oder Katalog', 'Dienstleistung'],
 };
 async function testRecommendationMatrix(markup, locale) {
+  try {
   const runtime = questionnaireSource(markup);
   assert.ok(runtime, locale + ' questionnaire script');
   const [tool, guide, service] = resourceKinds[locale];
+  const roiRoute = locale === 'en' ? '/roi-calculator/' : `/roi-calculator/${locale}/`;
+  const roiLabel = {
+    en: 'Illustrative AI ROI Calculator',
+    pt: 'Calculadora ilustrativa de ROI de IA',
+    es: 'Calculadora ilustrativa de ROI de IA',
+    fr: 'Calculateur de ROI indicatif de l’IA',
+    de: 'Beispielrechner für den KI-ROI',
+  }[locale];
   const choices = name => [...markup.matchAll(new RegExp('name="' + name + '"\\s+value="([^"]+)"', 'g'))]
     .map(match => match[1]);
   const industries = choices('industry');
   const challenges = choices('challenge');
   assert.equal(new Set(industries).size, 6);
   assert.equal(new Set(challenges).size, 5);
-  const overlappingRoutes = {
-    'healthcare/data': ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/'],
-    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/roi-calculator/'],
-    'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
-    'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
-  };
+  const overlappingRoutes = new Map([
+    ['healthcare/data', ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/']],
+    ['finance/costs', ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', roiRoute]],
+    ['energy/costs', ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/']],
+    ['retail/sales', ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/']],
+  ]);
   const challengeOrder = {
     support: ['/ai-powered-customer-support/', '/ai-observability-and-incident-management/'],
     sla: ['/ai-observability-and-incident-management/', '/ai-incident-response/'],
@@ -120,19 +144,19 @@ async function testRecommendationMatrix(markup, locale) {
     sales: ['/ai-lead-generation/', '/lead-score-copilot/'],
     data: ['/ai-readiness-assessment/', '/ai-readiness-framework/'],
   };
-  const sectorOrder = {
-    'field-service': ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/'],
-    healthcare: ['/ai-readiness-assessment/'],
-    finance: ['/finops-consulting/', '/roi-calculator/'],
-    energy: ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html'],
-    retail: ['/ai-lead-generation/'],
-    other: ['/zion-app-network/', '/services/'],
-  };
+  const sectorOrder = new Map([
+    ['field-service', ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/']],
+    ['healthcare', ['/ai-readiness-assessment/']],
+    ['finance', ['/finops-consulting/', roiRoute]],
+    ['energy', ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html']],
+    ['retail', ['/ai-lead-generation/']],
+    ['other', ['/zion-app-network/', '/services/']],
+  ]);
   const guideRoutes = new Set([
     '/apps/cloud-cost-optimizer.html', '/ai-readiness-framework/', '/lead-score-copilot/',
     '/zion-app-network/', '/zion-app-network/field-visit-handoff-2026.html',
   ]);
-  const expectedKind = url => url === '/roi-calculator/' ? tool :
+  const expectedKind = url => url === roiRoute ? tool :
     (guideRoutes.has(url) ? guide : service);
   const represented = new Set();
   for (const industry of industries) {
@@ -145,8 +169,13 @@ async function testRecommendationMatrix(markup, locale) {
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
-      assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      assert.deepEqual(paths, overlappingRoutes.get(pair) || challengeOrder[challenge].concat(sectorOrder.get(industry)), pair + ' order');
+      for (const [, kind, url] of screen) {assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);}
+      const roi = screen.filter(([, , url]) => url === roiRoute);
+      assert.equal(roi.length, industry === 'finance' ? 1 : 0, pair + ' ROI recommendation count');
+      if (roi.length) {
+        assert.equal(roi[0][3], roiLabel, pair + ' locale-specific illustrative ROI label');
+      }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
@@ -154,13 +183,17 @@ async function testRecommendationMatrix(markup, locale) {
       const emailLines = downloadedReport(form.get('dq-results').innerHTML).split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
-      for (const url of paths) represented.add(url);
+      for (const url of paths) {represented.add(url);}
       scenarios++;
     }
   }
-  assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+  assert.equal(represented.size, resourceDestinationCount, 'All reviewed resource destinations must remain reachable');
+  } catch (caughtError) {
+    throw caughtError;
+  }
 }
 async function run() {
+  try {
   {
     const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';
     const extracted = questionnaireSource(mixedCase);
@@ -190,14 +223,21 @@ async function run() {
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
     const status=f.get('dq-mail-status').textContent;
-    const expectedPhase = {
-      accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
-      'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
-      null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response'
-    };
+    const expectedPhase = new Map([
+      ['accepted', 'accepted'],
+      ['string-true', 'unrecognized-response'],
+      ['rejected', 'rejected'],
+      ['string-false', 'unrecognized-response'],
+      ['http-error', 'unrecognized-response'],
+      ['invalid-json', 'body'],
+      ['missing', 'unrecognized-response'],
+      ['null', 'unrecognized-response'],
+      ['network', 'request'],
+      ['mismatched-id', 'unrecognized-response'],
+    ]);
     const diagnostic = f.get('dq-mail-status').attrs;
     assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
-    assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
+    assert.equal(diagnostic['data-request-phase'], expectedPhase.get(mode));
     assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode==='rejected'?'4xx':'2xx');
     assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
     if(mode==='accepted'){
@@ -288,7 +328,7 @@ async function run() {
     const storage=new Map(),first=fixture('accepted',source,{storage});await first.submit();
     const [key,value]=[...storage][0],old=JSON.parse(value);
     assert.ok(Number.isFinite(old.acceptedAt));
-    old.acceptedAt=Date.now()-24*60*60*1000-1;storage.set(key,JSON.stringify(old));
+    old.acceptedAt=Date.now()-24*60*60*millisecondsPerSecond-1;storage.set(key,JSON.stringify(old));
     const again=fixture('accepted',source,{storage});
     assert.equal(again.calls.length,0,'An expired acceptance never starts a send by itself');
     await again.submit();assert.equal(again.calls.length,1);
@@ -297,7 +337,7 @@ async function run() {
   {
     const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
     const [key,value]=[...storage][0],old=JSON.parse(value);
-    old.acceptedAt=Date.now()-30*24*60*60*1000;storage.set(key,JSON.stringify(old));
+    old.acceptedAt=Date.now()-uncertainRetentionDays*24*60*60*millisecondsPerSecond;storage.set(key,JSON.stringify(old));
     const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'Old uncertainty never expires into another automatic request');
     assert.ok(again.get('dq-mail-status').textContent.includes(old.requestId));scenarios++;
   }
@@ -315,7 +355,10 @@ async function run() {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
     await testRecommendationMatrix(fs.readFileSync(localizedPath, 'utf8'), locale);
   }
-  console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
+  process.stdout.write('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.\n');
+  } catch (caughtError) {
+    throw caughtError;
+  }
 }
 let completed=false;
 process.on('beforeExit',()=>{if(!completed){console.error('Test suite did not complete');process.exitCode=1;}});

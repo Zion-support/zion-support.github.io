@@ -34,6 +34,15 @@ for (const [locale, labels] of Object.entries(downloadUI)) {
 const originalUI=['Suas recomendações personalizadas','Enviar estes resultados manualmente',' Reenvio bloqueado para esta mesma solicitação.','Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.','Enviando a solicitação de e-mail…','Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.','O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.','Ferramenta','Guia ou catálogo','Serviço','Baixar resumo (.txt)','Guarde uma cópia do resumo no seu dispositivo.','Conclua a verificação de segurança e clique em enviar. Você já pode salvar o resumo.','Não foi possível iniciar o envio neste navegador. Salve o resumo e escreva ao Commercial.','Uma solicitação igual está em andamento em outra aba. Confira o resultado nessa aba antes de tentar novamente.',' Referência: '];
 const fields=[['industry',['field-service','healthcare','finance','energy','retail','other']],['challenge',['support','sla','costs','sales','data']],['size',['1-10','11-100','101-1000','1000+']],['speed',['days','weeks','quarter']],['aiuse',['none','some','many']],['outcome',['save-time','cut-costs','grow-revenue','reduce-risk']],['deploy',['saas','cloud','onprem']]];
 const css='*{box-sizing:border-box}body{margin:0;background:#080f20;color:#edf3ff;font:1rem/1.65 system-ui,sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:24px}a{color:#88d4ff;text-underline-offset:.2em}nav{display:flex;gap:12px;flex-wrap:wrap}nav a{padding:6px}h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.12;max-width:20ch}h2{font-size:1.5rem}p{max-width:78ch}.lead{font-size:1.15rem}.badge{color:#a7f3d0;font-weight:700}.btn{display:inline-block;border:1px solid #a78bfa;background:#8b5cf6;color:white;padding:12px 20px;border-radius:10px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.65}.q,section{border:1px solid #35445f;border-radius:14px;background:#101c31;padding:20px;margin:20px 0}.q legend{font-weight:700;padding:0 8px}.q label{display:block;padding:7px 0}.q input[type=radio]{margin-right:10px}.q input[type=text],.q input[type=email]{display:block;width:100%;max-width:540px;padding:12px;border:1px solid #64748b;border-radius:8px;background:#080f20;color:#fff;font:inherit}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}.grid a{display:block;border:1px solid #475569;border-radius:10px;padding:18px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}[aria-current=page]{font-weight:750}#dq-results{padding:24px;border:1px solid #34d399;border-radius:12px}footer{border-top:1px solid #334155;margin-top:32px}';
+// Finance recommendations use the independently published localized ROI calculator.
+const roiRecommendation = {
+  pt: ['Calculadora ilustrativa de ROI de IA', '/roi-calculator/pt/'],
+  en: ['Illustrative AI ROI Calculator', '/roi-calculator/'],
+  es: ['Calculadora ilustrativa de ROI de IA', '/roi-calculator/es/'],
+  fr: ['Calculateur de ROI indicatif de l’IA', '/roi-calculator/fr/'],
+  de: ['Beispielrechner für den KI-ROI', '/roi-calculator/de/'],
+};
+const runtimePair = ([label, url]) => `['${label.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}','${url}']`;
 function runtime(source,l){
  let result=source;
  for(let i=0;i<originalUI.length;i++){
@@ -42,7 +51,9 @@ function runtime(source,l){
   const replacement=C[l].ui[i].replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   result=result.split(originalUI[i]).join(replacement);
  }
- return result;
+ const canonicalRoiPair = runtimePair(roiRecommendation.pt);
+ assert.equal(result.split(canonicalRoiPair).length, 2, 'Exactly one reviewed ROI recommendation');
+ return result.replace(canonicalRoiPair, () => runtimePair(roiRecommendation[l]));
 }
 const guideJump={"en":"View practical guides","es":"Ver guías prácticas","fr":"Voir les guides pratiques","de":"Praxisleitfäden ansehen"};
 const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Usa estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
