@@ -26,14 +26,14 @@ const GROUPS: { key: AppsNetworkApp['group']; label: string; href: string }[] = 
 
 type AppCardData = Omit<AppsNetworkApp, 'related'> & { readonly related?: readonly string[] };
 
-function AppCard({ app }: { app: AppCardData }) {
+function renderAppCard(app: AppCardData) {
   const related = (app.related ?? appsNetworkBySlug[app.slug]?.related ?? [])
     .map((slug) => appsNetworkCatalog.find((a) => a.slug === slug))
     .filter(Boolean)
     .slice(0, 3) as AppsNetworkApp[];
 
   return (
-    <article className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 hover:border-purple-500/40 transition-colors">
+    <article key={app.slug} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 hover:border-purple-500/40 transition-colors">
       <p className="text-[10px] uppercase tracking-widest text-purple-300/80 font-semibold mb-2">{app.group}</p>
       <h3 className="text-lg font-semibold text-white mb-2">
         <Link href={app.href} className="hover:text-purple-300 transition-colors">
@@ -55,7 +55,7 @@ function AppCard({ app }: { app: AppCardData }) {
   );
 }
 
-export default function AppsNetworkPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/25 to-slate-950">
@@ -81,7 +81,7 @@ export default function AppsNetworkPage() {
               </Link>
             ))}
             <Link
-              href="/discovery/"
+              href="/en/discovery/"
               className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
             >
               Start free Discovery
@@ -130,14 +130,11 @@ export default function AppsNetworkPage() {
             Homepage highlights with related links so you never dead-end inside the network.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {homepageFeaturedApps.map((app) => (
-              <AppCard key={app.slug} app={app} />
-            ))}
+            {homepageFeaturedApps.map(renderAppCard)}
           </div>
         </div>
       </section>
 
-{/* ── Free AI/IT Discovery — always online, always free ── */}
       <section className="border-t border-slate-800">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-950/40 to-slate-900 p-6 sm:p-8">
@@ -145,17 +142,17 @@ export default function AppsNetworkPage() {
               <div>
                 <h2 className="text-2xl font-bold text-white mb-2">Free AI/IT Discovery — always online, always free</h2>
                 <p className="text-slate-400 text-sm leading-relaxed">
-                  No commitment, no sales call required. Start with a free online discovery that maps your
-                  AI opportunity, runs 7 quick checks, and shares a clear recommendation in minutes.
+                  Answer seven questions about one workflow and see up to four suggested tools, guides, or
+                  services. You can request an email copy of the summary.
                 </p>
               </div>
-              <Link href="/discovery/" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">
+              <Link href="/en/discovery/" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">
                 Start free discovery →
               </Link>
             </div>
-            <div className="mt-5 grid sm:grid-cols-3 gap-4 text-sm">
+            <dl className="mt-5 grid sm:grid-cols-3 gap-4 text-sm">
               {[
-                { label: 'What you get', value: 'use-case map + 7 risk checks' },
+                { label: 'What you get', value: 'up to four suggested resources' },
                 { label: 'How long', value: 'minutes, online' },
                 { label: 'Cost', value: 'free, no credit card' },
               ].map(f => (
@@ -164,9 +161,9 @@ export default function AppsNetworkPage() {
                   <dd className="text-white font-semibold mt-1">{f.value}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/discovery/" className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20 transition">
+              <Link href="/en/discovery/" className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20 transition">
                 Take the free discovery now
               </Link>
               <Link href="/apps/discovery-app-paths.html" className="text-slate-400 hover:text-white">
@@ -180,9 +177,7 @@ export default function AppsNetworkPage() {
       <section className="border-t border-slate-800">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {appsNetworkCatalog.map((app) => (
-              <AppCard key={app.slug} app={app} />
-            ))}
+            {appsNetworkCatalog.map(renderAppCard)}
           </div>
           <div className="mt-10 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-slate-900 p-6">
             <h3 className="text-xl font-semibold text-white">Need these capabilities in production?</h3>
@@ -191,7 +186,7 @@ export default function AppsNetworkPage() {
               Review Consulting, Starter, or Growth if you want help implementing the recommendations.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">
+              <Link href="/en/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">
                 Start free Discovery →
               </Link>
               <Link href="/en/plans/" className="text-slate-400 hover:text-white">
