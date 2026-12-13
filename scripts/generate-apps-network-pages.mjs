@@ -142,9 +142,9 @@ function relatedFor(app, lang = LANGS[0]) {
   return out.slice(0, 6);
 }
 
-function langSwitch(current) {
+function langSwitch(current, slug) {
   return LANGS.map((l) => {
-    const href = pageUrl(l, current.slug);
+    const href = pageUrl(l, slug);
     const currentAttr = l.code === current.code ? ' aria-current="true"' : '';
     return `<a href="${href}"${currentAttr} hreflang="${l.code}">${l.code.toUpperCase()}</a>`;
   }).join('');
@@ -210,7 +210,7 @@ ${hreflangBlock(app)}
 <header class="site">
   <div class="wrap">
     <a class="brand" href="${lang.prefix ? `/${lang.prefix}` : '/'}">Zion <span>Apps Network</span></a>
-    <nav class="langs" aria-label="${esc(t.langSwitch)}">${langSwitch(lang)}</nav>
+    <nav class="langs" aria-label="${esc(t.langSwitch)}">${langSwitch(lang, app.slug)}</nav>
   </div>
 </header>
 <main id="main">
@@ -270,7 +270,7 @@ ${relatedCards}
 <footer>
   <div class="wrap">
     <div>Zion Apps Network · <a href="${lang.prefix ? `/${lang.prefix}` : '/'}">Zion Tech Group</a></div>
-    <div class="langs">${langSwitch(lang)}</div>
+    <div class="langs">${langSwitch(lang, app.slug)}</div>
   </div>
 </footer>
 </body>
@@ -328,7 +328,7 @@ ${hreflangBlock({ slug: 'apps-network' })}
 <header class="site">
   <div class="wrap">
     <a class="brand" href="/${lang.prefix}">Zion <span>Apps Network</span></a>
-    <nav class="langs" aria-label="${esc(t.langSwitch)}">${langSwitch(lang).replaceAll(`/${lang.prefix}apps-network/`, `/${lang.prefix}apps-network/`)}</nav>
+    <nav class="langs" aria-label="${esc(t.langSwitch)}">${langSwitch(lang, 'apps-network')}</nav>
   </div>
 </header>
 <main id="main">
