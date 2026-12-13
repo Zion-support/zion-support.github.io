@@ -11,6 +11,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AILabLayout({ children }: { children: React.ReactNode }) {
+export default function aiLabLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
