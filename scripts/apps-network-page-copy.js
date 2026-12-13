@@ -607,7 +607,7 @@ export const APPS = [
 
 /** Apps that already have a live page — used for the "related" cards. */
 export const RELATED_CATALOG = [
-  { slug: 'roi-calc', name: 'ROI Calculator', href: '/roi-calc/', group: 'money', description: 'Hours leaked vs Discovery / Consulting / Starter.' },
+  { slug: 'roi-calc', name: 'ROI Calculator', href: '/roi-calc/', group: 'money', description: 'Estimate monthly and annual manual work costs from hours and an hourly rate.' },
   { slug: 'finops-estimator', name: 'FinOps Estimator', href: '/finops-estimator/', group: 'money', description: 'Compute, storage, egress and model spend sketch.' },
   { slug: 'sla-calculator', name: 'SLA Calculator', href: '/sla-calculator/', group: 'ops', description: 'Allowed downtime and penalty exposure.' },
   { slug: 'ai-governance-checklist', name: 'AI Governance Checklist', href: '/ai-governance-checklist/', group: 'govern', description: 'Ten controls. Live readiness score.' },
