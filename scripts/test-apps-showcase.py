@@ -116,6 +116,19 @@ class Showcase(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 m.add_form_guide_to_home(result.replace(fresh, fresh + fresh), locale)
 
+    def test_showcase_scope_does_not_point_below_resource_cards(self):
+        for locale, old, new in (
+            ('en', 'checklists below', 'checklists on this page'),
+            ('pt', 'listas abaixo', 'listas desta página'),
+        ):
+            page = m.render(locale)
+            note = page.split('<p class="scope">', 1)[1].split('</p>', 1)[0]
+            self.assertIn(new, note)
+            self.assertNotIn(old, note)
+            self.assertLess(page.index('<section id="resources"'), page.index('<p class="scope">'))
+            self.assertIn(old, m.render(locale, is_home=True))
+            self.assertIn(old, m.render(locale, is_catalog=True))
+
     def test_generated_sources_are_current_and_promotions_unique(self):
         for path,s in m.files().items():self.assertEqual((ROOT/path).read_text(),s,path)
         for path in ['public/index.html','public/en/index.html','public/apps/index.html']:
