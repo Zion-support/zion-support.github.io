@@ -116,7 +116,7 @@
 </section>
 
 <section id="questionario">
-  <h2>Questionário Discovery — 7 perguntas, ~2 minutos</h2>
+  <h2 id="dq-title">Questionário Discovery — 7 perguntas, ~2 minutos</h2>
   <p class="lead">Veja recomendações na tela e solicite uma cópia do resumo para você e para commercial@ziontechgroup.com.</p>
   <style>
     #dq .q{border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(15,23,42,.5)}
@@ -127,7 +127,7 @@
     #dq-results ul{margin:.5rem 0 0;padding-left:1.2rem}
   </style>
   <noscript><p>Ative o JavaScript para ver recomendações e solicitar o resumo nesta página, ou escreva para <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a>. O formulário permanece desativado sem JavaScript.</p></noscript>
-  <form id="dq" method="post">
+  <form id="dq" method="post" tabindex="-1" aria-labelledby="dq-title">
     <div class="q"><h3>1. Qual é o seu setor?</h3>
       <label><input type="radio" name="industry" value="field-service" required> Field Service / MSP</label>
       <label><input type="radio" name="industry" value="healthcare"> Saúde</label>
