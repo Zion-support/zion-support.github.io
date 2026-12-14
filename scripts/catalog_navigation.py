@@ -99,7 +99,7 @@ def travel_card(lang):
             f'<p>{escape(copy["intro"])}</p>'
             f'<a href="{route(lang, SUPPORT)}#task-example">{escape(copy["try"])}</a>'
             f'<a href="{discovery}#dq">{escape(copy["discovery"])}</a>'
-            f'<details><summary>Consulting · BRL 499</summary><p>{escape(copy["offer"])}</p>'
+            f'<details><summary>{escape(copy["plan"])}</summary><p>{escape(copy["offer"])}</p>'
             f'<a href="{CONSULTING_BRL}">{escape(copy["pay"])}</a></details></article>')
 
 
@@ -417,8 +417,12 @@ def calculators_promo(lang):
     item = CALCULATORS[lang]
     links = ''.join(f'<a href="{link["path"]}">{escape(link["label"])}</a>'
                     for link in item["links"].values())
+    returns = item['returns']
+    stock = item['links']['stock']['path']
     return (f'<article class="zhg-card" id="field-calculators"><h3>{escape(item["title"])}</h3>'
-            f'<p>{escape(item["intro"])}</p>{links}</article>')
+            f'<p>{escape(item["intro"])}</p>{links}'
+            f'<p>{escape(returns["intro"])}</p>'
+            f'<a href="{stock}#returns">{escape(returns["label"])}</a></article>')
 
 
 def prepare_hub(source, lang):

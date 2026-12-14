@@ -5,14 +5,22 @@
     "try": "Comparar trajetos",
     "hours": "Conferir as horas da visita",
     "discovery": "Fazer o Discovery online gratuito",
-    "offer": "Quer rever como sua equipe aprova deslocamentos? O Discovery recomenda ferramentas para o seu processo. O plano Consulting oferece três sessões por R$ 499.",
+    "offer": "O Discovery gratuito sugere ferramentas para a sua operação e envia o resultado por e-mail para você e para a equipe comercial da Zion. Para revisar regras de deslocamento ou devoluções com um consultor, o plano Consulting inclui três sessões por R$ 499.",
     "pay": "Consultar o pagamento de R$ 499 na Stripe",
     "example": "Exemplo fictício. A unidade fica a 42 km da base e o raio incluído é de 25 km. Se a cobrança for pelo excedente, são 34 km de ida e volta. Se a visita fora do raio tornar a viagem inteira cobrável, são 84 km. Confirme a regra por escrito antes de agendar.",
-    "fields": ["Distância de ida (km)", "Raio incluído (km)"],
-    "results": ["Viagem de ida e volta", "Só o excedente", "Viagem inteira se ultrapassar o raio"],
+    "fields": [
+      "Distância de ida (km)",
+      "Raio incluído (km)"
+    ],
+    "results": [
+      "Viagem de ida e volta",
+      "Só o excedente",
+      "Viagem inteira se ultrapassar o raio"
+    ],
     "invalid": "Use quilômetros inteiros de 0 a 10.000 nos dois campos.",
     "reset": "Restaurar exemplo",
-    "other": "Ler este exemplo em outro idioma"
+    "other": "Ler este exemplo em outro idioma",
+    "plan": "Consultoria opcional · R$ 499"
   },
   "en": {
     "title": "How much of the trip is billable?",
@@ -20,14 +28,22 @@
     "try": "Compare travel rules",
     "hours": "Check time on site",
     "discovery": "Start the free online Discovery",
-    "offer": "Review how your team approves travel. Discovery recommends tools for your workflow. The optional Consulting plan includes three sessions for BRL 499.",
+    "offer": "Free Discovery recommends tools for your operation and emails the results to you and the Zion commercial team. For a review of travel or return procedures with a consultant, the Consulting plan includes three sessions for BRL 499.",
     "pay": "Review BRL 499 payment on Stripe",
     "example": "Example with fictional distances. The site is 42 km from base and the included radius is 25 km. Charging only for the excess gives 34 km round trip. Charging the entire trip once outside the radius gives 84 km. Confirm the rule in writing before scheduling.",
-    "fields": ["One-way distance (km)", "Included radius (km)"],
-    "results": ["Round trip", "Excess only", "Full trip if outside the radius"],
+    "fields": [
+      "One-way distance (km)",
+      "Included radius (km)"
+    ],
+    "results": [
+      "Round trip",
+      "Excess only",
+      "Full trip if outside the radius"
+    ],
     "invalid": "Enter whole kilometers from 0 to 10,000 in both fields.",
     "reset": "Reset example",
-    "other": "Read this example in another language"
+    "other": "Read this example in another language",
+    "plan": "Optional consulting · BRL 499"
   },
   "es": {
     "title": "¿Cuántos kilómetros se facturan por visita?",
@@ -35,14 +51,22 @@
     "try": "Comparar trayectos",
     "hours": "Revisar las horas de la visita",
     "discovery": "Iniciar el Discovery gratuito en línea",
-    "offer": "Revisa cómo se aprueban los desplazamientos. Discovery recomienda herramientas para tu proceso. El plan opcional Consulting incluye tres sesiones por 499 BRL.",
+    "offer": "El Discovery gratuito recomienda herramientas para tu operación y envía los resultados por correo a tu dirección y al área comercial de Zion. El plan Consulting incluye tres sesiones por 499 BRL para revisar procedimientos de desplazamiento o devolución.",
     "pay": "Consultar el pago de 499 BRL en Stripe",
     "example": "Ejemplo ficticio. La sede está a 42 km de la base y el radio incluido es de 25 km. Cobrar solo el exceso supone 34 km de ida y vuelta. Si al superar el radio se cobra todo el viaje, son 84 km. Confirma la regla por escrito antes de programar la visita.",
-    "fields": ["Distancia de ida (km)", "Radio incluido (km)"],
-    "results": ["Ida y vuelta", "Solo el exceso", "Viaje completo si se supera el radio"],
+    "fields": [
+      "Distancia de ida (km)",
+      "Radio incluido (km)"
+    ],
+    "results": [
+      "Ida y vuelta",
+      "Solo el exceso",
+      "Viaje completo si se supera el radio"
+    ],
     "invalid": "Usa números enteros entre 0 y 10.000 en ambos campos.",
     "reset": "Restablecer el ejemplo",
-    "other": "Leer este ejemplo en otro idioma"
+    "other": "Leer este ejemplo en otro idioma",
+    "plan": "Consultoría opcional · 499 BRL"
   },
   "fr": {
     "title": "Combien de kilomètres facturer pour une visite ?",
@@ -50,14 +74,22 @@
     "try": "Comparer les trajets",
     "hours": "Vérifier les heures sur place",
     "discovery": "Lancer le Discovery gratuit en ligne",
-    "offer": "Revoyez la validation des déplacements. Discovery vous propose des outils adaptés. La formule Consulting, facultative, comprend trois séances pour 499 BRL.",
+    "offer": "Le diagnostic gratuit Discovery recommande des outils et envoie les résultats par e-mail à votre adresse et à l’équipe commerciale de Zion. La formule Consulting comprend trois séances pour 499 BRL afin de revoir les procédures de déplacement ou de retour du matériel.",
     "pay": "Consulter le paiement de 499 BRL sur Stripe",
     "example": "Exemple fictif. Le site est à 42 km du point de départ et le rayon inclus est de 25 km. Seul le dépassement représente 34 km aller-retour. Si la totalité du trajet est facturée dès que le rayon est dépassé, le total atteint 84 km. Confirmez la règle par écrit avant de fixer la visite.",
-    "fields": ["Distance aller (km)", "Rayon inclus (km)"],
-    "results": ["Aller-retour", "Dépassement seul", "Trajet complet si le rayon est dépassé"],
+    "fields": [
+      "Distance aller (km)",
+      "Rayon inclus (km)"
+    ],
+    "results": [
+      "Aller-retour",
+      "Dépassement seul",
+      "Trajet complet si le rayon est dépassé"
+    ],
     "invalid": "Saisissez des nombres entiers entre 0 et 10 000 dans les deux champs.",
     "reset": "Rétablir l’exemple",
-    "other": "Lire cet exemple dans une autre langue"
+    "other": "Lire cet exemple dans une autre langue",
+    "plan": "Conseil en option · 499 BRL"
   },
   "de": {
     "title": "Wie viele Kilometer werden berechnet?",
@@ -65,13 +97,21 @@
     "try": "Fahrtstrecken vergleichen",
     "hours": "Zeit vor Ort prüfen",
     "discovery": "Kostenlosen Online-Discovery starten",
-    "offer": "Prüfen Sie, wie Ihr Team Fahrten freigibt. Discovery empfiehlt passende Werkzeuge. Der optionale Tarif Consulting umfasst drei Termine für 499 BRL.",
+    "offer": "Discovery empfiehlt kostenlos passende Werkzeuge und sendet das Ergebnis per E-Mail an Sie und das Vertriebsteam von Zion. Das Paket Consulting umfasst drei Termine für insgesamt 499 BRL, etwa zur Prüfung von Fahrtkosten oder Rückgaben.",
     "pay": "Zahlung über 499 BRL bei Stripe prüfen",
     "example": "Fiktives Beispiel. Der Einsatzort ist 42 km entfernt. Im Preis enthalten sind 25 km je Richtung. Werden nur die zusätzlichen Kilometer berechnet, sind es für Hin- und Rückfahrt 34 km. Wird bei Überschreitung die gesamte Strecke berechnet, sind es 84 km. Klären Sie die Regel vor der Terminvereinbarung schriftlich.",
-    "fields": ["Einfache Strecke (km)", "Enthaltener Radius (km)"],
-    "results": ["Hin- und Rückfahrt", "Nur zusätzliche Kilometer", "Gesamte Strecke bei Überschreitung"],
+    "fields": [
+      "Einfache Strecke (km)",
+      "Enthaltener Radius (km)"
+    ],
+    "results": [
+      "Hin- und Rückfahrt",
+      "Nur zusätzliche Kilometer",
+      "Gesamte Strecke bei Überschreitung"
+    ],
     "invalid": "Geben Sie in beide Felder ganze Zahlen von 0 bis 10.000 ein.",
     "reset": "Beispiel zurücksetzen",
-    "other": "Dieses Beispiel in einer anderen Sprache lesen"
+    "other": "Dieses Beispiel in einer anderen Sprache lesen",
+    "plan": "Optionale Beratung · 499 BRL"
   }
 }
