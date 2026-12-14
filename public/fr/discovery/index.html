@@ -66,7 +66,25 @@
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return;
       var picks=recommendedResources(a.industry,a.challenge);
       var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      const portuguese = a.locale === 'pt';
+      let summary;
+      if (portuguese) {
+        const labels = {
+          industry: 'Setor', challenge: 'Desafio', size: 'Tamanho da empresa',
+          speed: 'Prazo para resultados', aiuse: 'Uso de IA',
+          outcome: 'Resultado prioritário', deploy: 'Implantação'
+        };
+        // Use the selected radio labels, not the transport enum codes, in the local summary.
+        const selected = new Map();
+        for (const input of form.querySelectorAll('input[type="radio"]:checked')) {
+          selected.set(input.name, input.labels?.[0]?.textContent.trim());
+        }
+        const answers = Object.entries(labels).map(([field, label]) => label + ': ' + (selected.get(field) || '—'));
+        summary = ['DISCOVERY GRATUITO DE IA', 'Nome: '+a.name, 'E-mail: '+a.email,
+          ...answers, '', 'Recursos recomendados:', lines].join('\n');
+      } else {
+        summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      }
       var box=document.getElementById('dq-results');
       box.hidden=false;
       var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
@@ -81,8 +99,10 @@
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Référence : '+record.requestId : '';}
       function manual(){
-        var body=summary+(record?'\n\nReference: '+record.requestId:'');
-        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(body);
+        const referenceLabel = portuguese ? 'Referência: ' : 'Reference: ';
+        var body=summary+(record?'\n\n'+referenceLabel+record.requestId:'');
+        const emailSubject = portuguese ? 'Resultados do Discovery gratuito de IA' : 'Free AI Discovery results';
+        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(body);
         fallback.innerHTML='<a class="btn alt" href="'+esc(href)+'">Envoyer ces résultats manuellement</a>';
       }
       function persist(){

@@ -65,7 +65,9 @@ async function check(l,file){
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
   let handler,calls=0,lastPayload;const nodes=new Map(),button={disabled:false},storage=new Map();
-  const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
+  const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
+  const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+   .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
   vm.runInNewContext(script,{
    document:{getElementById:get,documentElement:{lang:expected}},FormData:class{entries(){return Object.entries(answers);}},
