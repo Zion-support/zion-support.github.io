@@ -119,6 +119,67 @@ def add_form_guide_to_home(content, locale, *, card=None):
     return result
 
 
+INDUSTRY_PLANNING = {
+    "en": (
+        "",
+        "Choose a guide for your operation",
+        "Scope work for property and facilities, workplace teams, or IT operations.",
+        "Explore the planning paths",
+    ),
+    "pt": (
+        "-pt-br",
+        "Escolha um guia para sua operação",
+        "Prepare demandas de imóveis e instalações, organização de equipes ou operações de TI.",
+        "Ver caminhos de planejamento",
+    ),
+    "es": (
+        "-es",
+        "Elija una guía para su operación",
+        "Defina el alcance de las tareas de inmuebles e instalaciones, equipos de trabajo u operaciones de TI.",
+        "Ver opciones de planificación",
+    ),
+    "fr": (
+        "-fr",
+        "Choisissez un guide adapté à votre activité",
+        "Définissez vos besoins en matière de locaux, d’organisation des équipes ou d’exploitation informatique.",
+        "Voir les parcours de planification",
+    ),
+    "de": (
+        "-de",
+        "Wählen Sie den passenden Leitfaden für Ihren Betrieb",
+        "Planen Sie Aufgaben für Immobilien und Gebäude, Teams oder den IT-Betrieb.",
+        "Planungswege ansehen",
+    ),
+}
+
+
+def add_industry_planning_to_home(content, locale):
+    suffix, title, description, label = INDUSTRY_PLANNING[locale]
+    href = f'/zion-app-network/app/network-industry-planning{suffix}.html#planning-paths'
+    card = ('  <article class="zhg-card" data-home-industry-planning="true">'
+            f'<h3>{e(title)}</h3><p>{e(description)}</p>'
+            f'<a href="{href}" hreflang="{COPY[locale]["lang"]}">{e(label)}</a></article>')
+    pattern = r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->'
+
+    def extend(match):
+        section = match[0]
+        old = r'(?m)^  <article class="zhg-card" data-home-industry-planning="true">(?:(?!</article>)[\s\S])*</article>'
+        owned = section.count('data-home-industry-planning=')
+        assert owned <= 1, f'Duplicate homepage industry planning card: {locale}'
+        if owned:
+            result, count = re.subn(old, lambda _: card, section)
+            assert count == 1, f'Expected one owned industry planning card: {locale}'
+            return result
+        grid_end = re.search(r'</div>\s*<div class="zhg-actions"', section)
+        assert grid_end, f'Expected homepage guide grid: {locale}'
+        return section[:grid_end.start()] + card + '\n' + section[grid_end.start():]
+
+    result, count = re.subn(pattern, extend, content)
+    assert count == 1, f'Expected one homepage guide section: {locale}'
+    assert protected_parts(result) == protected_parts(content)
+    return result
+
+
 def add_form_guide_to_paths(content, locale):
     block = '<!--form-builder-guide:start-->' + form_guide_card(locale, 'paths') + '<!--form-builder-guide:end-->'
     content = re.sub(r'<!--form-builder-guide:start-->[\s\S]*?<!--form-builder-guide:end-->\n?', '', content)
@@ -448,7 +509,7 @@ def compose_home(locale, existing):
         'navigation': r'<nav class="home-language-nav"[^>]*data-home-language-selector[^>]*>[\s\S]*?</nav>',
         'promotion': r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->',
     }
-    existing = add_form_guide_to_home(existing, locale)
+    existing = add_industry_planning_to_home(add_form_guide_to_home(existing, locale), locale)
     parts = {}
     for name, pattern in patterns.items():
         matches = re.findall(pattern, existing)
@@ -517,6 +578,7 @@ def files():
             if path == 'public/index.html':
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
+            content = add_industry_planning_to_home(content, 'en')
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content
