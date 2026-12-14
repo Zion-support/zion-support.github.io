@@ -1,5 +1,7 @@
 // app/industries/financial-services/page.tsx - Financial Services AI Solutions (SEO Optimized)
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 const FINANCIAL_SERVICES = [
   {
@@ -85,9 +87,7 @@ export default function FinancialServicesPage() {
       {/* JSON-LD Structured Data for Financial Services */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             'name': 'Financial Services AI Solutions - Zion Tech Group',
@@ -119,9 +119,7 @@ export default function FinancialServicesPage() {
               }
             ],
             'keywords': 'financial AI, fintech AI, fraud detection, credit scoring, wealth management, financial planning, risk management, banking AI'
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-export default function AdminDashboardPage() {
+export default function Page() {
   return (
     <div className="min-h-screen bg-slate-950 text-white p-8">
       <div className="mx-auto max-w-6xl">

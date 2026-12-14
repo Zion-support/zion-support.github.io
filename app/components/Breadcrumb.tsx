@@ -10,15 +10,13 @@ interface BreadcrumbItem {
 
 const HOME_LABEL = 'Home';
 
-function pathToSegments(pathname: string): BreadcrumbItem[] {
-  const segments: BreadcrumbItem[] = [];
-
-  // Home
-  if (pathname !== '/') {
-    segments.push({ label: HOME_LABEL, href: '/' });
+function pathToSegments(pathname: string | null): BreadcrumbItem[] {
+  if (pathname === null || pathname === '/') {
+    return [];
   }
 
-  const raw = pathname === '/' ? [] : pathname.split('/').filter(Boolean);
+  const segments: BreadcrumbItem[] = [{ label: HOME_LABEL, href: '/' }];
+  const raw = pathname.split('/').filter(Boolean);
 
   for (let i = 0; i < raw.length; i++) {
     const segment = raw[i];
@@ -38,18 +36,16 @@ function pathToSegments(pathname: string): BreadcrumbItem[] {
   return segments;
 }
 
-const TRUNCATE_LENGTH = 28;
-
-function truncateLabel(label: string): string {
-  if (label.length <= TRUNCATE_LENGTH) return label;
-  return label.slice(0, TRUNCATE_LENGTH) + '…';
+interface BreadcrumbProps {
+  className?: string;
+  items?: BreadcrumbItem[];
 }
 
-export default function Breadcrumb({ className }: { className?: string }) {
+const BREADCRUMB = ({ className, items: customItems }: BreadcrumbProps) => {
   const pathname = usePathname();
-  const items = pathToSegments(pathname);
+  const items = customItems ?? pathToSegments(pathname);
 
-  if (pathname === '/' || items.length === 0) {
+  if (items.length === 0) {
     return (
       <nav aria-label="Breadcrumb" className={className}>
         <span className="text-sm text-slate-500">Home</span>
@@ -64,13 +60,13 @@ export default function Breadcrumb({ className }: { className?: string }) {
           const isLast = i === items.length - 1;
           const content = (
             <>
-              {isLast ? (
-                <span className="text-slate-200 font-medium" aria-current="page">
+              {isLast || !item.href ? (
+                <span className="text-slate-200 font-medium" aria-current={isLast ? 'page' : undefined}>
                   {item.label}
                 </span>
               ) : (
                 <Link
-                  href={item.href!}
+                  href={item.href}
                   className="text-blue-400 hover:text-blue-300 transition-colors truncated"
                   aria-current={undefined}
                 >
@@ -107,9 +103,9 @@ export default function Breadcrumb({ className }: { className?: string }) {
       </ol>
     </nav>
   );
-}
+};
 
-export function BreadcrumbLink({ href, label, current }: { href: string; label: string; current?: boolean }) {
+const BREADCRUMB_LINK = ({ href, label, current }: { href: string; label: string; current?: boolean }) => {
   if (current) {
     return (
       <span className="text-slate-200 font-medium" aria-current="page">
@@ -122,7 +118,9 @@ export function BreadcrumbLink({ href, label, current }: { href: string; label: 
       {label}
     </Link>
   );
-}
+};
+
+export { BREADCRUMB as default, BREADCRUMB_LINK as BreadcrumbLink };
 
 export function useBreadcrumb() {
   const pathname = usePathname();

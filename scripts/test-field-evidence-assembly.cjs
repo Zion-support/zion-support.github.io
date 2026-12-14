@@ -20,8 +20,10 @@ function guide(locale) {
   const alternatives = [...LOCALES, 'x-default'].map(code => '<link rel="alternate" hreflang="' + (code === 'x-default' ? 'x-default' : LANG[code]) + '" href="' + origin + GUIDE(code === 'x-default' ? 'en' : code) + '">').join('');
   const nav = LOCALES.map(code => '<a href="' + GUIDE(code) + '">' + code + '</a>').join('');
   const roi = (locale === 'en' ? '/' : '/' + locale + '/') + 'roi-calc/';
-  const links = ['/apps/supplier-quote-evidence-workbench.html', '/sla-calculator/', '/automation-pilot-planner/', roi].map(url => '<a href="' + url + '">' + url + '</a>').join('');
-  return '<!doctype html><html lang="' + LANG[locale] + '"><head><link rel="canonical" href="' + origin + GUIDE(locale) + '">' + alternatives + '</head><body data-field-evidence-release="2026-10-09"><main><h1>Guide</h1><nav>' + nav + '</nav>' + links + '</main></body></html>';
+  const planner = (locale === 'pt' ? '' : '/' + locale) + '/automation-pilot-planner/';
+  const sla = (locale === 'en' ? '' : '/' + locale) + '/sla-calculator/';
+  const links = ['/apps/supplier-quote-evidence-workbench.html', sla, planner, roi].map(url => '<a href="' + url + '">' + url + '</a>').join('');
+  return '<!doctype html><html lang="' + LANG[locale] + '"><head><link rel="canonical" href="' + origin + GUIDE(locale) + '">' + alternatives + '</head><body data-field-evidence-release="2026-10-09"><main><h1>Guide</h1><section data-field-evidence-gates="confirmation-po-release">Written confirmation, PO and operational release</section><nav>' + nav + '</nav>' + links + '</main></body></html>';
 }
 function setup() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'zion-publication-review-'));
@@ -29,8 +31,12 @@ function setup() {
     put(root, GUIDE(l), guide(l));
     put(root, CATALOG(l), html(LANG[l]));
     put(root, MAP(l), html(LANG[l]));
-    if (l !== 'en') put(root, '/' + l + '/', html(LANG[l], 'Existing', '<script>const unchanged = true;</script>'));
-    if (l !== 'en' && l !== 'pt') put(root, '/' + l + '/discovery/', html(LANG[l]));
+    if (l !== 'en') {
+      put(root, '/' + l + '/', html(LANG[l], 'Existing', '<script>const unchanged = true;</script>'));
+    }
+    if (l !== 'en' && l !== 'pt') {
+      put(root, '/' + l + '/discovery/', html(LANG[l]));
+    }
   }
   put(root, '/', html('en', 'Existing', '<form id="old-form"><input name="old"></form><script>const unchanged = true;</script>').replace('<html lang="en">','<html lang="en" data-homepage="recovered-2026-03-19" data-published="2026-09-05T14:03Z">'));
   put(root, '/en/', html('en'));
@@ -46,8 +52,11 @@ function snapshot(root) {
   function recurse(dir) {
     for (const item of fs.readdirSync(dir, {withFileTypes:true})) {
       const full = path.join(dir, item.name);
-      if (item.isDirectory()) recurse(full);
-      else result.push([path.relative(root, full), crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex')]);
+      if (item.isDirectory()) {
+        recurse(full);
+      } else {
+        result.push([path.relative(root, full), crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex')]);
+      }
     }
   }
   recurse(root);
@@ -63,15 +72,45 @@ test('real assembly review: complete guide aliases, reciprocal links, no form mu
     assert.equal(report.homepages.length,6);
     assert(report.blockers.some(line=>line.includes('/en/discovery/')));
     assert(report.blockers.some(line=>line.includes('/fr/discovery/')));
-    for (const l of LOCALES.filter(x=>x!=='en')) assert.equal(get(root,'/'+l+'/apps/field-service-evidence-guide.html'), get(root,GUIDE(l)));
-    for (const [route, parts] of originals) assert.deepEqual(protectedParts(get(root,route)),parts,'Protected original changed: '+route);
-    for (const route of ['/','/en/','/pt/','/es/','/fr/','/de/']) assert.equal((get(root,route).match(/<!--field-evidence-locales:start-->/g)||[]).length,1);
-    for (const url of ['/roi-calc/', '/sla-calculator/', '/automation-pilot-planner/']) for (const l of LOCALES) assert(get(root,url).includes('href="'+GUIDE(l)+'"'));
+    for (const l of LOCALES.filter(x=>x!=='en')) {
+      assert.equal(get(root,'/'+l+'/apps/field-service-evidence-guide.html'), get(root,GUIDE(l)));
+    }
+    for (const [route, parts] of originals) {
+      assert.deepEqual(protectedParts(get(root,route)),parts,'Protected original changed: '+route);
+    }
+    for (const route of ['/','/en/','/pt/','/es/','/fr/','/de/']) {
+      assert.equal((get(root,route).match(/<!--field-evidence-locales:start-->/g)||[]).length,1);
+    }
+    for (const url of ['/roi-calc/', '/sla-calculator/', '/automation-pilot-planner/']) {
+      for (const l of LOCALES) {
+        assert(get(root,url).includes('href="'+GUIDE(l)+'"'));
+      }
+    }
     const first = snapshot(root);
     assert.deepEqual(run(root).blockers,report.blockers);
     assert.deepEqual(snapshot(root),first,'Review transform is not byte-idempotent');
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+test('reject missing approval section before changing the publication artifact', () => {
+  const root = setup();
+  try {
+    put(root, GUIDE('pt'), guide('pt').replace(' data-field-evidence-gates="confirmation-po-release"', ''));
+    const before = snapshot(root);
+    assert.throws(() => run(root), /confirmation, PO and operational release section missing/);
+    assert.deepEqual(snapshot(root), before);
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+for (const slug of ['automation-pilot-planner', 'sla-calculator']) {
+  test('reject wrong-language link before changing the artifact: ' + slug, () => {
+    const root = setup();
+    try {
+      put(root, GUIDE('es'), guide('es').replace('href="/es/' + slug + '/"', 'href="/' + slug + '/"'));
+      const before = snapshot(root);
+      assert.throws(() => run(root), /Wrong locale tool link/);
+      assert.deepEqual(snapshot(root), before);
+    } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  });
+}
 test('reject wrong-language ROI target before modifying any files',()=>{
   const root=setup();try {
     put(root, GUIDE('fr'), guide('fr').replace('href="/fr/roi-calc/"','href="/roi-calc/"'));

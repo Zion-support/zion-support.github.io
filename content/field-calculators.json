@@ -1,0 +1,137 @@
+{
+  "en": {
+    "title": "Can you finish the job if the part is late?",
+    "intro": "The part arrives 45 minutes into a two-hour visit. The repair takes an hour and the checks take 20 minutes. Try a different delivery time to close the five-minute gap.",
+    "label": "Field calculators",
+    "links": {
+      "delay": {
+        "label": "Delivery delay",
+        "path": "/zion-app-network/app-network-batch67-sept27.html"
+      },
+      "team": {
+        "label": "Shift coverage",
+        "path": "/zion-app-network/app-network-batch55-sept27.html"
+      },
+      "stock": {
+        "label": "Stock until delivery",
+        "path": "/zion-app-network/app-network-batch73-oct03.html"
+      },
+      "line": {
+        "label": "Line availability",
+        "path": "/zion-app-network/app-network-batch59-sept27.html"
+      }
+    },
+    "returns": {
+      "intro": "Ten items went out, eight came back and two moved to another booth. Check the receipts before recording a loss.",
+      "label": "Reconcile returns"
+    }
+  },
+  "pt": {
+    "title": "A peça atrasou. Ainda dá para concluir a visita?",
+    "intro": "A peça chegou 45 minutos depois do início de uma visita de duas horas. Com uma hora de serviço e 20 minutos de testes, faltam cinco minutos. Simule outro horário de entrega antes de confirmar a visita.",
+    "label": "Simuladores de campo",
+    "links": {
+      "delay": {
+        "label": "Atraso na entrega",
+        "path": "/zion-app-network/app-network-batch67-sept27-pt.html"
+      },
+      "team": {
+        "label": "Cobertura do turno",
+        "path": "/zion-app-network/app-network-batch55-sept27-pt.html"
+      },
+      "stock": {
+        "label": "Estoque até a entrega",
+        "path": "/zion-app-network/app-network-batch73-oct03-pt.html"
+      },
+      "line": {
+        "label": "Disponibilidade da linha",
+        "path": "/zion-app-network/app-network-batch59-sept27-pt.html"
+      }
+    },
+    "returns": {
+      "intro": "Dez itens saíram, oito voltaram e dois mudaram de estande. Confira os comprovantes antes de registrar uma perda.",
+      "label": "Conferir devoluções"
+    }
+  },
+  "es": {
+    "title": "La pieza se retrasó. ¿Se puede terminar la visita?",
+    "intro": "La pieza llega 45 minutos después de empezar una visita de dos horas. Con una hora de trabajo y 20 minutos de pruebas, faltan cinco minutos. Prueba otro horario de entrega antes de confirmar la visita.",
+    "label": "Simuladores de campo",
+    "links": {
+      "delay": {
+        "label": "Retraso en la entrega",
+        "path": "/zion-app-network/app-network-batch67-sept27-es.html"
+      },
+      "team": {
+        "label": "Cobertura del turno",
+        "path": "/zion-app-network/app-network-batch55-sept27-es.html"
+      },
+      "stock": {
+        "label": "Existencias hasta la entrega",
+        "path": "/zion-app-network/app-network-batch73-oct03-es.html"
+      },
+      "line": {
+        "label": "Disponibilidad de la línea",
+        "path": "/zion-app-network/app-network-batch59-sept27-es.html"
+      }
+    },
+    "returns": {
+      "intro": "Salieron diez artículos, volvieron ocho y dos pasaron a otro estand. Revisa los comprobantes antes de registrar una pérdida.",
+      "label": "Comprobar devoluciones"
+    }
+  },
+  "fr": {
+    "title": "La pièce arrive en retard. Peut-on finir à temps ?",
+    "intro": "La pièce arrive 45 minutes après le début d’une intervention de deux heures. Avec une heure de travail et 20 minutes de tests, il manque cinq minutes. Essayez une autre heure de livraison avant de confirmer le créneau.",
+    "label": "Simulateurs sur site",
+    "links": {
+      "delay": {
+        "label": "Retard de livraison",
+        "path": "/zion-app-network/app-network-batch67-sept27-fr.html"
+      },
+      "team": {
+        "label": "Couverture du créneau",
+        "path": "/zion-app-network/app-network-batch55-sept27-fr.html"
+      },
+      "stock": {
+        "label": "Stock avant livraison",
+        "path": "/zion-app-network/app-network-batch73-oct03-fr.html"
+      },
+      "line": {
+        "label": "Disponibilité de la ligne",
+        "path": "/zion-app-network/app-network-batch59-sept27-fr.html"
+      }
+    },
+    "returns": {
+      "intro": "Sur dix articles expédiés, huit sont revenus et deux ont changé de stand. Vérifiez les justificatifs avant de déclarer une perte.",
+      "label": "Vérifier les retours"
+    }
+  },
+  "de": {
+    "title": "Das Ersatzteil kommt zu spät. Reicht die Zeit noch?",
+    "intro": "Das Teil kommt 45 Minuten nach Beginn des zweistündigen Einsatzes. Bei einer Stunde Arbeit und 20 Minuten für Tests fehlen fünf Minuten. Prüfen Sie vor der Zusage einen anderen Lieferzeitpunkt.",
+    "label": "Einsatzrechner",
+    "links": {
+      "delay": {
+        "label": "Lieferverzug",
+        "path": "/zion-app-network/app-network-batch67-sept27-de.html"
+      },
+      "team": {
+        "label": "Schichtbesetzung",
+        "path": "/zion-app-network/app-network-batch55-sept27-de.html"
+      },
+      "stock": {
+        "label": "Bestand bis zur Lieferung",
+        "path": "/zion-app-network/app-network-batch73-oct03-de.html"
+      },
+      "line": {
+        "label": "Anlagenverfügbarkeit",
+        "path": "/zion-app-network/app-network-batch59-sept27-de.html"
+      }
+    },
+    "returns": {
+      "intro": "Zehn Artikel gingen an einen Messestand. Acht kamen zurück, zwei gingen an einen anderen Stand. Prüfen Sie vor einer Verlustmeldung die Belege.",
+      "label": "Rückgaben abgleichen"
+    }
+  }
+}

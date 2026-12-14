@@ -5,6 +5,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import RouterPing from './pingClient';
 import ROICalculatorClient from './ROICalculatorClient';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'ROI Calculator — Zion Tech Group',
@@ -19,9 +21,7 @@ export default function ROICalculatorPage() {
 
       {/* ── JSON-LD Structured Data ── */}
       <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        type="application/ld+json">{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
             name: 'ROI Calculator',
@@ -34,9 +34,7 @@ export default function ROICalculatorPage() {
               price: '0',
               priceCurrency: 'USD',
             },
-          }),
-        }}
-      />
+          }))}</script>
 
       <div className="container-page max-w-4xl">
         {/* ── Back Link ── */}

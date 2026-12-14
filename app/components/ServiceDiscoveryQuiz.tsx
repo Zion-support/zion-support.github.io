@@ -13,8 +13,7 @@ interface ServiceRecommendation {
   id: string;
   title: string;
   description: string;
-  price: string;
-  roi: string;
+  validation: string;
   category: string;
 }
 
@@ -77,115 +76,103 @@ const questions: QuizQuestion[] = [
 ];
 
 const serviceDatabase: Record<string, ServiceRecommendation[]> = {
-  technology_automation: [
+  'technology_automation': [
     {
       id: 'workflow-automation-platform',
       title: 'AI Workflow Automation Platform',
       description: 'Automate repetitive tasks and streamline operations with intelligent workflows',
-      price: '$2,999/mo',
-      roi: '340% ROI in first year',
+      validation: 'Compare handling time and rework for one repeated workflow before and during a pilot.',
       category: 'Automation',
     },
     {
       id: 'rpa-solution',
       title: 'Robotic Process Automation (RPA)',
       description: 'Deploy software robots to handle manual, rule-based tasks',
-      price: '$4,999/mo',
-      roi: '280% ROI, 60% time savings',
+      validation: 'Count completed cases, exceptions and manual corrections for a defined set of tasks.',
       category: 'Automation',
     },
   ],
-  technology_data: [
+  'technology_data': [
     {
       id: 'business-intelligence-platform',
       title: 'AI-Powered Business Intelligence',
       description: 'Transform raw data into actionable insights with machine learning',
-      price: '$3,999/mo',
-      roi: '450% ROI through data-driven decisions',
+      validation: 'Agree which decisions the report should support, then check data quality and review time.',
       category: 'Data Analytics',
     },
     {
       id: 'predictive-analytics-suite',
       title: 'Predictive Analytics Suite',
       description: 'Forecast trends and outcomes with advanced ML models',
-      price: '$5,999/mo',
-      roi: '320% ROI, 85% prediction accuracy',
+      validation: 'Compare forecasts with a simple baseline on held-out historical data before relying on them.',
       category: 'Data Analytics',
     },
   ],
-  technology_security: [
+  'technology_security': [
     {
       id: 'cybersecurity-suite',
       title: 'Enterprise Cybersecurity Suite',
-      description: 'Comprehensive protection against modern cyber threats',
-      price: '$6,999/mo',
-      roi: 'Prevent $2M+ in potential breaches',
+      description: 'Review monitoring and response requirements for business systems',
+      validation: 'Review asset coverage, alert quality and incident response responsibilities with the security team.',
       category: 'Security',
     },
     {
       id: 'zero-trust-platform',
       title: 'Zero Trust Security Platform',
       description: 'Never trust, always verify - modern security architecture',
-      price: '$4,999/mo',
-      roi: '90% reduction in security incidents',
+      validation: 'Test access policies and recovery procedures for a limited set of users and applications.',
       category: 'Security',
     },
   ],
-  healthcare_automation: [
+  'healthcare_automation': [
     {
       id: 'healthcare-workflow-automation',
       title: 'Healthcare Workflow Automation',
       description: 'Streamline patient intake, billing, and administrative tasks',
-      price: '$3,999/mo',
-      roi: '250% ROI, 70% less admin time',
+      validation: 'Measure administrative handling time and corrections using approved, de-identified test cases.',
       category: 'Healthcare IT',
     },
   ],
-  healthcare_data: [
+  'healthcare_data': [
     {
       id: 'clinical-analytics-platform',
       title: 'Clinical Analytics Platform',
-      description: 'AI-powered insights for better patient outcomes',
-      price: '$5,999/mo',
-      roi: '40% improvement in patient outcomes',
+      description: 'Explore data quality and reporting needs for clinical operations',
+      validation: 'Validate data completeness and reporting accuracy with the responsible clinical and data teams.',
       category: 'Healthcare Analytics',
     },
   ],
-  finance_security: [
+  'finance_security': [
     {
       id: 'fraud-detection-ai',
       title: 'AI Fraud Detection System',
-      description: 'Real-time fraud detection with 99.9% accuracy',
-      price: '$8,999/mo',
-      roi: 'Prevent $5M+ in fraud annually',
+      description: 'Explore fraud triage with documented thresholds and human review',
+      validation: 'Measure false positives and missed cases on approved historical examples with human review.',
       category: 'FinTech Security',
     },
     {
       id: 'compliance-automation',
       title: 'Regulatory Compliance Automation',
       description: 'Automate compliance monitoring and reporting',
-      price: '$6,999/mo',
-      roi: '80% reduction in compliance costs',
+      validation: 'Check evidence completeness, reviewer workload and exceptions for a defined control.',
       category: 'FinTech Compliance',
     },
   ],
-  retail_customer: [
+  'retail_customer': [
     {
       id: 'ai-customer-experience',
       title: 'AI Customer Experience Platform',
       description: 'Personalized customer journeys with predictive recommendations',
-      price: '$4,999/mo',
-      roi: '35% increase in customer lifetime value',
+      validation: 'Compare response quality, escalation rate and handling time for a limited customer journey.',
       category: 'Retail AI',
     },
   ],
-  manufacturing_scaling: [
+  'manufacturing_scaling': [
     {
       id: 'smart-manufacturing-platform',
       title: 'Smart Manufacturing Platform',
       description: 'IoT-enabled production optimization and predictive maintenance',
-      price: '$7,999/mo',
-      roi: '45% reduction in downtime, 30% efficiency gain',
+      validation: 'Agree a baseline for downtime and maintenance effort before testing one production process.',
       category: 'Industry 4.0',
     },
   ],
@@ -202,16 +189,14 @@ function getRecommendations(answers: Record<string, string>): ServiceRecommendat
         id: 'ai-consulting',
         title: 'AI Strategy Consulting',
         description: 'Custom AI roadmap and implementation strategy',
-        price: '$5,999/mo',
-        roi: 'Tailored to your specific needs',
+        validation: 'Choose one process, document its baseline and agree a measurable pilot objective.',
         category: 'Consulting',
       },
       {
         id: 'digital-transformation',
         title: 'Digital Transformation Suite',
         description: 'End-to-end digital transformation platform',
-        price: '$9,999/mo',
-        roi: '200-400% ROI depending on scope',
+        validation: 'Map process owners, dependencies and current effort before prioritizing a small pilot.',
         category: 'Digital Transformation',
       },
     ];
@@ -220,25 +205,7 @@ function getRecommendations(answers: Record<string, string>): ServiceRecommendat
   return recommendations;
 }
 
-function calculateROI(answers: Record<string, string>, service: ServiceRecommendation): string {
-  const multipliers: Record<string, number> = {
-    startup: 0.8,
-    small: 1.0,
-    medium: 1.2,
-    large: 1.5,
-    enterprise: 2.0,
-  };
-  
-  const urgencyMultiplier = answers.timeline === 'urgent' ? 1.3 : 1.0;
-  const sizeMultiplier = multipliers[answers.company_size] || 1.0;
-  
-  const baseROI = parseInt(service.roi.match(/\d+/)?.[0] || '200');
-  const adjustedROI = Math.round(baseROI * sizeMultiplier * urgencyMultiplier);
-  
-  return `${adjustedROI}% ROI potential`;
-}
-
-export default function ServiceDiscoveryQuiz() {
+const SERVICE_DISCOVERY_QUIZ = () => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showResults, setShowResults] = useState(false);
@@ -272,7 +239,7 @@ export default function ServiceDiscoveryQuiz() {
             🎯 Your Personalized Recommendations
           </h2>
           <p className="text-slate-300 text-lg">
-            Based on your business profile, here are the top solutions for you
+            These starting points match your selected industry and challenge. Use a pilot to validate fit and outcomes.
           </p>
         </div>
 
@@ -295,23 +262,15 @@ export default function ServiceDiscoveryQuiz() {
               <h3 className="text-xl font-bold text-white mb-2">{service.title}</h3>
               <p className="text-slate-300 mb-4">{service.description}</p>
               <div className="space-y-2 mb-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Investment:</span>
-                  <span className="text-white font-semibold">{service.price}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Expected ROI:</span>
-                  <span className="text-green-400 font-semibold">
-                    {calculateROI(answers, service)}
-                  </span>
-                </div>
+                <h4 className="text-slate-400 font-semibold">What to validate in a pilot</h4>
+                <p className="text-slate-200">{service.validation}</p>
               </div>
-              <Link
-                href={`/services/${service.id}/`}
+              <a
+                href="/en/discovery/#dq"
                 className="block w-full text-center py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all"
               >
-                Learn More →
-              </Link>
+                Explore with free Discovery →
+              </a>
             </div>
           ))}
         </div>
@@ -319,10 +278,10 @@ export default function ServiceDiscoveryQuiz() {
         <div className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 rounded-xl p-6 border border-purple-500/30 mb-6">
           <h3 className="text-xl font-bold text-white mb-3">💡 Next Steps</h3>
           <ul className="space-y-2 text-slate-300">
-            <li>✓ Schedule a free consultation with our experts</li>
-            <li>✓ Get a detailed ROI analysis for your specific situation</li>
-            <li>✓ Start with a pilot program to validate results</li>
-            <li>✓ 30-day money-back guarantee on all solutions</li>
+            <li>✓ Start the free online Discovery questionnaire</li>
+            <li>✓ Record the current process, effort and success criteria</li>
+            <li>✓ Discuss scope and costs by email before a paid pilot</li>
+            <li>✓ Compare pilot results with the agreed baseline</li>
           </ul>
         </div>
 
@@ -333,17 +292,17 @@ export default function ServiceDiscoveryQuiz() {
           >
             ← Retake Quiz
           </button>
-          <Link
-            href="/contact"
+          <a
+            href="mailto:commercial@ziontechgroup.com?subject=AI%20pilot%20scope"
             className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg font-semibold hover:from-green-700 hover:to-emerald-700 transition-all text-center"
           >
-            📞 Talk to an Expert
-          </Link>
+            ✉️ Discuss scope by email
+          </a>
           <Link
             href="/services"
             className="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all text-center"
           >
-            Browse All 804+ Services
+            Browse Services
           </Link>
         </div>
       </div>
@@ -394,8 +353,10 @@ export default function ServiceDiscoveryQuiz() {
       </div>
 
       <div className="mt-8 text-center text-slate-400 text-sm">
-        ⏱️ Takes less than 2 minutes • 🎯 Personalized recommendations • 💰 Instant ROI calculation
+        Five questions • Suggested service areas • Free online Discovery
       </div>
     </div>
   );
-}
+};
+
+export default SERVICE_DISCOVERY_QUIZ;
