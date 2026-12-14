@@ -78,6 +78,8 @@ for lang, hub in hubs.items():
     prefix = '/' if lang == 'en' else f'/{lang}/'
     collection = '/zion-app-network/app-network-batch49-sept26' + ('' if lang == 'en' else '-' + lang) + '.html'
     assert (collection, '') in hub.links, hub.url
+    finder = f'/zion-app-network/projects-{lang}.html'
+    assert (finder, '') in hub.links, lang
     practice = f'/zion-app-network/collections-{lang}.html'
     assert (practice, '') in hub.links, hub.url
     field_quiz = f'/zion-app-network/practice/field-{lang}.html'
@@ -115,6 +117,7 @@ for lang, hub in hubs.items():
     assert set(hub.cards) == set(PRACTICE) | set(COPY[lang]['tasks']) | set(time_steps)
     for index, (slug, url) in enumerate(hub.cards.items()):
         page = Page(url, lang)
+        assert (finder, 'p-' + slug) in page.links and page.source.count('data-finder>') == 1, url
         if lang == 'en' and slug in PROJECTS:
             assert url == f'/en/{slug}/', url
             assert (f'/{slug}/', '') in page.links and page.source.count('data-original-project') == 1, url
@@ -184,6 +187,8 @@ for lang, hub in hubs.items():
     print(lang, sum(map(len, direct.values())), 'same-language links, all entries reachable')
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
+        assert page.ids['project-finder'] == 1 and (finder, '') in page.links, home
+        assert (finder, 'case-3') in page.links and (hub.cards['cloud-cost-estimator'], 'task-example') in page.links, home
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
         assert (collection, '') in page.links, home
