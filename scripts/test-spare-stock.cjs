@@ -61,7 +61,9 @@ for (const lang of ['en', 'pt', 'es', 'fr', 'de']) {
     set(2, 1, 2, 0, 2);
     assert.equal(output.textContent, c.overlap);
     assert.equal(fields[1]['aria-invalid'], 'true');
-    for (const invalid of ['', 0, -1, 1.5, 1000000]) {
+    const fractionalUnit = 1.5;
+    const aboveLimit = 1000000;
+    for (const invalid of ['', 0, -1, fractionalUnit, aboveLimit]) {
       set(3, 0, 0, 0, invalid);
       assert.equal(output.textContent, c.invalid);
       assert.equal(output.dataset.state, 'review');

@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const panel = document.getElementById('spare-stock');
-  if (!panel) return;
+  if (!panel) {
+    return;
+  }
   const inputs = Array.from(panel.querySelectorAll('input'));
   const output = panel.querySelector('output');
   const labels = output.dataset;
@@ -42,7 +44,9 @@
       output.dataset.state = 'ready';
       results.push(row(labels.left, -missing || 0));
     }
-    if (minimum > usable) results.push(row(labels.gap, minimum - usable));
+    if (minimum > usable) {
+      results.push(row(labels.gap, minimum - usable));
+    }
     output.replaceChildren(...results);
   }
 
