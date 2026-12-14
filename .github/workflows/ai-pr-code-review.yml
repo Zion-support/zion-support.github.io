@@ -23,22 +23,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          fetch-depth: 0
+          # The checked-out PR merge commit plus its parents are sufficient.
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: Get diff
         id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          DIFF=$(git diff origin/main...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.css' '*.yml' '*.yaml' '*.json' \
-            ':!package-lock.json' ':!*.lock' ':!.next/**' ':!out/**' | head -c 12000)
-          if [ -z "$DIFF" ]; then
+          set -euo pipefail
+          # Fail closed: never review a stale or unexpected PR merge snapshot.
+          if [ "$(git rev-parse HEAD^1)" != "$BASE_SHA" ] || [ "$(git rev-parse HEAD^2)" != "$HEAD_SHA" ]; then
+            echo "::error::Checked-out PR merge parents did not match the event"
+            exit 1
+          fi
+          diff_path=$(mktemp)
+          trap 'rm -f "$diff_path"' EXIT
+          git diff HEAD^1 HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.css' '*.yml' '*.yaml' '*.json' \
+            ':!package-lock.json' ':!*.lock' ':!.next/**' ':!out/**' > "$diff_path"
+          if [ ! -s "$diff_path" ]; then
             echo "empty=true" >> "$GITHUB_OUTPUT"
           else
             echo "empty=false" >> "$GITHUB_OUTPUT"
             EOF_MARKER=$(openssl rand -hex 16)
             {
               echo "content<<${EOF_MARKER}"
-              echo "$DIFF"
-              echo "${EOF_MARKER}"
+              python3 -c 'import sys; print(sys.stdin.buffer.read(12000).decode("utf-8",errors="ignore"),end="")' < "$diff_path"
+              printf '\n%s\n' "$EOF_MARKER"
             } >> "$GITHUB_OUTPUT"
           fi
 
@@ -47,53 +60,37 @@ jobs:
         id: review
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DIFF_CONTENT: ${{ steps.diff.outputs.content }}
         run: |
-          DIFF_CONTENT=$(cat <<'DIFF_END'
-          ${{ steps.diff.outputs.content }}
-          DIFF_END
+          set -euo pipefail
+          PAYLOAD=$(python3 - <<'PY'
+          import json, os
+          print(json.dumps({
+              "model": "openrouter/auto",
+              "max_tokens": 2048,
+              "messages": [
+                  {"role": "system", "content": "You are a senior code reviewer for a Next.js 15 App Router static-export website (TypeScript, Tailwind CSS). Review the git diff and provide actionable feedback. Focus on: bugs, security issues, performance problems, TypeScript errors, accessibility concerns, and SEO impact. Be concise. Use markdown formatting. If the code looks good, say so briefly."},
+                  {"role": "user", "content": "Review this pull request diff:\n\n" + os.environ["DIFF_CONTENT"]},
+              ],
+          }))
+          PY
           )
 
-          ESCAPED_DIFF=$(echo "$DIFF_CONTENT" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
-
-          PAYLOAD=$(cat <<PAYLOAD_END
-          {
-            "model": "openrouter/auto",
-            "max_tokens": 2048,
-            "messages": [
-              {
-                "role": "system",
-                "content": "You are a senior code reviewer for a Next.js 15 App Router static-export website (TypeScript, Tailwind CSS). Review the git diff and provide actionable feedback. Focus on: bugs, security issues, performance problems, TypeScript errors, accessibility concerns, and SEO impact. Be concise. Use markdown formatting. If the code looks good, say so briefly."
-              },
-              {
-                "role": "user",
-                "content": "Review this pull request diff:\n\n${ESCAPED_DIFF}"
-              }
-            ]
-          }
-          PAYLOAD_END
-          )
-
-          RESPONSE=$(curl -sS --max-time 60 \
+          RESPONSE=$(curl -fsS --max-time 60 \
             -H "Authorization: Bearer $OPENROUTER_API_KEY" \
             -H "Content-Type: application/json" \
-            -H "HTTP-Referer: https://github.com/${{ github.repository }}" \
+            -H "HTTP-Referer: https://github.com/$GITHUB_REPOSITORY" \
             -H "X-Title: ZionTechGroup-CI" \
             -d "$PAYLOAD" \
             https://openrouter.ai/api/v1/chat/completions)
 
-          REVIEW=$(echo "$RESPONSE" | python3 -c "
-          import sys, json
-          try:
-              data = json.load(sys.stdin)
-              msg = data.get('choices', [{}])[0].get('message', {}).get('content', '')
-              if msg:
-                  print(msg)
-              else:
-                  print('AI review returned empty response.')
-          except Exception as e:
-              print(f'Failed to parse AI response: {e}')
-          ")
-
+          REVIEW=$(printf '%s' "$RESPONSE" | python3 -c '
+          import json, sys
+          msg = json.load(sys.stdin)["choices"][0]["message"]["content"]
+          if not isinstance(msg, str) or not msg.strip():
+              raise SystemExit("AI review response contained no review text")
+          print(msg)
+          ')
           EOF_MARKER=$(openssl rand -hex 16)
           {
             echo "body<<${EOF_MARKER}"
@@ -103,12 +100,14 @@ jobs:
 
       - name: Post review comment
         if: steps.diff.outputs.empty == 'false' && steps.review.outputs.body != ''
+        env:
+          REVIEW_BODY: ${{ steps.review.outputs.body }}
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
             const review = `### AI Code Review
 
-            ${{ steps.review.outputs.body }}
+            ${process.env.REVIEW_BODY}
 
             ---
             > Automated review via OpenRouter AI | Run #${context.runNumber}`;
@@ -145,6 +144,6 @@ jobs:
             if [ "${{ steps.diff.outputs.empty }}" = "true" ]; then
               echo "No reviewable code changes detected."
             else
-              echo "AI review completed and posted as PR comment."
+              echo "Reviewable changes detected. Check the review and comment step results."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
