@@ -14,11 +14,21 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      # Remove the pause only when a real snapshot producer has been restored and tested.
+      AI_AGENTS_DOCS_PAUSED: "true"
     steps:
+      - name: Report intentional pause
+        if: env.AI_AGENTS_DOCS_PAUSED == 'true'
+        run: |
+          echo "::warning::AI Agents Docs Updater is intentionally paused; no snapshot was generated."
+          echo "AI Agents Docs Updater is intentionally paused; no snapshot was generated or uploaded." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout
+        if: env.AI_AGENTS_DOCS_PAUSED != 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup Node.js
+        if: env.AI_AGENTS_DOCS_PAUSED != 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version-file: '.nvmrc'
@@ -26,12 +36,19 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
+        if: env.AI_AGENTS_DOCS_PAUSED != 'true'
         run: npm ci --prefer-offline --no-audit --fund=false
 
       - name: Generate AI agents docs snapshot
-        run: node automation/ai-agents-docs-updater.cjs
+        if: env.AI_AGENTS_DOCS_PAUSED != 'true'
+        run: |
+          snapshot=automation/reports/ai-agents-docs-latest.json
+          rm -f -- "$snapshot"
+          node automation/ai-agents-docs-updater.cjs
+          test -s "$snapshot" || { echo "::error::Snapshot generator did not produce a fresh, non-empty report: $snapshot"; exit 1; }
 
       - name: Upload agents docs snapshot
+        if: env.AI_AGENTS_DOCS_PAUSED != 'true'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ai-agents-docs-${{ github.run_id }}
