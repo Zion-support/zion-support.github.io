@@ -237,7 +237,16 @@
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return;
       var picks=recommendedResources(a.industry,a.challenge);
       var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      const reportLabels = ["DISCOVERY GRATUITO DE IA","Nome","E-mail","Setor","Desafio","Tamanho da empresa","Prazo para resultados","Uso de IA","Resultado prioritário","Implantação","Recursos recomendados","Referência","Resultados do Discovery gratuito de IA"];
+      // Display the selected answers while retaining stable codes in the delivery request.
+      const selected = new Map();
+      for (const input of form.querySelectorAll('input[type="radio"]:checked')) {
+        selected.set(input.name, input.labels?.[0]?.textContent.trim());
+      }
+      const fields = ['industry','challenge','size','speed','aiuse','outcome','deploy'];
+      const answers = fields.map((name, index) => reportLabels[index+3]+': '+(selected.get(name) || '—'));
+      const summary = [reportLabels[0], reportLabels[1]+': '+a.name, reportLabels[2]+': '+a.email,
+        ...answers, '', reportLabels[10]+':', lines].join('\n');
       var box=document.getElementById('dq-results');
       box.hidden=false;
       var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
@@ -252,8 +261,10 @@
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referência: '+record.requestId : '';}
       function manual(){
-        var body=summary+(record?'\n\nReference: '+record.requestId:'');
-        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(body);
+        const referenceLabel = reportLabels[11]+': ';
+        var body=summary+(record?'\n\n'+referenceLabel+record.requestId:'');
+        const emailSubject = reportLabels[12];
+        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(body);
         fallback.innerHTML='<a class="btn alt" href="'+esc(href)+'">Enviar estes resultados manualmente</a>';
       }
       function persist(){

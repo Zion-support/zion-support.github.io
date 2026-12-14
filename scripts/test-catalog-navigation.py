@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog_navigation import PROJECTS, PRACTICE, STOCK
+from catalog_navigation import PROJECTS, PRACTICE, STOCK, TRAVEL, SUPPORT, CONSULTING_BRL
 from html import unescape
 
 ROOT = Path(sys.argv[1])
@@ -141,6 +141,14 @@ for lang, hub in hubs.items():
             assert page.ids['time-check'] == int(slug == time_steps[-1]), url
         assert page.ids['task-example'] == 1 and (url, 'task-example') in hub.links, url
         assert f'class="catalog-sample" href="{url}#task-example"' in hub.source
+        assert page.source.count('class="sample-locales"') == 1, url
+        assert all((p, 'task-example') in page.links for p in expected if p != url and
+                   not (lang == 'pt' and p == '/discovery/')), url
+        assert page.ids['distance-check'] == int(slug == SUPPORT)
+        if slug == SUPPORT:
+            assert all(page.ids[f'distance-{i}'] == 1 for i in range(2))
+            assert TRAVEL[lang]['example'] in unescape(page.source)
+            assert (hub.cards[time_steps[-1]], 'task-example') in page.links
         if slug in PRACTICE:
             assert PRACTICE[slug][lang] in unescape(page.source), url
         next_url = order[(index + 1) % len(order)]
@@ -166,6 +174,10 @@ for lang, hub in hubs.items():
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
         assert (collection, '') in page.links, home
+        assert page.ids['visit-distance'] == 1 and TRAVEL[lang]['title'] in unescape(page.source)
+        assert (hub.cards[SUPPORT], 'task-example') in page.links
+        assert (('/discovery/' if lang == 'pt' else f'/{lang}/discovery/'), 'dq') in page.links
+        assert CONSULTING_BRL in page.source
         assert page.ids['visit-time-record'] == 1, home
         assert page.ids['incident-to-visit'] == 1 and (practice, '') in page.links, home
         for stem in ('batch50-sept26', 'batch91-oct05'):
