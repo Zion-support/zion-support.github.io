@@ -36,6 +36,28 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_six_planning_tools_use_each_homepage_language(self):
+        files = m.files()
+        slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+        for locale in m.COPY:
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                self.assertEqual(source.count('id="it-planning-tools"'), 1)
+                self.assertEqual(source.count('<div class="zhg-grid">'), 1)
+                self.assertEqual(m.connect_planning_tools(source, locale), source)
+                promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+                links = Page(promo).find('a')
+                self.assertEqual(len(links), len(slugs))
+                for slug, link in zip(slugs, links):
+                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                    suffix = '' if locale == default else locale + '/'
+                    self.assertEqual(link['href'], '/' + slug + '/' + suffix)
+                    self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():

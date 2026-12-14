@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
+IT_TOOLS = json.loads((ROOT / 'content/it-planning-tools.json').read_text(encoding='utf-8'))
 FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 EXPENSE = json.loads((ROOT / 'content/expense-review.json').read_text(encoding='utf-8'))
 PLANNING = json.loads((ROOT / 'content/catalog-pilot-planner.json').read_text(encoding='utf-8'))
@@ -288,6 +289,53 @@ def insert_multi_site(content, locale):
     assert protected_parts(after) == protected_parts(content), 'Planning promotion preserves page behavior'
     return after
 
+def planning_tools(locale):
+    """Keep the original language at each standalone app's root."""
+    copy = IT_TOOLS[locale]
+    groups = (('ai-infrastructure-monitor', 'sla-forecast-guardian'),
+              ('ai-capacity-planner', 'managed-it-health-check'),
+              ('website-carbon-estimator', 'zion-context-window-planner'))
+    cards = []
+    for slugs, (title, *labels) in zip(groups, copy['groups'], strict=True):
+        links = []
+        for slug, label in zip(slugs, labels, strict=True):
+            original = 'pt' if slug == 'managed-it-health-check' else 'en'
+            suffix = '' if locale == original else locale + '/'
+            links.append(f'<a href="/{slug}/{suffix}" hreflang="{COPY[locale]["lang"]}">{e(label)}</a>')
+        cards.append(f'<div class="zhg-card"><strong>{e(title)}</strong>{"".join(links)}</div>')
+    return (f'<section id="it-planning-tools" aria-labelledby="it-planning-title">'
+            f'<h3 id="it-planning-title">{e(copy["title"])}</h3>'
+            f'<p class="zhg-intro">{e(copy["intro"])}</p>'
+            f'<div class="it-options">{"".join(cards)}</div></section>')
+
+
+def connect_planning_tools(source, locale):
+    # Own only this section inside the shared home promotion. Leave separately
+    # maintained shortcuts, cards, scripts and forms intact when regenerating.
+    section = r'<!--it-tools:start-->[\s\S]*?<!--it-tools:end-->'
+    styles = r'/\*it-tools:start\*/[\s\S]*?/\*it-tools:end\*/'
+    css = ('/*it-tools:start*/#it-planning-tools{scroll-margin-top:6rem;margin:1.5rem 0 2rem}'
+           '#it-planning-title{font-size:clamp(1.35rem,2.5vw,1.8rem);line-height:1.25;'
+           'letter-spacing:-.018em;color:#f8fafc;margin:0 0 .6rem}'
+           '#it-planning-tools .it-options{display:grid;gap:1rem;'
+           'grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}'
+           '#it-planning-tools strong{font-size:1.05rem;color:#fff;margin-bottom:.4rem}'
+           '#it-planning-tools .zhg-card{padding:1rem 1.2rem;border-top:2px solid #67e8f9}'
+           '#it-planning-tools a{display:flex;align-items:center;line-height:1.4;'
+           'min-height:44px;margin:0;padding:.45rem 0;color:#a5f3fc;font-weight:550}'
+           '#it-planning-tools a+a{border-top:1px solid #334155}/*it-tools:end*/')
+    assert len(re.findall(section, source)) <= 1 and len(re.findall(styles, source)) <= 1
+    base = re.sub(styles, '', re.sub(section, '', source))
+    style = '<style id="zion-home-guides-styles">'
+    assert base.count(style) == 1 and 'id="it-planning-tools"' not in base
+    base = base.replace(style, style + css, 1)
+    anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
+    block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    result, count = re.subn(anchor, lambda match: match[0] + block, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source)
+    return result
+
+
 def scope_change_promotion(locale):
     c = COPY[locale]
     copy = c['scopeChangePromotion']
@@ -463,7 +511,7 @@ def compose_home(locale, existing):
         'navigation': r'<nav class="home-language-nav"[^>]*data-home-language-selector[^>]*>[\s\S]*?</nav>',
         'promotion': r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->',
     }
-    existing = add_form_guide_to_home(existing, locale)
+    existing = connect_planning_tools(add_form_guide_to_home(existing, locale), locale)
     parts = {}
     for name, pattern in patterns.items():
         matches = re.findall(pattern, existing)
@@ -545,6 +593,7 @@ def files():
             if path == 'public/index.html':
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
+            content = connect_planning_tools(content, "en")
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content
