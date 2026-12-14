@@ -30,7 +30,7 @@
         token => token.startsWith("'%") ? "'%'" : ' ');
       const items = [];
       rules.forEach(([name, pattern], i) => {
-        if (!pattern.test(clean)) return;
+        if (!pattern.test(clean)) { return; }
         const row = document.createElement('li');
         const keyword = document.createElement('code');
         keyword.textContent = name;
