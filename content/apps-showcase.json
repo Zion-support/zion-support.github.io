@@ -118,6 +118,10 @@
     "scopeChangePromotion": {
       "body": "A request for an extra network outlet changes the visit scope. See the fictional email update for recording the change and reconciling a revised quote, written approval, the matching PO and Zion’s operational release.",
       "label": "See the scope-change example"
+    },
+    "logisticsHandoffPromotion": {
+      "body": "A delivery is reported, but its signed proof is missing at shift change. Use this fictional handoff example to assign the pending evidence, set the next check and define when the record can close.",
+      "label": "See the logistics handoff example"
     }
   },
   "pt": {
@@ -239,6 +243,10 @@
     "scopeChangePromotion": {
       "body": "Um pedido de ponto de rede extra muda o escopo da visita. Veja o exemplo fictício de atualização por e-mail para registrar a mudança e conciliar cotação revisada, aceite escrito, PO correspondente e liberação operacional da Zion.",
       "label": "Veja o exemplo de mudança de escopo"
+    },
+    "logisticsHandoffPromotion": {
+      "body": "A entrega foi informada, mas o comprovante assinado não chegou na troca de turno. Use este exemplo fictício para atribuir a pendência, definir a próxima checagem e estabelecer quando o registro pode ser encerrado.",
+      "label": "Veja o exemplo de passagem de turno na logística"
     }
   },
   "es": {
@@ -360,6 +368,10 @@
     "scopeChangePromotion": {
       "body": "Una solicitud de una toma de red adicional cambia el alcance de la visita. Vea el ejemplo ficticio de actualización por correo para registrar el cambio y conciliar el presupuesto revisado, la aceptación escrita, el PO correspondiente y la autorización operativa de Zion.",
       "label": "Vea el ejemplo de cambio de alcance"
+    },
+    "logisticsHandoffPromotion": {
+      "body": "La entrega se ha comunicado, pero falta el comprobante firmado al cambiar de turno. Use este ejemplo ficticio para asignar la evidencia pendiente, fijar la próxima revisión y definir cuándo se puede cerrar el registro.",
+      "label": "Vea el ejemplo de relevo de turno en logística"
     }
   },
   "fr": {
@@ -481,6 +493,10 @@
     "scopeChangePromotion": {
       "body": "Une demande de prise réseau supplémentaire modifie le périmètre de la visite. Consultez l’exemple fictif de mise à jour par courriel pour consigner le changement et rapprocher le devis révisé, l’accord écrit, le PO correspondant et l’autorisation opérationnelle de Zion.",
       "label": "Voir l’exemple de changement de périmètre"
+    },
+    "logisticsHandoffPromotion": {
+      "body": "La livraison est signalée, mais sa preuve signée manque au changement d’équipe. Cet exemple fictif aide à attribuer le suivi, à fixer le prochain contrôle et à définir quand le dossier peut être clos.",
+      "label": "Voir l’exemple de relève en logistique"
     }
   },
   "de": {
@@ -602,6 +618,10 @@
     "scopeChangePromotion": {
       "body": "Eine zusätzliche Netzwerkdose ändert den Einsatzumfang. Das fiktive E-Mail-Beispiel zeigt, wie Sie die Änderung dokumentieren und das überarbeitete Angebot, die schriftliche Zustimmung, die passende PO und die operative Zion-Freigabe abgleichen.",
       "label": "Beispiel zur Umfangsänderung ansehen"
+    },
+    "logisticsHandoffPromotion": {
+      "body": "Die Zustellung wurde gemeldet, doch beim Schichtwechsel fehlt der unterschriebene Nachweis. Das fiktive Übergabebeispiel hilft, die offene Prüfung zuzuweisen, den nächsten Prüftermin festzulegen und den Abschluss zu definieren.",
+      "label": "Beispiel zur Schichtübergabe in der Logistik ansehen"
     }
   }
 }
