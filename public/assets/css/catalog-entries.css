@@ -80,3 +80,4 @@ main .hero h1 { hyphens: auto; overflow-wrap: anywhere; }
   section:has(#dq) .lead { overflow-wrap: anywhere; }
   .wrap .scroll:has(> table) { max-width: 100%; overflow-x: auto; }
 }
+#pilot-planner-start a { display: block; padding-block: .55rem; width: fit-content; max-width: 100%; }
