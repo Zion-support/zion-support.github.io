@@ -408,10 +408,11 @@ def render(locale, is_home=False, *, is_catalog=False):
 </body></html>
 '''
 
-def promotion(locale):
+def promotion(locale, *, is_home=False):
     c=COPY[locale]
+    scope_change = scope_change_promotion(locale) if is_home else ''
     return f'''<!-- {RELEASE}:start -->
-<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p>{scope_change_promotion(locale)}<p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
+<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p>{scope_change}<p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
 def protected_parts(content):
@@ -520,13 +521,14 @@ def files():
                 content=re.sub(pattern,lambda match: alternates if match.start()==first else '',content,flags=re.I)
             else:
                 content=content.replace('</head>',alternates+'</head>',1)
+        promotion_block = promotion('en', is_home=path != 'public/apps/index.html')
         pattern=r'<!-- '+RELEASE+r':start -->.*?<!-- '+RELEASE+r':end -->'
         if re.search(pattern,content,re.S):
-            content=re.sub(pattern,lambda _:promotion('en'),content,flags=re.S)
+            content=re.sub(pattern,lambda _:promotion_block,content,flags=re.S)
         else:
             closing='</main>' if '</main>' in content else '</body>'
             assert closing in content, path
-            content=content.replace(closing,promotion('en')+'\n'+closing,1)
+            content=content.replace(closing,promotion_block+'\n'+closing,1)
         if path != 'public/apps/index.html':
             card = None
             if path == 'public/index.html':
