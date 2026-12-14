@@ -114,7 +114,11 @@
     ],
     "multiSiteTitle": "Plan IT support across multiple locations",
     "multiSiteIntro": "Compare per-visit and monthly per-user support using site details, operating hours, demand and written service boundaries.",
-    "multiSiteLink": "Read the multi-site support planning guide"
+    "multiSiteLink": "Read the multi-site support planning guide",
+    "scopeChangePromotion": {
+      "body": "A request for an extra network outlet changes the visit scope. See the fictional email update for recording the change and reconciling a revised quote, written approval, the matching PO and Zion’s operational release.",
+      "label": "See the scope-change example"
+    }
   },
   "pt": {
     "nextStepGuide": "Escolha seu próximo passo após o Discovery",
@@ -231,7 +235,11 @@
     ],
     "multiSiteTitle": "Planeje o suporte de TI em várias localidades",
     "multiSiteIntro": "Compare o atendimento por visita e o mensal por usuário com dados dos locais, horários, demanda e limites de serviço definidos por escrito.",
-    "multiSiteLink": "Ler o guia de planejamento de suporte em várias localidades"
+    "multiSiteLink": "Ler o guia de planejamento de suporte em várias localidades",
+    "scopeChangePromotion": {
+      "body": "Um pedido de ponto de rede extra muda o escopo da visita. Veja o exemplo fictício de atualização por e-mail para registrar a mudança e conciliar cotação revisada, aceite escrito, PO correspondente e liberação operacional da Zion.",
+      "label": "Veja o exemplo de mudança de escopo"
+    }
   },
   "es": {
     "nextStepGuide": "Elija su siguiente paso después de Discovery",
@@ -348,7 +356,11 @@
     ],
     "multiSiteTitle": "Planifique el soporte de TI en varias ubicaciones",
     "multiSiteIntro": "Compare el servicio por visita y el mensual por usuario con datos de los sitios, horarios, demanda y límites del servicio por escrito.",
-    "multiSiteLink": "Leer la guía de planificación de soporte en varias ubicaciones"
+    "multiSiteLink": "Leer la guía de planificación de soporte en varias ubicaciones",
+    "scopeChangePromotion": {
+      "body": "Una solicitud de una toma de red adicional cambia el alcance de la visita. Vea el ejemplo ficticio de actualización por correo para registrar el cambio y conciliar el presupuesto revisado, la aceptación escrita, el PO correspondiente y la autorización operativa de Zion.",
+      "label": "Vea el ejemplo de cambio de alcance"
+    }
   },
   "fr": {
     "nextStepGuide": "Choisissez votre prochaine étape après Discovery",
@@ -465,7 +477,11 @@
     ],
     "multiSiteTitle": "Planifiez le support informatique sur plusieurs sites",
     "multiSiteIntro": "Comparez les interventions à la visite et les forfaits mensuels par utilisateur avec les sites, horaires, volumes et limites de service documentés.",
-    "multiSiteLink": "Lire le guide de préparation du support multisite"
+    "multiSiteLink": "Lire le guide de préparation du support multisite",
+    "scopeChangePromotion": {
+      "body": "Une demande de prise réseau supplémentaire modifie le périmètre de la visite. Consultez l’exemple fictif de mise à jour par courriel pour consigner le changement et rapprocher le devis révisé, l’accord écrit, le PO correspondant et l’autorisation opérationnelle de Zion.",
+      "label": "Voir l’exemple de changement de périmètre"
+    }
   },
   "de": {
     "nextStepGuide": "Wählen Sie Ihren nächsten Schritt nach Discovery",
@@ -582,6 +598,10 @@
     ],
     "multiSiteTitle": "Planen Sie IT-Support an mehreren Standorten",
     "multiSiteIntro": "Vergleichen Sie Einsätze pro Besuch mit monatlichem Support pro Nutzer anhand von Standorten, Betriebszeiten, Bedarf und schriftlichem Leistungsumfang.",
-    "multiSiteLink": "Leitfaden zur standortübergreifenden Supportplanung lesen"
+    "multiSiteLink": "Leitfaden zur standortübergreifenden Supportplanung lesen",
+    "scopeChangePromotion": {
+      "body": "Eine zusätzliche Netzwerkdose ändert den Einsatzumfang. Das fiktive E-Mail-Beispiel zeigt, wie Sie die Änderung dokumentieren und das überarbeitete Angebot, die schriftliche Zustimmung, die passende PO und die operative Zion-Freigabe abgleichen.",
+      "label": "Beispiel zur Umfangsänderung ansehen"
+    }
   }
 }
