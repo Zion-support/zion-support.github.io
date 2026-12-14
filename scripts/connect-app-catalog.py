@@ -45,7 +45,7 @@ class Links(HTMLParser):
 # The legacy English paths are GitHub project redirects to HTTP custom domains.
 # The first-party English guides are served under the language directory.
 PILOTS = json.loads((Path(__file__).resolve().parents[1] / "content/catalog-pilot-examples.json").read_text())
-ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES)
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES, *nav_ui.PROJECTS)
 LANGUAGES = {
     "en": ("en", "English", "Pilot example"),
     "pt": ("pt-BR", "Português", "Exemplo de piloto"),
@@ -254,6 +254,14 @@ def localize_detail(source, locale, hub, slug, entries, catalog):
 
 
 def connect(root):
+    # Build these profiles from the already filtered public export. The project
+    # roots stay untouched and retain their own independent Pages deployments.
+    for slug in nav_ui.PROJECTS:
+        target = root / 'en' / slug / 'index.html'
+        if target.exists() and 'data-original-project' not in target.read_text():
+            raise ValueError(f'An English edition already owns {target}')
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text((root / slug / 'index.html').read_text())
     add_planning_cases(root)
     baseline = None
     updated = 0

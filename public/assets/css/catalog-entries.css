@@ -101,6 +101,7 @@ nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-re
 }
 #visit-time-record { scroll-margin-top: 6rem; }
 #visit-time-record ol { padding-inline-start: 1.35rem; margin: auto 0 0; color: #a5f3fc; }
+#visit-time-record > a { margin-top: .75rem; }
 #visit-time-record li a { display: inline-flex; min-height: 44px; align-items: center; padding: 0; }
 #time-check .time-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin-block: 1rem; }
 #time-check label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
