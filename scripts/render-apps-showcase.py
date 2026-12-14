@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
+FIELD_CASE = json.loads((ROOT / 'content/field-report-case.json').read_text(encoding='utf-8'))
 IT_TOOLS = json.loads((ROOT / 'content/it-planning-tools.json').read_text(encoding='utf-8'))
 FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 EXPENSE = json.loads((ROOT / 'content/expense-review.json').read_text(encoding='utf-8'))
@@ -309,6 +310,22 @@ def planning_tools(locale):
             f'<div class="it-options">{"".join(cards)}</div></section>')
 
 
+def field_report_case(locale):
+    copy = FIELD_CASE[locale]
+    lang = COPY[locale]['lang']
+    base = '/zion-app-network/'
+    steps = []
+    for slug, label in zip(('classifier', 'search', 'summarizer'), copy['steps'], strict=True):
+        href = f'{base}brief/{locale}/ai-document-{slug}.html#task-example'
+        steps.append(f'<li><a href="{href}" hreflang="{lang}">{e(label)}</a></li>')
+    return (f'<section id="field-report-case" aria-labelledby="field-report-title">'
+            f'<div><h3 id="field-report-title">{e(copy["title"])}</h3>'
+            f'<p>{e(copy["intro"])}</p></div>'
+            f'<ol>{"".join(steps)}</ol>'
+            f'<a href="{base}cases-{locale}.html" hreflang="{lang}">{e(copy["all"])} →</a>'
+            '</section>')
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -324,6 +341,24 @@ def connect_planning_tools(source, locale):
            '#it-planning-tools a{display:flex;align-items:center;line-height:1.4;'
            'min-height:44px;margin:0;padding:.45rem 0;color:#a5f3fc;font-weight:550}'
            '#it-planning-tools a+a{border-top:1px solid #334155}/*it-tools:end*/')
+    case = r'<!--field-report:start-->[\s\S]*?<!--field-report:end-->'
+    assert len(re.findall(case, source)) <= 1
+    source = re.sub(case, '', source)
+    css += ('/*report:start*/#field-report-case{scroll-margin-top:6rem;display:grid;'
+            'grid-template-columns:1.35fr 1fr;gap:.3rem 2rem;border:1px solid #435478;'
+            'border-radius:1rem;padding:clamp(1rem,3vw,1.6rem);margin:0 0 1.6rem;'
+            'background:linear-gradient(120deg,#122942,#201b39);color:#e5edf9;overflow-wrap:anywhere}'
+            '#field-report-case h3{font-size:clamp(1.25rem,2.4vw,1.65rem);line-height:1.24;'
+            'color:#fff;margin:0 0 .65rem}#field-report-case p{margin:0;line-height:1.6;color:#d1dcef}'
+            '#field-report-case ol{grid-area:1/2/3/3;margin:auto 0;padding-left:1.55rem;list-style:decimal}'
+            '#field-report-case li::marker{color:#c4b5fd;font-weight:700}'
+            '#field-report-case a{display:flex;align-items:center;min-height:44px;line-height:1.45;'
+            'color:#a5f3fc;font-size:1rem;text-underline-offset:.2em;padding:.45rem 0;font-weight:600}'
+            '#field-report-case a:focus-visible{outline:3px solid #fde68a;outline-offset:3px}'
+            '#field-report-case li+li{border-top:1px solid #465479}'
+            '@media(max-width:740px){#field-report-case{grid-template-columns:minmax(0,1fr)}'
+            '#field-report-case ol{grid-area:auto}}/*report:end*/')
+    source = re.sub(r'/\*report:start\*/[\s\S]*?/\*report:end\*/', '', source)
     assert len(re.findall(section, source)) <= 1 and len(re.findall(styles, source)) <= 1
     base = re.sub(styles, '', re.sub(section, '', source))
     style = '<style id="zion-home-guides-styles">'
@@ -331,6 +366,7 @@ def connect_planning_tools(source, locale):
     base = base.replace(style, style + css, 1)
     anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
     block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
     return result
