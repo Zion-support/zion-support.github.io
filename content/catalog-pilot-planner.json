@@ -1,0 +1,27 @@
+{
+  "en": {
+    "title": "Can you sort field tickets faster?",
+    "intro": "Try 20 sample tickets. Set a target of 10 minutes instead of 15 per ticket and stop if an urgent case is missed. Download a plan your team can review.",
+    "action": "Plan a 30-day pilot"
+  },
+  "pt": {
+    "title": "Dá para agilizar a triagem de chamados de campo?",
+    "intro": "Teste a triagem com 20 chamados fictícios. A meta é passar de 15 para 10 minutos por chamado. Se uma urgência passar despercebida, interrompa o teste. Baixe o plano para revisar com a equipe.",
+    "action": "Planeje um piloto de 30 dias"
+  },
+  "es": {
+    "title": "¿Puedes clasificar más rápido los avisos de servicio técnico?",
+    "intro": "Prueba con 20 avisos ficticios. La meta es pasar de 15 a 10 minutos por aviso. Detén la prueba si se pasa por alto una urgencia. Descarga el plan para revisarlo con tu equipo.",
+    "action": "Planifica un piloto de 30 días"
+  },
+  "fr": {
+    "title": "Peut-on accélérer le tri des demandes d’intervention ?",
+    "intro": "Testez le tri sur 20 demandes fictives. Visez 10 minutes par demande au lieu de 15. Arrêtez le test si une urgence passe inaperçue. Téléchargez le plan pour le relire en équipe.",
+    "action": "Préparez un pilote de 30 jours"
+  },
+  "de": {
+    "title": "Wie lässt sich die Zuordnung von Serviceanfragen beschleunigen?",
+    "intro": "Testen Sie die Zuordnung mit 20 fiktiven Anfragen. Ziel sind 10 statt 15 Minuten pro Anfrage. Stoppen Sie den Test, wenn ein dringender Fall übersehen wird. Laden Sie den Plan zur Prüfung im Team herunter.",
+    "action": "Pilotprojekt für 30 Tage planen"
+  }
+}
