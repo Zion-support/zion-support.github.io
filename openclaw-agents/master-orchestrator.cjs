@@ -39,7 +39,7 @@ let totalScore = 0;
 let scoredAgents = 0;
 
 for (const agent of agents) {
-  if (!agent.enabled) continue;
+  if (!agent.enabled) {continue;}
   
   console.log(`▶️  Running ${agent.name}...`);
   const start = Date.now();
