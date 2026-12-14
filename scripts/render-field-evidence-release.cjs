@@ -22,6 +22,8 @@ const LABELS = {
 const GUIDE = locale => '/apps/field-service-evidence-guide' + (locale === 'en' ? '' : '.' + (locale === 'pt' ? 'pt-br' : locale)) + '.html';
 const MAP = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/discovery-app-paths.html';
 const CATALOG = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/';
+const APP_NETWORK = locale => (locale === 'en' ? '' : '/' + locale) + '/apps-network/';
+const MAP_LABEL = {en:'App paths guide', pt:'Guia de caminhos dos apps', es:'Guía de rutas de aplicaciones', fr:'Guide des parcours des applications', de:'Leitfaden zu App-Pfaden'};
 const HTML_ENTITIES = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = text => String(text).replace(/[&<>"']/g, char => HTML_ENTITIES.get(char));
 const marker = label => ({start: '<!--' + label + ':start-->', end: '<!--' + label + ':end-->'});
@@ -174,7 +176,7 @@ function run(output = 'out') {
     let html = read(url);
     assert(documentLang(html) === LANG[locale], 'Discovery document language mismatch: ' + url);
     if (!/<form\b/i.test(html)) {blockers.push('Discovery has no functional form: ' + url);}
-    const block = '<aside lang="' + LANG[locale] + '" data-field-evidence-return="2026-10-09-v2"><a href="' + GUIDE(locale) + '">' + esc(LABELS[locale][2]) + '</a> · <a href="' + MAP(locale) + '">' + esc(LABELS[locale][3]) + '</a></aside>';
+    const block = '<aside lang="' + LANG[locale] + '" data-field-evidence-return="2026-10-09-v2"><a href="' + GUIDE(locale) + '">' + esc(LABELS[locale][2]) + '</a> · <a href="' + APP_NETWORK(locale) + '">' + esc(LABELS[locale][3]) + '</a> · <a href="' + MAP(locale) + '">' + esc(MAP_LABEL[locale]) + '</a></aside>';
     html = owned(html, 'zion-field-return', block, 'body');
     put(url, html);
   }
