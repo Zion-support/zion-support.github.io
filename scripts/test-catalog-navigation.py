@@ -57,6 +57,8 @@ class Page(HTMLParser):
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
 examples = 0
+time_steps = ['zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer', 'zion-ai-hours-tracker']
+assert (ROOT / 'assets/js/field-time.js').is_file()
 assert Page('/services-hub/', 'en').ids['what-it-is'] == 1
 for lang, hub in hubs.items():
     assert len(hub.cards) == len(set(hub.cards.values())) == 70, hub.url
@@ -104,7 +106,13 @@ for lang, hub in hubs.items():
             assert page.checks == 10 and 'name="viewport"' in page.source, url
         assert destinations & (paths - {url, hub.cards['discovery']}), url
         assert not (page.related - paths), (url, page.related - paths)
-        if slug in COPY[lang]['tasks']:
+        assert page.source.count('class="catalog-sequence"') == 1, url
+        if slug in time_steps:
+            for other in time_steps:
+                if other != slug:
+                    assert (hub.cards[other], 'task-example') in page.links, url
+            assert page.ids['time-check'] == int(slug == time_steps[-1]), url
+        if slug in COPY[lang]['tasks'] or slug in time_steps:
             assert page.ids['task-example'] == 1, url
             examples += 1
     # No hub shortcuts or language switches. Start on every detail page.
@@ -121,6 +129,8 @@ for lang, hub in hubs.items():
         page = Page(home, lang)
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
+        assert page.ids['visit-time-record'] == 1, home
+        assert all((hub.cards[slug], 'task-example') in page.links for slug in time_steps), home
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home
         for slug in ['zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker']:
             assert (hub.cards[slug], 'task-example') in page.links, home

@@ -299,6 +299,7 @@ def connect(root):
                 continue
             original = page.read_text()
             clean = secure_destinations(MANAGED.sub('', original))
+            clean = re.sub(r'<nav class="catalog-sequence".*?</nav>', '', clean, flags=re.S)
             clean = localize_detail(clean, locale, hub, slug, entries, catalog)
             links = Links()
             links.feed(clean)
@@ -312,6 +313,7 @@ def connect(root):
             if slug in ('ai-ticket-sentinel', 'zion-ai-help-desk', 'zion-ai-field-dispatch-optimizer',
                         'ai-customer-support-pro', 'zion-ai-site-survey-brief', 'zion-ai-rma-tracker'):
                 items.append(nav_ui.planner_link(locale))
+            clean = nav_ui.category_navigation(clean, locale, slug, entries)
             if not items:
                 clean = nav_ui.detail(clean, locale, slug, catalog)
                 if clean != original:

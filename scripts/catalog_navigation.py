@@ -18,6 +18,59 @@ def route(lang, slug):
     return ('/' if lang == 'en' and slug not in GUIDES else f'/{lang}/') + slug + '/'
 
 
+TIME_STEPS = ('zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer', 'zion-ai-hours-tracker')
+TIME = json.loads((Path(__file__).resolve().parents[1] / 'content/field-time.json').read_text())
+for language in LANGS:
+    DATA[language]['tasks'].update(zip(TIME_STEPS, TIME[language]['cases'], strict=True))
+
+
+def time_links(lang, current=None):
+    steps = []
+    for slug, text in zip(TIME_STEPS, TIME[lang]['actions'], strict=True):
+        item = (f'<span aria-current="step">{escape(text)}</span>' if current == slug else
+                f'<a href="{route(lang, slug)}#task-example">{escape(text)}</a>')
+        steps.append(f'<li>{item}</li>')
+    return '<ol>' + ''.join(steps) + '</ol>'
+
+
+def time_example(lang, slug):
+    copy = TIME[lang]
+    check = ''
+    if slug == TIME_STEPS[-1]:
+        fields = ''.join(
+            f'<label>{escape(name)}<input type="number" id="record-{i}" inputmode="numeric" '
+            f'min="{int(i == 0)}" max="1440" required step="1" value="{value}"></label>'
+            for i, (name, value) in enumerate(zip(copy["fields"], (90, 20, 55, 15), strict=True)))
+        messages = ' '.join(f'data-{key}="{escape(text)}"' for key, text in zip(
+            ('total', 'missing', 'excess', 'balanced', 'invalid'), copy['results'], strict=True))
+        check = (f'<div id="time-check" hidden><div class="time-fields">{fields}</div>'
+                 f'<output for="record-0 record-1 record-2 record-3" aria-live="polite" aria-atomic="true" {messages}></output>'
+                 f'<button type="button">{escape(copy["reset"])}</button></div>'
+                 f'<p>{escape(copy["note"])}</p><script defer src="/assets/js/field-time.js"></script>')
+    return (f'<div class="catalog-path"><h3>{escape(copy["heading"])}</h3>'
+            + check + time_links(lang, slug) + '</div>')
+
+
+def category_navigation(source, lang, slug, entries):
+    """Use the actual published order and routes, including English aliases."""
+    group, title = entries[slug][:2]
+    peers = [key for key, row in entries.items() if row[0] == group]
+    index = peers.index(slug)
+    label, previous, following, browse = map(escape, TIME[lang]['nav'])
+
+    def neighbor(offset, caption):
+        path, name = entries[peers[(index + offset) % len(peers)]][2:4]
+        return f'<a href="{path}"><span>{caption}</span>{name}</a>'
+
+    catalog = route(lang, 'apps-network')
+    nav = (f'<nav class="catalog-sequence" aria-label="{label}">'
+           + neighbor(-1, previous)
+           + f'<a href="{catalog}#{group}"><span>{browse} · {index + 1}/{len(peers)}</span>{title}</a>'
+           + neighbor(1, following) + '</nav>')
+    closing = '</main>' if '</main>' in source else '</body>'
+    return source.replace(closing, nav + closing, 1)
+
+
 def languages(lang, slug):
     links = []
     for key, label in LANGS.items():
@@ -84,6 +137,11 @@ def promote(root, lang):
             if source.count(marker) != 1:
                 raise ValueError(f'Missing homepage planning grid: {file}')
             source = source.replace(marker, marker + '\n  ' + promo, 1)
+        if 'id="visit-time-record"' not in source:
+            time = TIME[lang]
+            card = (f'<article class="zhg-card" id="visit-time-record"><h3>{escape(time["title"])}</h3>'
+                    f'<p>{escape(time["summary"])}</p>{time_links(lang)}</article>')
+            source = source.replace(marker, marker + '\n  ' + card, 1)
         file.write_text(with_css(source))
 
 
@@ -135,6 +193,8 @@ def worked_example(source, lang, slug):
     copy = DATA[lang]
     intro, case = map(escape, copy['tasks'][slug])
     extra = field_path(lang, slug) if slug in FIELD else ''
+    if slug in TIME_STEPS:
+        extra = time_example(lang, slug)
     if slug == 'stack-audit':
         extra = stack_checks(copy)
     if slug == 'finops-estimator':
