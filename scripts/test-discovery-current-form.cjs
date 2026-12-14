@@ -167,9 +167,14 @@ async function testRecommendationMatrix(markup, locale) {
 }
 async function testNameValidation(markup, locale) {
   const runtime = questionnaireSource(markup);
-  const message = locale === 'pt'
-    ? 'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.'
-    : require('./render-discovery-locales.cjs').C[locale].ui[16];
+  // Independent expected copy also keeps this suite runnable in its existing sparse CI checkout.
+  const message = {
+    pt:'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.',
+    en:'Check the Name field: use up to 120 characters consisting of letters, numbers, spaces, periods, apostrophes, parentheses or simple hyphens (-). Your summary remains available.',
+    es:'Revise el campo Nombre: use hasta 120 caracteres, con letras, números, espacios, puntos, apóstrofos, paréntesis o guiones simples (-). El resumen sigue disponible.',
+    fr:'Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.',
+    de:'Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.'
+  }[locale];
   const invalid = fixture('accepted', runtime, {locale, markup});
   invalid.answers.name = 'TESTE INTERNO ZION — QA 20261214-DF5BBB6E';
   await invalid.submit();
