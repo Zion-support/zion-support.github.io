@@ -21,6 +21,8 @@ class Page(HTMLParser):
         self.ids = Counter()
         self.links = set()
         self.alternates = set()
+        self.example_links = []
+        self.in_examples = False
         self.checks = 0
         self.cards = {}
         self.entry = None
@@ -46,7 +48,11 @@ class Page(HTMLParser):
             self.alternates.add(urlsplit(data['href']).path)
         if tag == 'input' and data.get('type') == 'checkbox':
             self.checks += 1
+        if tag == 'details' and data.get('class') == 'sample-locales':
+            self.in_examples = True
         if tag == 'a' and 'href' in data:
+            if self.in_examples:
+                self.example_links.append((data.get('lang'), data.get('hreflang'), data['href']))
             link = urlsplit(data['href'])
             if link.netloc not in ('', 'ziontechgroup.com'):
                 return
@@ -56,6 +62,10 @@ class Page(HTMLParser):
                 self.entry = None
             if data.get('class') == 'card':
                 self.related.add(link.path)
+
+    def handle_endtag(self, tag):
+        if tag == 'details':
+            self.in_examples = False
 
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
@@ -152,8 +162,12 @@ for lang, hub in hubs.items():
         assert page.ids['task-example'] == 1 and (url, 'task-example') in hub.links, url
         assert f'class="catalog-sample" href="{url}#task-example"' in hub.source
         assert page.source.count('class="sample-locales"') == 1, url
-        assert all((p, 'task-example') in page.links for p in expected if p != url and
-                   not (lang == 'pt' and p == '/discovery/')), url
+        # Each catalog target is checked for exactly one task-example above.
+        # Form canonicals and unrelated links cannot substitute for an example.
+        switches = {(code, code, other.cards[slug] + '#task-example')
+                    for code, other in hubs.items() if code != lang}
+        assert len(page.example_links) == len(switches), url
+        assert set(page.example_links) == switches, (url, switches ^ set(page.example_links))
         assert page.ids['distance-check'] == int(slug == SUPPORT)
         if slug == SUPPORT:
             assert all(page.ids[f'distance-{i}'] == 1 for i in range(2))
