@@ -101,8 +101,9 @@ app/data/*.bak
 app/routes/
 app/zion-ai-*/**
 Google Drive
-cron_output/
-__pycache__/
-*.pyc
-
+.ssh/
 .netrc
+.npmrc
+
+# Local worktree used by the gh-pages export helper.
+/.pageploy/

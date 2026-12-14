@@ -1,0 +1,495 @@
+{
+  "ui": {
+    "pt": {
+      "lang": "pt-BR",
+      "name": "Português",
+      "catalog": "Catálogo de apps",
+      "languages": "Idiomas",
+      "practice": "Como avaliar",
+      "related": "Apps relacionados",
+      "english": "Página em inglês",
+      "action": "Iniciar Discovery gratuito"
+    },
+    "es": {
+      "lang": "es",
+      "name": "Español",
+      "catalog": "Catálogo de apps",
+      "languages": "Idiomas",
+      "practice": "Cómo evaluarlo",
+      "related": "Apps relacionadas",
+      "english": "Página en inglés",
+      "action": "Iniciar Discovery gratuito"
+    },
+    "fr": {
+      "lang": "fr",
+      "name": "Français",
+      "catalog": "Catalogue des apps",
+      "languages": "Langues",
+      "practice": "Comment l’évaluer",
+      "related": "Apps associées",
+      "english": "Page en anglais",
+      "action": "Démarrer le Discovery gratuit"
+    },
+    "de": {
+      "lang": "de",
+      "name": "Deutsch",
+      "catalog": "App-Katalog",
+      "languages": "Sprachen",
+      "practice": "So prüfen Sie den Einsatz",
+      "related": "Verwandte Apps",
+      "english": "Seite auf Englisch",
+      "action": "Kostenlose Discovery starten"
+    }
+  },
+  "apps": {
+    "zion-ai-lead-scoring": {
+      "pt": [
+        "Classificação de leads com IA",
+        "Ajude a equipe comercial a priorizar contatos com critérios claros de adequação e interesse.",
+        "Defina o perfil de cliente ideal e separe sinais de adequação de sinais de interesse, como uma solicitação de orçamento.",
+        "Teste os critérios com uma amostra histórica. Compare a classificação com o resultado da qualificação comercial e revise os casos com dados incompletos.",
+        "Registre o motivo da prioridade e encaminhe casos ambíguos para conferência antes do contato."
+      ],
+      "es": [
+        "Puntuación de leads con IA",
+        "Ayuda al equipo comercial a priorizar contactos con criterios claros de encaje e interés.",
+        "Define el perfil del cliente ideal y distingue las señales de encaje de las de interés, como una solicitud de presupuesto.",
+        "Prueba los criterios con una muestra histórica. Compara la clasificación con la calificación comercial y revisa los casos con datos incompletos.",
+        "Registra el motivo de la prioridad y pide una revisión de los casos ambiguos antes de contactar."
+      ],
+      "fr": [
+        "Qualification des prospects par IA",
+        "Aidez l’équipe commerciale à prioriser les contacts selon des critères précis d’adéquation et d’intérêt.",
+        "Définissez le profil du client idéal et distinguez les signes d’adéquation des signes d’intérêt, comme une demande de devis.",
+        "Testez les critères sur un échantillon historique. Comparez les scores avec la qualification commerciale et examinez les dossiers incomplets.",
+        "Consignez le motif de la priorité et faites examiner les cas ambigus avant tout contact."
+      ],
+      "de": [
+        "KI-gestützte Lead-Bewertung",
+        "Unterstützen Sie den Vertrieb dabei, Kontakte anhand nachvollziehbarer Kriterien für Eignung und Interesse zu priorisieren.",
+        "Definieren Sie das ideale Kundenprofil und trennen Sie Merkmale der Eignung von Interessenssignalen wie einer Angebotsanfrage.",
+        "Prüfen Sie die Kriterien anhand einer historischen Stichprobe. Vergleichen Sie die Einstufung mit der Bewertung des Vertriebs und prüfen Sie unvollständige Fälle.",
+        "Dokumentieren Sie die Priorisierung und lassen Sie mehrdeutige Fälle vor der Kontaktaufnahme prüfen."
+      ]
+    },
+    "zion-ai-observability": {
+      "pt": [
+        "Observabilidade de IA e agentes",
+        "Avalie fluxos de IA usando rastreamento, qualidade, latência e custo por execução.",
+        "Escolha um fluxo e uma linha de base. Identifique quais etapas do modelo, das ferramentas e da recuperação de dados precisam de rastreamento.",
+        "Defina amostras de avaliação e limites para latência, custo e erros. Compare resultados antes e depois de cada alteração.",
+        "Revise exceções com o responsável e aplique as regras de acesso e retenção aos dados de rastreamento."
+      ],
+      "es": [
+        "Observabilidad de IA y agentes",
+        "Evalúa flujos de IA mediante trazas, calidad, latencia y coste por ejecución.",
+        "Elige un flujo y una referencia. Identifica qué pasos del modelo, las herramientas y la recuperación de datos necesitan trazas.",
+        "Define muestras de evaluación y umbrales de latencia, coste y errores. Compara los resultados antes y después de cada cambio.",
+        "Revisa las excepciones con la persona responsable y aplica a las trazas las reglas de acceso y conservación de datos."
+      ],
+      "fr": [
+        "Observabilité de l’IA et des agents",
+        "Évaluez les workflows d’IA à partir des traces, de la qualité, de la latence et du coût par exécution.",
+        "Sélectionnez un workflow et une référence. Identifiez les étapes du modèle, des outils et de la recherche de données à tracer.",
+        "Définissez des échantillons d’évaluation et des seuils de latence, de coût et d’erreur. Comparez les résultats avant et après chaque changement.",
+        "Examinez les exceptions avec la personne responsable et appliquez aux traces les règles d’accès et de conservation des données."
+      ],
+      "de": [
+        "Observability für KI und Agenten",
+        "Bewerten Sie KI-Abläufe anhand von Traces, Qualität, Latenz und Kosten pro Ausführung.",
+        "Wählen Sie einen Ablauf und einen Ausgangswert. Legen Sie fest, welche Schritte von Modell, Werkzeugen und Datenabruf erfasst werden sollen.",
+        "Bestimmen Sie Bewertungsstichproben und Grenzwerte für Latenz, Kosten und Fehler. Vergleichen Sie die Ergebnisse vor und nach jeder Änderung.",
+        "Prüfen Sie Ausnahmen mit der zuständigen Person und wenden Sie die Regeln für Zugriff und Aufbewahrung auf die Traces an."
+      ]
+    },
+    "services-hub": {
+      "pt": [
+        "Central de serviços",
+        "Organize a contratação de serviços de TI, do diagnóstico inicial ao suporte gerenciado.",
+        "Use o Discovery online gratuito para descrever a necessidade, o ambiente e o resultado esperado.",
+        "Combine o escopo, as responsabilidades de cada parte e os critérios de aceite antes de programar a entrega.",
+        "Defina a passagem para operação, o canal de suporte e o processo para encaminhar incidentes e alterações."
+      ],
+      "es": [
+        "Central de servicios",
+        "Organiza la contratación de servicios de TI desde el diagnóstico inicial hasta el soporte gestionado.",
+        "Usa el Discovery gratuito en línea para describir la necesidad, el entorno y el resultado esperado.",
+        "Acuerda el alcance, las responsabilidades de cada parte y los criterios de aceptación antes de programar la entrega.",
+        "Define el traspaso a operaciones, el canal de soporte y el proceso para gestionar incidentes y cambios."
+      ],
+      "fr": [
+        "Portail de services",
+        "Organisez votre recours aux services informatiques, du diagnostic initial au support managé.",
+        "Utilisez le Discovery gratuit en ligne pour préciser le besoin, l’environnement et le résultat attendu.",
+        "Convenez du périmètre, des responsabilités de chaque partie et des critères d’acceptation avant de planifier la livraison.",
+        "Définissez le transfert vers l’exploitation, le canal de support et le traitement des incidents et des changements."
+      ],
+      "de": [
+        "Serviceportal",
+        "Planen Sie IT-Dienstleistungen von der ersten Bedarfsklärung bis zum betreuten Support.",
+        "Nutzen Sie die kostenlose Online-Discovery, um Bedarf, Umgebung und gewünschtes Ergebnis zu beschreiben.",
+        "Vereinbaren Sie Leistungsumfang, Zuständigkeiten und Abnahmekriterien vor der Terminplanung.",
+        "Definieren Sie die Übergabe in den Betrieb, den Supportkanal und den Umgang mit Störungen und Änderungen."
+      ]
+    },
+    "zion-ai-agent-marketplace": {
+      "pt": [
+        "Marketplace de agentes de IA",
+        "Compare agentes para uma tarefa definida e revise as condições antes de selecionar um piloto.",
+        "Descreva a tarefa, as entradas autorizadas e o resultado esperado. Identifique as integrações e permissões exigidas.",
+        "Compare a documentação, a manutenção e as condições comerciais de cada opção. Confirme com o fornecedor as informações que estiverem em aberto.",
+        "Planeje um teste limitado com dados fictícios, responsável nomeado e critérios para continuar ou interromper."
+      ],
+      "es": [
+        "Marketplace de agentes de IA",
+        "Compara agentes para una tarea concreta y revisa las condiciones antes de seleccionar un piloto.",
+        "Describe la tarea, las entradas autorizadas y el resultado esperado. Identifica las integraciones y los permisos necesarios.",
+        "Compara la documentación, el mantenimiento y las condiciones comerciales de cada opción. Confirma con el proveedor los datos pendientes.",
+        "Planifica una prueba limitada con datos ficticios, una persona responsable y criterios para continuar o detenerla."
+      ],
+      "fr": [
+        "Marketplace d’agents IA",
+        "Comparez des agents pour une tâche précise et vérifiez les conditions avant de choisir un pilote.",
+        "Décrivez la tâche, les entrées autorisées et le résultat attendu. Identifiez les intégrations et les autorisations requises.",
+        "Comparez la documentation, la maintenance et les conditions commerciales. Confirmez auprès du fournisseur les informations en suspens.",
+        "Prévoyez un test limité avec des données fictives, une personne responsable et des critères de poursuite ou d’arrêt."
+      ],
+      "de": [
+        "Marktplatz für KI-Agenten",
+        "Vergleichen Sie Agenten für eine konkrete Aufgabe und prüfen Sie die Bedingungen vor der Auswahl eines Pilotprojekts.",
+        "Beschreiben Sie die Aufgabe, zulässige Eingaben und das erwartete Ergebnis. Ermitteln Sie benötigte Integrationen und Berechtigungen.",
+        "Vergleichen Sie Dokumentation, Wartung und Geschäftsbedingungen. Klären Sie offene Angaben mit dem Anbieter.",
+        "Planen Sie einen begrenzten Test mit fiktiven Daten, einer zuständigen Person und Kriterien für Fortsetzung oder Abbruch."
+      ]
+    }
+  },
+  "details": {
+    "services-hub": {
+      "pt": {
+        "heading": "Etapas do atendimento",
+        "items": [
+          [
+            "Diagnóstico inicial",
+            "Descreva sua necessidade no Discovery online gratuito."
+          ],
+          [
+            "Escopo e proposta",
+            "A Zion documenta o caso de uso, o plano e o orçamento antes do início dos trabalhos."
+          ],
+          [
+            "Entrega",
+            "A equipe implementa a solução conforme o escopo e os marcos acordados."
+          ],
+          [
+            "Suporte gerenciado",
+            "Monitoramento e suporte seguem as condições do contrato de serviço."
+          ]
+        ]
+      },
+      "es": {
+        "heading": "Etapas del servicio",
+        "items": [
+          [
+            "Diagnóstico inicial",
+            "Describe tu necesidad en el Discovery gratuito en línea."
+          ],
+          [
+            "Alcance y propuesta",
+            "Zion documenta el caso de uso, el plan y el presupuesto antes de empezar."
+          ],
+          [
+            "Entrega",
+            "El equipo implementa la solución según el alcance y los hitos acordados."
+          ],
+          [
+            "Soporte gestionado",
+            "La supervisión y el soporte siguen las condiciones del acuerdo de servicio."
+          ]
+        ]
+      },
+      "fr": {
+        "heading": "Étapes de la prestation",
+        "items": [
+          [
+            "Diagnostic initial",
+            "Décrivez votre besoin dans le questionnaire Discovery gratuit en ligne."
+          ],
+          [
+            "Périmètre et proposition",
+            "Zion documente le cas d’usage, le plan et le budget avant le début des travaux."
+          ],
+          [
+            "Livraison",
+            "L’équipe met en œuvre la solution selon le périmètre et les jalons convenus."
+          ],
+          [
+            "Support managé",
+            "La supervision et le support suivent les conditions du contrat de service."
+          ]
+        ]
+      },
+      "de": {
+        "heading": "Ablauf der Dienstleistung",
+        "items": [
+          [
+            "Bedarf klären",
+            "Beschreiben Sie Ihr Anliegen in der kostenlosen Online-Discovery."
+          ],
+          [
+            "Leistungsumfang und Angebot",
+            "Zion dokumentiert Anwendungsfall, Plan und Budget vor Arbeitsbeginn."
+          ],
+          [
+            "Umsetzung",
+            "Das Team setzt die Lösung gemäß dem vereinbarten Umfang und den Meilensteinen um."
+          ],
+          [
+            "Betreuter Support",
+            "Überwachung und Support richten sich nach dem Servicevertrag."
+          ]
+        ]
+      }
+    },
+    "zion-ai-lead-scoring": {
+      "pt": {
+        "heading": "Como funciona a classificação",
+        "items": [
+          [
+            "Entradas",
+            "Combine perfil da empresa, engajamento, sinais de intenção e histórico de conversão."
+          ],
+          [
+            "Pontuação e encaminhamento",
+            "Classifique por adequação e intenção antes de atribuir o contato à equipe responsável."
+          ],
+          [
+            "Métricas",
+            "Acompanhe a conversão de lead de marketing para oportunidade de vendas, o tempo de qualificação e a precisão das previsões."
+          ]
+        ]
+      },
+      "es": {
+        "heading": "Cómo funciona la puntuación",
+        "items": [
+          [
+            "Datos de entrada",
+            "Combina el perfil de empresa, la interacción, las señales de intención y el historial de conversión."
+          ],
+          [
+            "Puntuación y asignación",
+            "Clasifica por encaje e intención antes de asignar el contacto al equipo responsable."
+          ],
+          [
+            "Métricas",
+            "Mide la conversión de contacto de marketing a oportunidad comercial, el tiempo de calificación y la precisión de las previsiones."
+          ]
+        ]
+      },
+      "fr": {
+        "heading": "Fonctionnement de la qualification",
+        "items": [
+          [
+            "Données d’entrée",
+            "Combinez le profil de l’entreprise, l’engagement, les signaux d’intention et l’historique des conversions."
+          ],
+          [
+            "Score et attribution",
+            "Évaluez l’adéquation et l’intention avant de transmettre le prospect à l’équipe responsable."
+          ],
+          [
+            "Indicateurs",
+            "Suivez la conversion des prospects marketing en opportunités commerciales, le délai de qualification et la précision des prévisions."
+          ]
+        ]
+      },
+      "de": {
+        "heading": "So funktioniert die Bewertung",
+        "items": [
+          [
+            "Eingabedaten",
+            "Kombinieren Sie Unternehmensprofil, Interaktionen, Kaufabsicht und bisherige Konversionsdaten."
+          ],
+          [
+            "Bewertung und Weiterleitung",
+            "Bewerten Sie Eignung und Kaufabsicht, bevor Sie Kontakte dem zuständigen Team zuweisen."
+          ],
+          [
+            "Kennzahlen",
+            "Messen Sie die Umwandlung von Marketing-Leads in Verkaufschancen, die Dauer der Qualifizierung und die Prognosegenauigkeit."
+          ]
+        ]
+      }
+    },
+    "zion-ai-observability": {
+      "pt": {
+        "heading": "O que acompanhar",
+        "items": [
+          [
+            "Rastreamento distribuído",
+            "Acompanhe chamadas ao modelo, consultas de recuperação e etapas dos agentes no mesmo fluxo."
+          ],
+          [
+            "Avaliações contínuas",
+            "Compare a qualidade das respostas com exemplos de referência após cada alteração."
+          ],
+          [
+            "Custos e latência",
+            "Compare tempo de resposta e custo por execução, modelo ou etapa para localizar gargalos."
+          ]
+        ]
+      },
+      "es": {
+        "heading": "Qué supervisar",
+        "items": [
+          [
+            "Trazado distribuido",
+            "Sigue las llamadas al modelo, las consultas de recuperación y los pasos de los agentes dentro del mismo flujo."
+          ],
+          [
+            "Evaluación continua",
+            "Compara la calidad de las respuestas con ejemplos de referencia después de cada cambio."
+          ],
+          [
+            "Costes y latencia",
+            "Compara el tiempo de respuesta y el coste por ejecución, modelo o etapa para localizar cuellos de botella."
+          ]
+        ]
+      },
+      "fr": {
+        "heading": "Éléments à suivre",
+        "items": [
+          [
+            "Traçage distribué",
+            "Suivez les appels au modèle, les requêtes de recherche et les étapes des agents dans un même workflow."
+          ],
+          [
+            "Évaluation continue",
+            "Comparez la qualité des réponses à des exemples de référence après chaque changement."
+          ],
+          [
+            "Coûts et latence",
+            "Comparez le délai de réponse et le coût par exécution, modèle ou étape pour repérer les goulots d’étranglement."
+          ]
+        ]
+      },
+      "de": {
+        "heading": "Was Sie beobachten können",
+        "items": [
+          [
+            "Verteiltes Tracing",
+            "Verfolgen Sie Modellaufrufe, Suchabfragen und Agentenschritte im selben Ablauf."
+          ],
+          [
+            "Kontinuierliche Bewertung",
+            "Vergleichen Sie die Antwortqualität nach jeder Änderung mit Referenzbeispielen."
+          ],
+          [
+            "Kosten und Latenz",
+            "Vergleichen Sie Antwortzeit und Kosten pro Ausführung, Modell oder Schritt, um Engpässe zu finden."
+          ]
+        ]
+      }
+    },
+    "zion-ai-agent-marketplace": {
+      "pt": {
+        "heading": "Como comparar agentes",
+        "items": [
+          [
+            "Busca e avaliação",
+            "Compare finalidade, documentação, resultados de testes e condições de uso antes de escolher um agente."
+          ],
+          [
+            "Integração",
+            "Confira os sistemas compatíveis e as permissões que a implantação exige."
+          ],
+          [
+            "Monitoramento",
+            "Defina métricas de qualidade e custo para o piloto e verifique quem responde por manutenção."
+          ]
+        ]
+      },
+      "es": {
+        "heading": "Cómo comparar agentes",
+        "items": [
+          [
+            "Búsqueda y evaluación",
+            "Compara la finalidad, la documentación, los resultados de pruebas y las condiciones de uso antes de elegir un agente."
+          ],
+          [
+            "Integración",
+            "Comprueba los sistemas compatibles y los permisos que requiere el despliegue."
+          ],
+          [
+            "Seguimiento",
+            "Define métricas de calidad y coste para el piloto y verifica quién se encarga del mantenimiento."
+          ]
+        ]
+      },
+      "fr": {
+        "heading": "Comment comparer les agents",
+        "items": [
+          [
+            "Recherche et évaluation",
+            "Comparez le rôle, la documentation, les résultats des tests et les conditions d’utilisation avant votre choix."
+          ],
+          [
+            "Intégration",
+            "Vérifiez les systèmes compatibles et les autorisations nécessaires au déploiement."
+          ],
+          [
+            "Suivi",
+            "Définissez des indicateurs de qualité et de coût pour le pilote et vérifiez qui assure la maintenance."
+          ]
+        ]
+      },
+      "de": {
+        "heading": "So vergleichen Sie Agenten",
+        "items": [
+          [
+            "Suche und Bewertung",
+            "Vergleichen Sie Zweck, Dokumentation, Testergebnisse und Nutzungsbedingungen vor der Auswahl."
+          ],
+          [
+            "Integration",
+            "Prüfen Sie kompatible Systeme und erforderliche Berechtigungen für die Bereitstellung."
+          ],
+          [
+            "Überwachung",
+            "Legen Sie Qualitäts- und Kostenkennzahlen für den Pilot fest und klären Sie die Wartungszuständigkeit."
+          ]
+        ]
+      }
+    }
+  },
+  "related": {
+    "services-hub": [
+      {
+        "slug": "zion-project-master",
+        "labels": {
+          "pt": "Mestre de Projetos Zion",
+          "es": "Máster de proyectos Zion",
+          "fr": "Maître de projet Zion",
+          "de": "Zion Projekt-Meister"
+        }
+      },
+      {
+        "slug": "prompt-library",
+        "labels": {
+          "pt": "Biblioteca de Prompts",
+          "es": "Biblioteca de Prompts",
+          "fr": "Bibliothèque de Prompts",
+          "de": "Prompt-Bibliothek"
+        }
+      },
+      {
+        "slug": "edital-desk",
+        "labels": {
+          "pt": "Edital Desk",
+          "es": "Edital Desk",
+          "fr": "Edital Desk",
+          "de": "Edital Desk"
+        }
+      }
+    ]
+  }
+}

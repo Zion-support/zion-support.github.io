@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import SiteBreadcrumbs from '@/components/SiteBreadcrumbs';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'API Performance Testing: ROI and cost model | Zion Tech Group',
@@ -62,9 +64,7 @@ Leading indicators for api performance testing: roi and cost model: workflow com
         </section>
 
         <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+          type="application/ld+json">{escapeJsonLd(JSON.stringify(jsonLd))}</script>
       </article>
     </div>
   );

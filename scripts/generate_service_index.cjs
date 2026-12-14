@@ -21,21 +21,16 @@ const OUT_FILE = path.join(OUT_DIR, 'service-index.json');
 const HTML_ID_RX = /<title>([^<]+)<\/title>/;
 const HTML_DESC_RX = /<meta\s+name="description"\s+content="([^"]*)"/;
 const SLUG_PFX_RX  = /^(ai|it|cloud|security|data|automation)-/;
+const HTML_SUPPLEMENT_LIMIT = 1200;
 
 function inferCategory(id) {
   const m = SLUG_PFX_RX.exec(id);
   return m ? m[1] : 'ai';
 }
 
-function inferPopularity(id, jsonMap, navOrder) {
-  if (jsonMap[id] && jsonMap[id].popular !== undefined) return !!jsonMap[id].popular;
-  const pos = navOrder.indexOf(id);
-  return pos >= 0 && pos < 96; // first 96 services in nav = popular
-}
-
 function extractTitleFromHtml(html) {
   const idM = HTML_ID_RX.exec(html);
-  if (!idM) return '';
+  if (!idM) {return '';}
   const raw = idM[1];
   // "Service Name | Zion Tech Group | Zion Tech Group" → "Service Name"
   return raw.split(/\s*\|\s*Zion Tech Group\s*\|/)[0].trim();
@@ -56,22 +51,15 @@ function extractFeaturesFromHtml(id) {
     data:    ['Real-time pipelines', 'Schema enforcement', 'Data lineage', 'Quality scoring'],
     automation:['No-code workflow editor', 'Scheduled triggers', 'Retry/backoff logic', 'Audit trail'],
   };
-  cat = inferCategory(id);
+  const cat = inferCategory(id);
   return byCat[cat] || byCat.ai;
 }
 
-function main() {
-  // ── Phase 1: Load servicesData.json (canonical source) ──
-  let jsonRaw = [];
-  try {
-    jsonRaw = JSON.parse(fs.readFileSync(JSON_DAT, 'utf8'));
-  } catch(e) {
-    console.warn('WARN: servicesData.json unreadable, proceeding without it:', e.message);
-  }
+function buildJsonMap(jsonRaw) {
   const jsonMap = {};
   const servicesArray = Array.isArray(jsonRaw) ? jsonRaw : (jsonRaw.services || []);
   for (const svc of servicesArray) {
-    if (!svc || !svc.id) continue;
+    if (!svc || !svc.id) {continue;}
     const pricing = svc.pricing || {};
     jsonMap[svc.id] = {
       title:       svc.title       || '',
@@ -86,7 +74,19 @@ function main() {
       href:        svc.href        || `/services/${svc.id}`,
     };
   }
-  console.log(`Phase 1: servicesData.json loaded — ${Object.keys(jsonMap).length} services`);
+  return jsonMap;
+}
+
+function main() {
+  // ── Phase 1: Load servicesData.json (canonical source) ──
+  let jsonRaw = [];
+  try {
+    jsonRaw = JSON.parse(fs.readFileSync(JSON_DAT, 'utf8'));
+  } catch(e) {
+    console.warn('WARN: servicesData.json unreadable, proceeding without it:', e.message);
+  }
+  const jsonMap = buildJsonMap(jsonRaw);
+  process.stdout.write(`Phase 1: servicesData.json loaded — ${Object.keys(jsonMap).length} services\n`);
 
   // ── Phase 2: Scan out/services/*/ directories ──
   let svcDirs = [];
@@ -96,23 +96,23 @@ function main() {
       .filter(d => {
         const dirPath = path.join(SVC_DIR, d);
         try { return fs.statSync(dirPath).isDirectory() && fs.statSync(path.join(dirPath, 'index.html')).isFile(); }
-        catch(e) { return false; }
+        catch { return false; }
       });
   } catch(e) {
     console.warn('WARN: cannot read out/services/, skipping HTML supplement:', e.message);
     svcDirs = [];
   }
-  console.log(`Phase 2: built service dirs — ${svcDirs.length}`);
+  process.stdout.write(`Phase 2: built service dirs — ${svcDirs.length}\n`);
 
   // ── Phase 3: Build complete index ─
   const allServices = [];
   const seen = new Set();
-  const skipHtml = Object.keys(jsonMap).length > 1200;
+  const skipHtml = Object.keys(jsonMap).length > HTML_SUPPLEMENT_LIMIT;
 
   // 3a. JSON-first: services in jsonMap
   let fromJson = 0;
   for (const [id, data] of Object.entries(jsonMap)) {
-    if (seen.has(id)) continue;
+    if (seen.has(id)) {continue;}
     allServices.push({
       id:         id,
       title:      data.title,
@@ -133,17 +133,17 @@ function main() {
 
   // 3b. HTML supplement: services with dirs not yet added
   let fromHtml = 0;
+  let htmlErrors = 0;
   if (!skipHtml) {
-    let htmlErrors = 0;
     for (const sid of svcDirs) {
-      if (seen.has(sid)) continue;
+      if (seen.has(sid)) {continue;}
       const htmlPath = path.join(SVC_DIR, sid, 'index.html');
       let title = '', desc = '';
       try {
         const html = fs.readFileSync(htmlPath, 'utf8');
         title = extractTitleFromHtml(html);
         desc  = extractDescFromHtml(html);
-      } catch(e) { htmlErrors++; }
+      } catch { htmlErrors++; }
 
       allServices.push({
         id:         sid,
@@ -162,19 +162,18 @@ function main() {
       seen.add(sid);
       fromHtml++;
     }
-    console.log(`Phase 3b: HTML supplement done (errors: ${htmlErrors})`);
+    process.stdout.write(`Phase 3b: HTML supplement done (errors: ${htmlErrors})\n`);
   } else {
-    console.log('Phase 3b: HTML supplement skipped for speed');
+    process.stdout.write('Phase 3b: HTML supplement skipped for speed\n');
   }
 
-  console.log(`Phase 3: built → ${allServices.length} services (json:${fromJson}, html:${fromHtml})`);
+  process.stdout.write(`Phase 3: built → ${allServices.length} services (json:${fromJson}, html:${fromHtml})\n`);
 
   // ── Phase 4: Category breakdown ──
   const byCat = {};
-  for (const s of allServices) byCat[s.category] = (byCat[s.category] || 0) + 1;
+  for (const s of allServices) {byCat[s.category] = (byCat[s.category] || 0) + 1;}
 
   // ── Phase 5: Write index ──
-  let htmlErrors = 0;
   const index = {
     generated:  new Date().toISOString(),
     count:      allServices.length,
@@ -185,15 +184,13 @@ function main() {
   try {
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(OUT_FILE, JSON.stringify(index, null, 2));
-    console.log(`\nservice-index.json: ${index.count} services → ${OUT_FILE}`);
-    console.log(`Categories: ${JSON.stringify(byCat)}`);
-    if (!skipHtml) console.log(`HTML read errors: ${htmlErrors}`);
+    process.stdout.write(`\nservice-index.json: ${index.count} services → ${OUT_FILE}\n`);
+    process.stdout.write(`Categories: ${JSON.stringify(byCat)}\n`);
+    if (!skipHtml) {process.stdout.write(`HTML read errors: ${htmlErrors}\n`);}
   } catch(e) {
     console.error('FATAL writing output:', e.message);
     process.exit(1);
   }
 }
-
-function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 try { main(); } catch(e) { console.error(e); process.exit(1); }

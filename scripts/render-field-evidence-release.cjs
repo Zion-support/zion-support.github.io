@@ -1,58 +1,222 @@
 'use strict';
-// Approved field-guide integration. Artifact only; no delivery or booking requests.
-const fs=require('node:fs'),path=require('node:path');
-const out=process.argv[2]||'out';
-// Keep unrelated logistics files byte-for-byte unchanged by the legacy renderer.
-const retained=new Map();
-for(const suffix of ['', '.pt-br','.es','.fr','.de']){
- const f=path.join(out,'apps/october-2026-batch129-logistics-ai'+suffix+'.html');
- if(fs.existsSync(f))retained.set(f,fs.readFileSync(f));
-}
-require('./render-field-evidence-locales.cjs');
-for(const [f,bytes] of retained)fs.writeFileSync(f,bytes);
-const copy={
- en:['Field visit readiness','Supplier Quote Evidence Workbench','SLA Calculator','ROI Calculator','Automation Pilot Planner'],
- pt:['Prontidão para visita técnica','Bancada de evidências de cotações','Calculadora de SLA','Calculadora de ROI','Planejador de piloto de automação'],
- es:['Preparación para la visita técnica','Banco de evidencias de cotizaciones','Calculadora de SLA','Calculadora de ROI','Planificador de piloto de automatización'],
- fr:['Préparation de la visite sur site','Atelier de preuves des devis','Calculateur de SLA','Calculateur de ROI','Planificateur de pilote d’automatisation'],
- de:['Bereitschaft für den Vor-Ort-Einsatz','Arbeitsbereich für Angebotsnachweise','SLA-Rechner','ROI-Rechner','Planer für Automatisierungspiloten']
+/**
+ * A deterministic, offline production-assembly transform; never
+ * called only from QA. Does not fetch, submit, purchase, book, or dispatch.
+ * Missing functional Discovery forms are reported, not fabricated or waived.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const assert = require('node:assert/strict');
+
+const ORIGIN = 'https://ziontechgroup.com';
+const LOCALES = ['en', 'pt', 'es', 'fr', 'de'];
+const LANG = {en: 'en', pt: 'pt-BR', es: 'es', fr: 'fr', de: 'de'};
+const LABELS = {
+  en: ['Field service evidence', 'Use written scope, verified costs and approvals before dispatch.', 'Read evidence guide', 'App network', 'App catalog'],
+  pt: ['Evidências para serviços de campo', 'Valide escopo, custos e aprovações por escrito antes do despacho.', 'Ler guia de evidências', 'Rede de apps', 'Catálogo de apps'],
+  es: ['Evidencias para servicios de campo', 'Valide alcance, costos y aprobaciones por escrito antes del envío.', 'Leer guía de evidencias', 'Red de aplicaciones', 'Catálogo'],
+  fr: ['Preuves pour services sur site', 'Vérifiez le périmètre, les coûts et les accords écrits avant tout déplacement.', 'Lire le guide', 'Réseau des applications', 'Catalogue'],
+  de: ['Nachweise für Vor-Ort-Service', 'Prüfen Sie Umfang, Kosten und schriftliche Freigaben vor einem Einsatz.', 'Leitfaden lesen', 'App-Netzwerk', 'Katalog']
 };
-const originals=copy.en.slice(1);
-for(const [l,labels] of Object.entries(copy)){
- const rel='apps/field-service-evidence-guide'+(l==='en'?'':'.'+(l==='pt'?'pt-br':l))+'.html';
- const f=path.join(out,rel);let html=fs.readFileSync(f,'utf8');
- html=html.replace(/<body(?: data-field-evidence-release="[^"]*")?>/,'<body data-field-evidence-release="2026-10-09">');
- html=html.replace('>Field visit readiness</a>','>'+labels[0]+'</a>');
- if(l!=='en')originals.forEach((name,i)=>{html=html.replace('<h3>'+name+'</h3>','<h3>'+labels[i+1]+'</h3>');});
- fs.writeFileSync(f,html);
+const GUIDE = locale => '/apps/field-service-evidence-guide' + (locale === 'en' ? '' : '.' + (locale === 'pt' ? 'pt-br' : locale)) + '.html';
+const MAP = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/discovery-app-paths.html';
+const CATALOG = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/';
+const HTML_ENTITIES = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
+const esc = text => String(text).replace(/[&<>"']/g, char => HTML_ENTITIES.get(char));
+const marker = label => ({start: '<!--' + label + ':start-->', end: '<!--' + label + ':end-->'});
+const protectedParts = html => html.match(/<(form|script)\b[\s\S]*?<\/\1\s*>/gi) || [];
+const digest = html => crypto.createHash('sha256').update(html).digest('hex');
+// Accept the real root homepage <html> with its preserved version attributes.
+// Only the actual lang attribute is authoritative, not data-lang or inner tags.
+function documentLang(html) {
+  const match = html.match(/<html\b[^>]*\s+lang\s*=\s*([\"'])([^\"']+)\1/i);
+  return match ? match[2] : null;
 }
 
-// Keep field-guide return paths in the questionnaire's language. Only replace
-// the owned navigation block; never alter forms or delivery code.
-const assert=require('node:assert/strict');
-const returns={
- en:['Field services: evidence before dispatch','Free evidence guide','Free Discovery','App network map','Planning only: no booking, order or dispatch is created.'],
- pt:['Serviços de campo: evidências antes do despacho','Guia gratuito de evidências','Discovery gratuito','Mapa da rede de apps','Somente planejamento: nenhuma reserva, compra ou mobilização é criada.'],
- es:['Servicios de campo: evidencias antes del despacho','Guía gratuita de evidencias','Discovery gratuito','Mapa de la red de apps','Solo planificación: no se crea ninguna reserva, compra ni movilización.'],
- fr:['Services sur site : des preuves avant l’intervention','Guide gratuit des preuves','Discovery gratuit','Carte du réseau d’apps','Planification uniquement : aucune réservation, commande ou intervention n’est créée.'],
- de:['Vor-Ort-Services: Nachweise vor dem Einsatz','Kostenloser Nachweis-Leitfaden','Kostenloses Discovery','Karte des App-Netzwerks','Nur Planung: Es wird keine Buchung, Bestellung oder Einsatzfreigabe erstellt.']
-};
-const escape=s=>s.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-for(const [l,c] of Object.entries(returns)){
- const rel=l==='en'?'discovery/index.html':l+'/discovery/index.html';
- const file=path.join(out,rel);assert(fs.existsSync(file),'Discovery locale missing '+l);
- let html=fs.readFileSync(file,'utf8');
- const forms=[...html.matchAll(/<form\b[\s\S]*?<\/form>/gi)].map(m=>m[0]);
- const owned=/<!--zion-field-return:start-->[\s\S]*?<!--zion-field-return:end-->/g;
- assert.equal([...html.matchAll(owned)].length,1,'Expected one owned field-return block '+l);
- const guide='/apps/field-service-evidence-guide'+(l==='en'?'':'.'+(l==='pt'?'pt-br':l))+'.html';
- const discovery=l==='en'?'/discovery/':'/'+l+'/discovery/';
- const lang=l==='pt'?'pt-BR':l;
- const block='<!--zion-field-return:start--><aside class="card" data-field-evidence-return="2026-10-09-v2" lang="'+lang+'"><h2>'+escape(c[0])+'</h2><p><a href="'+guide+'">'+escape(c[1])+'</a> · <a href="'+discovery+'">'+escape(c[2])+'</a> · <a href="/apps/network.html">'+escape(c[3])+'</a></p><p>'+escape(c[4])+'</p></aside><!--zion-field-return:end-->';
- html=html.replace(owned,()=>block);
- assert.deepEqual([...html.matchAll(/<form\b[\s\S]*?<\/form>/gi)].map(m=>m[0]),forms,'Discovery forms changed '+l);
- fs.writeFileSync(file,html);
+function safePath(root, url) {
+  assert(url.startsWith('/') && !url.includes('?') && !url.includes('#'), 'Expected simple absolute route: ' + url);
+  const relative = url.slice(1) + (url.endsWith('/') ? 'index.html' : '');
+  const filename = path.resolve(root, relative);
+  assert(filename.startsWith(root + path.sep), 'Route escapes publication output: ' + url);
+  let part = filename;
+  while (part !== root) {
+    const stat = fs.lstatSync(part, {throwIfNoEntry: false});
+    if (stat) {assert(!stat.isSymbolicLink(), 'Publication symlink not allowed: ' + part);}
+    part = path.dirname(part);
+  }
+  return filename;
 }
 
-require('./test-field-evidence-release.cjs');
-console.log('PASS approved field evidence integration; unrelated logistics restored.');
+function owned(html, label, contents, location = 'main') {
+  const {start, end} = marker(label);
+  const startCount = html.split(start).length - 1, endCount = html.split(end).length - 1;
+  assert(startCount === endCount && startCount <= 1, 'Missing/duplicate or unpaired owned block: ' + label);
+  let base = html;
+  if (startCount) {
+    const a = base.indexOf(start), b = base.indexOf(end);
+    assert(a >= 0 && b > a, 'Reversed owned block: ' + label);
+    base = base.slice(0, a) + base.slice(b + end.length);
+  }
+  const re = location === 'main' ? /<\/main\s*>/i : /<\/body\s*>/i;
+  assert(re.test(base), 'Missing insertion landmark: ' + label);
+  const block = start + contents + end;
+  const result = base.replace(re, closing => block + closing);
+  assert.deepEqual(protectedParts(result), protectedParts(html), 'Protected form/script changed: ' + label);
+  assert((result.split(start).length - 1) === 1, 'Owned block must be unique: ' + label);
+  return result;
+}
+
+function checkGuide(html, locale) {
+  const url = GUIDE(locale), lang = LANG[locale];
+  assert(documentLang(html) === lang, 'Guide language incorrect: ' + url);
+  assert(html.includes('data-field-evidence-release="2026-10-09"'), 'Guide release marker missing: ' + url);
+  assert(html.includes('data-field-evidence-gates="confirmation-po-release"'), 'Written confirmation, PO and operational release section missing: ' + url);
+  assert(!/<form\b|<script\b|http-equiv\s*=\s*["']?refresh/i.test(html), 'Guide must remain read-only: ' + url);
+  const canonical = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(canonical, [ORIGIN + url], 'Wrong/duplicate canonical: ' + url);
+  const alternateTags = [...html.matchAll(/<link\s+rel="alternate"[^>]*>/g)].map(x => x[0]);
+  assert.equal(alternateTags.length, 6, 'Six alternates required: ' + url);
+  for (const other of [...LOCALES, 'x-default']) {
+    const key = other === 'x-default' ? 'x-default' : LANG[other];
+    const dest = GUIDE(other === 'x-default' ? 'en' : other);
+    assert.equal(alternateTags.filter(tag => tag.includes('hreflang="' + key + '"') && tag.includes('href="' + ORIGIN + dest + '"')).length, 1, 'Missing reciprocal hreflang ' + key + ' on ' + url);
+  }
+  for (const other of LOCALES) {assert(html.includes('href="' + GUIDE(other) + '"'), 'Guide language navigation missing: ' + other);}
+  const planner = l => (l === 'pt' ? '' : '/' + l) + '/automation-pilot-planner/';
+  const sla = l => (l === 'en' ? '' : '/' + l) + '/sla-calculator/';
+  for (const other of LOCALES) {
+    if (other === locale) continue;
+    for (const target of [planner(other), sla(other)]) {
+      assert(!html.includes('href="' + target + '"'), 'Wrong locale tool link: ' + url + ' → ' + target);
+    }
+  }
+  for (const tool of ['/apps/supplier-quote-evidence-workbench.html', sla(locale), planner(locale)]) {assert(html.includes('href="' + tool + '"'), 'Required field tool missing: ' + tool);}
+  const roi = (locale === 'en' ? '/' : '/' + locale + '/') + 'roi-calc/';
+  assert(html.includes('href="' + roi + '"'), 'Wrong locale ROI link: ' + url);
+  for (const other of LOCALES) {
+    if (other !== locale) {
+      const wrong = (other === 'en' ? '/' : '/' + other + '/') + 'roi-calc/';
+      assert(!html.includes('href="' + wrong + '"'), 'Additional wrong locale ROI link: ' + url);
+    }
+  }
+}
+
+function verifyUnchangedDestination(file, previous) {
+  const existing = fs.lstatSync(file, {throwIfNoEntry:false});
+  if (previous === null) {
+    assert(!existing, 'New route appeared after preflight: ' + file);
+  } else {
+    assert(existing && existing.isFile() && !existing.isSymbolicLink() && fs.readFileSync(file, 'utf8') === previous, 'Artifact modified after preflight: ' + file);
+  }
+}
+
+function run(output = 'out') {
+  const root = path.resolve(output);
+  assert(fs.statSync(root).isDirectory() && !fs.lstatSync(root).isSymbolicLink(), 'Missing or linked output root');
+  const staged = new Map(), initial = new Map(), blockers = [], canonicalHashes = {};
+  function read(url) {
+    const file = safePath(root, url);
+    if (staged.has(file)) {return staged.get(file);}
+    const stat = fs.lstatSync(file, {throwIfNoEntry: false});
+    assert(stat && stat.isFile() && !stat.isSymbolicLink(), 'Required publication page missing: ' + url);
+    return fs.readFileSync(file, 'utf8');
+  }
+  function put(url, value) {
+    const file = safePath(root, url);
+    if (!initial.has(file)) {
+      const existing = fs.lstatSync(file, {throwIfNoEntry: false});
+      assert(!existing || (existing.isFile() && !existing.isSymbolicLink()), 'Unsafe existing destination: ' + url);
+      initial.set(file, existing ? fs.readFileSync(file, 'utf8') : null);
+    }
+    staged.set(file, value);
+  }
+
+  for (const locale of LOCALES) {
+    const html = read(GUIDE(locale));
+    checkGuide(html, locale);
+    canonicalHashes[locale] = digest(html);
+  }
+  for (const locale of LOCALES.filter(x => x !== 'en')) {
+    const alias = '/' + locale + '/apps/field-service-evidence-guide.html';
+    put(alias, read(GUIDE(locale)));
+  }
+
+  // Root and /en/ remain genuine English homepages; /pt/ is Portuguese.
+  const homes = [{url:'/', locale:'en'}, {url:'/en/', locale:'en'}, ...LOCALES.filter(l => l !== 'en').map(locale => ({url:'/' + locale + '/', locale}))];
+  for (const {url, locale} of homes) {
+    const label = LABELS[locale];
+    let html = read(url);
+    assert(documentLang(html) === LANG[locale], 'Homepage language mismatch: ' + url);
+    const block = '<section class="card" lang="' + LANG[locale] + '" data-field-evidence-home="2026-11-24">' +
+      '<h2>' + esc(label[0]) + '</h2><p>' + esc(label[1]) + '</p><p>' +
+      '<a href="' + GUIDE(locale) + '">' + esc(label[2]) + '</a> · ' +
+      '<a href="' + MAP(locale) + '">' + esc(label[3]) + '</a> · ' +
+      '<a href="' + CATALOG(locale) + '">' + esc(label[4]) + '</a></p></section>';
+    html = owned(html, 'field-evidence-locales', block);
+    put(url, html);
+  }
+
+  for (const locale of LOCALES) {
+    const label = LABELS[locale];
+    for (const url of [CATALOG(locale), MAP(locale)]) {
+      const html = read(url);
+      assert(documentLang(html) === LANG[locale], 'Catalog/map locale mismatch: ' + url);
+      const block = '<aside lang="' + LANG[locale] + '" data-field-evidence-reciprocal="2026-11-24"><a href="' + GUIDE(locale) + '">' + esc(label[2]) + '</a> · <a href="' + CATALOG(locale) + '">' + esc(label[4]) + '</a></aside>';
+      put(url, owned(html, 'field-evidence-reciprocal', block, 'body'));
+    }
+  }
+
+  const discovery = [{url:'/discovery/', locale:'pt'}, {url:'/pt/discovery/', locale:'pt'}, ...LOCALES.filter(l => l !== 'pt').map(locale => ({url:'/' + locale + '/discovery/', locale}))];
+  for (const {url, locale} of discovery) {
+    const file = safePath(root, url);
+    if (!fs.existsSync(file)) {blockers.push('Missing localized Discovery route: ' + url); continue;}
+    let html = read(url);
+    assert(documentLang(html) === LANG[locale], 'Discovery document language mismatch: ' + url);
+    if (!/<form\b/i.test(html)) {blockers.push('Discovery has no functional form: ' + url);}
+    const block = '<aside lang="' + LANG[locale] + '" data-field-evidence-return="2026-10-09-v2"><a href="' + GUIDE(locale) + '">' + esc(LABELS[locale][2]) + '</a> · <a href="' + MAP(locale) + '">' + esc(LABELS[locale][3]) + '</a></aside>';
+    html = owned(html, 'zion-field-return', block, 'body');
+    put(url, html);
+  }
+
+  for (const url of ['/apps/supplier-quote-evidence-workbench.html', '/sla-calculator/', '/roi-calc/', '/automation-pilot-planner/']) {
+    const html = read(url);
+    const links = LOCALES.map(locale => '<a hreflang="' + LANG[locale] + '" href="' + GUIDE(locale) + '">' + esc(LABELS[locale][2]) + ' (' + LANG[locale] + ')</a>').join(' · ');
+    put(url, owned(html, 'field-evidence-tools-return', '<aside data-field-evidence-tools-return="2026-11-24">' + links + '</aside>', 'body'));
+  }
+
+  const manifest = {version:'2026-11-24-field-evidence-v1', status:'assembled-not-deployment-proof', locales:LOCALES, canonicalHashes,
+    aliases:LOCALES.filter(l => l !== 'en').map(locale => ({alias:'/' + locale + '/apps/field-service-evidence-guide.html', canonical:GUIDE(locale)})),
+    homepages:homes.map(x => x.url), discoveryRoutes:discovery.map(x => x.url), blockers,
+    forms:'unchanged', scripts:'unchanged', remoteActions:'none'};
+  put('/apps/field-evidence-publication.json', JSON.stringify(manifest, null, 2) + '\n');
+
+  // Stage and verify before the first write. All site forms/scripts stay intact.
+  for (const [file, content] of staged) {
+    const previous = initial.get(file);
+    if (previous !== null) {assert.deepEqual(protectedParts(content), protectedParts(previous), 'Protected HTML changed: ' + file);}
+    assert(!/<meta\s+http-equiv=["']refresh/i.test(content) || file.endsWith('index.html'), 'Unexpected meta refresh in field review artifact');
+  }
+  for (const [file, content] of staged) {
+    verifyUnchangedDestination(file, initial.get(file));
+    fs.mkdirSync(path.dirname(file), {recursive:true});
+    fs.writeFileSync(file, content, {flag:'w'});
+  }
+  for (const locale of LOCALES.filter(l => l !== 'en')) {
+    const alias = safePath(root, '/' + locale + '/apps/field-service-evidence-guide.html');
+    const canonical = safePath(root, GUIDE(locale));
+    assert(fs.readFileSync(alias).equals(fs.readFileSync(canonical)), 'Stale field alias: ' + locale);
+  }
+  return manifest;
+}
+module.exports = {run, GUIDE, MAP, CATALOG, LANG, LOCALES, owned, checkGuide, protectedParts};
+if (require.main === module) {
+  try {
+    const manifest = run(process.argv[2] || 'out');
+    if (manifest.blockers.length) {throw new Error(manifest.blockers.join('\n'));}
+    process.stdout.write('Field evidence assembled: ' + manifest.aliases.length + ' identical aliases, ' + manifest.homepages.length + ' homepage entries, ' + manifest.blockers.length + ' unresolved Discovery issues.\n');
+  } catch (error) {
+    console.error(error.stack || String(error));
+    process.exitCode = 1;
+  }
+}

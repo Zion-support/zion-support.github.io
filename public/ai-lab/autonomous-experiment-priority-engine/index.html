@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose which AI pilot to test first | Zion Tech Group</title>
+  <meta name="description" content="Compare the setup effort and weekly time savings of two pilot ideas, then document the one you want to test.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-lab/autonomous-experiment-priority-engine/">
+  <style>
+    :root { color-scheme:dark; --bg:#0e1120; --panel:#191d30; --line:#3a425e; --ink:#f2f3fb; --dim:#b9c3db; --accent:#c4bcff; }
+    * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.55 Inter,system-ui,sans-serif; }
+    .wrap { max-width:68rem; width:calc(100% - 2.5rem); margin:auto; }
+    nav, footer { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1.5rem; padding:1.25rem 0; }
+    nav { border-bottom:1px solid var(--line); } nav a:first-child { margin-right:auto; font-weight:750; color:var(--ink); }
+    a { color:var(--accent); text-underline-offset:.2em; } h1,h2,p { margin:0; }
+    header { padding:clamp(2rem,5vw,4rem) 0 2rem; max-width:48rem; }
+    h1 { font-size:clamp(2rem,5.5vw,4.2rem); line-height:1.08; letter-spacing:-.045em; }
+    header p, .hint { color:var(--dim); } header p { margin-top:1rem; font-size:1.125rem; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start; gap:1.5rem; }
+    form, .result { padding:clamp(1.1rem,3vw,1.8rem); border:1px solid var(--line); border-radius:.9rem; background:var(--panel); }
+    h2 { font-size:1.4rem; } label { display:block; margin:.95rem 0 .3rem; font-weight:620; }
+    input, textarea, select { display:block; width:100%; border:1px solid #596681; border-radius:.35rem; padding:.65rem; font:inherit; background:#101524; color:var(--ink); }
+    textarea { resize:vertical; min-height:5rem; } input::placeholder,textarea::placeholder { color:#a7b2c9; }
+    .pair { display:grid; gap:0 1rem; grid-template-columns:1fr 1fr; }
+    button { margin-top:1rem; cursor:pointer; border:1px solid transparent; border-radius:.4rem; padding:.7rem 1rem; font:inherit; font-weight:650; background:var(--accent); color:#17112d; }
+    button.secondary { color:var(--accent); border-color:var(--line); background:transparent; }
+    :focus-visible { outline:3px solid #85e4fb; outline-offset:3px; }
+    .result pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:.8rem 0; }
+    #feedback { color:#ffd29d; } footer { margin-top:2rem; border-top:1px solid var(--line); }
+    [hidden] { display:none !important; } @media(max-width:48rem) { .layout { grid-template-columns:1fr; } }
+    @media(max-width:29rem) { .pair { grid-template-columns:1fr; } }
+  </style>
+  <style>
+    .comparison { width:100%; border-collapse:collapse; margin:1rem 0; }
+    .comparison th, .comparison td { text-align:left; padding:.6rem; border-bottom:1px solid var(--line); }
+    .comparison caption { text-align:left; font-weight:600; padding:.5rem 0; }
+    .comparison thead th { vertical-align:bottom; }
+    .comparison tbody th { font-weight:500; }
+    @media (max-width:440px) { .comparison th, .comparison td { padding:.45rem .2rem; } }
+  </style>
+</head>
+<body><div class="wrap">
+  <nav aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/apps/">Apps</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  <main>
+    <header><h1>Which AI pilot should you test first?</h1><p>Two pilots can save time and still make sense in a different order. Compare the effort to set each one up with the time your team could recover during the trial.</p></header>
+    <section><h2>Compare two warehouse workflows</h2>
+      <p>In this fictional example, a team can either flag missing items in returned kits or draft a handoff when a shipment arrives short. A person still checks every exception and decides what happens next.</p>
+      <table class="comparison">
+        <caption>Planning assumptions for two trials</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Returned kits</th><th scope="col">Shipment handoffs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cases per week</th><td>12</td><td>40</td></tr>
+          <tr><th scope="row">Estimated time saved per case, after review</th><td>5 minutes</td><td>3 minutes</td></tr>
+          <tr><th scope="row">Weekly time saved</th><td>1 hour</td><td>2 hours</td></tr>
+          <tr><th scope="row">One-time setup</th><td>2 hours</td><td>8 hours</td></tr>
+          <tr><th scope="row">Time to recover setup effort</th><td>2 weeks</td><td>4 weeks</td></tr>
+        </tbody>
+      </table>
+      <p>For a four-week trial, kit checking returns two hours after setup. Shipment handoffs only recover their setup time. Over twelve weeks at the same volume, handoffs return sixteen hours and kit checking returns ten.</p>
+    </section>
+    <section><h2>Use figures from your own team</h2>
+      <p>Count eligible cases over a typical week. Time the work from intake through human review, including corrections. Multiply cases per week by minutes saved per case and divide by 60 to get weekly hours. Divide setup hours by weekly hours saved to estimate break-even. If weekly savings are zero or negative, the trial does not recover its setup effort.</p>
+      <p>Record one quality measure alongside time. For kit returns, count missing items that the check overlooks. If a reviewer finds an unsafe release, pause the trial and examine the decision before expanding it.</p>
+      <p><a href="/apps/experiment-brief.html">Write your experiment brief</a> · <a href="/zion-app-network/app-selection-evidence-scorecard-2026.html">Check the evidence for your app choice</a></p>
+    </section>
+  </main>
+  <footer><a href="/en/discovery/#dq">Explore a pilot in the free online Discovery</a><a href="/apps/">Browse the apps catalog</a></footer>
+</div></body>
+</html>
