@@ -20,6 +20,10 @@
         "label": "Line availability",
         "path": "/zion-app-network/app-network-batch59-sept27.html"
       }
+    },
+    "returns": {
+      "intro": "Ten items went out, eight came back and two moved to another booth. Check the receipts before recording a loss.",
+      "label": "Reconcile returns"
     }
   },
   "pt": {
@@ -43,6 +47,10 @@
         "label": "Disponibilidade da linha",
         "path": "/zion-app-network/app-network-batch59-sept27-pt.html"
       }
+    },
+    "returns": {
+      "intro": "Dez itens saíram, oito voltaram e dois mudaram de estande. Confira os comprovantes antes de registrar uma perda.",
+      "label": "Conferir devoluções"
     }
   },
   "es": {
@@ -66,6 +74,10 @@
         "label": "Disponibilidad de la línea",
         "path": "/zion-app-network/app-network-batch59-sept27-es.html"
       }
+    },
+    "returns": {
+      "intro": "Salieron diez artículos, volvieron ocho y dos pasaron a otro estand. Revisa los comprobantes antes de registrar una pérdida.",
+      "label": "Comprobar devoluciones"
     }
   },
   "fr": {
@@ -89,6 +101,10 @@
         "label": "Disponibilité de la ligne",
         "path": "/zion-app-network/app-network-batch59-sept27-fr.html"
       }
+    },
+    "returns": {
+      "intro": "Sur dix articles expédiés, huit sont revenus et deux ont changé de stand. Vérifiez les justificatifs avant de déclarer une perte.",
+      "label": "Vérifier les retours"
     }
   },
   "de": {
@@ -112,6 +128,10 @@
         "label": "Anlagenverfügbarkeit",
         "path": "/zion-app-network/app-network-batch59-sept27-de.html"
       }
+    },
+    "returns": {
+      "intro": "Zehn Artikel gingen an einen Messestand. Acht kamen zurück, zwei gingen an einen anderen Stand. Prüfen Sie vor einer Verlustmeldung die Belege.",
+      "label": "Rückgaben abgleichen"
     }
   }
 }

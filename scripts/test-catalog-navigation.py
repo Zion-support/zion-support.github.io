@@ -210,11 +210,14 @@ for lang, hub in hubs.items():
         assert (hub.cards[SUPPORT], 'task-example') in page.links
         assert (('/discovery/' if lang == 'pt' else f'/{lang}/discovery/'), 'dq') in page.links
         assert CONSULTING_BRL in page.source
+        assert TRAVEL[lang]["plan"] in unescape(page.source)
         assert page.ids['visit-time-record'] == 1, home
         assert page.ids['practice-by-topic'] == 1, home
         assert (field_quiz, '') in page.links and (field_quiz, 'topics') in page.links, home
         assert (f'/zion-app-network/practice/costs-{lang}.html', '') in page.links, home
         assert page.ids['field-calculators'] == 1 and ('', 'field-calculators') in page.links, home
+        assert (CALCULATORS[lang]['links']['stock']['path'], 'returns') in page.links, home
+        assert CALCULATORS[lang]['returns']['intro'] in unescape(page.source), home
         for stem in ('batch67-sept27', 'batch55-sept27', 'batch73-oct03', 'batch59-sept27'):
             assert (collection.replace('batch49-sept26', stem), '') in page.links, home
         assert page.ids['incident-to-visit'] == 1 and (practice, '') in page.links, home
