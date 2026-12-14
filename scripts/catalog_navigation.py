@@ -36,6 +36,100 @@ for language in LANGS:
     DATA[language]['tasks'].update(zip(TIME_STEPS, TIME[language]['cases'], strict=True))
 
 
+# The original cases include calculators and custom panels. Preserve them and
+# extend the same addressable example pattern to all other catalog entries.
+CONTENT = Path(__file__).resolve().parents[1] / 'content'
+PRACTICE = json.loads((CONTENT / 'catalog-practice.json').read_text())
+STOCK = json.loads((CONTENT / 'catalog-stock.json').read_text())
+DEPOT = 'depot-stock-balancer'
+PROFILES = {DEPOT: 'summary', 'healthcare-ai-suite': 'health', 'partner-marketplace': 'partner'}
+if set(STOCK) != set(LANGS) or any(set(row) != set(LANGS) for row in PRACTICE.values()):
+    raise ValueError('Missing translation in catalog examples')
+
+
+def stock_check(lang):
+    copy = STOCK[lang]
+    fields = ''.join(
+        f'<label>{escape(label)}<input type="number" id="part-{i}" min="{int(i == 4)}" '
+        f'max="999999" step="1" value="{value}" required inputmode="numeric"></label>'
+        for i, (label, value) in enumerate(zip(copy['fields'], (12, 4, 2, 3, 5), strict=True)))
+    messages = ' '.join(f'data-{key}="{escape(copy[key])}"'
+                        for key in ('available', 'missing', 'left', 'gap', 'invalid', 'overlap'))
+    return (f'<div id="spare-stock" hidden><h3>{escape(copy["title"])}</h3>'
+            f'<p id="stock-hint">{escape(copy["hint"])}</p>'
+            f'<div class="stock-fields" role="group" aria-describedby="stock-hint">{fields}</div>'
+            f'<output for="part-0 part-1 part-2 part-3 part-4" aria-live="polite" aria-atomic="true" {messages}></output>'
+            f'<button type="button">{escape(copy["reset"])}</button><p>{escape(copy["local"])}</p></div>'
+            '<script defer src="/assets/js/spare-stock.js"></script>')
+
+
+def stock_promo(lang):
+    copy = STOCK[lang]
+    return (f'<article class="zhg-card" id="parts-availability"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p>'
+            f'<a href="{route(lang, DEPOT)}#task-example">{escape(copy["action"])}</a>'
+            f'<a href="{route(lang, "warranty-lens")}#task-example">{escape(copy["warranty"])}</a></article>')
+
+
+def practice_links(source, lang):
+    """Keep the example link separate from the graph of related apps."""
+    label = escape(STOCK[lang]['open'])
+    pattern = re.compile(CARD.pattern + r'.*?<div class="rel">.*?</div>', re.S)
+
+    def add(m):
+        name = escape(unescape(m[3]))
+        return m[0] + f'<a class="catalog-sample" href="{m[2]}#task-example" aria-label="{label} · {name}">{label}</a>'
+
+    source = re.sub(r'<a class="catalog-sample"[^>]*>[^<]*</a>', '', source)
+    result, count = pattern.subn(add, source)
+    if count != len(PRACTICE) + len(DATA[lang]['tasks']):
+        raise ValueError(f'Catalog example coverage changed in {lang}: {count}')
+    return result
+
+
+def strip_practice(source):
+    """Do not count generated example links as original related links on reruns."""
+    source = re.sub(r'<!--practice:start-->.*?<!--practice:end-->', '', source, flags=re.S)
+    source = re.sub(r'<a class="practice-next".*?</a>', '', source, flags=re.S)
+    return source
+
+
+def add_practice(source, lang, slug, entries):
+    """Use the catalog's actual URLs, including localized English project paths."""
+    copy = STOCK[lang]
+    if slug in PRACTICE:
+        if slug in DATA[lang]['tasks']:
+            raise ValueError(f'Duplicate example for {slug}')
+        interactive = stock_check(lang) if slug == DEPOT else ''
+        example = (f'<!--practice:start--><section id="task-example"><h2>{escape(DATA[lang]["example"])}</h2>'
+                   f'<p>{escape(PRACTICE[slug][lang])}</p>{interactive}</section><!--practice:end-->')
+        # Preserve existing tools, descriptions, forms, anchors and additional guides.
+        target = next(key for key in ('<section id="what">', '<section aria-labelledby="related">',
+                                       '<nav class="catalog-sequence"') if key in source)
+        source = source.replace(target, example + target, 1)
+        if '<section id="what">' in source:
+            source = re.sub(r'<div class="badges">.*?</div>',
+                            f'<a class="catalog-sample" href="#task-example">{escape(copy["open"])}</a>',
+                            source, count=1, flags=re.S)
+            if slug in PROFILES:
+                intro = escape(copy[PROFILES[slug]])
+                source = re.sub(r'(<p class="lede">|<section id="what">\s*<h2>[^<]*</h2>\s*<p class="note">)[^<]+',
+                                lambda m: m[1] + intro, source)
+                source = re.sub(r'<meta name="description" content="[^"]*">',
+                                f'<meta name="description" content="{intro}">', source)
+            source = profile_metadata(source, unescape(entries[slug][4]))
+    if source.count('id="task-example"') != 1:
+        raise ValueError(f'Expected one worked example in {lang}/{slug}')
+    # Follow every card once before returning to the start, across categories.
+    order = list(entries)
+    following = order[(order.index(slug) + 1) % len(order)]
+    path, name = entries[following][2:4]
+    onward = (f'<a class="practice-next" href="{path}#task-example">'
+              f'<span>{escape(copy["next"])}</span>{name}</a>')
+    return re.sub(r'(<section id="task-example">.*?)(</section>)',
+                  lambda m: m[1] + onward + m[2], source, count=1, flags=re.S)
+
+
 def collection_link(lang, css=''):
     suffix = '' if lang == 'en' else '-' + lang
     target = '/zion-app-network/app-network-batch49-sept26' + suffix + '.html'
@@ -165,6 +259,8 @@ def promote(root, lang):
             card = (f'<article class="zhg-card" id="visit-time-record"><h3>{escape(time["title"])}</h3>'
                     f'<p>{escape(time["summary"])}</p>{time_links(lang)}{collection_link(lang)}</article>')
             source = source.replace(marker, marker + '\n  ' + card, 1)
+        source = re.sub(r'<article class="zhg-card" id="parts-availability">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + stock_promo(lang), 1)
         file.write_text(with_css(source))
 
 
@@ -184,6 +280,7 @@ def prepare_hub(source, lang):
         source = re.sub(rf'(<a href="{url}">)[^<]+(</a>)', lambda m: m[1] + escape(title) + m[2], source)
     summaries = {k: v[0] for k, v in copy['tasks'].items()}
     summaries.update({k: v[1] for k, v in copy['tools'].items()})
+    summaries.update({slug: STOCK[lang][key] for slug, key in PROFILES.items()})
     for slug, intro in summaries.items():
         pattern = rf'(<h3><a href="{re.escape(route(lang, slug))}">[^<]+</a></h3>\s*<p>)[^<]*(</p>)'
         source = re.sub(pattern, lambda m: m[1] + escape(intro) + m[2], source)
@@ -241,19 +338,23 @@ def worked_example(source, lang, slug):
     # Keep the insertion point used by the existing pilot renderer.
     source = re.sub(r'<section id="what">.*?(?=<section id="related">)',
                     lambda _: '<section id="what">' + section + '</section>', source, flags=re.S)
+    return profile_metadata(source, unescape(intro))
+
+
+def profile_metadata(source, intro):
     # A planning example is a web page, not an offer for a free software license.
     def profile(m):
         data = json.loads(m[2])
         if data.get('@type') != 'SoftwareApplication':
             return m[0]
-        data.update({'@type': 'WebPage', 'description': unescape(intro)})
+        data.update({'@type': 'WebPage', 'description': intro})
         for key in ('offers', 'applicationCategory', 'operatingSystem'):
             data.pop(key, None)
         return m[1] + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + m[3]
     return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', profile, source, flags=re.S)
 
 
-def detail(source, lang, slug, catalog):
+def detail(source, lang, slug, catalog, entries):
     for key in LANGS:
         old = ('/' if key == 'en' else f'/{key}/') + 'undefined/'
         source = source.replace(f'href="{ORIGIN}{old}"', f'href="{ORIGIN}{route(key, slug)}"')
@@ -266,6 +367,7 @@ def detail(source, lang, slug, catalog):
     if slug in DATA[lang]['tasks']:
         source = worked_example(source, lang, slug)
     hub = route(lang, 'apps-network')
+    source = add_practice(source, lang, slug, entries)
     target = hub + '#app-' + slug
     if lang == 'en' and slug in ('stack-audit', 'services-hub', 'zion-ai-chatbot-builder'):
         if 'class="catalog-languages"' not in source:

@@ -116,3 +116,46 @@ nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-re
 @media (max-width: 680px) {
   nav.catalog-sequence { grid-template-columns: 1fr; }
 }
+
+/* Deep links and a shared reading surface on both legacy and current profiles. */
+#task-example {
+  box-sizing: border-box; width: min(100%, 64rem); margin: 1.5rem auto;
+  border: 1px solid #395574; border-radius: 1rem; background: #101d31;
+  padding: clamp(1rem, 3vw, 1.6rem); color: #eff6ff; overflow-wrap: anywhere;
+  text-align: start; scroll-margin-top: 5rem;
+}
+#task-example > h2, #spare-stock h3 { margin: 0; color: #fff; line-height: 1.35; }
+#task-example > p, #spare-stock p { color: #cfddf0; margin-block: .7rem; max-width: 70ch; }
+#task-example .practice-next, a.catalog-sample, #parts-availability a {
+  display: flex; align-items: center; min-height: 44px; min-width: 0; max-width: 100%;
+  gap: .4rem 1rem; flex-wrap: wrap; color: #a5f3fc; font-size: 1rem;
+  text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere;
+}
+#task-example .practice-next { margin-top: 1rem; border-top: 1px solid #405674; padding-block: .6rem 0; }
+#task-example .practice-next span { color: #e1e9f6; font-weight: 600; }
+.card[id^="app-"] .catalog-sample { margin-top: .6rem; font-weight: 600; }
+#parts-availability { scroll-margin-top: 5rem; }
+#parts-availability a + a { margin-top: .25rem; }
+#parts-availability :focus-visible, #task-example :focus-visible, a.catalog-sample:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px;
+}
+#spare-stock { padding-top: 1.2rem; }
+#spare-stock .stock-fields {
+  display: grid; gap: .8rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+#spare-stock label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
+#spare-stock input, #spare-stock button {
+  box-sizing: border-box; font: inherit; min-width: 0; max-width: 100%; min-height: 44px;
+  border-radius: .5rem; border: 1px solid #7a91af; padding: .7rem; color: #fff; background: #071426;
+}
+#spare-stock input[aria-invalid="true"] { border-color: #fbbf24; }
+#spare-stock button { cursor: pointer; color: #b6e6ff; }
+#spare-stock output {
+  display: grid; gap: .75rem; padding: 1rem; margin-bottom: 1rem;
+  background: #071426; color: #fde68a; border-radius: .7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#spare-stock output span { min-width: 0; color: #e2e8f0; }
+#spare-stock output strong { display: block; color: #fde68a; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+#spare-stock output[data-state="ready"] strong, #spare-stock output span:first-child strong { color: #99f6e4; }
