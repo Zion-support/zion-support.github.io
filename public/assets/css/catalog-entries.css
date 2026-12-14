@@ -126,7 +126,7 @@ nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-re
 }
 #task-example > h2, #spare-stock h3 { margin: 0; color: #fff; line-height: 1.35; }
 #task-example > p, #spare-stock p { color: #cfddf0; margin-block: .7rem; max-width: 70ch; }
-#task-example .practice-next, a.catalog-sample, #parts-availability a {
+#task-example .practice-question, #task-example .practice-next, a.catalog-sample, #parts-availability a {
   display: flex; align-items: center; min-height: 44px; min-width: 0; max-width: 100%;
   gap: .4rem 1rem; flex-wrap: wrap; color: #a5f3fc; font-size: 1rem;
   text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere;
