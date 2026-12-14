@@ -10,6 +10,7 @@ const root = process.argv[2] || 'public';
 const origin = 'https://ziontechgroup.com';
 const fields = ['process', 'baseline', 'owner', 'systems', 'risk', 'metric', 'stop'];
 const locales = {
+  pt: ['Rascunho do plano de 30 dias', 'Processo ou problema', 'DIAS 26–30 — DECISÃO', 'Copiado'],
   en: ['30-day draft plan', 'Process or problem', 'DAYS 26–30 — DECISION', 'Copied'],
   es: ['Borrador del plan de 30 días', 'Proceso o problema', 'DÍAS 26–30 — DECISIÓN', 'Copiado'],
   fr: ['Brouillon du plan de 30 jours', 'Processus ou problème', 'JOURS 26–30 — DÉCISION', 'Copié'],
@@ -18,30 +19,31 @@ const locales = {
 
 for (const [locale, [title, firstLabel, decision, copied]] of Object.entries(locales)) {
   test(locale + ': published route and browser-local planner contract', async () => {
-    const route = '/' + locale + '/automation-pilot-planner/';
+    const routeFor = lang => (lang === 'pt' ? '' : '/' + lang) + '/automation-pilot-planner/';
+    const route = routeFor(locale);
+    const tag = lang => lang === 'pt' ? 'pt-BR' : lang;
     const discovery = '/' + locale + '/discovery/#dq';
     const catalog = locale === 'en' ? '/apps-network/' : '/' + locale + '/apps-network/';
-    const docSuffix = locale === 'en' ? '' : '.' + locale;
+    const docSuffix = locale === 'en' ? '' : '.' + tag(locale).toLowerCase();
     const evidence = '/apps/field-service-evidence-guide' + docSuffix + '.html';
     const html = fs.readFileSync(path.join(root, route.slice(1), 'index.html'), 'utf8');
-    assert(html.includes('<html lang="' + locale + '">'));
+    assert(html.includes('<html lang="' + tag(locale) + '">'));
     assert(html.includes('rel="canonical" href="' + origin + route + '"'));
     for (const [lang, href] of [
-      ...Object.keys(locales).map(lang => [lang, '/' + lang + '/automation-pilot-planner/']),
-      ['pt-BR', '/automation-pilot-planner/'],
+      ...Object.keys(locales).map(lang => [tag(lang), routeFor(lang)]),
       ['x-default', '/en/automation-pilot-planner/'],
     ]) {
       assert(html.includes('rel="alternate" hreflang="' + lang + '" href="' + origin + href + '"'));
     }
     assert.equal((html.match(/rel="alternate"/g) || []).length, 6);
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
-    assert(html.includes('href="' + route + '" hreflang="' + locale + '" lang="' + locale + '" aria-current="page"'));
+    assert(html.includes('href="' + route + '" hreflang="' + tag(locale) + '" lang="' + tag(locale) + '" aria-current="page"'));
     for (const href of [discovery, catalog, evidence]) {
       assert(html.includes('href="' + href + '"'));
     }
     assert.doesNotMatch(html, /<form\b|<script\b[^>]*\bsrc=|<meta\b[^>]*http-equiv="refresh"/i);
-    const source = html.match(/<script id="pilot-copy" type="application\/json">([\s\S]*?)<\/script>/)[1];
-    const code = html.match(/<script>([\s\S]+?)<\/script>/)[1];
+    const source = html.match(/<script id="pilot-copy" type="application\/json">([\s\S]*?)<\/script>/i)[1];
+    const code = html.match(/<script>([\s\S]+?)<\/script>/i)[1];
     assert.doesNotMatch(code, /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|cookie)\b/);
     const copy = JSON.parse(source);
     assert.equal(copy.lang, locale);
