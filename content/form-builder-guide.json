@@ -4,7 +4,7 @@
     "heading": "Plan a request form",
     "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
-    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report.",
+    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report. Try the printed-bag quote example to clarify dimensions, thickness, printing and artwork before pricing.",
     "examples": "Intake examples",
     "pilot": "Scope your form pilot",
     "scenarios": [
@@ -68,7 +68,7 @@
     "heading": "Planeje um formulário de solicitação",
     "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
-    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão.",
+    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão. Explore o exemplo de cotação de sacolas para esclarecer medidas, espessura, impressão e arte antes de precificar.",
     "examples": "Exemplos de triagem",
     "pilot": "Defina o escopo do piloto",
     "scenarios": [
@@ -137,7 +137,7 @@
     "heading": "Planifique un formulario de solicitudes",
     "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
-    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre.",
+    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre. Explore el ejemplo de cotización de bolsas para aclarar medidas, espesor, impresión y diseño antes de fijar el precio.",
     "examples": "Ejemplos de solicitudes",
     "pilot": "Defina el alcance del piloto",
     "scenarios": [
@@ -201,7 +201,7 @@
     "heading": "Préparer un formulaire de demande",
     "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
-    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture.",
+    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture. Découvrez l’exemple de devis de sacs pour préciser les dimensions, l’épaisseur, l’impression et le visuel avant le chiffrage.",
     "examples": "Exemples de demandes",
     "pilot": "Définir le périmètre du pilote",
     "scenarios": [
@@ -265,7 +265,7 @@
     "heading": "Ein Anfrageformular planen",
     "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
-    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht.",
+    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht. Klären Sie im Beispiel für bedruckte Tragetaschen Maße, Stärke, Druck und Motiv vor der Angebotserstellung.",
     "examples": "Beispiele für Anfragen",
     "pilot": "Den Umfang des Piloten festlegen",
     "scenarios": [
