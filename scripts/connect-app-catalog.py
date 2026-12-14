@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import catalog_navigation as nav_ui
+
 
 COPY = {
     "en": ("Link to this entry", "Related apps", "View this catalog entry"),
@@ -42,7 +44,15 @@ class Links(HTMLParser):
 
 # The legacy English paths are GitHub project redirects to HTTP custom domains.
 # The first-party English guides are served under the language directory.
-ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master")
+PILOTS = json.loads((Path(__file__).resolve().parents[1] / "content/catalog-pilot-examples.json").read_text())
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES)
+LANGUAGES = {
+    "en": ("en", "English", "Pilot example"),
+    "pt": ("pt-BR", "Português", "Exemplo de piloto"),
+    "es": ("es", "Español", "Ejemplo de prueba piloto"),
+    "fr": ("fr", "Français", "Exemple de projet pilote"),
+    "de": ("de", "Deutsch", "Pilotbeispiel"),
+}
 
 
 def secure_destinations(source):
@@ -118,6 +128,131 @@ def connect_related_cards(source):
     return source[:start] + str(count) + source[end:]
 
 
+# Catalog entries are already translated. Reuse that copy instead of the English
+# fallback embedded in some of the older related-app cards.
+RELATED_SECTION = re.compile(r'<section id="related">.*?</section>', re.S)
+RELATED_CARD = re.compile(
+    r'<a class="card" href="/(?:[a-z]{2}/)?([a-z0-9-]+)/">\s*'
+    r'<div class="g">[^<]*</div>\s*<h3>[^<]*</h3>\s*<p>[^<]*</p>\s*</a>'
+)
+VISIT = {
+    "en": "Check the visit window",
+    "pt": "Simular a janela da visita",
+    "es": "Calcular el tiempo de la visita",
+    "fr": "Simuler la durée de la visite",
+    "de": "Zeitbedarf für den Einsatz prüfen",
+}
+RELATED_HINT = {
+    "en": "Select a related resource or return to this entry in the catalog.",
+    "pt": "Escolha um recurso relacionado ou volte à ficha no catálogo.",
+    "es": "Elige un recurso relacionado o vuelve a la ficha del catálogo.",
+    "fr": "Choisissez une ressource associée ou revenez à la fiche du catalogue.",
+    "de": "Wählen Sie ein passendes Werkzeug oder kehren Sie zum Katalogeintrag zurück.",
+}
+
+
+def catalog_copy(source):
+    """Index category, localized URL, title and description from the seven groups."""
+    entries = {}
+    for group, label, body in re.findall(
+            r'<section id="([a-z]+)">\s*<h2>([^<]+)</h2>(.*?)</section>', source, re.S):
+        for path, name, description in re.findall(
+                r'<div class="card">\s*<h3><a href="([^"]+)">([^<]+)</a></h3>\s*<p>([^<]+)</p>', body):
+            slug = path.strip('/').split('/')[-1]
+            entries[slug] = (group, label, path, name, description)
+    return entries
+
+
+def write_english_guide(page, slug, name, siblings, names):
+    """Keep legacy service aliases intact and give the catalog a dedicated English guide."""
+    marker = '<!--catalog-pilot-guide-->'
+    if page.exists() and marker not in page.read_text():
+        return
+    if slug in PILOTS and set(PILOTS[slug]) != set(LANGUAGES):
+        raise ValueError(f'Incomplete pilot translations for {slug}')
+    origin = 'https://ziontechgroup.com'
+    route = f'/en/{slug}/'
+    alternates = ''.join(
+        f'<link rel="alternate" hreflang="{lang}" href="{origin}/{code}/{slug}/">'
+        for code, (lang, _, _) in LANGUAGES.items()
+    )
+    languages = ''.join(
+        f'<a href="/{code}/{slug}/" hreflang="{lang}" lang="{lang}"'
+        + (' aria-current="page"' if code == 'en' else '') + f'>{label}</a>'
+        for code, (lang, label, _) in LANGUAGES.items()
+    )
+    links = ''.join(f'<li><a href="{p}">{names[p]}</a></li>'
+                    for p in dict.fromkeys(siblings) if p in names and p != route)
+    if not links:
+        raise ValueError(f'No related catalog entries for {slug}')
+    example = html.escape(PILOTS[slug]['en'] if slug in PILOTS else nav_ui.DATA['en']['tasks'][slug][0])
+    page.parent.mkdir(exist_ok=True, parents=True)
+    page.write_text(f"""<!doctype html>
+<html lang="en"><head>{marker}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{name} planning guide | Zion Tech Group</title>
+<meta name="description" content="{example}">
+<link rel="canonical" href="{origin}{route}">{alternates}
+<link rel="alternate" hreflang="x-default" href="{origin}{route}">
+<link rel="stylesheet" href="/assets/css/apps-network-overview.css">
+</head><body>
+<header><div class="wrap"><a href="/en/">Zion Tech Group</a>
+<nav aria-label="Language">{languages}</nav></div></header>
+<main class="wrap"><h1>{name} planning guide</h1>
+<section><h2>Pilot example</h2><p class="lead">{example}</p></section>
+<section><h2>Review the results</h2><p>Compare your trial with a manual review of the same cases.
+Record disagreements, choose who will resolve them and set a threshold for a second trial.</p></section>
+<section><h2>Related apps</h2><ul>{links}</ul></section>
+<div class="actions"><a class="button" href="/en/discovery/#dq">Start free online Discovery</a>
+<a href="/apps-network/#app-{slug}">View this catalog entry</a></div>
+</main></body></html>
+""")
+
+
+def localize_detail(source, locale, hub, slug, entries, catalog):
+    """Keep each related link, label and return destination in the reader's language."""
+    if slug in PILOTS and locale != 'en':
+        example = html.escape(PILOTS[slug][locale])
+        case = (f'<section id="catalog-example"><h2>{LANGUAGES[locale][2]}</h2>'
+                f'<p class="note">{example}</p></section>')
+        source = re.sub(r'<section id="catalog-example">.*?</section>', '', source, flags=re.S)
+        anchor = '<section id="what">' if '<section id="what">' in source else '<section aria-labelledby="practice">'
+        source = source.replace(anchor, case + anchor, 1)
+
+    if slug not in entries or not RELATED_SECTION.search(source):
+        return source
+
+    def render_card(match):
+        entry = entries.get(match[1])
+        if not entry:
+            return match[0]
+        _, label, path, name, description = entry
+        return (f'<a class="card" href="{path}">\n  <div class="g">{label}</div>\n'
+                f'  <h3>{name}</h3>\n  <p>{description}</p>\n</a>')
+
+    def render_related(match):
+        block = RELATED_CARD.sub(render_card, match[0])
+        return re.sub(r'<p class="note">[^<]+</p>\s*<div class="grid">',
+                      f'<p class="note">{RELATED_HINT[locale]}</p>\n      <div class="grid">', block)
+
+    source = RELATED_SECTION.sub(render_related, source)
+    source = source.replace('>Começar Discovery gratuita</a>', '>Começar o Discovery gratuito</a>')
+    source = source.replace('>Empezar Discovery gratuito</a>', '>Empezar el Discovery gratuito</a>')
+    back = f'<a class="btn alt" href="{hub}#app-{slug}">{catalog}</a>'
+    source = re.sub(r'<a class="btn alt" href="' + re.escape(hub) + r'">[^<]+</a>', lambda _: back, source)
+    group, _, _, _, description = entries[slug]
+    if group == 'field':
+        # Field entry pages share the same summary as their catalog cards.
+        source = re.sub(r'<p class="lede">[^<]+</p>', lambda _: f'<p class="lede">{description}</p>', source, count=1)
+        source = re.sub(r'(<section id="what">\s*<h2>[^<]+</h2>\s*)<p class="note">[^<]+</p>',
+                        lambda m: m[1] + f'<p class="note">{description}</p>', source)
+        home = '' if locale == 'en' else f'home-{locale}.html'
+        link = f'<a class="btn alt" href="/zion-app-network/{home}#visit-window">{VISIT[locale]}</a>'
+        if '#visit-window"' not in source:
+            source = source.replace('<div class="cta-row">', '<div class="cta-row">\n        ' + link, 1)
+    return source
+
+
 def connect(root):
     add_planning_cases(root)
     baseline = None
@@ -130,7 +265,9 @@ def connect(root):
         # Normalize our presentation before rebuilding it on a repeated run.
         source = re.sub(r'<a class="catalog-permalink"[^>]*>[^<]*</a>', '', source)
         source = re.sub(r'(<div class="card") id="app-[a-z0-9-]+"', r'\1', source)
-        source = connect_related_cards(source)
+        nav_ui.promote(root, locale)
+        source = connect_related_cards(nav_ui.prepare_hub(source, locale))
+        entries = catalog_copy(source)
         matches = list(HEADING.finditer(source))
         rows = {}
         for match in matches:
@@ -158,14 +295,21 @@ def connect(root):
             heading = match[1].replace('class="card"', f'class="card" id="{anchor}"') + match[2] + link + match[5]
             source = source[:start] + heading + source[end:]
             page = root / path.strip('/') / 'index.html'
+            if locale == 'en' and (slug in PILOTS or slug in nav_ui.GUIDES):
+                write_english_guide(page, slug, names[path], siblings, names)
             if not page.is_file():
                 continue
             original = page.read_text()
             clean = secure_destinations(MANAGED.sub('', original))
+            clean = localize_detail(clean, locale, hub, slug, entries, catalog)
             links = Links()
             links.feed(clean)
-            if links.redirect or (links.destinations & (app_paths - {path})):
+            if links.redirect:
+                continue
+            if links.destinations & (app_paths - {path}):
+                clean = nav_ui.detail(clean, locale, slug, catalog)
                 if clean != original:
+                    updated += 1
                     page.write_text(clean)
                 continue
             options = [(p, names[p]) for p in dict.fromkeys(siblings) if p in names and p != path]
@@ -182,8 +326,7 @@ def connect(root):
             if closing not in clean:
                 continue
             rendered = clean.replace(closing, nav + closing, 1)
-            if STYLES not in rendered:
-                rendered = rendered.replace('</head>', STYLES + '</head>', 1)
+            rendered = nav_ui.detail(rendered, locale, slug, catalog)
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
@@ -191,7 +334,7 @@ def connect(root):
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
-        hub_file.write_text(source)
+        hub_file.write_text(nav_ui.local_metadata(source))
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))

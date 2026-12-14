@@ -1,0 +1,138 @@
+"""Localize the Pages catalog, its worked examples and homepage entry points."""
+import json
+import re
+from html import escape, unescape
+from pathlib import Path
+
+ORIGIN = 'https://ziontechgroup.com'
+DATA = json.loads((Path(__file__).resolve().parents[1] / 'content/catalog-tasks.json').read_text())
+LANGS = {'en': 'English', 'pt': 'Português', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch'}
+FIELD = ('zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker')
+# Extra planning entries leave the historical root redirects and sibling projects intact.
+GUIDES = ('zion-ai-observability', 'zion-ai-agent-marketplace', 'finops-estimator')
+STYLE = '<link rel="stylesheet" href="/assets/css/catalog-entries.css">'
+CARD = re.compile(r'<div class="card" id="app-([a-z0-9-]+)">\s*<h3><a href="([^"]+)">([^<]+)</a>')
+
+
+def route(lang, slug):
+    return ('/' if lang == 'en' and slug not in GUIDES else f'/{lang}/') + slug + '/'
+
+
+def languages(lang, slug):
+    links = []
+    for key, label in LANGS.items():
+        current = ' aria-current="page"' if lang == key else ''
+        links.append(f'<a href="{route(key, slug)}" hreflang="{key}" lang="{key}"{current}>{label}</a>')
+    return f'<nav class="catalog-languages" aria-label="{DATA[lang]["language"]}">' + ''.join(links) + '</nav>'
+
+
+def field_path(lang, current=None):
+    copy = DATA[lang]
+    items = []
+    for slug, label in zip(FIELD, copy['steps'], strict=True):
+        item = (f'<span aria-current="step">{label}</span>' if slug == current else
+                f'<a href="{route(lang, slug)}#task-example">{label}</a>')
+        items.append(f'<li>{item}</li>')
+    intro = '' if current else f'<p>{copy["intro"]}</p>'
+    return (f'<div class="catalog-path" id="field-service-path"><h3>{copy["title"]}</h3>{intro}'
+            f'<ol>{"".join(items)}</ol><a href="{route(lang, "apps-network")}#field">{copy["browse"]}</a></div>')
+
+
+def with_css(source):
+    return source if STYLE in source else source.replace('</head>', STYLE + '</head>', 1)
+
+
+def promote(root, lang):
+    for file in [root / lang / 'index.html'] + ([root / 'index.html'] if lang == 'en' else []):
+        source = file.read_text()
+        block = field_path(lang)
+        marker = '<div class="zhg-grid">'
+        if 'id="field-service-path"' in source:
+            source = re.sub(r'<div class="catalog-path" id="field-service-path">.*?</div>', lambda _: block, source)
+        elif marker in source:
+            source = source.replace(marker, block + '\n' + marker, 1)
+        else:
+            raise ValueError(f'Missing homepage planning section: {file}')
+        file.write_text(with_css(source))
+
+
+def prepare_hub(source, lang):
+    copy = DATA[lang]
+    for slug, (title, _) in copy['tools'].items():
+        url = re.escape(route(lang, slug))
+        source = re.sub(rf'(<a href="{url}">)[^<]+(</a>)', lambda m: m[1] + escape(title) + m[2], source)
+    summaries = {k: v[0] for k, v in copy['tasks'].items()}
+    summaries.update({k: v[1] for k, v in copy['tools'].items()})
+    for slug, intro in summaries.items():
+        pattern = rf'(<h3><a href="{re.escape(route(lang, slug))}">[^<]+</a></h3>\s*<p>)[^<]*(</p>)'
+        source = re.sub(pattern, lambda m: m[1] + escape(intro) + m[2], source)
+    return source
+
+
+def local_metadata(source):
+    """Use the actual localized card labels and destinations in structured data."""
+    cards = CARD.findall(source)
+
+    def update(m):
+        data = json.loads(m[2])
+        if data.get('@type') != 'CollectionPage':
+            return m[0]
+        data['hasPart'] = [{'@type': 'WebPage', 'name': unescape(name), 'url': ORIGIN + url}
+                           for _, url, name in cards]
+        return m[1] + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + m[3]
+
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', update, source, flags=re.S)
+
+
+def worked_example(source, lang, slug):
+    copy = DATA[lang]
+    intro, case = map(escape, copy['tasks'][slug])
+    extra = field_path(lang, slug) if slug in FIELD else ''
+    if slug == 'finops-estimator':
+        url = route(lang, 'apps') + 'finops-scenario-estimator.html'
+        extra = f'<p><a href="{url}">{copy["estimate"]}</a></p>'
+    section = f'<section id="task-example"><h2>{copy["example"]}</h2><p>{case}</p>{extra}</section>'
+    if 'id="task-example"' in source:
+        return re.sub(r'<section id="task-example">.*?</section>', lambda _: section, source, flags=re.S)
+    if '<section id="what">' not in source:
+        anchor = '<section aria-labelledby="related">' if '<section aria-labelledby="related">' in source else '<section><h2>Review the results'
+        return source.replace(anchor, section + anchor, 1)
+    # These static profiles repeated the same category boilerplate for every app.
+    source = re.sub(r'<p class="lede">[^<]*</p>', lambda _: f'<p class="lede">{intro}</p>', source, count=1)
+    source = re.sub(r'<meta name="description" content="[^"]*">', lambda _: f'<meta name="description" content="{intro}">', source)
+    source = re.sub(r'<div class="badges">.*?</div>', f'<p class="note">{copy["guide"]}</p>', source, flags=re.S)
+    # Keep the insertion point used by the existing pilot renderer.
+    source = re.sub(r'<section id="what">.*?(?=<section id="related">)',
+                    lambda _: '<section id="what">' + section + '</section>', source, flags=re.S)
+    # A planning example is a web page, not an offer for a free software license.
+    def profile(m):
+        data = json.loads(m[2])
+        if data.get('@type') != 'SoftwareApplication':
+            return m[0]
+        data.update({'@type': 'WebPage', 'description': unescape(intro)})
+        for key in ('offers', 'applicationCategory', 'operatingSystem'):
+            data.pop(key, None)
+        return m[1] + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + m[3]
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', profile, source, flags=re.S)
+
+
+def detail(source, lang, slug, catalog):
+    for key in LANGS:
+        old = ('/' if key == 'en' else f'/{key}/') + 'undefined/'
+        source = source.replace(f'href="{ORIGIN}{old}"', f'href="{ORIGIN}{route(key, slug)}"')
+    if slug in DATA[lang]['tasks']:
+        source = worked_example(source, lang, slug)
+    hub = route(lang, 'apps-network')
+    target = hub + '#app-' + slug
+    if lang == 'en' and slug in ('stack-audit', 'services-hub', 'zion-ai-chatbot-builder'):
+        if 'class="catalog-languages"' not in source:
+            source = source.replace('<h1', languages(lang, slug) + '<h1', 1)
+    # Reuse the existing hub button. Pages with unrelated layouts get one return link.
+    if f'href="{target}"' not in source:
+        source = re.sub(rf'href="{re.escape(hub)}">[^<]+</a>',
+                        f'href="{target}">{catalog}</a>', source, count=1)
+    if f'href="{target}"' not in source:
+        closing = '</main>' if '</main>' in source else '</body>'
+        back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
+        source = source.replace(closing, back + closing, 1)
+    return with_css(source)
