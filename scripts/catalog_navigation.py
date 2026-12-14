@@ -120,16 +120,30 @@ def local_metadata(source):
     return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', update, source, flags=re.S)
 
 
+def stack_checks(copy):
+    checklist = copy['checklist']
+    if len(checklist['items']) != 10:
+        raise ValueError('Expected ten localized workflow checks')
+    items = ''.join(f'<label><input type="checkbox"> <span>{escape(text)}</span></label>'
+                    for text in checklist['items'])
+    return (f'<fieldset class="stack-checks"><legend>{escape(checklist["heading"])}</legend>'
+            f'<p>{escape(checklist["instruction"])}</p>{items}</fieldset>')
+
+
 def worked_example(source, lang, slug):
     copy = DATA[lang]
     intro, case = map(escape, copy['tasks'][slug])
     extra = field_path(lang, slug) if slug in FIELD else ''
+    if slug == 'stack-audit':
+        extra = stack_checks(copy)
     if slug == 'finops-estimator':
         url = route(lang, 'apps') + 'finops-scenario-estimator.html'
         extra = f'<p><a href="{url}">{copy["estimate"]}</a></p>'
     section = f'<section id="task-example"><h2>{copy["example"]}</h2><p>{case}</p>{extra}</section>'
     if 'id="task-example"' in source:
         return re.sub(r'<section id="task-example">.*?</section>', lambda _: section, source, flags=re.S)
+    if '<!--stack-checklist-->' in source:
+        return source.replace('<!--stack-checklist-->', section)
     if '<section id="what">' not in source:
         anchor = '<section aria-labelledby="related">' if '<section aria-labelledby="related">' in source else '<section><h2>Review the results'
         return source.replace(anchor, section + anchor, 1)
@@ -156,6 +170,12 @@ def detail(source, lang, slug, catalog):
     for key in LANGS:
         old = ('/' if key == 'en' else f'/{key}/') + 'undefined/'
         source = source.replace(f'href="{ORIGIN}{old}"', f'href="{ORIGIN}{route(key, slug)}"')
+    # Four overview families originally exposed only the non-English alternates.
+    if lang != 'en' and slug in ('zion-ai-lead-scoring', 'zion-ai-observability', 'services-hub', 'zion-ai-agent-marketplace'):
+        if '<link rel="alternate" hreflang="en"' not in source:
+            prefix = '' if slug == 'services-hub' else 'en/'
+            url = f'{ORIGIN}/{prefix}{slug}/'
+            source = source.replace('</head>', f'<link rel="alternate" hreflang="en" href="{url}">\n</head>', 1)
     if slug in DATA[lang]['tasks']:
         source = worked_example(source, lang, slug)
     hub = route(lang, 'apps-network')
@@ -163,12 +183,14 @@ def detail(source, lang, slug, catalog):
     if lang == 'en' and slug in ('stack-audit', 'services-hub', 'zion-ai-chatbot-builder'):
         if 'class="catalog-languages"' not in source:
             source = source.replace('<h1', languages(lang, slug) + '<h1', 1)
+    # Reinsert the standalone return after any rebuilt neighbor list on repeat runs.
+    back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
+    source = source.replace(back, '')
     # Reuse the existing hub button. Pages with unrelated layouts get one return link.
     if f'href="{target}"' not in source:
         source = re.sub(rf'href="{re.escape(hub)}">[^<]+</a>',
                         f'href="{target}">{catalog}</a>', source, count=1)
     if f'href="{target}"' not in source:
         closing = '</main>' if '</main>' in source else '</body>'
-        back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
         source = source.replace(closing, back + closing, 1)
     return with_css(source)
