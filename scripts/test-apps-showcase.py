@@ -36,6 +36,26 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_field_report_case(self):
+        generated = m.files()
+        self.assertEqual(set(m.COPY), set(m.FIELD_CASE))
+        self.assertEqual(len({copy['title'] for copy in m.FIELD_CASE.values()}), 5)
+        for code, translation in m.COPY.items():
+            paths = ['public' + m.home(code) + 'index.html']
+            if code == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                html = generated[path]
+                self.assertEqual(html.count('id="field-report-case"'), 1)
+                self.assertEqual(html.count('/*report:start*/'), 1)
+                links = Page(html).find('a', section='field-report-case')
+                prefix = '/zion-app-network/'
+                expected = [f'{prefix}brief/{code}/ai-document-{key}.html#task-example'
+                            for key in ('classifier', 'search', 'summarizer')]
+                self.assertEqual([link['href'] for link in links], expected + [f'{prefix}cases-{code}.html'])
+                self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
+                self.assertEqual(m.connect_planning_tools(html, code), html)
+
     def test_six_planning_tools_use_each_homepage_language(self):
         files = m.files()
         slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
