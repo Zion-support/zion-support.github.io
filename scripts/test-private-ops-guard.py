@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import os
 import json
+import textwrap
 
 spec = importlib.util.spec_from_file_location("privacy_guard", Path(__file__).with_name("assert-no-private-ops.py"))
 g = importlib.util.module_from_spec(spec)
@@ -228,6 +229,45 @@ fi
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f'out/{rel} lacks the required Starter link', result.stderr)
                 file.write_text(original, encoding='utf-8')
+
+    def test_money_path_lock_recognizes_free_discovery_and_required_paid_routes(self):
+        source = (Path(__file__).resolve().parents[1] /
+                  '.github/workflows/hermes-money-path-lock.yml').read_text()
+        # Execute only the classification block. Never invoke the restore or push code.
+        checks = '          need_restore=0' + source.split('          need_restore=0', 1)[1]
+        checks = textwrap.dedent(checks.split('          # Always block Hermes', 1)[0])
+        self.assertNotIn('git ', checks)
+        self.assertNotIn('GOOD_BLOB', checks)
+        command = 'set -euo pipefail\n' + checks + '\ntest "$need_restore" -eq 0\n'
+        checkout = '<a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26">Starter</a>'
+        plan_link = '<a href="/plans/">Conheça o plano Starter</a>'
+        routes = {
+            'public/services/ai-automation/index.html': checkout,
+            'services/ai-automation/index.html': checkout,
+            'public/plans/index.html': checkout,
+            'plans/index.html': checkout,
+            'public/discovery/index.html': plan_link,
+            'discovery/index.html': plan_link,
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for rel, link in routes.items():
+                file = root / rel
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(link + 'x' * 6000, encoding='utf-8')
+            env = dict(os.environ, PLINK='eVqcN6fck5dtfxZdW04ZR26', MIN='5120')
+            def classify():
+                return subprocess.run(['bash', '-c', command], cwd=root, env=env,
+                                      capture_output=True, text=True)
+            self.assertEqual(classify().returncode, 0)
+            for rel, link in routes.items():
+                with self.subTest(rel=rel):
+                    file = root / rel
+                    original = file.read_text(encoding='utf-8')
+                    file.write_text(original.replace(link, '<p>Missing Starter route</p>'),
+                                    encoding='utf-8')
+                    self.assertNotEqual(classify().returncode, 0)
+                    file.write_text(original, encoding='utf-8')
 
     def test_prepare_synthetic_site_excludes_private_source(self):
         root, env = self.preparation_fixture()
