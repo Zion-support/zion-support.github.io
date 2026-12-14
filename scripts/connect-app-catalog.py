@@ -306,7 +306,7 @@ def connect(root):
             if not page.is_file():
                 continue
             original = page.read_text()
-            clean = secure_destinations(MANAGED.sub('', original))
+            clean = nav_ui.strip_practice(secure_destinations(MANAGED.sub('', original)))
             clean = re.sub(r'<nav class="catalog-sequence".*?</nav>', '', clean, flags=re.S)
             clean = localize_detail(clean, locale, hub, slug, entries, catalog)
             links = Links()
@@ -323,7 +323,7 @@ def connect(root):
                 items.append(nav_ui.planner_link(locale))
             clean = nav_ui.category_navigation(clean, locale, slug, entries)
             if not items:
-                clean = nav_ui.detail(clean, locale, slug, catalog)
+                clean = nav_ui.detail(clean, locale, slug, catalog, entries)
                 if clean != original:
                     updated += 1
                     page.write_text(clean)
@@ -335,7 +335,7 @@ def connect(root):
             if not closing:
                 raise ValueError(f'Missing navigation insertion point for {path}')
             rendered = clean.replace(closing, nav + closing, 1)
-            rendered = nav_ui.detail(rendered, locale, slug, catalog)
+            rendered = nav_ui.detail(rendered, locale, slug, catalog, entries)
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
@@ -343,7 +343,7 @@ def connect(root):
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
-        hub_file.write_text(nav_ui.local_metadata(source))
+        hub_file.write_text(nav_ui.practice_links(nav_ui.local_metadata(source), locale))
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))

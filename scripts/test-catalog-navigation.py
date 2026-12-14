@@ -6,7 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog_navigation import PROJECTS
+from catalog_navigation import PROJECTS, PRACTICE, STOCK
+from html import unescape
 
 ROOT = Path(sys.argv[1])
 LANG = {'en': 'en', 'pt': 'pt-BR', 'es': 'es', 'fr': 'fr', 'de': 'de'}
@@ -63,6 +64,9 @@ assert len(PROJECTS) == 23 and set(PROJECTS) <= hubs['en'].cards.keys()
 examples = 0
 time_steps = ['zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer', 'zion-ai-hours-tracker']
 assert (ROOT / 'assets/js/field-time.js').is_file()
+assert (ROOT / 'assets/js/spare-stock.js').is_file()
+assert set(PRACTICE).isdisjoint(COPY['en']['tasks'])
+assert all(len(set(case.values())) == len(LANG) and all(case.values()) for case in PRACTICE.values())
 assert Page('/services-hub/', 'en').ids['what-it-is'] == 1
 for lang, hub in hubs.items():
     assert len(hub.cards) == len(set(hub.cards.values())) == 70, hub.url
@@ -97,7 +101,10 @@ for lang, hub in hubs.items():
         assert (f'/{lang}/discovery/', 'dq') in page.links, url
     assert (ROOT / 'assets/js/opportunity-map.js').is_file()
     direct = {}
-    for slug, url in hub.cards.items():
+    order = list(hub.cards.values())
+    assert len(order) == hub.source.count('class="catalog-sample"')
+    assert set(hub.cards) == set(PRACTICE) | set(COPY[lang]['tasks']) | set(time_steps)
+    for index, (slug, url) in enumerate(hub.cards.items()):
         page = Page(url, lang)
         if lang == 'en' and slug in PROJECTS:
             assert url == f'/en/{slug}/', url
@@ -130,9 +137,18 @@ for lang, hub in hubs.items():
                 if other != slug:
                     assert (hub.cards[other], 'task-example') in page.links, url
             assert page.ids['time-check'] == int(slug == time_steps[-1]), url
-        if slug in COPY[lang]['tasks'] or slug in time_steps:
-            assert page.ids['task-example'] == 1, url
-            examples += 1
+        assert page.ids['task-example'] == 1 and (url, 'task-example') in hub.links, url
+        assert f'class="catalog-sample" href="{url}#task-example"' in hub.source
+        if slug in PRACTICE:
+            assert PRACTICE[slug][lang] in unescape(page.source), url
+        next_url = order[(index + 1) % len(order)]
+        assert f'class="practice-next" href="{next_url}#task-example"' in page.source, url
+        assert page.source.count('class="practice-next"') == 1
+        assert page.ids['spare-stock'] == int(slug == 'depot-stock-balancer')
+        if slug == 'depot-stock-balancer':
+            assert all(page.ids[f'part-{n}'] == 1 for n in range(5))
+            assert STOCK[lang]['available'] in unescape(page.source)
+        examples += 1
     # No hub shortcuts or language switches. Start on every detail page.
     for start in paths:
         seen = {start}
@@ -149,6 +165,9 @@ for lang, hub in hubs.items():
         assert (mapper, '') in page.links, home
         assert (collection, '') in page.links, home
         assert page.ids['visit-time-record'] == 1, home
+        assert page.ids['parts-availability'] == 1 and STOCK[lang]['title'] in unescape(page.source)
+        for slug in ('depot-stock-balancer', 'warranty-lens'):
+            assert (hub.cards[slug], 'task-example') in page.links, home
         assert all((hub.cards[slug], 'task-example') in page.links for slug in time_steps), home
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home
         for slug in ['zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker']:
