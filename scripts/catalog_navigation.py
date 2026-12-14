@@ -42,7 +42,31 @@ def with_css(source):
     return source if STYLE in source else source.replace('</head>', STYLE + '</head>', 1)
 
 
+PLANNING = json.loads((Path(__file__).resolve().parents[1] / 'content/catalog-pilot-planner.json').read_text())
+
+
+def planner_link(lang, style=''):
+    url = '/automation-pilot-planner/' if lang == 'pt' else f'/{lang}/automation-pilot-planner/'
+    locale = 'pt-BR' if lang == 'pt' else lang
+    css = f' class="{style}"' if style else ''
+    return f'<a{css} href="{url}" hreflang="{locale}">{escape(PLANNING[lang]["action"])}</a>'
+
+
 def promote(root, lang):
+    copy = PLANNING[lang]
+    planner = planner_link(lang)
+    catalog = root / route(lang, 'apps').strip('/') / 'index.html'
+    content = catalog.read_text()
+    if 'id="pilot-planner-start"' not in content:
+        marker = ('<article class="card"><h2>AI pilot experiment brief</h2>' if lang == 'en'
+                  else '<p><a href="/apps/experiment-brief.html"')
+        if content.count(marker) != 1:
+            raise ValueError(f'Missing experiment brief in {catalog}')
+        promo = (f'<aside id="pilot-planner-start" class="catalog-path"><h3>{escape(copy["title"])}</h3>'
+                 f'<p>{escape(copy["intro"])}</p>{planner}</aside>')
+        content = content.replace(marker, promo + '\n' + marker, 1)
+        catalog.write_text(with_css(content))
+
     for file in [root / lang / 'index.html'] + ([root / 'index.html'] if lang == 'en' else []):
         source = file.read_text()
         block = field_path(lang)
@@ -53,10 +77,22 @@ def promote(root, lang):
             source = source.replace(marker, block + '\n' + marker, 1)
         else:
             raise ValueError(f'Missing homepage planning section: {file}')
+        if 'id="pilot-planner-start"' not in source:
+            promo = (f'<article class="zhg-card" id="pilot-planner-start"><h3>{escape(copy["title"])}</h3>'
+                     f'<p>{escape(copy["intro"])}</p>{planner}</article>')
+            if source.count(marker) != 1:
+                raise ValueError(f'Missing homepage planning grid: {file}')
+            source = source.replace(marker, marker + '\n  ' + promo, 1)
         file.write_text(with_css(source))
 
 
 def prepare_hub(source, lang):
+    planner = planner_link(lang, 'btn alt')
+    if planner not in source:
+        marker = '<div class="cta-row">'
+        if marker not in source:
+            raise ValueError(f'Missing catalog actions: {lang}')
+        source = source.replace(marker, marker + '\n        ' + planner, 1)
     copy = DATA[lang]
     for slug, (title, _) in copy['tools'].items():
         url = re.escape(route(lang, slug))
@@ -147,12 +183,14 @@ def detail(source, lang, slug, catalog):
     if lang == 'en' and slug in ('stack-audit', 'services-hub', 'zion-ai-chatbot-builder'):
         if 'class="catalog-languages"' not in source:
             source = source.replace('<h1', languages(lang, slug) + '<h1', 1)
+    # Reinsert the standalone return after any rebuilt neighbor list on repeat runs.
+    back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
+    source = source.replace(back, '')
     # Reuse the existing hub button. Pages with unrelated layouts get one return link.
     if f'href="{target}"' not in source:
         source = re.sub(rf'href="{re.escape(hub)}">[^<]+</a>',
                         f'href="{target}">{catalog}</a>', source, count=1)
     if f'href="{target}"' not in source:
         closing = '</main>' if '</main>' in source else '</body>'
-        back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
         source = source.replace(closing, back + closing, 1)
     return with_css(source)
