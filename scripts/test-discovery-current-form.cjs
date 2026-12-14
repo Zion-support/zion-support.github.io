@@ -47,8 +47,11 @@ function fixture(mode = 'accepted', script = source, options = {}) {
   const answers={name:'Synthetic Visitor',email:'client@example.test',industry:'finance',challenge:'costs',size:'1-10',speed:'days',aiuse:'none',outcome:'save-time',deploy:'saas'};
   let valid=true,handler,release,serial=0,token=options.token??'synthetic-challenge-token';
   const button={disabled:false};
+  const selectedInputs = () => [...(options.markup || html).matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+    .filter(([, name, value]) => answers[name] === value)
+    .map(([, name, , label]) => ({name, labels:[{textContent:label}]}));
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},setAttribute(k,v){this.attrs[k]=v;}});
+    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}});
     return nodes.get(id);
   }
   const context={
@@ -134,7 +137,7 @@ async function testRecommendationMatrix(markup, locale) {
   for (const industry of industries) {
     for (const challenge of challenges) {
       const pair = industry + '/' + challenge;
-      const form = fixture('accepted', runtime, {locale});
+      const form = fixture('accepted', runtime, {locale,markup});
       Object.assign(form.answers, { industry, challenge });
       await form.submit();
       const screen = [...form.get('dq-results').innerHTML.matchAll(/<li><strong>([^<]+)<\/strong>: <a href="([^"]+)">([^<]+)<\/a><\/li>/g)];
@@ -146,7 +149,13 @@ async function testRecommendationMatrix(markup, locale) {
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
-      assert.match(downloadedReport(form.get('dq-results').innerHTML),new RegExp('Industry: '+industry+'\\nChallenge: '+challenge));
+      const report = downloadedReport(form.get('dq-results').innerHTML);
+      const labels = {pt:['Setor','Desafio'],en:['Industry','Challenge'],es:['Sector','Desafío'],
+        de:['Branche','Herausforderung'],fr:['Secteur','Défi']}[locale];
+      const copy = (name, value) => [...markup.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+        .find(([, field, option]) => name === field && value === option)[3].trim();
+      assert.ok(report.includes(labels[0]+': '+copy('industry',industry)+'\n'+labels[1]+': '+copy('challenge',challenge)+'\n'),
+        locale+' '+pair+' presents the visible choices');
       const emailLines = downloadedReport(form.get('dq-results').innerHTML).split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
@@ -177,10 +186,10 @@ async function run() {
     assert.equal(f.calls[0].data.locale,'pt');
     assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
     assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: finance\nChallenge: costs/);
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
     assert.equal(f.get('dq-results').hidden,false);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Name: Synthetic Visitor\nEmail: client@example.test/,mode+' preserves the complete local report');
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
     assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
     assert.equal(f.button.disabled,false);
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
@@ -201,7 +210,12 @@ async function run() {
       assert.match(status,/ainda não foi confirmada/);
     } else {
       assert.doesNotMatch(status,/Solicitação aceita/);
-      assert.match(f.get('dq-fallback').innerHTML,/mailto:client%40example.test\?cc=commercial@ziontechgroup.com/);
+      const href = f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
+      const manual = new URL(href);
+      assert.equal(manual.pathname,'client%40example.test');
+      assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
+      assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
+      assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
     }
     await f.submit();
     assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
@@ -211,13 +225,13 @@ async function run() {
     const f=fixture('pending'), p=f.submit();await f.submit();
     assert.equal(f.calls.length,1);assert.equal(f.button.disabled,true);
     const saved = downloadedReport(f.get('dq-results').innerHTML);
-    assert.match(saved,/Industry: finance/, 'The download is ready before the provider responds');
+    assert.match(saved,/Setor: Finanças \/ FinOps/, 'The download is ready before the provider responds');
     f.answers.industry='healthcare';await f.submit();assert.equal(f.calls.length,1);
     assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
       'Editing answers while sending does not change the saved report snapshot');
     f.release();await p;assert.equal(f.button.disabled,false);
     const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: healthcare/,'A new questionnaire result refreshes the saved report');
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Saúde/,'A new questionnaire result refreshes the saved report');
     f.release(); await second;
     scenarios++;
   }
@@ -304,7 +318,7 @@ async function run() {
   }
   for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
     const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FREE AI DISCOVERY/);scenarios++;
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
   }
   await testRecommendationMatrix(html, 'pt');
   for (const locale of Object.keys(resourceKinds)) {

@@ -159,3 +159,35 @@ nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-re
 #spare-stock output span { min-width: 0; color: #e2e8f0; }
 #spare-stock output strong { display: block; color: #fde68a; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
 #spare-stock output[data-state="ready"] strong, #spare-stock output span:first-child strong { color: #99f6e4; }
+
+#visit-distance { scroll-margin-top: 5rem; }
+#visit-distance summary, #task-example .sample-locales summary {
+  cursor: pointer; padding-block: .8rem; color: #bfe7ff; font-size: 1rem; line-height: 1.5;
+}
+#visit-distance a, #task-example .sample-locales a {
+  display: inline-flex; align-items: center; min-height: 44px; color: #99f6e4;
+  text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere;
+}
+#visit-distance a { display: flex; }
+#task-example .sample-locales { margin-top: 1rem; border-top: 1px solid #405674; }
+#task-example .sample-locales > div { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+#distance-check .distance-fields, #distance-check output:not([hidden]) {
+  display: grid; gap: .9rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#distance-check label, #distance-check output span {
+  display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  font-size: 1rem; color: #deebfe; line-height: 1.5; overflow-wrap: anywhere;
+}
+#distance-check input, #distance-check button, #distance-check output span {
+  background: #071426; border-radius: .65rem; padding: .85rem; min-width: 0; box-sizing: border-box;
+}
+#distance-check input, #distance-check button {
+  font: inherit; color: white; border: 1px solid #7799bc; max-width: 100%; min-height: 44px;
+}
+#distance-check button { cursor: pointer; color: #bfe7ff; }
+#distance-check strong { display: block; font-size: 1.6rem; color: #99f6e4; font-variant-numeric: tabular-nums; }
+#distance-check [aria-invalid="true"] { border-color: #fbbf24; }
+#distance-error { color: #fde68a; }
+#distance-check [hidden] { display: none; }
+#visit-distance :focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
