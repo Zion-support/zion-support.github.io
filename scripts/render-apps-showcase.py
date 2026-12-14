@@ -288,6 +288,17 @@ def insert_multi_site(content, locale):
     assert protected_parts(after) == protected_parts(content), 'Planning promotion preserves page behavior'
     return after
 
+def scope_change_promotion(locale):
+    c = COPY[locale]
+    copy = c['scopeChangePromotion']
+    route = resource_routes(locale)[1] + '#scope-change-example'
+    return (
+        f'<p class="scope-change-promotion">{e(copy["body"])} '
+        f'<a href="{e(route)}" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(copy["label"])}</a></p>'
+    )
+
+
 def render(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A page belongs to one route family'
     c = COPY[locale]
@@ -326,6 +337,7 @@ def render(locale, is_home=False, *, is_catalog=False):
         )
     next_step = catalog_guides(locale) if is_catalog else multi_site_promotion(locale)
     expense_review_example = expense_promotion(locale) if is_home else ''
+    scope_change_example = scope_change_promotion(locale) if is_home else ''
     logistics_example = f'''<section class="process" aria-labelledby="triagem-logistica-title">
   <h2 id="triagem-logistica-title">Organize chamados de manutenção na intralogística</h2>
   <p>Em um exemplo de locação de empilhadeiras, registre equipamento, local, sintoma e impacto na operação antes de encaminhar o chamado. Compare o tempo de triagem e a quantidade de pedidos de informações antes de testar uma automação.</p>
@@ -389,7 +401,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
-{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
+{scope_change_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
 {expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
@@ -399,7 +411,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 def promotion(locale):
     c=COPY[locale]
     return f'''<!-- {RELEASE}:start -->
-<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
+<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p>{scope_change_promotion(locale)}<p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
 def protected_parts(content):
