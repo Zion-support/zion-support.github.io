@@ -24,7 +24,9 @@
       let matches = 0;
       for (const { card, text } of cards) {
         card.hidden = !terms.every(term => text.includes(term));
-        if (!card.hidden) matches++;
+        if (!card.hidden) {
+          matches++;
+        }
       }
       section.hidden = !matches;
       link.hidden = !matches;
@@ -43,7 +45,9 @@
       filter();
       target.scrollIntoView();
     }
-    for (const link of languages) link.hash = entry ? hash : '';
+    for (const link of languages) {
+      link.hash = entry ? hash : '';
+    }
   }
 
   if (search && groups.length) {
