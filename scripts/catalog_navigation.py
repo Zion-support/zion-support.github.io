@@ -2,6 +2,7 @@
 import json
 import re
 from html import escape, unescape
+from html.parser import HTMLParser
 from pathlib import Path
 
 ORIGIN = 'https://ziontechgroup.com'
@@ -54,6 +55,64 @@ if set(STOCK) != set(LANGS) or any(set(row) != set(LANGS) for row in PRACTICE.va
     raise ValueError('Missing translation in catalog examples')
 
 
+TRAVEL = json.loads((CONTENT / 'visit-distance.json').read_text())
+SUPPORT = 'it-support-services'
+CONSULTING_BRL = 'https://buy.stripe.com/00w6oIaW46hx2Ld7xC4ZG0e'
+
+
+class AlternatePaths(HTMLParser):
+    """Use each edition's own canonical locale links, including /en/ project exceptions."""
+
+    def __init__(self, source):
+        super().__init__()
+        self.paths = {}
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        code = data.get('hreflang', '').lower().split('-')[0]
+        if tag == 'link' and data.get('rel') == 'alternate' and code in LANGS:
+            path = data['href'].removeprefix(ORIGIN)
+            if not re.fullmatch(r'/(?:[a-z]{2}/)?[a-z0-9-]+/', path):
+                raise ValueError(f'Unexpected example path: {path}')
+            self.paths[code] = path
+
+
+def example_languages(source, lang):
+    paths = AlternatePaths(source).paths
+    links = ''.join(f'<a lang="{code}" hreflang="{code}" href="{paths[code]}#task-example">{name}</a>'
+                    for code, name in LANGS.items() if code != lang)
+    return (f'<details class="sample-locales"><summary>{escape(TRAVEL[lang]["other"])}</summary>'
+            f'<div>{links}</div></details>')
+
+
+def travel_card(lang):
+    copy = TRAVEL[lang]
+    discovery = '/discovery/' if lang == 'pt' else f'/{lang}/discovery/'
+    return (f'<article class="zhg-card" id="visit-distance"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p>'
+            f'<a href="{route(lang, SUPPORT)}#task-example">{escape(copy["try"])}</a>'
+            f'<a href="{discovery}#dq">{escape(copy["discovery"])}</a>'
+            f'<details><summary>Consulting · BRL 499</summary><p>{escape(copy["offer"])}</p>'
+            f'<a href="{CONSULTING_BRL}">{escape(copy["pay"])}</a></details></article>')
+
+
+def distance_check(lang):
+    copy = TRAVEL[lang]
+    fields = ''.join(
+        f'<label>{escape(text)}<input id="distance-{i}" type="number" step="1" min="0" '
+        f'max="10000" value="{value}" inputmode="numeric" required aria-describedby="distance-error"></label>'
+        for i, (text, value) in enumerate(zip(copy["fields"], (42, 25), strict=True)))
+    metrics = ''.join(f'<span>{escape(text)}<strong></strong></span>' for text in copy["results"])
+    return (f'<h3>{escape(copy["title"])}</h3><p>{escape(copy["example"])}</p>'
+            f'<div id="distance-check" hidden><div class="distance-fields">{fields}</div>'
+            f'<p id="distance-error" role="alert" hidden>{escape(copy["invalid"])}</p>'
+            f'<output for="distance-0 distance-1" aria-live="polite" aria-atomic="true">{metrics}</output>'
+            f'<button type="button">{escape(copy["reset"])}</button></div>'
+            f'<p><a href="{route(lang, TIME_STEPS[-1])}#task-example">{escape(copy["hours"])}</a></p>'
+            '<script defer src="/assets/js/visit-distance.js"></script>')
+
+
 def stock_check(lang):
     copy = STOCK[lang]
     fields = ''.join(
@@ -99,7 +158,7 @@ def strip_practice(source):
     source = re.sub(r'<!--practice:start-->.*?<!--practice:end-->', '', source, flags=re.S)
     source = re.sub(r'<p class="field-check">.*?</p>', '', source, flags=re.S)
     source = re.sub(r'<a class="practice-next".*?</a>', '', source, flags=re.S)
-    return source
+    return re.sub(r'<details class="sample-locales">.*?</details>', '', source, flags=re.S)
 
 
 def add_practice(source, lang, slug, entries):
@@ -109,6 +168,8 @@ def add_practice(source, lang, slug, entries):
         if slug in DATA[lang]['tasks']:
             raise ValueError(f'Duplicate example for {slug}')
         interactive = stock_check(lang) if slug == DEPOT else ''
+        if slug == SUPPORT:
+            interactive = distance_check(lang)
         example = (f'<!--practice:start--><section id="task-example"><h2>{escape(DATA[lang]["example"])}</h2>'
                    f'<p>{escape(PRACTICE[slug][lang])}</p>{interactive}</section><!--practice:end-->')
         # Preserve existing tools, descriptions, forms, anchors and additional guides.
@@ -139,6 +200,7 @@ def add_practice(source, lang, slug, entries):
                  f'{escape(CALCULATORS[lang]["label"])} · {escape(calc["label"])}</a></p>')
     onward = (f'<a class="practice-next" href="{path}#task-example">'
               f'<span>{escape(copy["next"])}</span>{name}</a>')
+    onward = example_languages(source, lang) + onward
     return re.sub(r'(<section id="task-example">.*?)(</section>)',
                   lambda m: m[1] + extra + onward + m[2], source, count=1, flags=re.S)
 
@@ -280,6 +342,8 @@ def promote(root, lang):
             source = source.replace(marker, marker + '\n  ' + card, 1)
         source = re.sub(r'<article class="zhg-card" id="parts-availability">.*?</article>', '', source, flags=re.S)
         source = source.replace(marker, marker + stock_promo(lang), 1)
+        source = re.sub(r'<article class="zhg-card" id="visit-distance">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + travel_card(lang), 1)
         file.write_text(with_css(source))
 
 

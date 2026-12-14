@@ -71,6 +71,7 @@ function checkGuide(html, locale) {
   const url = GUIDE(locale), lang = LANG[locale];
   assert(documentLang(html) === lang, 'Guide language incorrect: ' + url);
   assert(html.includes('data-field-evidence-release="2026-10-09"'), 'Guide release marker missing: ' + url);
+  assert(html.includes('data-field-evidence-gates="confirmation-po-release"'), 'Written confirmation, PO and operational release section missing: ' + url);
   assert(!/<form\b|<script\b|http-equiv\s*=\s*["']?refresh/i.test(html), 'Guide must remain read-only: ' + url);
   const canonical = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)].map(x => x[1]);
   assert.deepEqual(canonical, [ORIGIN + url], 'Wrong/duplicate canonical: ' + url);
