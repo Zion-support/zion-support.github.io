@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import SiteBreadcrumbs from '@/components/SiteBreadcrumbs';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'Incident Response Retainer: automation roadmap | Zion Tech Group',
@@ -62,9 +64,7 @@ Leading indicators for incident response retainer: automation roadmap: workflow 
         </section>
 
         <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+          type="application/ld+json">{escapeJsonLd(JSON.stringify(jsonLd))}</script>
       </article>
     </div>
   );

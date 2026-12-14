@@ -74,7 +74,7 @@ const SMART_RECOMMENDATION_ENGINE = ({ className = '' }: SmartRecommendationEngi
     }
 
     const industryConfig = INDUSTRY_KEYWORDS[industry];
-    const allKeywords = [...(industryConfig?.keywords || []), ...problem.toLowerCase().split(/\s+/)];
+    const allKeywords = [...(industryConfig?.keywords || []), ...problem.trim().toLowerCase().split(/\s+/).filter(Boolean)];
     
     const scoredServices: Recommendation[] = allServices
       .map((service): Recommendation | null => {
@@ -195,12 +195,12 @@ const SMART_RECOMMENDATION_ENGINE = ({ className = '' }: SmartRecommendationEngi
                 <option value="10000" className="bg-slate-800">Under $10,000/mo</option>
               </select>
 
-              <button
-                onClick={() => {}}
-                className="glass-card px-4 py-3 rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold"
+              <Link
+                href="/discovery/"
+                className="glass-card px-4 py-3 rounded-xl text-center text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold"
               >
-                Find Solutions
-              </button>
+                Start the free Discovery
+              </Link>
             </div>
 
             {recommendations.length > 0 && (

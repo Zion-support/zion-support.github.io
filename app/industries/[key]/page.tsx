@@ -252,12 +252,9 @@ function renderIndustryPage({ key }: IndustryParams) {
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        // eslint-disable-next-line zion-autonomous/no-inner-html -- JSON-LD is serialized and escaped above before it reaches the script.
-        dangerouslySetInnerHTML={{
-          // eslint-disable-next-line @typescript-eslint/naming-convention -- React requires this property name.
-          __html: jsonLd
-        }}
-      />
+      >
+        {jsonLd}
+      </script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-y border-purple-500/20">

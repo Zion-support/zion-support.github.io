@@ -1,0 +1,42 @@
+{
+  "en": {
+    "title": "Can the technician start at ten?",
+    "intro": "The part arrives at noon. Decide what can go ahead, check the time left for testing and see who owns the ticket. Try six field decisions with instant feedback.",
+    "field": "Try the field visit",
+    "costs": "Check quantities and costs",
+    "all": "Choose from ten topics",
+    "question": "Test your decision"
+  },
+  "pt": {
+    "title": "O técnico pode começar às dez?",
+    "intro": "A peça chega ao meio-dia. Decida o que pode começar, confira o tempo para o teste e veja quem fica com o chamado. São seis decisões de campo, cada uma com uma explicação.",
+    "field": "Simular a visita técnica",
+    "costs": "Conferir quantidades e custos",
+    "all": "Escolher entre dez temas",
+    "question": "Testar sua decisão"
+  },
+  "es": {
+    "title": "¿Puede el técnico empezar a las diez?",
+    "intro": "La pieza llega al mediodía. Decide qué tareas pueden empezar, calcula el tiempo para la prueba e identifica al responsable de la incidencia. Practica seis decisiones con una explicación para cada respuesta.",
+    "field": "Practicar la visita técnica",
+    "costs": "Comprobar cantidades y costes",
+    "all": "Elegir entre diez temas",
+    "question": "Pon a prueba tu decisión"
+  },
+  "fr": {
+    "title": "Le technicien peut-il commencer à dix heures ?",
+    "intro": "La pièce arrive à midi. Décidez des tâches possibles, vérifiez le temps disponible pour le test et identifiez la personne responsable du ticket. Six décisions à prendre, avec une explication après chaque réponse.",
+    "field": "Préparer l’intervention",
+    "costs": "Vérifier les quantités et les coûts",
+    "all": "Choisir parmi dix thèmes",
+    "question": "Tester votre décision"
+  },
+  "de": {
+    "title": "Kann der Einsatz um zehn Uhr beginnen?",
+    "intro": "Das Ersatzteil kommt erst mittags. Entscheiden Sie, welche Arbeiten beginnen können, wie viel Zeit zum Testen bleibt und wer das Ticket übernimmt. Zu jeder der sechs Entscheidungen gibt es eine Erklärung.",
+    "field": "Den Vor-Ort-Einsatz üben",
+    "costs": "Mengen und Kosten prüfen",
+    "all": "Aus zehn Themen wählen",
+    "question": "Ihre Entscheidung prüfen"
+  }
+}
