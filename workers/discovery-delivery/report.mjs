@@ -51,9 +51,29 @@ export function recommendationKind(path, locale) {
   return kinds[2];
 }
 
+// Approved visible labels from the Portuguese questionnaire. Transport enum values stay unchanged.
+export const PORTUGUESE_ANSWERS = Object.freeze({
+  industry: { label: 'Setor', values: { 'field-service': 'Field Service / MSP', healthcare: 'Saúde', finance: 'Finanças / FinOps', energy: 'Energia', retail: 'Varejo / E-commerce', other: 'Outro' } },
+  challenge: { label: 'Desafio', values: { support: 'Sobrecarga de suporte', sla: 'SLA / confiabilidade', costs: 'Custos de cloud e operação', sales: 'Vendas e geração de leads', data: 'Dados e relatórios' } },
+  size: { label: 'Tamanho da empresa', values: { '1-10': '1–10', '11-100': '11–100', '101-1000': '101–1.000', '1000+': '1.000+' } },
+  speed: { label: 'Prazo para resultados', values: { days: 'Dias', weeks: 'Semanas', quarter: 'Neste trimestre' } },
+  aiuse: { label: 'Uso de IA', values: { none: 'Ainda não', some: 'Algumas', many: 'Muitas' } },
+  outcome: { label: 'Resultado prioritário', values: { 'save-time': 'Economizar tempo', 'cut-costs': 'Reduzir custos', 'grow-revenue': 'Aumentar receita', 'reduce-risk': 'Reduzir risco' } },
+  deploy: { label: 'Implantação', values: { saas: 'SaaS', cloud: 'Nossa cloud', onprem: 'On-prem / híbrido' } },
+});
+
 export function buildSummary(input) {
   const lines = recommendedResources(input.industry, input.challenge).map(([title, path]) =>
     '- [' + recommendationKind(path, input.locale) + '] ' + title + ': https://ziontechgroup.com' + path);
+  if (input.locale === 'pt') {
+    const answers = Object.entries(PORTUGUESE_ANSWERS).map(([field, { label, values }]) =>
+      label + ': ' + values[input[field]]);
+    return [
+      'DISCOVERY GRATUITO DE IA', 'Nome: ' + input.name, 'E-mail: ' + input.email,
+      ...answers, '', 'Recursos recomendados:', ...lines,
+    ].join('\n');
+  }
+
   return [
     'FREE AI DISCOVERY', 'Name: ' + input.name, 'Email: ' + input.email,
     'Industry: ' + input.industry, 'Challenge: ' + input.challenge, 'Size: ' + input.size,

@@ -45,10 +45,36 @@ test('all recommendation combinations stay bounded, unique and owned by Zion', (
     assert.equal(new Set(resources.map((resource) => resource[1])).size, resources.length);
     const summary = buildSummary(values);
     for (const [, path] of resources) assert.ok(summary.includes('https://ziontechgroup.com' + path));
-    for (const field of Object.keys(QUESTIONS)) assert.ok(summary.includes(values[field]));
-    assert.match(summary, /Name: Synthetic Visitor\nEmail: qa@example.test/);
+    if (locale === 'pt') {
+      assert.match(summary, /^DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: qa@example.test\nSetor: .+\nDesafio: .+/);
+      assert.doesNotMatch(summary, /(?:^|\n)(?:Industry|Challenge): |:\s*undefined/);
+    } else {
+      for (const field of Object.keys(QUESTIONS)) assert.ok(summary.includes(values[field]));
+      assert.match(summary, /Name: Synthetic Visitor\nEmail: qa@example.test/);
+    }
   }
   assert.deepEqual(recommendedResources('finance', 'costs').map((resource) => resource[1]), ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/roi-calculator/']);
+});
+
+test('Portuguese message uses visible answer labels while preserving transport codes and routing', () => {
+  const parsed = validateInput({ ...input(), industry: 'field-service', challenge: 'sla',
+    size: '101-1000', speed: 'quarter', aiuse: 'some', outcome: 'reduce-risk', deploy: 'onprem' });
+  assert.deepEqual(parsed, { ...input(), industry: 'field-service', challenge: 'sla',
+    size: '101-1000', speed: 'quarter', aiuse: 'some', outcome: 'reduce-risk', deploy: 'onprem' });
+  const message = emailPayload(parsed);
+  assert.deepEqual(message.text.split('\n').slice(0,12), [
+    'DISCOVERY GRATUITO DE IA', 'Nome: Synthetic Visitor', 'E-mail: qa@example.test',
+    'Setor: Field Service / MSP', 'Desafio: SLA / confiabilidade', 'Tamanho da empresa: 101–1.000',
+    'Prazo para resultados: Neste trimestre', 'Uso de IA: Algumas',
+    'Resultado prioritário: Reduzir risco', 'Implantação: On-prem / híbrido', '', 'Recursos recomendados:',
+  ]);
+  assert.match(message.text, new RegExp('(?:^|\\n)Referência: ' + requestId + '(?:\\n|$)'));
+  assert.deepEqual(message.to, ['qa@example.test']);
+  assert.deepEqual(message.cc, ['commercial@ziontechgroup.com']);
+  assert.equal(message.reply_to, 'commercial@ziontechgroup.com');
+  assert.equal(message.from, 'Zion Tech Group <noreply@ziontechgroup.com>');
+  assert.equal(message.subject, LOCALES.pt.subject);
+  assert.match(emailPayload({ ...parsed, locale: 'en' }).text, /Industry: field-service\nChallenge: sla/);
 });
 
 test('normalizes ordinary contact details and fixes message recipients, sender, subject and replies', () => {

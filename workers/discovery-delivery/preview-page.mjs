@@ -1,4 +1,4 @@
-import { QUESTIONS, RESOURCES } from './report.mjs';
+import { QUESTIONS, RESOURCES, PORTUGUESE_ANSWERS } from './report.mjs';
 
 const labels = {
   industry: ['Setor', ['Serviços de campo / MSP', 'Saúde', 'Finanças / FinOps', 'Energia', 'Varejo / e-commerce', 'Outro']],
@@ -34,6 +34,7 @@ export default `<!doctype html>
 (function(){
   var fields=${JSON.stringify(Object.keys(QUESTIONS))};
   var resources=${JSON.stringify(RESOURCES)};
+  var summaryLabels=${JSON.stringify(PORTUGUESE_ANSWERS)};
   var form=document.getElementById('dq');
   var button=form.querySelector('button');
   var submissions=new Map();
@@ -51,7 +52,8 @@ export default `<!doctype html>
     return 'Serviço';
   }
   function summary(a){
-    return ['FREE AI DISCOVERY','Name: '+a.name,'Email: '+a.email,'Industry: '+a.industry,'Challenge: '+a.challenge,'Size: '+a.size,'Speed: '+a.speed,'AI usage: '+a.aiuse,'Outcome: '+a.outcome,'Deploy: '+a.deploy,'','Recommended resources:'].concat(recommendations(a).map(function(p){return '- ['+kind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];})).join('\\n');
+    const answers=fields.map(function(field){return summaryLabels[field].label+': '+summaryLabels[field].values[a[field]];});
+    return ['DISCOVERY GRATUITO DE IA','Nome: '+a.name,'E-mail: '+a.email,...answers,'','Recursos recomendados:'].concat(recommendations(a).map(function(p){return '- ['+kind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];})).join('\\n');
   }
   form.addEventListener('submit',async function(event){
     event.preventDefault();

@@ -87,7 +87,7 @@ test('pending, offline and uncertain responses keep the local report and prevent
   for (const mode of ['pending', 'offline', 'unknown']) {
     const f = fixture(mode);
     const operation = f.submit();
-    assert.ok(f.node('download').href.includes('FREE%20AI%20DISCOVERY'));
+    assert.ok(f.node('download').href.includes('DISCOVERY%20GRATUITO%20DE%20IA'));
     if (mode === 'pending') {
       assert.equal(f.button.disabled, true);
       await f.submit();

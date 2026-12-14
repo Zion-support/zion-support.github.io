@@ -78,7 +78,7 @@ export function emailPayload(input) {
     ...(input.email === COMMERCIAL ? {} : { cc: [COMMERCIAL] }),
     reply_to: COMMERCIAL,
     subject: copy.subject,
-    text: buildSummary(input) + '\n\nReference: ' + input.requestId + '\n\n' + copy.note + '\n\nZion Tech Group\nhttps://ziontechgroup.com/discovery/\n' + COMMERCIAL,
+    text: buildSummary(input) + '\n\n' + (input.locale === 'pt' ? 'Referência: ' : 'Reference: ') + input.requestId + '\n\n' + copy.note + '\n\nZion Tech Group\nhttps://ziontechgroup.com/discovery/\n' + COMMERCIAL,
     tags: [{ name: 'flow', value: 'free-discovery-v1' }, { name: 'request_id', value: input.requestId }],
   };
 }
