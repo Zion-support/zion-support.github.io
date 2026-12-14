@@ -299,6 +299,18 @@ def scope_change_promotion(locale):
     )
 
 
+def logistics_handoff_promotion(locale):
+    c = COPY[locale]
+    copy = c['logisticsHandoffPromotion']
+    suffix = '' if locale == 'en' else '-pt-br' if locale == 'pt' else '-' + locale
+    route = f'/zion-app-network/app/network-industry-planning{suffix}.html#logistics-shift-handoff'
+    return (
+        f'<p class="logistics-handoff-promotion">{e(copy["body"])} '
+        f'<a href="{e(route)}" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(copy["label"])}</a></p>'
+    )
+
+
 def render(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A page belongs to one route family'
     c = COPY[locale]
@@ -338,6 +350,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     next_step = catalog_guides(locale) if is_catalog else multi_site_promotion(locale)
     expense_review_example = expense_promotion(locale) if is_home else ''
     scope_change_example = scope_change_promotion(locale) if is_home else ''
+    logistics_handoff_example = logistics_handoff_promotion(locale) if is_home else ''
     logistics_example = f'''<section class="process" aria-labelledby="triagem-logistica-title">
   <h2 id="triagem-logistica-title">Organize chamados de manutenção na intralogística</h2>
   <p>Em um exemplo de locação de empilhadeiras, registre equipamento, local, sintoma e impacto na operação antes de encaminhar o chamado. Compare o tempo de triagem e a quantidade de pedidos de informações antes de testar uma automação.</p>
@@ -401,7 +414,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
-{scope_change_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
+{scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
 {expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
@@ -541,6 +554,17 @@ def files():
                 content = re.sub(scope_pattern, lambda _: scope_block, content)
             else:
                 content = content.replace(promotion_block, promotion_block + '\n' + scope_block, 1)
+            handoff_pattern = r'<!--logistics-handoff-home:start-->[\s\S]*?<!--logistics-handoff-home:end-->'
+            handoff_block = (
+                '<!--logistics-handoff-home:start--><div class="wrap" '
+                'style="max-width:1200px;margin:1rem auto;padding:0 1.25rem">'
+                + logistics_handoff_promotion('en') + '</div><!--logistics-handoff-home:end-->'
+            )
+            assert len(re.findall(handoff_pattern, content)) <= 1, 'Unique homepage logistics handoff promotion'
+            if re.search(handoff_pattern, content):
+                content = re.sub(handoff_pattern, lambda _: handoff_block, content)
+            else:
+                content = content.replace(scope_block, scope_block + '\n' + handoff_block, 1)
             card = None
             if path == 'public/index.html':
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
