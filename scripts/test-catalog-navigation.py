@@ -56,10 +56,21 @@ for lang, hub in hubs.items():
     assert hub.ids['catalog-find'] == 1 and hub.ids['catalog-query'] == 1, lang
     assert COPY[lang]['tasks'].keys() == COPY['en']['tasks'].keys(), lang
     paths = set(hub.cards.values())
+    planner = ('/' if lang == 'pt' else f'/{lang}/') + 'automation-pilot-planner/'
+    prefix = '/' if lang == 'en' else f'/{lang}/'
+    assert (planner, '') in hub.links, hub.url
+    app_list = Page(prefix + 'apps/', lang)
+    assert app_list.ids['pilot-planner-start'] == 1 and (planner, '') in app_list.links, app_list.url
+    assert (hub.url, '') in Page(planner, lang).links, planner
+    direct = {}
     for slug, url in hub.cards.items():
         page = Page(url, lang)
         assert hub.ids['app-' + slug] == 1 and (hub.url, 'app-' + slug) in page.links, url
         destinations = {path for path, _ in page.links}
+        direct[url] = (destinations & paths) - {url}
+        if slug in ('ai-ticket-sentinel', 'zion-ai-help-desk', 'zion-ai-field-dispatch-optimizer',
+                    'ai-customer-support-pro', 'zion-ai-site-survey-brief', 'zion-ai-rma-tracker'):
+            assert planner in destinations, url
         # Discovery uses its canonical Portuguese URL in the language menu.
         if slug == 'discovery' and '/discovery/' in destinations:
             destinations.add('/pt/discovery/')
@@ -69,8 +80,19 @@ for lang, hub in hubs.items():
         if slug in COPY[lang]['tasks']:
             assert page.ids['task-example'] == 1, url
             examples += 1
+    # No hub shortcuts or language switches. Start on every detail page.
+    for start in paths:
+        seen = {start}
+        stack = [start]
+        while stack:
+            following = direct[stack.pop()] - seen
+            seen.update(following)
+            stack.extend(following)
+        assert seen == paths, (start, sorted(paths - seen))
+    print(lang, sum(map(len, direct.values())), 'same-language links, all entries reachable')
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
+        assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home
         for slug in ['zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker']:
             assert (hub.cards[slug], 'task-example') in page.links, home

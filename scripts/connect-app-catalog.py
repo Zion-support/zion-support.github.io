@@ -280,8 +280,6 @@ def connect(root):
             raise ValueError(f'Catalog entries differ across languages: {locale}')
         baseline = set(rows)
         names = dict(rows.values())
-        # A common Discovery CTA alone does not connect two app detail pages.
-        app_paths = {url for slug, (url, _) in rows.items() if slug != "discovery"}
         for match in reversed(matches):
             path = html.unescape(match[3])
             slug = path.rstrip('/').rsplit('/', 1)[-1]
@@ -306,25 +304,26 @@ def connect(root):
             links.feed(clean)
             if links.redirect:
                 continue
-            if links.destinations & (app_paths - {path}):
+            # Carry the curated hub graph through to the detail pages. Existing links
+            # count only when they reach the actual local destination for this edition.
+            missing = [p for p in dict.fromkeys(siblings)
+                       if p != path and p in names and p not in links.destinations]
+            items = [f'<a href="{html.escape(p, quote=True)}">{names[p]}</a>' for p in missing]
+            if slug in ('ai-ticket-sentinel', 'zion-ai-help-desk', 'zion-ai-field-dispatch-optimizer',
+                        'ai-customer-support-pro', 'zion-ai-site-survey-brief', 'zion-ai-rma-tracker'):
+                items.append(nav_ui.planner_link(locale))
+            if not items:
                 clean = nav_ui.detail(clean, locale, slug, catalog)
                 if clean != original:
                     updated += 1
                     page.write_text(clean)
                 continue
-            options = [(p, names[p]) for p in dict.fromkeys(siblings) if p in names and p != path]
-            if not options:
-                if clean != original:
-                    page.write_text(clean)
-                continue
-            items = [f'<a href="{html.escape(p, quote=True)}">{name}</a>' for p, name in options[:3]]
-            items.append(f'<a href="{hub}#{anchor}">{catalog}</a>')
             nav = (f'<!--catalog-neighbors:start--><nav class="catalog-neighbors" aria-label="{related}">'
                    f'<strong>{related}</strong><ul>' + ''.join(f'<li>{item}</li>' for item in items)
                    + '</ul></nav><!--catalog-neighbors:end-->')
-            closing = '</main>' if '</main>' in clean else '</body>'
-            if closing not in clean:
-                continue
+            closing = next((mark for mark in ('<section id="cta">', '</main>', '</body>') if mark in clean), None)
+            if not closing:
+                raise ValueError(f'Missing navigation insertion point for {path}')
             rendered = clean.replace(closing, nav + closing, 1)
             rendered = nav_ui.detail(rendered, locale, slug, catalog)
             if rendered != original:
