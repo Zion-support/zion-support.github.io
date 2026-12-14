@@ -26,3 +26,9 @@ header.pilot>a{color:var(--text);font-size:1.1rem;font-weight:800}
 .pilot li a{display:block;height:100%;padding:.75rem 1rem;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
 @media(max-width:680px){.pilot{padding:16px}.pilot .fields{grid-template-columns:minmax(0,1fr)}.pilot button{width:100%}.pilot select{white-space:normal}.pilot nav{column-gap:.9rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.pilot #steps section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.pilot #steps section a, .pilot [data-case] a { text-decoration: underline; text-underline-offset: .25em; }
+.pilot-estimate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.pilot-estimate div { display: flex; flex-direction: column; border-inline-start: 3px solid #657799; padding-inline-start: 1rem; }
+.pilot-estimate div:first-child { border-color: var(--accent); color: #8feaff; }
+.pilot-estimate dd { font-size: 1.85rem; margin: auto 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }

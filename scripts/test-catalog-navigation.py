@@ -22,7 +22,8 @@ class Page(HTMLParser):
         self.cards = {}
         self.entry = None
         self.related = set()
-        self.source = (ROOT / url.strip('/') / 'index.html').read_text()
+        target = ROOT / url.strip('/')
+        self.source = (target / 'index.html' if url.endswith('/') else target).read_text()
         self.feed(self.source)
         assert self.lang == LANG[lang], (url, self.lang)
         assert '/undefined/' not in self.source, url
@@ -56,6 +57,7 @@ class Page(HTMLParser):
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
 examples = 0
+assert Page('/services-hub/', 'en').ids['what-it-is'] == 1
 for lang, hub in hubs.items():
     assert len(hub.cards) == len(set(hub.cards.values())) == 70, hub.url
     assert hub.cards.keys() == hubs['en'].cards.keys(), lang
@@ -67,7 +69,20 @@ for lang, hub in hubs.items():
     assert (planner, '') in hub.links, hub.url
     app_list = Page(prefix + 'apps/', lang)
     assert app_list.ids['pilot-planner-start'] == 1 and (planner, '') in app_list.links, app_list.url
-    assert (hub.url, '') in Page(planner, lang).links, planner
+    mapper = planner.replace('automation-pilot-planner', 'ai-opportunity-mapper')
+    steps = '/apps/discovery-to-action' + ('' if lang == 'pt' else '-' + lang) + '.html'
+    assert (mapper, '') in app_list.links, lang
+    journey = [planner, mapper, steps]
+    sitemap = (ROOT / 'apps/apps-sitemap.xml').read_text()
+    for url in journey:
+        # HTML guides use a filename while the tools use directory routes.
+        page = Page(url, lang)
+        assert f'<loc>https://ziontechgroup.com{url}</loc>' in sitemap, url
+        assert {u for u, _ in page.links} >= set(journey) - {url}, url
+        assert (hub.url, '') in page.links, url
+        assert len(page.alternates) == len(LANG) and url in page.alternates, url
+        assert (f'/{lang}/discovery/', 'dq') in page.links, url
+    assert (ROOT / 'assets/js/opportunity-map.js').is_file()
     direct = {}
     for slug, url in hub.cards.items():
         page = Page(url, lang)
@@ -105,6 +120,7 @@ for lang, hub in hubs.items():
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
+        assert (mapper, '') in page.links, home
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home
         for slug in ['zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker']:
             assert (hub.cards[slug], 'task-example') in page.links, home

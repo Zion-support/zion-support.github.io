@@ -54,7 +54,8 @@ def planner_link(lang, style=''):
 
 def promote(root, lang):
     copy = PLANNING[lang]
-    planner = planner_link(lang)
+    map_url = '/ai-opportunity-mapper/' if lang == 'pt' else f'/{lang}/ai-opportunity-mapper/'
+    planner = planner_link(lang) + f' <a href="{map_url}">{escape(copy["map"])}</a>'
     catalog = root / route(lang, 'apps').strip('/') / 'index.html'
     content = catalog.read_text()
     if 'id="pilot-planner-start"' not in content:
