@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import catalog_navigation as nav_ui
+
 
 COPY = {
     "en": ("Link to this entry", "Related apps", "View this catalog entry"),
@@ -42,7 +44,7 @@ class Links(HTMLParser):
 
 # The legacy English paths are GitHub project redirects to HTTP custom domains.
 # The first-party English guides are served under the language directory.
-ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master")
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *sorted(nav_ui.GUIDES))
 
 
 def secure_destinations(source):
@@ -130,7 +132,8 @@ def connect(root):
         # Normalize our presentation before rebuilding it on a repeated run.
         source = re.sub(r'<a class="catalog-permalink"[^>]*>[^<]*</a>', '', source)
         source = re.sub(r'(<div class="card") id="app-[a-z0-9-]+"', r'\1', source)
-        source = connect_related_cards(source)
+        nav_ui.promote(root, locale)
+        source = connect_related_cards(nav_ui.prepare_hub(source, locale))
         matches = list(HEADING.finditer(source))
         rows = {}
         for match in matches:
@@ -143,6 +146,11 @@ def connect(root):
             raise ValueError(f'Catalog entries differ across languages: {locale}')
         baseline = set(rows)
         names = dict(rows.values())
+        summaries = {}
+        for match in matches:
+            summary = re.match(r'\s*<p>([^<]+)</p>', source[match.end():])
+            if summary:
+                summaries[match[3].rstrip('/').rsplit('/', 1)[-1]] = summary[1]
         # A common Discovery CTA alone does not connect two app detail pages.
         app_paths = {url for slug, (url, _) in rows.items() if slug != "discovery"}
         for match in reversed(matches):
@@ -158,21 +166,28 @@ def connect(root):
             heading = match[1].replace('class="card"', f'class="card" id="{anchor}"') + match[2] + link + match[5]
             source = source[:start] + heading + source[end:]
             page = root / path.strip('/') / 'index.html'
-            if not page.is_file():
-                continue
-            original = page.read_text()
-            clean = secure_destinations(MANAGED.sub('', original))
+            original = page.read_text() if page.is_file() else ''
+            if locale == 'en' and slug in nav_ui.GUIDES and (not original or f'data-catalog-guide="{slug}"' in original):
+                page.parent.mkdir(parents=True, exist_ok=True)
+                clean = nav_ui.english_guide(slug, match[4])
+            elif not original:
+                raise ValueError(f'Missing catalog page: {path}')
+            else:
+                clean = secure_destinations(MANAGED.sub('', original))
+            clean = nav_ui.local_links(clean, locale, slug, rows, summaries)
             links = Links()
             links.feed(clean)
-            if links.redirect or (links.destinations & (app_paths - {path})):
+            if links.redirect:
+                raise ValueError(f'Catalog detail redirects: {path}')
+            if links.destinations & (app_paths - {path}):
+                clean = nav_ui.detail(clean, locale, slug)
                 if clean != original:
+                    updated += 1
                     page.write_text(clean)
                 continue
             options = [(p, names[p]) for p in dict.fromkeys(siblings) if p in names and p != path]
             if not options:
-                if clean != original:
-                    page.write_text(clean)
-                continue
+                raise ValueError(f"No related apps for {path}")
             items = [f'<a href="{html.escape(p, quote=True)}">{name}</a>' for p, name in options[:3]]
             items.append(f'<a href="{hub}#{anchor}">{catalog}</a>')
             nav = (f'<!--catalog-neighbors:start--><nav class="catalog-neighbors" aria-label="{related}">'
@@ -182,8 +197,7 @@ def connect(root):
             if closing not in clean:
                 continue
             rendered = clean.replace(closing, nav + closing, 1)
-            if STYLES not in rendered:
-                rendered = rendered.replace('</head>', STYLES + '</head>', 1)
+            rendered = nav_ui.detail(rendered, locale, slug)
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
@@ -191,7 +205,7 @@ def connect(root):
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
-        hub_file.write_text(source)
+        hub_file.write_text(nav_ui.local_metadata(source))
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))
