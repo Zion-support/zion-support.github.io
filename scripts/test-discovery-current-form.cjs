@@ -166,49 +166,53 @@ async function testRecommendationMatrix(markup, locale) {
   assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
 }
 async function testNameValidation(markup, locale) {
-  const runtime = questionnaireSource(markup);
-  // Independent expected copy also keeps this suite runnable in its existing sparse CI checkout.
-  const message = {
-    pt:'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.',
-    en:'Check the Name field: use up to 120 characters consisting of letters, numbers, spaces, periods, apostrophes, parentheses or simple hyphens (-). Your summary remains available.',
-    es:'Revise el campo Nombre: use hasta 120 caracteres, con letras, números, espacios, puntos, apóstrofos, paréntesis o guiones simples (-). El resumen sigue disponible.',
-    fr:'Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.',
-    de:'Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.'
-  }[locale];
-  const invalid = fixture('accepted', runtime, {locale, markup});
-  invalid.answers.name = 'TESTE INTERNO ZION — QA 20261214-DF5BBB6E';
-  await invalid.submit();
-  assert.equal(invalid.calls.length, 0, locale + ' rejects the known invalid name before any POST');
-  assert.equal(invalid.storage.size, 0, 'Local validation does not create a delivery reference');
-  assert.equal(invalid.get('dq-mail-status').textContent, message, locale + ' explains the name rule');
-  assert.equal(invalid.get('dq-mail-status').attrs['data-request-phase'], 'invalid-name');
-  assert.equal(invalid.get('dq-mail-status').attrs['data-http-class'], 'none');
-  assert.ok(downloadedReport(invalid.get('dq-results').innerHTML).includes(invalid.answers.name),
-    'Recommendations and the local report remain available when sending is blocked');
-  assert.equal(invalid.button.disabled, false);
-  invalid.answers.name = 'TESTE INTERNO ZION - QA 20261214-DF5BBB6E';
-  await invalid.submit();
-  assert.equal(invalid.calls.length, 1, 'An explicit submit after correcting the name can request delivery');
-  await invalid.submit();
-  assert.equal(invalid.calls.length, 1, 'Existing duplicate suppression still applies after correction');
-  scenarios++;
+  try {
+    const runtime = questionnaireSource(markup);
+    // Independent expected copy also keeps this suite runnable in its existing sparse CI checkout.
+    const message = {
+      pt:'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.',
+      en:'Check the Name field: use up to 120 characters consisting of letters, numbers, spaces, periods, apostrophes, parentheses or simple hyphens (-). Your summary remains available.',
+      es:'Revise el campo Nombre: use hasta 120 caracteres, con letras, números, espacios, puntos, apóstrofos, paréntesis o guiones simples (-). El resumen sigue disponible.',
+      fr:'Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.',
+      de:'Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.'
+    }[locale];
+    const invalid = fixture('accepted', runtime, {locale, markup});
+    invalid.answers.name = 'TESTE INTERNO ZION — QA 20261214-DF5BBB6E';
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 0, locale + ' rejects the known invalid name before any POST');
+    assert.equal(invalid.storage.size, 0, 'Local validation does not create a delivery reference');
+    assert.equal(invalid.get('dq-mail-status').textContent, message, locale + ' explains the name rule');
+    assert.equal(invalid.get('dq-mail-status').attrs['data-request-phase'], 'invalid-name');
+    assert.equal(invalid.get('dq-mail-status').attrs['data-http-class'], 'none');
+    assert.ok(downloadedReport(invalid.get('dq-results').innerHTML).includes(invalid.answers.name),
+      'Recommendations and the local report remain available when sending is blocked');
+    assert.equal(invalid.button.disabled, false);
+    invalid.answers.name = 'TESTE INTERNO ZION - QA 20261214-DF5BBB6E';
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 1, 'An explicit submit after correcting the name can request delivery');
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 1, 'Existing duplicate suppression still applies after correction');
+    scenarios++;
 
-  const unicode = fixture('accepted', runtime, {locale, markup});
-  unicode.answers.name = "João D’Ávila O'Connor (QA-2) 李";
-  await unicode.submit();
-  assert.equal(unicode.calls.length, 1, 'Names allowed by the existing API remain accepted');
-  assert.equal(unicode.calls[0].data.name, unicode.answers.name, 'Name characters are preserved');
-  scenarios++;
+    const unicode = fixture('accepted', runtime, {locale, markup});
+    unicode.answers.name = "João D’Ávila O'Connor (QA-2) 李";
+    await unicode.submit();
+    assert.equal(unicode.calls.length, 1, 'Names allowed by the existing API remain accepted');
+    assert.equal(unicode.calls[0].data.name, unicode.answers.name, 'Name characters are preserved');
+    scenarios++;
 
-  const rejected = fixture('rejected', runtime, {locale, markup, rejectionCode:'invalid_name'});
-  await rejected.submit();
-  assert.equal(rejected.calls.length, 1);
-  assert.ok(rejected.get('dq-mail-status').textContent.startsWith(message),
-    locale + ' explains an explicit invalid_name response from the API');
-  assert.ok(rejected.get('dq-mail-status').textContent.includes(rejected.calls[0].data.requestId),
-    'An actual rejection keeps its delivery reference');
-  assert.equal(rejected.get('dq-mail-status').attrs['data-request-phase'], 'rejected');
-  scenarios++;
+    const rejected = fixture('rejected', runtime, {locale, markup, rejectionCode:'invalid_name'});
+    await rejected.submit();
+    assert.equal(rejected.calls.length, 1);
+    assert.ok(rejected.get('dq-mail-status').textContent.startsWith(message),
+      locale + ' explains an explicit invalid_name response from the API');
+    assert.ok(rejected.get('dq-mail-status').textContent.includes(rejected.calls[0].data.requestId),
+      'An actual rejection keeps its delivery reference');
+    assert.equal(rejected.get('dq-mail-status').attrs['data-request-phase'], 'rejected');
+    scenarios++;
+  } catch (error) {
+    throw new Error(`Name validation contract failed for ${locale}`, {cause:error});
+  }
 }
 async function run() {
   {
@@ -367,12 +371,20 @@ async function run() {
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
   }
   await testRecommendationMatrix(html, 'pt');
-  await testNameValidation(html, 'pt');
+  try {
+    await testNameValidation(html, 'pt');
+  } catch (error) {
+    throw new Error('Canonical Discovery name validation failed', {cause:error});
+  }
   for (const locale of Object.keys(resourceKinds)) {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
     const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
     await testRecommendationMatrix(localizedMarkup, locale);
-    await testNameValidation(localizedMarkup, locale);
+    try {
+      await testNameValidation(localizedMarkup, locale);
+    } catch (error) {
+      throw new Error(`Localized Discovery name validation failed for ${locale}`, {cause:error});
+    }
   }
   console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
 }
