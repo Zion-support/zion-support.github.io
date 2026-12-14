@@ -7,17 +7,15 @@ from pathlib import Path
 ORIGIN = 'https://ziontechgroup.com'
 DATA = json.loads((Path(__file__).resolve().parents[1] / 'content/catalog-tasks.json').read_text())
 LANGS = {'en': 'English', 'pt': 'Português', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch'}
-GROUPS = ('money', 'ops', 'govern', 'work', 'ai', 'field', 'hub')
 FIELD = ('zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker')
-# These root paths are redirects or belong to separate projects. Keep them intact.
-GUIDES = frozenset(DATA['en']['tasks']).difference(FIELD)
-LOCAL_EN = GUIDES | {'zion-project-master', 'zion-edge-ai-platform', 'discovery'}
+# Extra planning entries leave the historical root redirects and sibling projects intact.
+GUIDES = ('zion-ai-observability', 'zion-ai-agent-marketplace', 'finops-estimator')
 STYLE = '<link rel="stylesheet" href="/assets/css/catalog-entries.css">'
 CARD = re.compile(r'<div class="card" id="app-([a-z0-9-]+)">\s*<h3><a href="([^"]+)">([^<]+)</a>')
 
 
 def route(lang, slug):
-    return ('/' if lang == 'en' and slug not in LOCAL_EN else f'/{lang}/') + slug + '/'
+    return ('/' if lang == 'en' and slug not in GUIDES else f'/{lang}/') + slug + '/'
 
 
 def languages(lang, slug):
@@ -28,35 +26,12 @@ def languages(lang, slug):
     return f'<nav class="catalog-languages" aria-label="{DATA[lang]["language"]}">' + ''.join(links) + '</nav>'
 
 
-def english_guide(slug, title):
-    intro = escape(DATA['en']['tasks'][slug][0])
-    alternates = ''.join(f'<link rel="alternate" hreflang="{key}" href="{ORIGIN}{route(key, slug)}">'
-                         for key in LANGS)
-    canonical = ORIGIN + route('en', slug)
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} planning guide · Zion Tech Group</title>
-<meta name="description" content="{intro}">
-<link rel="canonical" href="{canonical}">
-{alternates}<link rel="alternate" hreflang="x-default" href="{canonical}">
-<link rel="stylesheet" href="/assets/css/apps-network-overview.css">{STYLE}
-</head><body data-catalog-guide="{slug}">
-<header><div class="wrap"><a href="/en/">Zion Tech Group</a>{languages('en', slug)}</div></header>
-<main class="wrap"><p>Zion Apps Network · Planning guide</p>
-<h1>{title}</h1><p class="lead">{intro}</p>
-<section id="catalog-example"><h2>Worked example</h2><p>{escape(DATA['en']['tasks'][slug][1])}</p></section>
-<p><a class="button" href="/en/discovery/#dq">Describe your project in free online Discovery</a></p>
-</main></body></html>
-"""
-
-
 def field_path(lang, current=None):
     copy = DATA[lang]
     items = []
     for slug, label in zip(FIELD, copy['steps'], strict=True):
         item = (f'<span aria-current="step">{label}</span>' if slug == current else
-                f'<a href="{route(lang, slug)}#catalog-example">{label}</a>')
+                f'<a href="{route(lang, slug)}#task-example">{label}</a>')
         items.append(f'<li>{item}</li>')
     intro = '' if current else f'<p>{copy["intro"]}</p>'
     return (f'<div class="catalog-path" id="field-service-path"><h3>{copy["title"]}</h3>{intro}'
@@ -81,27 +56,8 @@ def promote(root, lang):
         file.write_text(with_css(source))
 
 
-def finder(lang):
-    c = DATA[lang]
-    links = ''.join(f'<a href="#{key}">{escape(label)}</a>'
-                    for key, label in zip(GROUPS, c['groups'], strict=True))
-    return (f'<div id="catalog-finder"><div id="catalog-search" role="search" hidden>'
-            f'<label for="catalog-query">{escape(c["find"])}</label>'
-            f'<div><input type="search" id="catalog-query" maxlength="100" autocomplete="off" '
-            f'placeholder="{escape(c["hint"])}" aria-controls="catalog-results">'
-            f'<button type="button">{c["clear"]}</button></div>'
-            f'<p id="catalog-results" role="status" data-count="{c["count"]}" data-none="{escape(c["none"])}"></p>'
-            f'</div><nav aria-label="{escape(c["topics"])}">{links}</nav></div>')
-
-
 def prepare_hub(source, lang):
     copy = DATA[lang]
-    for group, title in zip(GROUPS, copy['groups'], strict=True):
-        pattern = rf'(<section id="{group}">\s*<h2>)[^<]+(</h2>\s*<p class="sub">)(\d+)[^<]*(</p>)'
-        source = re.sub(pattern, lambda m: m[1] + escape(title) + m[2] + copy['count'] + ' · ' + m[3] + m[4], source)
-    source = re.sub(r'<!--catalog-finder:start-->.*?<!--catalog-finder:end-->', '', source, flags=re.S)
-    source = source.replace('<section id="money">', '<!--catalog-finder:start-->' + finder(lang) +
-                            '<!--catalog-finder:end--><section id="money">', 1)
     for slug, (title, _) in copy['tools'].items():
         url = re.escape(route(lang, slug))
         source = re.sub(rf'(<a href="{url}">)[^<]+(</a>)', lambda m: m[1] + escape(title) + m[2], source)
@@ -128,28 +84,6 @@ def local_metadata(source):
     return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', update, source, flags=re.S)
 
 
-def local_links(source, lang, slug, rows, summaries):
-    """Repair broken selectors and localize related cards, leaving language choices intact."""
-    for key in LANGS:
-        old = ('/' if key == 'en' else f'/{key}/') + 'undefined/'
-        source = source.replace(f'href="{ORIGIN}{old}"', f'href="{ORIGIN}{route(key, slug)}"')
-
-    def card(m):
-        key = m[2]
-        if key not in rows:
-            return m[0]
-        item = m[1] + rows[key][0] + m[3]
-        item = re.sub(r'<h3>[^<]*</h3>', lambda _: f'<h3>{rows[key][1]}</h3>', item)
-        if key in summaries:
-            item = re.sub(r'<p>[^<]*</p>', lambda _: f'<p>{summaries[key]}</p>', item)
-        return item
-
-    source = re.sub(r'(<a class="card" href=")/(?:[a-z]{2}/)?([a-z0-9-]+)/(".*?</a>)', card, source, flags=re.S)
-    source = re.sub(r'(<section id="related">\s*<h2>[^<]+</h2>)\s*<p class="note">[^<]*</p>', r'\1', source)
-    return source.replace('>Começar Discovery gratuita<', '>Começar o Discovery gratuito<').replace(
-        '>Empezar Discovery gratuito<', '>Empezar el Discovery gratuito<')
-
-
 def worked_example(source, lang, slug):
     copy = DATA[lang]
     intro, case = map(escape, copy['tasks'][slug])
@@ -157,16 +91,19 @@ def worked_example(source, lang, slug):
     if slug == 'finops-estimator':
         url = route(lang, 'apps') + 'finops-scenario-estimator.html'
         extra = f'<p><a href="{url}">{copy["estimate"]}</a></p>'
-    section = f'<section id="catalog-example"><h2>{copy["example"]}</h2><p>{case}</p>{extra}</section>'
-    if 'id="catalog-example"' in source:
-        return re.sub(r'<section id="catalog-example">.*?</section>', lambda _: section, source, flags=re.S)
+    section = f'<section id="task-example"><h2>{copy["example"]}</h2><p>{case}</p>{extra}</section>'
+    if 'id="task-example"' in source:
+        return re.sub(r'<section id="task-example">.*?</section>', lambda _: section, source, flags=re.S)
     if '<section id="what">' not in source:
-        return source.replace('<section aria-labelledby="related">', section + '<section aria-labelledby="related">', 1)
+        anchor = '<section aria-labelledby="related">' if '<section aria-labelledby="related">' in source else '<section><h2>Review the results'
+        return source.replace(anchor, section + anchor, 1)
     # These static profiles repeated the same category boilerplate for every app.
     source = re.sub(r'<p class="lede">[^<]*</p>', lambda _: f'<p class="lede">{intro}</p>', source, count=1)
     source = re.sub(r'<meta name="description" content="[^"]*">', lambda _: f'<meta name="description" content="{intro}">', source)
     source = re.sub(r'<div class="badges">.*?</div>', f'<p class="note">{copy["guide"]}</p>', source, flags=re.S)
-    source = re.sub(r'<section id="what">.*?(?=<section id="related">)', lambda _: section, source, flags=re.S)
+    # Keep the insertion point used by the existing pilot renderer.
+    source = re.sub(r'<section id="what">.*?(?=<section id="related">)',
+                    lambda _: '<section id="what">' + section + '</section>', source, flags=re.S)
     # A planning example is a web page, not an offer for a free software license.
     def profile(m):
         data = json.loads(m[2])
@@ -179,7 +116,10 @@ def worked_example(source, lang, slug):
     return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', profile, source, flags=re.S)
 
 
-def detail(source, lang, slug):
+def detail(source, lang, slug, catalog):
+    for key in LANGS:
+        old = ('/' if key == 'en' else f'/{key}/') + 'undefined/'
+        source = source.replace(f'href="{ORIGIN}{old}"', f'href="{ORIGIN}{route(key, slug)}"')
     if slug in DATA[lang]['tasks']:
         source = worked_example(source, lang, slug)
     hub = route(lang, 'apps-network')
@@ -190,9 +130,9 @@ def detail(source, lang, slug):
     # Reuse the existing hub button. Pages with unrelated layouts get one return link.
     if f'href="{target}"' not in source:
         source = re.sub(rf'href="{re.escape(hub)}">[^<]+</a>',
-                        f'href="{target}">{DATA[lang]["entry"]}</a>', source, count=1)
+                        f'href="{target}">{catalog}</a>', source, count=1)
     if f'href="{target}"' not in source:
         closing = '</main>' if '</main>' in source else '</body>'
-        back = f'<p class="catalog-return"><a href="{target}">{DATA[lang]["entry"]}</a></p>'
+        back = f'<p class="catalog-return"><a href="{target}">{catalog}</a></p>'
         source = source.replace(closing, back + closing, 1)
     return with_css(source)

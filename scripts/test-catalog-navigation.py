@@ -53,7 +53,7 @@ examples = 0
 for lang, hub in hubs.items():
     assert len(hub.cards) == len(set(hub.cards.values())) == 70, hub.url
     assert hub.cards.keys() == hubs['en'].cards.keys(), lang
-    assert hub.ids['catalog-search'] == 1 and hub.ids['catalog-query'] == 1, lang
+    assert hub.ids['catalog-find'] == 1 and hub.ids['catalog-query'] == 1, lang
     assert COPY[lang]['tasks'].keys() == COPY['en']['tasks'].keys(), lang
     paths = set(hub.cards.values())
     for slug, url in hub.cards.items():
@@ -67,12 +67,12 @@ for lang, hub in hubs.items():
         assert destinations & (paths - {url, hub.cards['discovery']}), url
         assert not (page.related - paths), (url, page.related - paths)
         if slug in COPY[lang]['tasks']:
-            assert page.ids['catalog-example'] == 1, url
+            assert page.ids['task-example'] == 1, url
             examples += 1
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home
         for slug in ['zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker']:
-            assert (hub.cards[slug], 'catalog-example') in page.links, home
+            assert (hub.cards[slug], 'task-example') in page.links, home
 
 print(f'PASS: 6 homepages, 5 catalogs, {sum(len(h.cards) for h in hubs.values())} localized entries, {examples} worked examples')

@@ -1,56 +1,60 @@
 (() => {
   const languages = document.querySelectorAll('.langs a[href]');
-  const search = document.getElementById('catalog-search');
-  const input = search?.querySelector('input');
-  const status = search?.querySelector('[role="status"]');
-  const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ß/g, 'ss');
-  const groups = [...document.querySelectorAll('#catalog-finder nav a')].map(link => {
+  const categories = document.querySelectorAll('.catalog-jump nav a[href^="#"]');
+  const search = document.querySelector('.catalog-search');
+  const query = search?.querySelector('input');
+  const status = search?.querySelector('output');
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+
+  const groups = Array.from(categories, link => {
     const section = document.getElementById(link.hash.slice(1));
-    const cards = [...section.querySelectorAll('.card[id^="app-"]')].map(card => ({
-      card, text: fold([link.textContent, card.querySelector('h3 a').textContent,
-        card.querySelector('p').textContent, card.id.slice(4).replaceAll('-', ' ')].join(' '))
+    const cards = Array.from(section.querySelectorAll('.card'), card => ({
+      card,
+      text: normalize([link.textContent, card.querySelector('h3 a').textContent,
+        card.querySelector('p').textContent, card.id.slice(4).replaceAll('-', ' ')].join(' ')),
     }));
-    const counter = section.querySelector('.sub');
-    return { link, section, cards, counter, label: counter.textContent };
+    return { section, link, cards };
   });
+  const total = groups.reduce((sum, group) => sum + group.cards.length, 0);
 
   function filter() {
-    const terms = fold(input.value.trim()).split(/\s+/);
-    let total = 0;
-    for (const {link, section, cards, counter, label} of groups) {
-      let count = 0;
-      for (const {card, text} of cards) {
+    const terms = normalize(query.value).trim().split(/\s+/);
+    let shown = 0;
+    for (const { section, link, cards } of groups) {
+      let matches = 0;
+      for (const { card, text } of cards) {
         card.hidden = !terms.every(term => text.includes(term));
-        if (!card.hidden) count += 1;
+        if (!card.hidden) matches++;
       }
-      section.hidden = link.hidden = count === 0;
-      counter.textContent = count === cards.length ? label : label.replace(/\d+$/, String(count));
-      total += count;
+      section.hidden = !matches;
+      link.hidden = !matches;
+      section.querySelector('p.sub').hidden = matches !== cards.length;
+      shown += matches;
     }
-    status.textContent = total ? status.dataset.count + ' · ' + total : status.dataset.none;
+    status.textContent = shown ? status.dataset.results + ' · ' + shown + ' / ' + total : status.dataset.empty;
   }
 
   function keepEntry() {
     const hash = location.hash;
     const target = document.getElementById(hash.slice(1));
-    const linked = target && (target.matches('.card[id^="app-"]') || groups.some(g => g.section === target));
-    if (linked && target.closest('[hidden]') && input) {
-      input.value = '';
+    const entry = target && (hash.startsWith('#app-') || groups.some(g => g.section === target));
+    if (entry && target.closest('[hidden]') && query) {
+      query.value = '';
       filter();
       target.scrollIntoView();
     }
-    for (const link of languages) link.hash = linked ? hash : '';
+    for (const link of languages) link.hash = entry ? hash : '';
   }
 
-  if (input && status && groups.length) {
-    search.hidden = false;
-    input.addEventListener('input', filter);
+  if (search && groups.length) {
+    query.addEventListener('input', filter);
     search.querySelector('button').addEventListener('click', () => {
-      input.value = '';
+      query.value = '';
       filter();
-      input.focus();
+      query.focus();
     });
     filter();
+    search.hidden = false;
   }
   keepEntry();
   window.addEventListener('hashchange', keepEntry);
