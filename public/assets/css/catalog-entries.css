@@ -72,3 +72,11 @@
 .stack-checks label { display: flex; align-items: baseline; gap: .75rem; padding: .75rem 0; cursor: pointer; border-top: 1px solid #354968; }
 .stack-checks input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #7dd3fc; }
 .stack-checks input:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+
+/* Let translated catalog titles wrap even without a browser hyphenation dictionary. */
+main .hero h1 { hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  main .hero h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+  section:has(#dq) .lead { overflow-wrap: anywhere; }
+  .wrap .scroll:has(> table) { max-width: 100%; overflow-x: auto; }
+}
