@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from catalog_navigation import PROJECTS
+
 ROOT = Path(sys.argv[1])
 LANG = {'en': 'en', 'pt': 'pt-BR', 'es': 'es', 'fr': 'fr', 'de': 'de'}
 COPY = json.loads((Path(__file__).resolve().parents[1] / 'content/catalog-tasks.json').read_text())
@@ -56,6 +58,8 @@ class Page(HTMLParser):
 
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
+app_sitemap = (ROOT / 'apps-network-sitemap.xml').read_text()
+assert len(PROJECTS) == 23 and set(PROJECTS) <= hubs['en'].cards.keys()
 examples = 0
 time_steps = ['zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer', 'zion-ai-hours-tracker']
 assert (ROOT / 'assets/js/field-time.js').is_file()
@@ -68,6 +72,13 @@ for lang, hub in hubs.items():
     paths = set(hub.cards.values())
     planner = ('/' if lang == 'pt' else f'/{lang}/') + 'automation-pilot-planner/'
     prefix = '/' if lang == 'en' else f'/{lang}/'
+    collection = '/zion-app-network/app-network-batch49-sept26' + ('' if lang == 'en' else '-' + lang) + '.html'
+    assert (collection, '') in hub.links, hub.url
+    if lang != 'en':
+        forward = (ROOT / lang / 'technician-scheduler-ai/index.html').read_text()
+        dest = f'/technician-scheduler-ai/{lang}/'
+        assert f'content="0; url={dest}"' in forward and f'<a href="{dest}">' in forward
+        assert f'rel="canonical" href="https://ziontechgroup.com{dest}"' in forward
     assert (planner, '') in hub.links, hub.url
     app_list = Page(prefix + 'apps/', lang)
     assert app_list.ids['pilot-planner-start'] == 1 and (planner, '') in app_list.links, app_list.url
@@ -88,6 +99,12 @@ for lang, hub in hubs.items():
     direct = {}
     for slug, url in hub.cards.items():
         page = Page(url, lang)
+        if lang == 'en' and slug in PROJECTS:
+            assert url == f'/en/{slug}/', url
+            assert (f'/{slug}/', '') in page.links and page.source.count('data-original-project') == 1, url
+            canonical = 'https://ziontechgroup.com' + url
+            assert f'rel="canonical" href="{canonical}"' in page.source, url
+            assert f'<loc>{canonical}</loc>' in app_sitemap, url
         assert hub.ids['app-' + slug] == 1 and (hub.url, 'app-' + slug) in page.links, url
         destinations = {path for path, _ in page.links}
         direct[url] = (destinations & paths) - {url}
@@ -108,6 +125,7 @@ for lang, hub in hubs.items():
         assert not (page.related - paths), (url, page.related - paths)
         assert page.source.count('class="catalog-sequence"') == 1, url
         if slug in time_steps:
+            assert (collection, '') in page.links, url
             for other in time_steps:
                 if other != slug:
                     assert (hub.cards[other], 'task-example') in page.links, url
@@ -129,6 +147,7 @@ for lang, hub in hubs.items():
         page = Page(home, lang)
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
+        assert (collection, '') in page.links, home
         assert page.ids['visit-time-record'] == 1, home
         assert all((hub.cards[slug], 'task-example') in page.links for slug in time_steps), home
         assert page.ids['field-service-path'] == 1 and (hub.url, 'field') in page.links, home

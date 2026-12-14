@@ -10,18 +10,37 @@ LANGS = {'en': 'English', 'pt': 'Português', 'es': 'Español', 'fr': 'Français
 FIELD = ('zion-ai-site-survey-brief', 'zion-ai-spare-parts-matcher', 'zion-ai-rma-tracker')
 # Extra planning entries leave the historical root redirects and sibling projects intact.
 GUIDES = ('zion-ai-observability', 'zion-ai-agent-marketplace', 'finops-estimator')
+# GitHub Pages serves independent projects at these root paths. Keep the actual
+# project accessible from its English profile and place the profile under /en/.
+PROJECTS = (
+    'ai-tender-scout', 'cloud-cost-estimator', 'depot-stock-balancer',
+    'finops-autopilot', 'licitacao-radar', 'llm-gateway',
+    'model-observatory', 'ops-runbook-ai', 'prompt-shield',
+    'secrets-sentinel', 'warranty-lens', 'zion-ai-chatbot-builder',
+    'zion-ai-field-dispatch-optimizer', 'zion-ai-incident-commander', 'zion-ai-rma-tracker',
+    'zion-ai-site-survey-brief', 'zion-ai-site-survey-planner', 'zion-ai-sla-breach-sentinel',
+    'zion-ai-spare-parts-matcher', 'zion-ai-trade-compliance-checker', 'zion-ai-warranty-lifecycle',
+    'zion-ai-warranty-tracker', 'zion-chatbot-builder',
+)
 STYLE = '<link rel="stylesheet" href="/assets/css/catalog-entries.css">'
 CARD = re.compile(r'<div class="card" id="app-([a-z0-9-]+)">\s*<h3><a href="([^"]+)">([^<]+)</a>')
 
 
 def route(lang, slug):
-    return ('/' if lang == 'en' and slug not in GUIDES else f'/{lang}/') + slug + '/'
+    return ('/' if lang == 'en' and slug not in GUIDES and slug not in PROJECTS else f'/{lang}/') + slug + '/'
 
 
 TIME_STEPS = ('zion-ai-site-survey-planner', 'zion-ai-field-dispatch-optimizer', 'zion-ai-hours-tracker')
 TIME = json.loads((Path(__file__).resolve().parents[1] / 'content/field-time.json').read_text())
 for language in LANGS:
     DATA[language]['tasks'].update(zip(TIME_STEPS, TIME[language]['cases'], strict=True))
+
+
+def collection_link(lang, css=''):
+    suffix = '' if lang == 'en' else '-' + lang
+    target = '/zion-app-network/app-network-batch49-sept26' + suffix + '.html'
+    attr = f' class="{css}"' if css else ''
+    return f'<a{attr} href="{target}">{escape(TIME[lang]["collection"])}</a>'
 
 
 def time_links(lang, current=None):
@@ -48,7 +67,7 @@ def time_example(lang, slug):
                  f'<button type="button">{escape(copy["reset"])}</button></div>'
                  f'<p>{escape(copy["note"])}</p><script defer src="/assets/js/field-time.js"></script>')
     return (f'<div class="catalog-path"><h3>{escape(copy["heading"])}</h3>'
-            + check + time_links(lang, slug) + '</div>')
+            + check + time_links(lang, slug) + collection_link(lang) + '</div>')
 
 
 def category_navigation(source, lang, slug, entries):
@@ -67,6 +86,10 @@ def category_navigation(source, lang, slug, entries):
            + neighbor(-1, previous)
            + f'<a href="{catalog}#{group}"><span>{browse} · {index + 1}/{len(peers)}</span>{title}</a>'
            + neighbor(1, following) + '</nav>')
+    if lang == 'en' and slug in PROJECTS:
+        project = (f'<p class="catalog-return" data-original-project>'
+                   f'<a href="/{slug}/">Open the standalone project · {entries[slug][3]}</a></p>')
+        nav = project + nav
     closing = '</main>' if '</main>' in source else '</body>'
     return source.replace(closing, nav + closing, 1)
 
@@ -140,7 +163,7 @@ def promote(root, lang):
         if 'id="visit-time-record"' not in source:
             time = TIME[lang]
             card = (f'<article class="zhg-card" id="visit-time-record"><h3>{escape(time["title"])}</h3>'
-                    f'<p>{escape(time["summary"])}</p>{time_links(lang)}</article>')
+                    f'<p>{escape(time["summary"])}</p>{time_links(lang)}{collection_link(lang)}</article>')
             source = source.replace(marker, marker + '\n  ' + card, 1)
         file.write_text(with_css(source))
 
@@ -152,6 +175,9 @@ def prepare_hub(source, lang):
         if marker not in source:
             raise ValueError(f'Missing catalog actions: {lang}')
         source = source.replace(marker, marker + '\n        ' + planner, 1)
+    journey = collection_link(lang, 'btn alt')
+    if journey not in source:
+        source = source.replace(planner, planner + '\n        ' + journey, 1)
     copy = DATA[lang]
     for slug, (title, _) in copy['tools'].items():
         url = re.escape(route(lang, slug))

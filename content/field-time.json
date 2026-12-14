@@ -1,5 +1,6 @@
 {
   "en": {
+    "collection": "Explore the six decisions on this visit",
     "nav": ["More in this category", "Previous", "Next", "Browse category"],
     "title": "What happened during a 90-minute visit?",
     "summary": "The technician waited 20 minutes for access, worked for 55 and tested the repair for 15. Check the time record before reviewing the invoice.",
@@ -16,6 +17,7 @@
     ]
   },
   "pt": {
+    "collection": "Explorar as seis decisões da visita",
     "nav": ["Mais nesta categoria", "Anterior", "Próximo", "Ver categoria"],
     "title": "Como conferir uma visita de 90 minutos?",
     "summary": "O técnico esperou 20 minutos pela liberação do acesso, trabalhou por 55 e fez testes por 15. Confira o registro antes de analisar a fatura.",
@@ -32,6 +34,7 @@
     ]
   },
   "es": {
+    "collection": "Explorar las seis decisiones de la visita",
     "nav": ["Más en esta categoría", "Anterior", "Siguiente", "Ver categoría"],
     "title": "¿Cómo revisar una visita de 90 minutos?",
     "summary": "El técnico esperó 20 minutos para entrar, trabajó durante 55 y dedicó 15 a las pruebas. Comprueba el registro antes de revisar la factura.",
@@ -48,6 +51,7 @@
     ]
   },
   "fr": {
+    "collection": "Examiner les six décisions de la visite",
     "nav": ["Dans la même catégorie", "Précédent", "Suivant", "Voir la catégorie"],
     "title": "Comment vérifier une intervention de 90 minutes ?",
     "summary": "Le technicien a attendu 20 minutes avant d’entrer, travaillé 55 minutes et consacré 15 minutes aux essais. Vérifiez le relevé avant d’examiner la facture.",
@@ -64,6 +68,7 @@
     ]
   },
   "de": {
+    "collection": "Die sechs Entscheidungen beim Einsatz ansehen",
     "nav": ["Weitere Angebote dieser Kategorie", "Zurück", "Weiter", "Zur Kategorie"],
     "title": "Wie verteilen sich 90 Minuten vor Ort?",
     "summary": "Die Fachkraft wartete 20 Minuten auf Einlass, arbeitete 55 Minuten und prüfte die Reparatur 15 Minuten lang. Gleichen Sie die Zeiten vor der Rechnungsprüfung ab.",
