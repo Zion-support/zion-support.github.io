@@ -1,68 +1,33 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
+const description = 'Explore practical AI workflows for service intake, field handoffs and human review.'
+const canonical = 'https://ziontechgroup.com/ai-experiences/'
+
 export const metadata: Metadata = {
-  title: 'AI Experiences | Zion Tech Group',
-  description: 'Explore Zion\'s portfolio of AI-powered experiences: chatbots, agents, advisors, and automation tools built for enterprise scale.',
-  keywords: 'ai experiences, ai-powered experiences, enterprise AI, ai agents, ai chatbots',
-  openGraph: {
-    title: 'AI Experiences | Zion Tech Group',
-    description: 'Explore Zion\'s portfolio of AI-powered experiences: chatbots, agents, advisors, and automation tools built for enterprise scale.',
-    url: 'https://ziontechgroup.com/ai-experienc',
-    siteName: 'Zion Tech Group',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'AI Experiences | Zion Tech Group',
-    description: 'Explore Zion\'s portfolio of AI-powered experiences: chatbots, agents, advisors, and automation tools built for enterprise scale.',
-  },
-  alternates: {
-    canonical: 'https://ziontechgroup.com/ai-experienc',
-  },
+  title: 'AI Experiences for Service Teams | Zion Tech Group',
+  description,
+  alternates: { canonical },
+  openGraph: { title: 'AI Experiences for Service Teams', description, url: canonical },
 }
 
 export default function Page() {
   return (
-    <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
-      <h1 className="text-4xl font-bold mb-6 text-white">AI Experiences</h1>
-
-      <p className="text-lg text-slate-300 mb-8">
-        Zion Tech Group builds and operates AI experiences across customer service, finance, operations, and development. Each experience is designed to deliver measurable outcomes for enterprise clients.
-      </p>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Key Capabilities</h2>
-      <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-300">
-        <li>Seamless integration with existing enterprise systems</li>
-        <li>Enterprise-grade security and compliance (SOC 2, ISO 27001)</li>
-        <li>Scalable deployment with 99.9% uptime SLA</li>
-        <li>Dedicated support and ongoing optimization</li>
-      </ul>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Get Started</h2>
-      <p className="text-slate-300 mb-4">
-        Ready to explore how this AI experience can transform your business?
-        Book a free 30-minute AI Discovery session with our specialists.
-      </p>
-
-      <div className="flex flex-wrap gap-4 mt-6">
-        <Link href="/contact/" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-          Contact us
-        </Link>
-        <Link href="/services/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Explore services
-        </Link>
-        <Link href="/book/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Book $99 Discovery
-        </Link>
-        <Link href="/ai-lab/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          AI Lab
-        </Link>
-      </div>
-
-      <div className="mt-12 pt-8 border-t border-slate-800 text-sm text-slate-500">
-        <p>🔗 Related: <Link href="/ai-consulting/" className="underline">AI Consulting</Link> · <Link href="/ai-agents/" className="underline">AI Agents</Link> · <Link href="/ai-lab/" className="underline">AI Lab</Link></p>
-      </div>
+    <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed text-slate-300">
+      <h1 className="text-4xl font-bold text-white">AI experiences for service teams</h1>
+      <p className="my-6">Follow a fictional installation request from the first email to the final handover.</p>
+      <ol className="list-decimal pl-6 space-y-4">
+        <li>A buyer needs help racking six devices. Record the requested date and ask for the duration and access requirements. <Link href="/ai-form-builder/" className="underline">Design the intake brief.</Link></li>
+        <li>Once the buyer confirms a half-day visit, distinguish the lead technician’s tasks from the helper’s work. Identify who provides tools and who can authorize the order. <Link href="/apps/field-ticket-types.html" className="underline">Compare field ticket types.</Link></li>
+        <li>If a device label differs from the order at handover, record both references and assign someone to reconcile them. <Link href="/apps/discovery-app-paths.html" className="underline">Explore more worked examples.</Link></li>
+      </ol>
+      <h2 className="mt-10 mb-4 text-2xl font-semibold text-white">Try one of your own workflows</h2>
+      <p>Describe your goal and constraints in the free online questionnaire to review your results. Use fictitious data for an example.</p>
+      <nav aria-label="Next steps" className="mt-5 flex flex-wrap gap-6 underline">
+        <Link href="/en/discovery/#dq">Start free online Discovery</Link>
+        <Link href="/en/plans/">Compare plans and prices</Link>
+        <Link href="/apps/">Browse the apps catalog</Link>
+      </nav>
     </article>
   )
 }

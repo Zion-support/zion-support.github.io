@@ -465,15 +465,30 @@
     "services-hub": [
       {
         "slug": "zion-project-master",
-        "label": "Zion Project Master"
+        "labels": {
+          "pt": "Mestre de Projetos Zion",
+          "es": "Máster de proyectos Zion",
+          "fr": "Maître de projet Zion",
+          "de": "Zion Projekt-Meister"
+        }
       },
       {
         "slug": "prompt-library",
-        "label": "Prompt Library"
+        "labels": {
+          "pt": "Biblioteca de Prompts",
+          "es": "Biblioteca de Prompts",
+          "fr": "Bibliothèque de Prompts",
+          "de": "Prompt-Bibliothek"
+        }
       },
       {
         "slug": "edital-desk",
-        "label": "Edital Desk"
+        "labels": {
+          "pt": "Edital Desk",
+          "es": "Edital Desk",
+          "fr": "Edital Desk",
+          "de": "Edital Desk"
+        }
       }
     ]
   }

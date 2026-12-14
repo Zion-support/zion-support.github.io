@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wirtschaftlichkeit eines KI-Piloten | Zion Tech Group</title>
+<meta name="description" content="Schätzen Sie den Wert der Zeit, die Ihr Team bei schriftlichen Serviceanfragen gewinnt. Nutzen Sie die Beispielwerte oder geben Sie eigene Zahlen in derselben Währung ein.">
+<link rel="canonical" href="https://ziontechgroup.com/de/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/ai-lab/roi-ops-scorecard/">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/ai-lab/roi-ops-scorecard/">
+<link rel="stylesheet" href="/assets/css/apps-showcase.css">
+<link rel="stylesheet" href="/ai-lab/roi-ops-scorecard/scorecard.css">
+<script defer src="/ai-lab/roi-ops-scorecard/scorecard.js"></script>
+<noscript><style>#inputs, #results { display: none; }</style></noscript>
+</head>
+<body class="zion-showcase">
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="wrap"><div class="top"><a class="brand" href="/de/">ZION<span>TECH GROUP</span></a>
+<nav><a href="/de/apps/">Apps und Planungshilfen</a><a href="/de/discovery/#dq">Kostenlose Online-Discovery</a></nav></div>
+<nav class="languages" aria-label="Sprache"><a href="/ai-lab/roi-ops-scorecard/" lang="en" hreflang="en">English</a>
+<a href="/pt/ai-lab/roi-ops-scorecard/" lang="pt-BR" hreflang="pt-BR">Português</a>
+<a href="/es/ai-lab/roi-ops-scorecard/" lang="es" hreflang="es">Español</a>
+<a href="/fr/ai-lab/roi-ops-scorecard/" lang="fr" hreflang="fr">Français</a>
+<a href="/de/ai-lab/roi-ops-scorecard/" lang="de" hreflang="de" aria-current="page">Deutsch</a></nav></header>
+<main class="wrap" id="main" tabindex="-1">
+<section class="hero"><h1>Wirtschaftlichkeit eines KI-Piloten</h1><p class="intro">Schätzen Sie den Wert der Zeit, die Ihr Team bei schriftlichen Serviceanfragen gewinnt. Nutzen Sie die Beispielwerte oder geben Sie eigene Zahlen in derselben Währung ein.</p></section>
+<section class="process" aria-labelledby="estimate">
+  <h2 id="estimate">Amortisation eines Piloten schätzen</h2>
+  <div id="inputs" class="roi-inputs">
+      <label for="volume">Anfragen pro Monat<input id="volume" name="volume" type="number" min="0" step="1" required value="60"></label>
+      <label for="before">Minuten pro Anfrage vor dem Piloten<input id="before" name="before" type="number" min="0" step="any" required value="18"></label>
+      <label for="after">Minuten pro Anfrage nach dem Piloten<input id="after" name="after" type="number" min="0" step="any" required value="8"></label>
+      <label for="hourly">Vollkosten je Arbeitsstunde<input id="hourly" name="hourly" type="number" min="0" step="any" required value="40"></label>
+      <label for="operating">Monatliche Betriebskosten<input id="operating" name="operating" type="number" min="0" step="any" required value="80"></label>
+      <label for="setup">Einmalige Einführungskosten<input id="setup" name="setup" type="number" min="0" step="any" required value="640"></label>
+  </div>
+  <div aria-live="polite" data-invalid="Füllen Sie alle sechs Felder mit gültigen Zahlen aus." data-no-payback="Bei diesen Werten keine Amortisation" id="results">
+    <h3>Geschätzte Ergebnisse</h3>
+    <dl class="roi-results"><div><dt>Gewonnene Stunden pro Monat</dt><dd id="hours">10</dd></div><div><dt>Monatlicher Wert nach Betriebskosten</dt><dd id="net">320</dd></div><div><dt>Monate bis zur Amortisation</dt><dd id="months">2</dd></div></dl>
+    <p id="message" hidden></p>
+  </div>
+</section>
+<section class="process"><h2>Ergebnis einordnen</h2><p>Sinkt die Bearbeitungszeit bei 60 Anfragen im Monat von 18 auf 8 Minuten, werden 10 Stunden frei. Bei 40 je Stunde entspricht das einem Wert von 400. Nach Betriebskosten von 80 bleiben monatlich 320. Einführungskosten von 640 sind nach zwei Monaten gedeckt.</p><p>Die gewonnene Zeit schafft freie Kapazität. Erfassen Sie eine finanzielle Einsparung erst, wenn die Ausgaben tatsächlich sinken. Vergleichen Sie ähnliche Anfragen vor und nach dem Piloten und berücksichtigen Sie die Zeit für die Prüfung der KI-Ausgaben.</p>
+<a class="button" href="/de/discovery/#dq">Kostenlose Online-Discovery</a></section>
+</main>
+<footer class="wrap"><nav><a href="/de/ai-form-builder/">Ein Anfrageformular planen</a><a href="/de/apps/">Apps und Planungshilfen</a></nav></footer>
+</body></html>

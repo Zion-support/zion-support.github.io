@@ -34,8 +34,8 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Fail-closed restore money paths if stubbed
         env:
-          GOOD_BLOB: 4a3b859876c6854c53d204828457394d152e645a
-          PLINK: 7sY00k7JScFV99Bf044ZG06
+          GOOD_BLOB: c86291aff8b382cde669aa70fcc1a5223695aeb8
+          PLINK: eVqcN6fck5dtfxZdW04ZR26
           MIN: 5120
         run: |
           set -euo pipefail

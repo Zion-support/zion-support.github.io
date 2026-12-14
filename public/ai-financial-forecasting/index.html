@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revenue forecast | Zion Tech Group</title>
+  <meta name="description" content="Project monthly and cumulative revenue from a starting month and a constant growth rate.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-financial-forecasting/">
+  <link rel="stylesheet" href="/assets/css/apps-pattern.css">
+  <script src="/assets/js/finance-scenarios.js" defer></script>
+  <style>
+    body {line-height:1.55}
+    .layout {display:grid; gap:1rem; margin-block:1rem}
+    h1 {font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.08;margin:.25em 0}
+    label, input, select {display:block}
+    input, select, button {font:inherit;padding:.55rem .75rem;border-radius:.35rem}
+    input, select {max-width:100%;width:100%;box-sizing:border-box;margin:.15rem 0 .75rem}
+    button {cursor:pointer}
+    dt {margin-top:.8em}
+    dd {margin-left:0;font-weight:700;font-size:1.25rem;overflow-wrap:anywhere}
+    :focus-visible {outline:3px solid currentColor;outline-offset:3px}
+    @media(min-width:48rem) {.layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  </style>
+</head>
+<body><div class="wrap">
+<a href="#main">Skip to calculator</a>
+<nav class="topnav" aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/en/apps-network/">Apps Network</a><a href="/en/discovery/#dq">Free online Discovery</a></nav>
+<main id="main">
+<header class="banner"><h1>Revenue forecast</h1><p>Project monthly and cumulative revenue from a starting month and a constant growth rate.</p></header>
+<div class="layout">
+<section class="card"><h2>Scenario inputs</h2>
+<form data-scenario="forecast">
+<label for="currency">Currency</label><select id="currency" name="currency"><option>USD</option><option>BRL</option><option>EUR</option></select>
+<label for="base">Starting monthly revenue</label><input id="base" name="base" type="number" value="10000" min="0" max="1000000000" step="0.01" required>
+<label for="rate">Monthly growth (%)</label><input id="rate" name="rate" type="number" value="5" min="-100" max="100" step="0.01" required>
+<label for="months">Months to project</label><input id="months" name="months" type="number" value="6" min="1" max="36" step="1" required>
+<button type="submit">Calculate</button>
+</form></section>
+<section class="card"><h2>Projection</h2><p>The starting revenue belongs to month zero. Each following month applies the growth rate to the preceding month. A negative rate models a decline.</p>
+<dl id="result" aria-live="polite" aria-atomic="true"></dl>
+<noscript>Enable JavaScript to calculate the scenario in your browser.</noscript>
+</section></div>
+<section class="card"><h2>Related calculators</h2><ul><li><a href="/ai-financial-analyzer/">Budget variance analyzer</a></li>
+<li><a href="/ai-financial-planner/">Cash reserve planner</a></li></ul></section>
+</main></div></body></html>

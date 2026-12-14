@@ -84,7 +84,7 @@ export default function AppsNetworkPage() {
               href="/discovery/"
               className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
             >
-              Discovery $99
+              Start free Discovery
             </Link>
           </div>
         </div>
@@ -96,7 +96,9 @@ export default function AppsNetworkPage() {
         <div className="space-y-10">
           {GROUPS.map((g) => {
             const apps = appsNetworkCatalog.filter((a) => a.group === g.key);
-            if (apps.length === 0) return null;
+            if (apps.length === 0) {
+              return null;
+            }
             return (
               <div key={g.key} id={g.key} className="scroll-mt-24">
                 <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
@@ -145,7 +147,6 @@ export default function AppsNetworkPage() {
                 <p className="text-slate-400 text-sm leading-relaxed">
                   No commitment, no sales call required. Start with a free online discovery that maps your
                   AI opportunity, runs 7 quick checks, and shares a clear recommendation in minutes.
-                  Nothing is stored. Nothing is sold.
                 </p>
               </div>
               <Link href="/discovery/" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">
@@ -168,8 +169,8 @@ export default function AppsNetworkPage() {
               <Link href="/discovery/" className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20 transition">
                 Take the free discovery now
               </Link>
-              <Link href="/discovery/" className="text-slate-400 hover:text-white">
-                How discovery works
+              <Link href="/apps/discovery-app-paths.html" className="text-slate-400 hover:text-white">
+                Find apps for your Discovery results
               </Link>
             </div>
           </div>
@@ -186,12 +187,12 @@ export default function AppsNetworkPage() {
           <div className="mt-10 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-slate-900 p-6">
             <h3 className="text-xl font-semibold text-white">Need these capabilities in production?</h3>
             <p className="text-slate-400 text-sm mt-2 max-w-2xl">
-              Start with a $99 Discovery — one process, one report, one 30-minute session — then
-              Consulting, Starter, or Growth.
+              Start with a free online Discovery to map one workflow and identify your next steps.
+              Review Consulting, Starter, or Growth if you want help implementing the recommendations.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">
-                Book Discovery →
+                Start free Discovery →
               </Link>
               <Link href="/en/plans/" className="text-slate-400 hover:text-white">
                 Official plans

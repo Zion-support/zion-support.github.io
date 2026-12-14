@@ -1,68 +1,20 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
+const planner = '/apps/experiment-brief.html'
+
 export const metadata: Metadata = {
-  title: 'AI Experiment Designer | Zion AI Lab',
-  description: 'Design and simulate AI experiments with hypothesis testing, A/B test planning, and outcome prediction.',
-  keywords: 'AI experiment design, experiment planning, hypothesis testing AI, A/B test designer',
-  openGraph: {
-    title: 'AI Experiment Designer | Zion AI Lab',
-    description: 'Design and simulate AI experiments with hypothesis testing, A/B test planning, and outcome prediction.',
-    url: 'https://ziontechgroup.com/ai-lab/ai-experiment-designer',
-    siteName: 'Zion Tech Group',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'AI Experiment Designer | Zion AI Lab',
-    description: 'Design and simulate AI experiments with hypothesis testing, A/B test planning, and outcome prediction.',
-  },
-  alternates: {
-    canonical: 'https://ziontechgroup.com/ai-lab/ai-experiment-designer',
-  },
+  title: 'AI pilot experiment brief | Zion Tech Group',
+  description: 'Define a baseline, set a target and compare a pilot result.',
+  alternates: { canonical: 'https://ziontechgroup.com/apps/experiment-brief.html' },
 }
 
 export default function Page() {
   return (
-    <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
-      <h1 className="text-4xl font-bold mb-6 text-white">AI Experiment Designer</h1>
-
-      <p className="text-lg text-slate-300 mb-8">
-        Design AI experiments with rigorous hypothesis testing, A/B test planning, and outcome prediction. Built for data scientists and ML engineers.
-      </p>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Key Capabilities</h2>
-      <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-300">
-        <li>Seamless integration with existing enterprise systems</li>
-        <li>Enterprise-grade security and compliance (SOC 2, ISO 27001)</li>
-        <li>Scalable deployment with 99.9% uptime SLA</li>
-        <li>Dedicated support and ongoing optimization</li>
-      </ul>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Get Started</h2>
-      <p className="text-slate-300 mb-4">
-        Ready to explore how this AI experience can transform your business?
-        Book a free 30-minute AI Discovery session with our specialists.
-      </p>
-
-      <div className="flex flex-wrap gap-4 mt-6">
-        <Link href="/contact/" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-          Contact us
-        </Link>
-        <Link href="/services/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Explore services
-        </Link>
-        <Link href="/book/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Book $99 Discovery
-        </Link>
-        <Link href="/ai-lab/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          AI Lab
-        </Link>
-      </div>
-
-      <div className="mt-12 pt-8 border-t border-slate-800 text-sm text-slate-500">
-        <p>🔗 Related: <Link href="/ai-consulting/" className="underline">AI Consulting</Link> · <Link href="/ai-agents/" className="underline">AI Agents</Link> · <Link href="/ai-lab/" className="underline">AI Lab</Link></p>
-      </div>
-    </article>
+    <main className="max-w-3xl mx-auto px-6 py-16">
+      <h1 className="text-4xl font-bold mb-4">AI pilot experiment brief</h1>
+      <p className="mb-4">Define a baseline, set a target and compare a pilot result. Download the brief for review.</p>
+      <Link href={planner} className="underline">Open the experiment planner</Link>
+    </main>
   )
 }

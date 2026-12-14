@@ -30,7 +30,7 @@ def render(slug, locale, apps, ui, details, companions):
         for other, values in apps.items() if other != slug
     )
     related += "".join(
-        f'<li><a href="/{locale}/{item["slug"]}/">{escape(item["label"])}</a></li>\n'
+        f'<li><a href="/{locale}/{item["slug"]}/">{escape(item["labels"][locale])}</a></li>\n'
         for item in companions.get(slug, ())
     )
     detail = details[slug][locale]
@@ -92,6 +92,10 @@ def main():
     model = json.loads(DATA.read_text())
     apps, ui = model["apps"], model["ui"]
     details, companions = model["details"], model["related"]
+    for items in companions.values():
+        for item in items:
+            if set(item["labels"]) != set(ui):
+                raise SystemExit(f"Incomplete companion link translations for {item['slug']}")
     for slug, locales in apps.items():
         if set(locales) != set(ui) or any(len(values) != 5 for values in locales.values()):
             raise SystemExit(f"Incomplete translations for {slug}")
