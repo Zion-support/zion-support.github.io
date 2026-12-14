@@ -11,7 +11,9 @@ This repository's heartbeat is an evidence-backed operations and CI checkpoint, 
 - Check current branch, job logs and exact failing assertion before changing CI or declaring a fix; run non-destructive tests and keep risky changes in review.
 - Prior status snapshots below are historical and do not establish present account connections, user permissions, deployed state, or active operations.
 
-## Historical workspace status (snapshot captured 2026-06-06)
+## zion.app — Workspace Status
+
+Historical snapshot captured 2026-06-06. This section is not current operational evidence.
 
 CI/CD, V32, Partners, Gmail, ghcli
 
