@@ -274,6 +274,15 @@ def prepare_hub(source, lang):
     journey = collection_link(lang, 'btn alt')
     if journey not in source:
         source = source.replace(planner, planner + '\n        ' + journey, 1)
+    exercises = {
+        'en': 'Explore 60 app exercises', 'pt': 'Explorar 60 exercícios com apps',
+        'es': 'Explorar 60 ejercicios con aplicaciones', 'fr': 'Explorer 60 exercices avec les applications',
+        'de': '60 Übungen zu den Apps ansehen',
+    }
+    practice = (f'<a class="btn alt" href="/zion-app-network/collections-{lang}.html">'
+                f'{escape(exercises[lang])}</a>')
+    if practice not in source:
+        source = source.replace(journey, journey + '\n        ' + practice, 1)
     copy = DATA[lang]
     for slug, (title, _) in copy['tools'].items():
         url = re.escape(route(lang, slug))

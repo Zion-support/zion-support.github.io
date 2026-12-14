@@ -78,6 +78,8 @@ for lang, hub in hubs.items():
     prefix = '/' if lang == 'en' else f'/{lang}/'
     collection = '/zion-app-network/app-network-batch49-sept26' + ('' if lang == 'en' else '-' + lang) + '.html'
     assert (collection, '') in hub.links, hub.url
+    practice = f'/zion-app-network/collections-{lang}.html'
+    assert (practice, '') in hub.links, hub.url
     if lang != 'en':
         forward = (ROOT / lang / 'technician-scheduler-ai/index.html').read_text()
         dest = f'/technician-scheduler-ai/{lang}/'
@@ -165,6 +167,9 @@ for lang, hub in hubs.items():
         assert (mapper, '') in page.links, home
         assert (collection, '') in page.links, home
         assert page.ids['visit-time-record'] == 1, home
+        assert page.ids['incident-to-visit'] == 1 and (practice, '') in page.links, home
+        for stem in ('batch50-sept26', 'batch91-oct05'):
+            assert (collection.replace('batch49-sept26', stem), '') in page.links, home
         assert page.ids['parts-availability'] == 1 and STOCK[lang]['title'] in unescape(page.source)
         for slug in ('depot-stock-balancer', 'warranty-lens'):
             assert (hub.cards[slug], 'task-example') in page.links, home
