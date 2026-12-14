@@ -16,6 +16,11 @@ permissions:
       - '.github/workflows/weekly-live-ideas-commit-control.yml'
       - 'scripts/checks/test_weekly_live_ideas_commit_gate.py'
 
+concurrency:
+  group: weekly-live-ideas-commit-control-${{ github.ref }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   commit-control:
     runs-on: ubuntu-latest
