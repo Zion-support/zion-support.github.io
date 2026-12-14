@@ -30,18 +30,24 @@ jobs:
       - name: Get diff
         id: diff
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # Fail closed: never review a stale or unexpected PR merge snapshot.
-          if [ "$(git rev-parse HEAD^1)" != "$BASE_SHA" ] || [ "$(git rev-parse HEAD^2)" != "$HEAD_SHA" ]; then
-            echo "::error::Checked-out PR merge parents did not match the event"
+          # GITHUB_SHA pins the event's synthetic merge; the base branch can advance.
+          if [ "$GITHUB_REF" != "refs/pull/$PR_NUMBER/merge" ] || [ "$(git rev-parse --verify HEAD)" != "$GITHUB_SHA" ]; then
+            echo "::error::Checkout did not match the event's PR merge snapshot"
+            exit 1
+          fi
+          merge_base=$(git rev-parse --verify 'HEAD^1^{commit}')
+          merge_head=$(git rev-parse --verify 'HEAD^2^{commit}')
+          if [ "$merge_head" != "$HEAD_SHA" ] || git rev-parse --verify 'HEAD^3^{commit}' >/dev/null 2>&1; then
+            echo "::error::PR merge snapshot did not have the event head as its second of two parents"
             exit 1
           fi
           diff_path=$(mktemp)
           trap 'rm -f "$diff_path"' EXIT
-          git diff HEAD^1 HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.css' '*.yml' '*.yaml' '*.json' \
+          git diff "$merge_base" "$GITHUB_SHA" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.css' '*.yml' '*.yaml' '*.json' \
             ':!package-lock.json' ':!*.lock' ':!.next/**' ':!out/**' > "$diff_path"
           if [ ! -s "$diff_path" ]; then
             echo "empty=true" >> "$GITHUB_OUTPUT"
