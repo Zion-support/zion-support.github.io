@@ -20,7 +20,9 @@ function guide(locale) {
   const alternatives = [...LOCALES, 'x-default'].map(code => '<link rel="alternate" hreflang="' + (code === 'x-default' ? 'x-default' : LANG[code]) + '" href="' + origin + GUIDE(code === 'x-default' ? 'en' : code) + '">').join('');
   const nav = LOCALES.map(code => '<a href="' + GUIDE(code) + '">' + code + '</a>').join('');
   const roi = (locale === 'en' ? '/' : '/' + locale + '/') + 'roi-calc/';
-  const links = ['/apps/supplier-quote-evidence-workbench.html', '/sla-calculator/', '/automation-pilot-planner/', roi].map(url => '<a href="' + url + '">' + url + '</a>').join('');
+  const planner = (locale === 'pt' ? '' : '/' + locale) + '/automation-pilot-planner/';
+  const sla = (locale === 'en' ? '' : '/' + locale) + '/sla-calculator/';
+  const links = ['/apps/supplier-quote-evidence-workbench.html', sla, planner, roi].map(url => '<a href="' + url + '">' + url + '</a>').join('');
   return '<!doctype html><html lang="' + LANG[locale] + '"><head><link rel="canonical" href="' + origin + GUIDE(locale) + '">' + alternatives + '</head><body data-field-evidence-release="2026-10-09"><main><h1>Guide</h1><nav>' + nav + '</nav>' + links + '</main></body></html>';
 }
 function setup() {
@@ -89,6 +91,17 @@ test('real assembly review: complete guide aliases, reciprocal links, no form mu
     assert.deepEqual(snapshot(root),first,'Review transform is not byte-idempotent');
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+for (const slug of ['automation-pilot-planner', 'sla-calculator']) {
+  test('reject wrong-language link before changing the artifact: ' + slug, () => {
+    const root = setup();
+    try {
+      put(root, GUIDE('es'), guide('es').replace('href="/es/' + slug + '/"', 'href="/' + slug + '/"'));
+      const before = snapshot(root);
+      assert.throws(() => run(root), /Wrong locale tool link/);
+      assert.deepEqual(snapshot(root), before);
+    } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  });
+}
 test('reject wrong-language ROI target before modifying any files',()=>{
   const root=setup();try {
     put(root, GUIDE('fr'), guide('fr').replace('href="/fr/roi-calc/"','href="/roi-calc/"'));
