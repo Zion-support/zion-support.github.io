@@ -7,6 +7,8 @@ function checkStatus(html) {
 
 const live = process.argv.includes('--live');
 const root = 'https://ziontechgroup.com';
+const requestTimeoutMs = 10_000;
+const httpOk = 200;
 const targets = live ? ['/status/', '/status/index.html'] : ['status/index.html', 'public/status/index.html'];
 let failed = false;
 for (const target of targets) {
@@ -14,17 +16,21 @@ for (const target of targets) {
     let html;
     if (live) {
       const response = await fetch(root + target, {
-        headers: { 'Cache-Control': 'no-cache' },
+        headers: new Headers([['Cache-Control', 'no-cache']]),
         redirect: 'error',
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(requestTimeoutMs),
       });
-      if (response.status !== 200) throw new Error('Unexpected HTTP status');
+      if (response.status !== httpOk) {
+        throw new Error('Unexpected HTTP status');
+      }
       html = await response.text();
     } else {
       html = await readFile(target, 'utf8');
     }
-    if (!checkStatus(html)) throw new Error('Public status differs from approved content');
-    console.log('PASS ' + target);
+    if (!checkStatus(html)) {
+      throw new Error('Public status differs from approved content');
+    }
+    process.stdout.write(`PASS ${target}\n`);
   } catch {
     // Never print page bodies or response error details.
     console.error('FAIL ' + target);
