@@ -17,6 +17,8 @@ class Page(HTMLParser):
         self.url = url
         self.ids = Counter()
         self.links = set()
+        self.alternates = set()
+        self.checks = 0
         self.cards = {}
         self.entry = None
         self.related = set()
@@ -36,6 +38,10 @@ class Page(HTMLParser):
             assert data.get('http-equiv', '').lower() != 'refresh', self.url
         if tag == 'div' and data.get('class') == 'card' and key.startswith('app-'):
             self.entry = key[4:]
+        if tag == 'link' and data.get('rel') == 'alternate' and data.get('hreflang'):
+            self.alternates.add(urlsplit(data['href']).path)
+        if tag == 'input' and data.get('type') == 'checkbox':
+            self.checks += 1
         if tag == 'a' and 'href' in data:
             link = urlsplit(data['href'])
             if link.netloc not in ('', 'ziontechgroup.com'):
@@ -63,7 +69,13 @@ for lang, hub in hubs.items():
         # Discovery uses its canonical Portuguese URL in the language menu.
         if slug == 'discovery' and '/discovery/' in destinations:
             destinations.add('/pt/discovery/')
-        assert {h.cards[slug] for h in hubs.values()} <= destinations, url
+        expected = {h.cards[slug] for h in hubs.values()}
+        assert expected <= destinations, url
+        if slug == 'discovery':
+            expected = (expected - {'/pt/discovery/'}) | {'/discovery/'}
+        assert page.alternates == expected, (url, page.alternates ^ expected)
+        if slug == 'stack-audit':
+            assert page.checks == 10 and 'name="viewport"' in page.source, url
         assert destinations & (paths - {url, hub.cards['discovery']}), url
         assert not (page.related - paths), (url, page.related - paths)
         if slug in COPY[lang]['tasks']:

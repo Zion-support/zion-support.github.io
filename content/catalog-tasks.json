@@ -3,7 +3,24 @@
     "tools": {"roi-calc": ["Manual workload cost calculator", "Estimate current monthly and annual costs from hours and the hourly rate."], "sla-calculator": ["SLA downtime and credit calculator", "Compare downtime with an availability target and estimate an illustrative credit."], "ai-governance-checklist": ["AI governance self-assessment", "Review ten controls and identify gaps to discuss with your team."]},
     "language": "Language", "example": "Worked example", "guide": "Planning guide", "estimate": "Open the FinOps scenario estimator",
     "title": "From a site visit to a documented return", "intro": "A scanner stops charging. Follow one service ticket through three decisions before closing the job.", "steps": ["Plan access", "Check the spare", "Record the return"], "browse": "Explore field service apps",
+    "checklist": {
+      "heading": "Ten checks for one workflow",
+      "instruction": "Select each item you can verify. For every unchecked item, agree who will gather the missing evidence. Your choices stay on this page.",
+      "items": [
+        "Is the expected outcome written down?",
+        "Is one person responsible for the workflow?",
+        "Do you know which systems the request passes through?",
+        "Does each record have a common reference?",
+        "Is the authoritative source for each field clear?",
+        "Can you follow one example from start to finish?",
+        "Is each manual handoff documented?",
+        "Is there an owner for exceptions?",
+        "Can you measure how long the work takes?",
+        "Has the receiving team confirmed the result?"
+      ]
+    },
     "tasks": {
+      "stack-audit": ["Review a workflow across your IT systems with ten practical checks.", "A service ticket closes before the inventory is updated. Compare the closure time with the stock entry for one sample repair. If the asset record is missing, assign the inventory update to a named owner and repeat the check on the next repair."],
       "zion-ai-site-survey-brief": ["Plan site access and agree on a test before the visit.", "For ticket FS-24, the warehouse can receive a technician from 09:00 to 11:00. Confirm who will open the stockroom, identify scanner SC-04 and agree that it must charge and read a test label. Record approval before travel."],
       "zion-ai-spare-parts-matcher": ["Compare the installed part with the proposed replacement.", "The two charging docks look alike. For SC-04, compare the model suffix and revision on the label with the supplier’s compatibility list. If the revision is missing, keep FS-24 open and request written confirmation before ordering."],
       "zion-ai-rma-tracker": ["Connect return authorization, shipment and receipt to the service ticket.", "SC-04 now charges and reads the test label. Record the replacement’s serial number, the old dock’s serial number and return reference RMA-18 on FS-24. Mark the repair accepted separately from the return, which stays open until the supplier confirms receipt."],
@@ -27,7 +44,24 @@
     "tools": {"roi-calc": ["Calculadora de custo do trabalho manual", "Estime os custos mensais e anuais com base nas horas e no valor por hora."], "sla-calculator": ["Calculadora de indisponibilidade e créditos de SLA", "Compare o tempo de parada com a meta de disponibilidade e simule um crédito."], "ai-governance-checklist": ["Autoavaliação de governança de IA", "Revise dez controles e identifique lacunas para discutir com a equipe."]},
     "language": "Idioma", "example": "Exemplo prático", "guide": "Guia de planejamento", "estimate": "Abrir o simulador de cenários FinOps",
     "title": "Da visita técnica à devolução documentada", "intro": "Um leitor de código de barras parou de carregar. Acompanhe três decisões no mesmo chamado antes de encerrar o serviço.", "steps": ["Planejar o acesso", "Conferir a peça", "Registrar a devolução"], "browse": "Explorar apps de campo",
+    "checklist": {
+      "heading": "Dez verificações para um processo",
+      "instruction": "Marque o que puder comprovar. Para cada item em aberto, combine quem vai reunir a evidência que falta. Suas escolhas ficam nesta página.",
+      "items": [
+        "O resultado esperado está documentado?",
+        "Há um responsável pelo processo?",
+        "Você sabe por quais sistemas a solicitação passa?",
+        "Os registros têm uma referência em comum?",
+        "Está claro qual é a fonte oficial de cada campo?",
+        "É possível acompanhar um exemplo do início ao fim?",
+        "Cada transferência manual está documentada?",
+        "Há um responsável pelas exceções?",
+        "É possível medir a duração do trabalho?",
+        "A equipe que recebeu o trabalho confirmou o resultado?"
+      ]
+    },
     "tasks": {
+      "stack-audit": ["Revise um processo nos seus sistemas de TI com dez verificações práticas.", "Um chamado é encerrado antes da atualização do estoque. Compare o horário de encerramento com a entrada no estoque em um reparo de exemplo. Se faltar o registro do ativo, defina quem vai atualizar o inventário e repita a conferência no próximo reparo."],
       "zion-ai-site-survey-brief": ["Planeje o acesso ao local e combine o teste antes da visita.", "No chamado FS-24, o depósito pode receber o técnico das 9h às 11h. Confirme quem abrirá o almoxarifado, identifique o leitor SC-04 e combine dois testes, carregar a bateria e ler uma etiqueta de teste. Registre a autorização antes do deslocamento."],
       "zion-ai-spare-parts-matcher": ["Compare a peça instalada com a reposição proposta.", "As duas bases de carga parecem iguais. Compare o sufixo do modelo e a revisão da etiqueta do SC-04 com a lista de compatibilidade do fornecedor. Se faltar a revisão, mantenha o chamado FS-24 aberto e peça confirmação por escrito antes da compra."],
       "zion-ai-rma-tracker": ["Vincule a autorização de devolução, o envio e o recebimento ao chamado.", "O SC-04 voltou a carregar e leu a etiqueta de teste. Registre no FS-24 os números de série da base nova e da antiga e a referência RMA-18. Registre o aceite do reparo e mantenha a devolução em aberto até o fornecedor confirmar o recebimento."],
@@ -51,7 +85,24 @@
     "tools": {"roi-calc": ["Calculadora del coste del trabajo manual", "Estima el coste mensual y anual con las horas y la tarifa por hora."], "sla-calculator": ["Calculadora de inactividad y créditos de SLA", "Compara el tiempo de inactividad con el objetivo de disponibilidad y simula un crédito."], "ai-governance-checklist": ["Autoevaluación de gobernanza de IA", "Revisa diez controles e identifica qué puntos tratar con el equipo."]},
     "language": "Idioma", "example": "Ejemplo práctico", "guide": "Guía de planificación", "estimate": "Abrir el simulador de escenarios FinOps",
     "title": "De la visita técnica a la devolución documentada", "intro": "Un lector de códigos de barras deja de cargar. Sigue las tres decisiones de un mismo caso antes de cerrarlo.", "steps": ["Planificar el acceso", "Comprobar el repuesto", "Registrar la devolución"], "browse": "Explorar aplicaciones de campo",
+    "checklist": {
+      "heading": "Diez comprobaciones para un proceso",
+      "instruction": "Marca lo que puedas verificar. Para cada punto pendiente, acuerda quién reunirá la información que falta. Tus selecciones se quedan en esta página.",
+      "items": [
+        "¿Está documentado el resultado esperado?",
+        "¿Hay una persona responsable del proceso?",
+        "¿Sabes por qué sistemas pasa la solicitud?",
+        "¿Comparten los registros una misma referencia?",
+        "¿Está clara la fuente oficial de cada campo?",
+        "¿Puedes seguir un ejemplo de principio a fin?",
+        "¿Está documentado cada traspaso manual?",
+        "¿Hay una persona responsable de las excepciones?",
+        "¿Puedes medir cuánto dura el trabajo?",
+        "¿Ha confirmado el resultado el equipo que lo recibe?"
+      ]
+    },
     "tasks": {
+      "stack-audit": ["Revisa un proceso en tus sistemas de TI con diez comprobaciones prácticas.", "Un caso se cierra antes de actualizar el inventario. Compara la hora de cierre con la entrada en almacén de una reparación de ejemplo. Si falta el registro del activo, asigna la actualización del inventario a una persona y repite la comprobación en la siguiente reparación."],
       "zion-ai-site-survey-brief": ["Planifica el acceso y acuerda una prueba antes de la visita.", "En el caso FS-24, el almacén puede recibir al técnico de 9 a 11. Confirma quién abrirá el almacén, identifica el lector SC-04 y acuerda comprobar la carga y la lectura de una etiqueta de prueba. Registra la autorización antes del viaje."],
       "zion-ai-spare-parts-matcher": ["Compara la pieza instalada con el repuesto propuesto.", "Las dos bases de carga parecen iguales. Compara el sufijo del modelo y la revisión de la etiqueta del SC-04 con la lista de compatibilidad del proveedor. Si falta la revisión, mantén abierto el caso FS-24 y pide confirmación por escrito antes de comprar."],
       "zion-ai-rma-tracker": ["Vincula la autorización de devolución, el envío y la recepción al caso.", "El SC-04 vuelve a cargar y lee la etiqueta de prueba. Anota en FS-24 los números de serie de ambas bases y la referencia RMA-18. Registra la aceptación de la reparación y deja abierta la devolución hasta que el proveedor confirme la recepción."],
@@ -75,7 +126,24 @@
     "tools": {"roi-calc": ["Calculateur du coût du travail manuel", "Estimez les coûts mensuels et annuels à partir des heures et du taux horaire."], "sla-calculator": ["Calculateur d’indisponibilité et de crédits SLA", "Comparez la durée d’indisponibilité à l’objectif et simulez un avoir."], "ai-governance-checklist": ["Autoévaluation de la gouvernance de l’IA", "Passez en revue dix contrôles et identifiez les lacunes à examiner en équipe."]},
     "language": "Langue", "example": "Exemple pratique", "guide": "Guide de préparation", "estimate": "Ouvrir le simulateur de scénarios FinOps",
     "title": "De la visite sur site au suivi du retour", "intro": "Un lecteur de codes-barres ne se recharge plus. Suivez les trois décisions à prendre avant de clôturer le dossier.", "steps": ["Préparer l’accès", "Vérifier la pièce", "Consigner le retour"], "browse": "Explorer les applications de terrain",
+    "checklist": {
+      "heading": "Dix points à vérifier pour un processus",
+      "instruction": "Cochez les éléments vérifiés. Pour chaque point en suspens, décidez qui réunira les justificatifs manquants. Vos choix restent sur cette page.",
+      "items": [
+        "Le résultat attendu est-il documenté ?",
+        "Une personne est-elle responsable du processus ?",
+        "Savez-vous par quels systèmes passe la demande ?",
+        "Les dossiers partagent-ils une référence commune ?",
+        "La source de référence de chaque champ est-elle définie ?",
+        "Pouvez-vous suivre un exemple du début à la fin ?",
+        "Chaque transfert manuel est-il documenté ?",
+        "Une personne est-elle chargée des exceptions ?",
+        "Pouvez-vous mesurer la durée du travail ?",
+        "L’équipe destinataire a-t-elle confirmé le résultat ?"
+      ]
+    },
     "tasks": {
+      "stack-audit": ["Examinez un processus dans vos systèmes informatiques en dix points.", "Un dossier est clos avant la mise à jour du stock. Pour une réparation type, comparez l’heure de clôture à celle de l’entrée en stock. Si la fiche du matériel manque, désignez la personne chargée de la mise à jour et vérifiez à nouveau lors de la prochaine réparation."],
       "zion-ai-site-survey-brief": ["Préparez l’accès au site et convenez d’un test avant la visite.", "Pour le dossier FS-24, l’entrepôt peut accueillir le technicien de 9 h à 11 h. Confirmez qui ouvrira la réserve, identifiez le lecteur SC-04 et prévoyez de vérifier la charge et la lecture d’une étiquette de test. Consignez l’autorisation avant le déplacement."],
       "zion-ai-spare-parts-matcher": ["Comparez la pièce en place et la pièce proposée.", "Les deux socles de charge se ressemblent. Comparez le suffixe du modèle et la révision du SC-04 avec la liste de compatibilité du fournisseur. Si la révision manque, gardez FS-24 ouvert et demandez une confirmation écrite avant la commande."],
       "zion-ai-rma-tracker": ["Associez au dossier l’autorisation de retour, l’envoi et la réception.", "Le SC-04 se recharge et lit l’étiquette de test. Consignez dans FS-24 les numéros de série des deux socles et la référence RMA-18. Validez la réparation séparément et attendez la confirmation de réception du fournisseur pour clôturer le retour."],
@@ -99,7 +167,24 @@
     "tools": {"roi-calc": ["Rechner für manuelle Arbeitskosten", "Schätzen Sie die Monats- und Jahreskosten anhand der Stunden und des Stundensatzes."], "sla-calculator": ["SLA-Ausfallzeit- und Gutschriftrechner", "Vergleichen Sie die Ausfallzeit mit dem Verfügbarkeitsziel und berechnen Sie eine beispielhafte Gutschrift."], "ai-governance-checklist": ["KI-Governance-Selbsteinschätzung", "Prüfen Sie zehn Kontrollpunkte und besprechen Sie Lücken mit Ihrem Team."]},
     "language": "Sprache", "example": "Praxisbeispiel", "guide": "Leitfaden zur Planung", "estimate": "FinOps-Szenariorechner öffnen",
     "title": "Vom Vor-Ort-Termin bis zur dokumentierten Rückgabe", "intro": "Ein Barcodescanner lädt nicht mehr. Verfolgen Sie drei Entscheidungen im selben Servicefall bis zum Abschluss.", "steps": ["Zugang planen", "Ersatzteil prüfen", "Rückgabe erfassen"], "browse": "Apps für den Außendienst ansehen",
+    "checklist": {
+      "heading": "Zehn Fragen zu einem Arbeitsablauf",
+      "instruction": "Markieren Sie, was Sie belegen können. Legen Sie für jeden offenen Punkt fest, wer die fehlenden Nachweise beschafft. Ihre Auswahl bleibt auf dieser Seite.",
+      "items": [
+        "Ist das erwartete Ergebnis dokumentiert?",
+        "Ist eine Person für den Ablauf verantwortlich?",
+        "Wissen Sie, welche Systeme die Anfrage durchläuft?",
+        "Haben alle Einträge eine gemeinsame Referenz?",
+        "Ist für jedes Feld die maßgebliche Quelle bekannt?",
+        "Können Sie ein Beispiel von Anfang bis Ende verfolgen?",
+        "Ist jede manuelle Übergabe dokumentiert?",
+        "Gibt es eine Ansprechperson für Ausnahmen?",
+        "Können Sie die Bearbeitungsdauer messen?",
+        "Hat das empfangende Team das Ergebnis bestätigt?"
+      ]
+    },
     "tasks": {
+      "stack-audit": ["Prüfen Sie einen Ablauf in Ihren IT-Systemen anhand von zehn Fragen.", "Ein Ticket wird geschlossen, bevor der Lagerbestand aktualisiert ist. Vergleichen Sie bei einer Beispielreparatur den Abschlusszeitpunkt mit dem Wareneingang. Fehlt der Eintrag, benennen Sie eine Person für die Aktualisierung und wiederholen Sie die Prüfung bei der nächsten Reparatur."],
       "zion-ai-site-survey-brief": ["Klären Sie den Zugang und vereinbaren Sie vor dem Termin einen Test.", "Für Ticket FS-24 ist der Zutritt zum Lager von 9 bis 11 Uhr möglich. Klären Sie, wer den Lagerraum öffnet. Vereinbaren Sie für den Scanner SC-04 einen Ladetest und das Einlesen eines Testetiketts. Halten Sie die Freigabe vor der Anfahrt fest."],
       "zion-ai-spare-parts-matcher": ["Vergleichen Sie das verbaute Teil mit dem vorgeschlagenen Ersatz.", "Die beiden Ladestationen sehen gleich aus. Prüfen Sie Modellzusatz und Revisionsstand des SC-04 anhand der Kompatibilitätsliste des Lieferanten. Fehlt der Revisionsstand, lassen Sie FS-24 offen und bitten Sie vor der Bestellung um schriftliche Bestätigung."],
       "zion-ai-rma-tracker": ["Ordnen Sie Rückgabefreigabe, Versand und Empfang dem Ticket zu.", "SC-04 lädt wieder und liest das Testetikett. Erfassen Sie in FS-24 die Seriennummern beider Ladestationen und die Referenz RMA-18. Dokumentieren Sie die Abnahme der Reparatur separat. Schließen Sie die Rückgabe erst nach der Empfangsbestätigung des Lieferanten ab."],

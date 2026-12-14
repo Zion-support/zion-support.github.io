@@ -51,3 +51,9 @@
 .catalog-path a:focus-visible, .card[id^="app-"] a:focus-visible {
   outline: 3px solid #fde68a; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { html:has(#task-example) { scroll-behavior: auto; } }
+
+.stack-checks { min-inline-size: 0; max-width: 48rem; margin: 1.5rem 0 0; border: 1px solid #526685; border-radius: .75rem; padding: 1rem; }
+.stack-checks legend { padding: 0 .4rem; font-size: 1.15rem; font-weight: 700; }
+.stack-checks label { display: flex; align-items: baseline; gap: .75rem; padding: .75rem 0; cursor: pointer; border-top: 1px solid #354968; }
+.stack-checks input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #7dd3fc; }
+.stack-checks input:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
