@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 
 interface Service {
   id: string;
@@ -18,7 +17,7 @@ interface ServiceCardProps {
   onClick: () => void;
 }
 
-export default function ServiceCard({ service, onClick }: ServiceCardProps) {
+const SERVICE_CARD = ({ service, onClick }: ServiceCardProps) => {
   return (
     <div
       onClick={onClick}
@@ -45,4 +44,6 @@ export default function ServiceCard({ service, onClick }: ServiceCardProps) {
       </div>
     </div>
   );
-}
+};
+
+export default SERVICE_CARD;

@@ -39,11 +39,13 @@ for (const route of aiLabRoutes) {
 // Check globals.css exists
 const globalsPath = path.join(appDir, 'globals.css');
 if (fs.existsSync(globalsPath)) {
-  const content = fs.readFileSync(globalsPath, 'utf8');
-  if (content.includes('@tailwind')) {
-    console.log('✅ globals.css: Tailwind directives present');
+  const css = fs.readFileSync(globalsPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const legacyDirective = /(?:^|[;}])\s*@tailwind\s+(?:base|components|utilities|screens|variants)\s*;/;
+  const packageImport = /(?:^|[;}])\s*@import\s+(["'])tailwindcss\1(?=\s|;)[^;]*;/;
+  if (legacyDirective.test(css) || packageImport.test(css)) {
+    console.log('✅ globals.css: Tailwind import or directives present');
   } else {
-    console.error('❌ globals.css: Missing Tailwind directives');
+    console.error('❌ globals.css: Missing Tailwind import or directives');
     errors++;
   }
 } else {

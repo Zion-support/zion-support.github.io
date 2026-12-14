@@ -1,10 +1,8 @@
-/* eslint-disable */
-import Metadata from 'next';
-import Link from 'next/link';
-import ArticleStructuredData from '@/app/components/ArticleStructuredData';
-import Breadcrumb from '@/app/components/Breadcrumb';
+import type { Metadata } from 'next';
+import ArticleStructuredData from '@/components/ArticleStructuredData';
+import { BreadcrumbLink } from '@/components/Breadcrumb';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Monitoramento de Frota com Hermes Agent: Visibilidade em Tempo Real | Zion Tech Group Blog',
   description:
     'Como usar Hermes Agent para monitorar frotas de dispositivos, endpoints e serviços com alertas inteligentes, detecção de anomalias e relatórios automáticos. Casos de uso e integração com ferramentas de ops.',
@@ -36,14 +34,13 @@ export default function Page() {
       </div>
 
       <article className="relative mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Blog', href: '/blog' },
-            { label: 'Monitoramento de Frota com Hermes Agent: Visibilidade em Tempo Real' },
-          ]}
-          className="mb-8"
-        />
+        <nav aria-label="Breadcrumb" className="mb-8">
+          <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <li><BreadcrumbLink href="/" label="Home" /></li>
+            <li><BreadcrumbLink href="/blog" label="Blog" /></li>
+            <li aria-current="page" className="font-medium text-slate-200">Monitoramento de Frota com Hermes Agent: Visibilidade em Tempo Real</li>
+          </ol>
+        </nav>
         <header className="mb-12">
           <div className="mb-4 flex-wrap items-center gap-3 text-sm flex">
             <time dateTime="2026-08-23" className="text-slate-400">
@@ -142,10 +139,10 @@ export default function Page() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
               <a
-                href="/consultation"
+                href="/discovery/"
                 className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
               >
-                Agendar uma conversa
+                Começar o Discovery gratuito
               </a>
               <a
                 href="/solutions"

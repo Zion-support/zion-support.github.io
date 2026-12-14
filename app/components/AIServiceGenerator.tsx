@@ -64,7 +64,7 @@ export default function AIServiceGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
 
   const generateService = () => {
-    if (!industry || !domain) return;
+    if (!industry || !domain) {return;}
     
     setIsGenerating(true);
     

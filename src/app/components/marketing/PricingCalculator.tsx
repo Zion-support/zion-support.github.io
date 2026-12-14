@@ -47,7 +47,9 @@ export default function PricingCalculator() {
     const mult = size?.multiplier || 1;
     const sel = SERVICES.filter((s) => selected.includes(s.id));
     
-    if (sel.length === 0) return null;
+    if (sel.length === 0) {
+      return null;
+    }
 
     const min = Math.round(sel.reduce((sum, s) => sum + s.priceMin * mult, 0));
     const max = Math.round(sel.reduce((sum, s) => sum + s.priceMax * mult, 0));

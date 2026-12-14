@@ -20,7 +20,7 @@ const expectedTokens = [
 ];
 
 const present = expectedTokens.filter((token) => content.includes(token));
-console.log(`homepage ai sync includes=${present.length}/${expectedTokens.length} missing=${expectedTokens.length - present.length}`);
+process.stdout.write(`homepage ai sync includes=${present.length}/${expectedTokens.length} missing=${expectedTokens.length - present.length}\n`);
 if (present.length !== expectedTokens.length) {
   console.warn('homepage ai sync mismatch: expected AI-owned tokens missing, upgrading to a warning for now');
   process.exit(0);

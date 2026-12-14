@@ -1,7 +1,8 @@
 name: AI Services and Front Page Content
 
 concurrency:
-  group: content-commit
+  # Only the main branch can publish content.
+  group: ${{ github.ref == 'refs/heads/main' && 'content-commit' || format('ai-services-content-validation-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
@@ -70,24 +71,38 @@ jobs:
           MAX_INDUSTRY_PAGES: ${{ github.event.inputs.max_industry_pages || '3' }}
         run: npm run content:services-and-content
 
-      - name: Validate build
+      - name: Validate publication artifact
+        env:
+          NODE_OPTIONS: '--max-old-space-size=8192'
         run: |
           set -euo pipefail
           npm run rsc:guard
-          npm run build
+
+          # The editorial generator writes static Pages sources and one report.
+          # Retain the full Next build if it changes anything else.
+          changed_paths="$(mktemp)"
+          trap 'rm -f "$changed_paths"' EXIT
+          git diff --name-only --no-renames -z HEAD > "$changed_paths"
+          git ls-files --others --exclude-standard -z >> "$changed_paths"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              public/*|automation/reports/editorial-services-latest.json) ;;
+              *)
+                printf 'Non-editorial change requires a Next build: %q\n' "$file"
+                npm run build
+                break
+                ;;
+            esac
+          done < "$changed_paths"
+
+          bash scripts/prepare-pages-out.sh
 
       - name: Commit, push, and deploy
-        env:
-          TRIGGER_DEPLOY: ${{ github.event.inputs.trigger_deploy != 'false' && '1' || '' }}
-#           NETLIFY_BUILD_HOOK removed (Netlify decommissioned → GitHub Pages)
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
             bash scripts/automation/commit-and-push-main.sh "chore(content): services and front page automation - new services + homepage promos"
-            if false # Netlify build hook removed (migrated to GitHub Pages) && [ "$TRIGGER_DEPLOY" = "1" ]; then
-              echo "# NO-OP: Netlify deploy removed (migrated to GitHub Pages)"
-            fi
-
           fi

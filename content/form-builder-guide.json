@@ -1,0 +1,307 @@
+{
+  "en": {
+    "title": "AI Form Builder",
+    "heading": "Plan a request form",
+    "open": "Open the AI Form Builder guide",
+    "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
+    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report.",
+    "examples": "Intake examples",
+    "pilot": "Scope your form pilot",
+    "scenarios": [
+      [
+        "Two identical instruments arrive for their annual service",
+        "Instrument A arrived in March and instrument B in June. Record each serial number, its last service date and its work order. If the number on a certificate belongs to the other instrument, leave the record pending and ask the workshop to confirm which one it serviced."
+      ],
+      [
+        "A date code is only partly legible",
+        "In this example, the lot number prints correctly but two digits of the date are missing. Record the printer model and the expected text, and request a photo of a sample print with fictitious data. If the operator cannot identify the model, ask for the equipment label. Route the report to technical support for review."
+      ],
+      [
+        "A replacement part is on its way to a site",
+        "Record the device, spare part and site contact. An estimated arrival time leaves the request pending. Once the site confirms receipt, record the approved access window and purchase order. The coordinator can then check technician availability and issue the dispatch release."
+      ],
+      [
+        "A customer reports a delivery exception",
+        "Collect the shipment reference and exception type. Ask for a delivery window if another attempt is needed. Route damage reports to a reviewer who can request evidence through the approved channel."
+      ],
+      [
+        "A team requests expense approval",
+        "Collect the amount, currency and business purpose. If it exceeds the approval threshold, assign an authorized reviewer and hold the request for their decision."
+      ],
+      [
+        "The asset on the label differs from the request",
+        "In this fictional example, the scope names switch SW-014 but the label photo shows SW-015. Record both identifiers and ask the owner to confirm the intended device. Keep the technical change pending, then carry the approved identifier into the visit report."
+      ]
+    ],
+    "partsReceipt": {
+      "anchor": "confirm-parts-receipt",
+      "link": "Check the replacement part before booking a visit",
+      "title": "The carrier shows delivery. Is the part ready for the technician?",
+      "example": "In this example, the tracking record shows a delivery at reception. The technician will collect the part from a different building. Ask the site contact to match the part number on the box to the work order and confirm the pickup location. Record who checked it and when.",
+      "next": "If the box is missing, assign someone to locate it. Once the site confirms the correct part, check the access window and purchase authorization before releasing the visit. Try this scenario in the free online"
+    },
+    "reportTitle": "After the visit, who sends the report?",
+    "reportExample": "On Friday the technician records the test result and the customer accepts the work. The report is due on Monday. Give the service desk a separate task with the recipient and due date. Record the actual delivery time when the report is sent.",
+    "lateAvailabilityTitle": "A technician offers another date. Do you still need a visit?",
+    "lateAvailabilityExample": "Match the ticket number, equipment and work requested against the latest service record. If the work is complete, let the technician know. Assign any outstanding report or customer sign-off to an owner. If the request is for different work, record its scope and confirm authorization and site access before scheduling.",
+    "steps": [
+      "Choose one request type. Mark each field as required, optional or conditional, and explain why the reviewer needs it.",
+      "Write a routing rule and assign someone to review incomplete or ambiguous requests.",
+      "Use fictitious data to test a complete request, a missing field and a routing exception. Measure time to assignment and count requests for clarification."
+    ],
+    "discovery": "Bring a fictitious or anonymized example to free online Discovery.",
+    "fieldTickets": "Compare field ticket types before assigning a request",
+    "related": "Related apps and guides",
+    "paths": "Discovery app paths",
+    "ops": "Organize the operations review after a request is assigned",
+    "handoffGuide": {
+      "label": "Connect the request to its completion report",
+      "href": "/zion-app-network/form-builder-planning-guide.html#request-to-completion"
+    }
+  },
+  "pt": {
+    "title": "AI Form Builder · Guia de formulários",
+    "heading": "Planeje um formulário de solicitação",
+    "open": "Abrir o guia do AI Form Builder",
+    "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
+    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão.",
+    "examples": "Exemplos de triagem",
+    "pilot": "Defina o escopo do piloto",
+    "scenarios": [
+      [
+        "Dois instrumentos iguais chegam para a revisão anual",
+        "O instrumento A chegou em março e o B em junho. Para cada número de série, registre a data da última revisão e a ordem de serviço. Se o certificado de A trouxer a série de B, deixe a revisão de A pendente e peça à oficina que confira qual instrumento atendeu."
+      ],
+      [
+        "A data sai incompleta na impressão",
+        "Neste exemplo, o lote sai legível, mas faltam dois dígitos da validade. Registre o modelo da codificadora e o texto esperado. Peça uma foto de teste com dados fictícios. Se o operador desconhecer o modelo, peça a identificação da etiqueta do equipamento. A assistência técnica recebe essas informações para avaliar o chamado."
+      ],
+      [
+        "Uma peça de reposição está a caminho da unidade",
+        "Registre o equipamento, a peça e o contato local. Enquanto houver apenas previsão de chegada, o pedido fica pendente. Quando a unidade confirmar o recebimento, registre a janela aprovada e a ordem de compra. A coordenação pode então verificar a disponibilidade do técnico e liberar a visita."
+      ],
+      [
+        "Um cliente relata um problema na entrega",
+        "Registre a referência do envio e o tipo de ocorrência. Peça uma janela de entrega se for necessária outra tentativa. Encaminhe os relatos de avaria a quem pode solicitar evidências pelo canal aprovado."
+      ],
+      [
+        "Um ramal parou de completar chamadas",
+        "Em um chamado fictício, a recepção informa que o ramal 203 ficou mudo. Pergunte se os demais ramais da sala funcionam e se a falha afeta chamadas internas, externas ou ambas. Registre o horário e a identificação do ponto. Com esses dados, o suporte decide quais testes fazer remotamente e o que o técnico deve levar se uma visita for necessária."
+      ],
+      [
+        "Uma equipe pede aprovação de uma despesa",
+        "Registre o valor, a moeda e a finalidade da despesa. Se o valor superar o limite de aprovação, encaminhe a solicitação ao responsável autorizado e aguarde sua decisão."
+      ],
+      [
+        "O equipamento da etiqueta difere do pedido",
+        "Neste exemplo fictício, o escopo indica o switch SW-014, mas a foto da etiqueta mostra SW-015. Registre ambos e peça ao responsável que confirme o equipamento correto. Mantenha a alteração técnica pendente e leve o identificador aprovado ao relatório da visita."
+      ]
+    ],
+    "partsReceipt": {
+      "anchor": "confirmar-recebimento",
+      "link": "Como conferir o recebimento da peça antes de agendar o técnico",
+      "title": "A transportadora entregou a peça. O técnico já pode ir?",
+      "example": "Imagine que o rastreio indique entrega na portaria, mas a equipe que fará a troca ainda não localizou a caixa. Registre a referência da remessa e peça ao contato local que confirme a identificação da peça e onde o técnico poderá retirá-la. Em outra situação, a equipe cruzou o comprovante de postagem com o rastreio e identificou que o volume havia sido devolvido. Se isso acontecer, mantenha a visita pendente e registre quem confirmará a nova entrega.",
+      "next": "Se a confirmação ficar pendente, registre quem vai localizar a peça e quando dará retorno. Com a peça disponível, a coordenação confere a janela, o acesso e a autorização de compra antes de liberar a visita. Para testar esse fluxo, leve um pedido fictício ao"
+    },
+    "reportTitle": "Depois da visita, quem envia o relatório?",
+    "reportExample": "Na sexta-feira, o técnico registra o resultado do teste e o cliente aceita o serviço. A entrega do relatório ficou para segunda. Abra uma tarefa para o Service Desk com o destinatário e o prazo. Ao enviar o relatório, registre a data e vincule o aceite ao número do chamado e à ordem de compra. Se o prestador enviou apenas uma OS de exemplo, peça o relatório da visita com os identificadores reais antes de liberar o faturamento. Se a entrega incluir um certificado, confira o número de série com o equipamento da OS. Em caso de divergência, registre quem vai conferir o documento e aguarde a correção antes de publicá-lo.",
+    "lateAvailabilityTitle": "Um técnico ofereceu uma nova data. A visita ainda é necessária?",
+    "lateAvailabilityExample": "Confira o número do chamado, o equipamento e o serviço no registro mais recente. Se a intervenção já foi concluída, avise o técnico e indique quem deve entregar o laudo ou obter o aceite do cliente. Se for outro serviço, registre o novo escopo e confirme a autorização e o acesso antes de agendar.",
+    "steps": [
+      "Escolha um tipo de solicitação. Classifique cada campo como obrigatório, opcional ou condicional e explique por que ele é necessário.",
+      "Escreva uma regra de encaminhamento e indique quem revisa solicitações incompletas ou ambíguas.",
+      "Use dados fictícios para testar uma solicitação completa, um campo ausente e uma exceção de encaminhamento. Meça o tempo até a atribuição e conte os pedidos de esclarecimento.",
+      "Para testar uma visita técnica, simule dois cancelamentos. No primeiro, o técnico ainda está na base. No segundo, já está a caminho. Confira se o formulário registra quando o aviso chegou, se houve saída e quem deve decidir sobre a remarcação."
+    ],
+    "discovery": "Leve um exemplo fictício ou anonimizado ao Discovery online gratuito.",
+    "fieldTickets": "Compare os tipos de chamado antes de encaminhar uma solicitação",
+    "related": "Apps e guias relacionados",
+    "paths": "Próximos passos do Discovery",
+    "ops": "Organize a revisão operacional após atribuir uma solicitação",
+    "handoffGuide": {
+      "label": "Conecte o pedido ao relatório de conclusão",
+      "href": "/zion-app-network/form-builder-planning-guide-pt-br.html#request-to-completion"
+    }
+  },
+  "es": {
+    "title": "AI Form Builder · Guía de formularios",
+    "heading": "Planifique un formulario de solicitudes",
+    "open": "Abrir la guía de AI Form Builder",
+    "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
+    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre.",
+    "examples": "Ejemplos de solicitudes",
+    "pilot": "Defina el alcance del piloto",
+    "scenarios": [
+      [
+        "Dos instrumentos iguales llegan para la revisión anual",
+        "El instrumento A llegó en marzo y el B en junio. Para cada número de serie, anota la fecha de la última revisión y la orden de trabajo. Si el certificado de A lleva el número de B, deja pendiente la revisión de A y pide al taller que confirme qué instrumento revisó."
+      ],
+      [
+        "La fecha impresa está incompleta",
+        "En este ejemplo, el lote se lee bien, pero faltan dos dígitos de la fecha de caducidad. Registre el modelo de la codificadora y el texto esperado. Pida una foto de una impresión de prueba con datos ficticios. Si se desconoce el modelo, solicite la identificación de la placa del equipo. Envíe el parte al servicio técnico."
+      ],
+      [
+        "Un repuesto está en camino a la sede",
+        "Registre el equipo, el repuesto y el contacto local. Con solo una hora estimada de llegada, la solicitud queda pendiente. Cuando la sede confirme la recepción, registre la franja de acceso aprobada y la orden de compra. La coordinación podrá comprobar la disponibilidad del técnico y autorizar el desplazamiento."
+      ],
+      [
+        "Un cliente comunica una incidencia en la entrega",
+        "Recoja la referencia del envío y el tipo de incidencia. Si hace falta un nuevo intento, solicite una franja de entrega. Remita los avisos de daños a quien pueda pedir pruebas por el canal autorizado."
+      ],
+      [
+        "Un equipo pide autorización para un gasto",
+        "Recoja el importe, la moneda y la finalidad del gasto. Si se supera el umbral de aprobación, asigne la solicitud a una persona autorizada y espere su decisión."
+      ],
+      [
+        "El equipo de la etiqueta no coincide con la solicitud",
+        "En este ejemplo ficticio, el alcance indica el switch SW-014, pero la etiqueta muestra SW-015. Registra ambos y pide al responsable que confirme el equipo correcto. Mantén el cambio técnico pendiente y lleva el identificador aprobado al informe de la visita."
+      ]
+    ],
+    "partsReceipt": {
+      "anchor": "confirmar-recepcion-repuesto",
+      "link": "Comprobar que el repuesto está disponible antes de programar la visita",
+      "title": "El transportista indica que entregó el repuesto. ¿Puede acudir el técnico?",
+      "example": "En este ejemplo, el seguimiento indica que recepción recibió una caja, pero el técnico recogerá el repuesto en otro edificio. Pide al contacto local que compare la referencia de la caja con la orden de servicio y confirme el punto de recogida. Anota quién hizo la comprobación y a qué hora.",
+      "next": "Si falta la caja, asigna a alguien para localizarla. Una vez confirmado el repuesto, comprueba el horario de acceso y la autorización de compra antes de enviar al técnico. Prueba este caso en nuestro cuestionario gratuito"
+    },
+    "reportTitle": "Después de la visita, ¿quién envía el informe?",
+    "reportExample": "El viernes el técnico registra el resultado de la prueba y el cliente acepta el trabajo. El informe se debe entregar el lunes. Asigne a la mesa de servicio una tarea con el destinatario y el plazo. Registre la fecha de envío cuando se entregue el informe.",
+    "lateAvailabilityTitle": "Un técnico ofrece otra fecha. ¿Sigue siendo necesaria la visita?",
+    "lateAvailabilityExample": "Compare el número de incidencia, el equipo y el trabajo solicitado con el último parte de servicio. Si la intervención terminó, avise al técnico y asigne a una persona la entrega del informe o la obtención de la conformidad del cliente. Si se trata de otro trabajo, registre el alcance y confirme la autorización y el acceso antes de programar la visita.",
+    "steps": [
+      "Elija un tipo de solicitud. Marque cada campo como obligatorio, opcional o condicional y explique por qué es necesario.",
+      "Escriba una regla de asignación e indique quién revisará las solicitudes incompletas o ambiguas.",
+      "Pruebe con datos ficticios una solicitud completa, un campo ausente y una excepción de asignación. Mida el tiempo hasta la asignación y cuente las peticiones de aclaración."
+    ],
+    "discovery": "Lleve un ejemplo ficticio o anonimizado al Discovery gratuito en línea.",
+    "fieldTickets": "Compare los tipos de intervención antes de asignar una solicitud",
+    "related": "Aplicaciones y guías relacionadas",
+    "paths": "Próximos pasos después de Discovery",
+    "ops": "Organice la revisión operativa después de asignar una solicitud",
+    "handoffGuide": {
+      "label": "Conecta la solicitud con su informe de cierre",
+      "href": "/zion-app-network/form-builder-planning-guide-es.html#request-to-completion"
+    }
+  },
+  "fr": {
+    "title": "AI Form Builder · Guide de création de formulaires",
+    "heading": "Préparer un formulaire de demande",
+    "open": "Ouvrir le guide AI Form Builder",
+    "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
+    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture.",
+    "examples": "Exemples de demandes",
+    "pilot": "Définir le périmètre du pilote",
+    "scenarios": [
+      [
+        "Deux instruments identiques arrivent pour leur révision annuelle",
+        "L’instrument A est arrivé en mars et le B en juin. Pour chaque numéro de série, relevez la date de la dernière révision et le numéro du bon d’intervention. Si le certificat de A porte le numéro de B, laissez le dossier de A en attente et demandez à l’atelier quel instrument a été révisé."
+      ],
+      [
+        "La date imprimée est incomplète",
+        "Dans cet exemple, le numéro de lot est lisible, mais deux chiffres de la date limite manquent. Relevez le modèle du codeur et le texte attendu. Demandez une photo d’une impression d’essai avec des données fictives. Si le modèle est inconnu, demandez la référence figurant sur la plaque de la machine. Transmettez ces éléments au service technique."
+      ],
+      [
+        "Une pièce de rechange est en cours de livraison",
+        "Indiquez l’équipement, la pièce et le contact sur place. Tant que seule une heure de livraison estimée est connue, la demande reste en attente. Dès que le site confirme la réception, consignez le créneau approuvé et le bon de commande. La coordination peut alors vérifier la disponibilité du technicien et autoriser son déplacement."
+      ],
+      [
+        "Un client signale un incident de livraison",
+        "Recueillez la référence de l’envoi et le type d’incident. Demandez un créneau si une nouvelle tentative est nécessaire. Transmettez les signalements de dommages à la personne habilitée à demander des justificatifs par le canal approuvé."
+      ],
+      [
+        "Une équipe demande l’autorisation d’engager une dépense",
+        "Recueillez le montant, la devise et le motif de la dépense. Si le seuil d’approbation est dépassé, soumettez la demande à la personne habilitée et attendez sa décision."
+      ],
+      [
+        "Le matériel de l’étiquette diffère de la demande",
+        "Dans cet exemple fictif, le périmètre désigne le commutateur SW-014, mais l’étiquette montre SW-015. Notez les deux identifiants et demandez au responsable de confirmer le bon matériel. Gardez la modification technique en attente, puis reportez l’identifiant approuvé dans le compte rendu de visite."
+      ]
+    ],
+    "partsReceipt": {
+      "anchor": "confirmer-reception-piece",
+      "link": "Vérifier la disponibilité de la pièce avant de planifier la visite",
+      "title": "Le transporteur signale une livraison. La pièce est-elle prête pour le technicien ?",
+      "example": "Dans cet exemple, le suivi indique que le colis a été livré à l’accueil. Le technicien doit récupérer la pièce dans un autre bâtiment. Demandez au contact sur place de comparer la référence sur le carton avec celle du bon d’intervention et de confirmer le lieu de retrait. Notez qui a vérifié la pièce et à quelle heure.",
+      "next": "Si le carton est introuvable, désignez la personne qui le recherchera. Une fois la pièce confirmée, vérifiez le créneau d’accès et l’autorisation d’achat avant de déclencher la visite. Testez ce scénario avec notre questionnaire gratuit"
+    },
+    "reportTitle": "Après l’intervention, qui envoie le rapport ?",
+    "reportExample": "Vendredi, le technicien consigne le résultat du test et le client accepte les travaux. Le rapport est attendu lundi. Confiez au centre de services une tâche précisant le destinataire et l’échéance. Renseignez la date d’envoi une fois le rapport transmis.",
+    "lateAvailabilityTitle": "Un technicien propose une autre date. Faut-il encore intervenir ?",
+    "lateAvailabilityExample": "Vérifiez le numéro du ticket, le matériel et le travail demandé dans le dernier compte rendu. Si l’intervention est terminée, prévenez le technicien et désignez la personne chargée de remettre le rapport ou de recueillir la validation du client. Pour une nouvelle intervention, précisez les travaux à réaliser et confirmez l’autorisation et l’accès au site avant de fixer une date.",
+    "steps": [
+      "Choisissez un type de demande. Indiquez si chaque champ est obligatoire, facultatif ou conditionnel, et expliquez son utilité.",
+      "Rédigez une règle d’attribution et désignez la personne chargée des demandes incomplètes ou ambiguës.",
+      "Avec des données fictives, testez une demande complète, un champ manquant et une exception d’attribution. Mesurez le délai d’attribution et comptez les demandes de précision."
+    ],
+    "discovery": "Apportez un exemple fictif ou anonymisé au Discovery gratuit en ligne.",
+    "fieldTickets": "Comparez les types d’intervention avant d’attribuer une demande",
+    "related": "Applications et guides associés",
+    "paths": "Étapes suivantes après Discovery",
+    "ops": "Organiser la revue opérationnelle après l’attribution d’une demande",
+    "handoffGuide": {
+      "label": "Relier la demande à son compte rendu de clôture",
+      "href": "/zion-app-network/form-builder-planning-guide-fr.html#request-to-completion"
+    }
+  },
+  "de": {
+    "title": "AI Form Builder · Leitfaden für Formulare",
+    "heading": "Ein Anfrageformular planen",
+    "open": "Leitfaden zum AI Form Builder öffnen",
+    "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
+    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht.",
+    "examples": "Beispiele für Anfragen",
+    "pilot": "Den Umfang des Piloten festlegen",
+    "scenarios": [
+      [
+        "Zwei baugleiche Messgeräte kommen zur Jahreswartung",
+        "Gerät A kam im März, Gerät B im Juni. Erfassen Sie zu jeder Seriennummer das Datum der letzten Wartung und die Auftragsnummer. Steht auf dem Zertifikat für A die Seriennummer von B, lassen Sie den Auftrag für A offen und fragen Sie in der Werkstatt nach, welches Gerät gewartet wurde."
+      ],
+      [
+        "Das aufgedruckte Datum ist unvollständig",
+        "In diesem Beispiel ist die Chargennummer lesbar, aber zwei Ziffern des Haltbarkeitsdatums fehlen. Erfassen Sie das Druckermodell und den erwarteten Text. Bitten Sie um ein Foto eines Testdrucks mit fiktiven Daten. Ist das Modell unbekannt, fragen Sie nach der Bezeichnung auf dem Typenschild. Leiten Sie die Angaben an den technischen Kundendienst weiter."
+      ],
+      [
+        "Ein Ersatzteil ist unterwegs zum Standort",
+        "Erfassen Sie Gerät, Ersatzteil und Ansprechperson vor Ort. Solange nur die voraussichtliche Ankunftszeit bekannt ist, bleibt der Auftrag offen. Sobald der Standort den Empfang bestätigt, tragen Sie das vereinbarte Zugangszeitfenster und die Bestellung ein. Die Einsatzplanung kann dann die Verfügbarkeit der Fachkraft prüfen und den Einsatz freigeben."
+      ],
+      [
+        "Ein Kunde meldet ein Lieferproblem",
+        "Erfassen Sie Sendungsreferenz und Art des Problems. Fragen Sie bei einem erneuten Zustellversuch nach einem Zeitfenster. Leiten Sie Schadensmeldungen an die Person weiter, die Belege über den freigegebenen Kanal anfordern kann."
+      ],
+      [
+        "Ein Team beantragt die Freigabe einer Ausgabe",
+        "Erfassen Sie Betrag, Währung und geschäftlichen Zweck. Liegt der Betrag über der Freigabegrenze, weisen Sie die Anfrage einer berechtigten Person zu und warten Sie auf ihre Entscheidung."
+      ],
+      [
+        "Das Gerät auf dem Typenschild stimmt nicht mit der Anfrage überein",
+        "In diesem fiktiven Beispiel nennt der Auftrag den Switch SW-014, das Typenschild zeigt jedoch SW-015. Erfassen Sie beide Kennungen und lassen Sie das richtige Gerät bestätigen. Halten Sie die technische Änderung offen und übernehmen Sie die freigegebene Kennung in den Einsatzbericht."
+      ]
+    ],
+    "partsReceipt": {
+      "anchor": "ersatzteil-empfang-pruefen",
+      "link": "Verfügbarkeit des Ersatzteils vor dem Einsatz prüfen",
+      "title": "Der Paketdienst meldet die Zustellung. Liegt das Ersatzteil für den Einsatz bereit?",
+      "example": "In diesem Beispiel hat der Empfang das Paket angenommen. Der Techniker soll das Teil in einem anderen Gebäude abholen. Bitten Sie die Kontaktperson vor Ort, die Teilenummer auf dem Karton mit dem Serviceauftrag abzugleichen und den Abholort zu bestätigen. Halten Sie fest, wer die Prüfung wann durchgeführt hat.",
+      "next": "Fehlt der Karton, bestimmen Sie eine Person, die ihn sucht. Sobald das richtige Teil vor Ort bestätigt ist, prüfen Sie das Zutrittszeitfenster und die Bestellfreigabe. Testen Sie den Ablauf mit unserem kostenlosen Online-Fragebogen"
+    },
+    "reportTitle": "Wer verschickt den Bericht nach dem Einsatz?",
+    "reportExample": "Am Freitag dokumentiert die Fachkraft das Testergebnis und der Kunde nimmt die Arbeit ab. Der Bericht ist am Montag fällig. Legen Sie für den Service Desk eine eigene Aufgabe mit Empfänger und Frist an. Tragen Sie das Versanddatum ein, sobald der Bericht verschickt wurde.",
+    "lateAvailabilityTitle": "Ein Techniker bietet einen weiteren Termin an. Ist der Einsatz noch nötig?",
+    "lateAvailabilityExample": "Gleichen Sie Ticketnummer, Gerät und Arbeitsauftrag mit dem letzten Serviceeintrag ab. Sind die Arbeiten abgeschlossen, informieren Sie den Techniker und legen Sie fest, wer den Bericht versendet oder die Abnahme beim Kunden einholt. Handelt es sich um einen neuen Auftrag, halten Sie den Umfang fest und klären Sie Freigabe und Zutritt, bevor Sie einen Termin vereinbaren.",
+    "steps": [
+      "Wählen Sie eine Anfrageart. Kennzeichnen Sie jedes Feld als erforderlich, optional oder bedingt und begründen Sie seine Verwendung.",
+      "Formulieren Sie eine Zuweisungsregel und benennen Sie die Person, die unvollständige oder unklare Anfragen prüft.",
+      "Testen Sie mit fiktiven Daten eine vollständige Anfrage, ein fehlendes Feld und eine Ausnahme bei der Zuweisung. Messen Sie die Zeit bis zur Zuweisung und zählen Sie Rückfragen."
+    ],
+    "discovery": "Bringen Sie ein fiktives oder anonymisiertes Beispiel zur kostenlosen Online-Discovery mit.",
+    "fieldTickets": "Einsatzarten vor der Zuweisung einer Anfrage vergleichen",
+    "related": "Verwandte Apps und Leitfäden",
+    "paths": "Nächste Schritte nach Discovery",
+    "ops": "Die Betriebsprüfung nach der Zuweisung einer Anfrage vorbereiten",
+    "handoffGuide": {
+      "label": "Anfrage und Abschlussbericht verbinden",
+      "href": "/zion-app-network/form-builder-planning-guide-de.html#request-to-completion"
+    }
+  }
+}
