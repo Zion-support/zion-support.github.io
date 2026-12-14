@@ -85,6 +85,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Die Anfrage wurde vom E-Mail-Dienst angenommen. Die Zustellung beim Kunden und beim Vertrieb ist noch nicht bestätigt.';
       var uncertain='Die Annahme konnte nicht bestätigt werden. Die Anfrage wurde möglicherweise empfangen; sie wird nicht automatisch erneut gesendet. Prüfen Sie vor dem manuellen Versand Ihr Postfach.';
+      var invalidName='Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.';
       var storageFailure='Der E-Mail-Versand konnte in diesem Browser nicht gestartet werden. Speichern Sie die Zusammenfassung und kontaktieren Sie den Vertrieb.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
@@ -108,6 +109,10 @@
       }
       pending=true;button.disabled=true;form.setAttribute('aria-busy','true');
       try{
+        // Match the delivery API rule before starting a request; keep the local summary available.
+        if(!/^[\p{L}\p{M}\p{N} .’'()-]{1,120}$/u.test(a.name)){
+          phase='invalid-name';status.textContent=invalidName;return;
+        }
         if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.randomUUID!=='function'||typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('safe-storage-unavailable');
         var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a)));
         key=storagePrefix+Array.from(new Uint8Array(digest),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
@@ -150,7 +155,7 @@
             if(responseStatus===202&&receipt&&receipt.success===true&&receipt.status==='accepted'&&receipt.requestId===record.requestId){
               phase='accepted';rememberPhase('accepted');status.textContent=accepted+reference();
             }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'){
-              phase='rejected';rememberPhase('rejected');status.textContent='Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.'+reference();manual();
+              phase='rejected';rememberPhase('rejected');status.textContent=(receipt.code==='invalid_name'?invalidName:'Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.')+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
             rememberPhase('unknown');status.textContent=uncertain+reference();manual();

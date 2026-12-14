@@ -85,6 +85,7 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Demande acceptée par le service de messagerie. La réception par le client et l’équipe Commercial n’est pas confirmée.';
       var uncertain='L’acceptation n’a pas pu être confirmée. La demande a peut-être été reçue ; aucun nouvel envoi automatique ne sera effectué. Vérifiez votre messagerie avant un envoi manuel.';
+      var invalidName='Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.';
       var storageFailure='L’envoi ne peut pas démarrer dans ce navigateur. Enregistrez le récapitulatif et contactez notre équipe Commercial.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
@@ -108,6 +109,10 @@
       }
       pending=true;button.disabled=true;form.setAttribute('aria-busy','true');
       try{
+        // Match the delivery API rule before starting a request; keep the local summary available.
+        if(!/^[\p{L}\p{M}\p{N} .’'()-]{1,120}$/u.test(a.name)){
+          phase='invalid-name';status.textContent=invalidName;return;
+        }
         if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.randomUUID!=='function'||typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('safe-storage-unavailable');
         var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a)));
         key=storagePrefix+Array.from(new Uint8Array(digest),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
@@ -150,7 +155,7 @@
             if(responseStatus===202&&receipt&&receipt.success===true&&receipt.status==='accepted'&&receipt.requestId===record.requestId){
               phase='accepted';rememberPhase('accepted');status.textContent=accepted+reference();
             }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'){
-              phase='rejected';rememberPhase('rejected');status.textContent='Le service a refusé la demande. Vous pouvez réessayer ou envoyer manuellement.'+reference();manual();
+              phase='rejected';rememberPhase('rejected');status.textContent=(receipt.code==='invalid_name'?invalidName:'Le service a refusé la demande. Vous pouvez réessayer ou envoyer manuellement.')+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
             rememberPhase('unknown');status.textContent=uncertain+reference();manual();
