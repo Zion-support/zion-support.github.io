@@ -102,9 +102,9 @@ export default function ContactFunnel() {
   // Fade-in on scroll
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el) {return;}
     const io = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) setVisible(true); },
+      (entries) => { if (entries[0].isIntersecting) {setVisible(true);} },
       { threshold: 0.08 }
     );
     io.observe(el);
