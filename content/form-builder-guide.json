@@ -4,10 +4,14 @@
     "heading": "Plan a request form",
     "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
-    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report.",
+    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report. Try the printed-bag quote example to clarify dimensions, thickness, printing and artwork before pricing.",
     "examples": "Intake examples",
     "pilot": "Scope your form pilot",
     "scenarios": [
+      [
+        "Custom printed bags: clarify the brief before quoting",
+        "In this fictional example, a retailer requests 2,000 bags measuring 30 × 40 cm with a one-color logo. Width and height alone leave the material, thickness, gusset and handle unspecified. Record each dimension and its unit, thickness and its unit, quantity per size, material, print colors and sides, approved artwork revision, delivery location and requested date. Ask the buyer to confirm missing specifications in one email. Treat artwork approval and the purchase order as separate steps: production starts only after the customer formally confirms the scope and supplies a PO."
+      ],
       [
         "Two identical instruments arrive for their annual service",
         "Instrument A arrived in March and instrument B in June. Record each serial number, its last service date and its work order. If the number on a certificate belongs to the other instrument, leave the record pending and ask the workshop to confirm which one it serviced."
@@ -64,10 +68,14 @@
     "heading": "Planeje um formulário de solicitação",
     "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
-    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão.",
+    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão. Explore o exemplo de cotação de sacolas para esclarecer medidas, espessura, impressão e arte antes de precificar.",
     "examples": "Exemplos de triagem",
     "pilot": "Defina o escopo do piloto",
     "scenarios": [
+      [
+        "Sacolas personalizadas: esclareça o pedido antes de cotar",
+        "Neste exemplo fictício, uma loja pede 2.000 sacolas de 30 × 40 cm com logotipo em uma cor. Largura e altura não definem o material, a espessura, a sanfona ou a alça. Registre cada medida e sua unidade, a espessura e sua unidade, a quantidade por tamanho, o material, as cores e faces de impressão, a versão aprovada da arte, o local de entrega e a data desejada. Peça ao comprador que confirme as especificações ausentes em um único e-mail. Separe a aprovação da arte da autorização de compra: a produção só começa após a confirmação formal do escopo pelo cliente e o recebimento do número da ordem de compra (PO)."
+      ],
       [
         "Dois instrumentos iguais chegam para a revisão anual",
         "O instrumento A chegou em março e o B em junho. Para cada número de série, registre a data da última revisão e a ordem de serviço. Se o certificado de A trouxer a série de B, deixe a revisão de A pendente e peça à oficina que confira qual instrumento atendeu."
@@ -129,10 +137,14 @@
     "heading": "Planifique un formulario de solicitudes",
     "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
-    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre.",
+    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre. Explore el ejemplo de cotización de bolsas para aclarar medidas, espesor, impresión y diseño antes de fijar el precio.",
     "examples": "Ejemplos de solicitudes",
     "pilot": "Defina el alcance del piloto",
     "scenarios": [
+      [
+        "Bolsas personalizadas: aclare la solicitud antes de cotizar",
+        "En este ejemplo ficticio, una tienda solicita 2.000 bolsas de 30 × 40 cm con un logotipo a un color. La anchura y la altura no especifican el material, el espesor, el fuelle ni el asa. Registre cada medida y su unidad, el espesor y su unidad, la cantidad por tamaño, el material, los colores y las caras de impresión, la versión aprobada del diseño, el lugar de entrega y la fecha deseada. Pida al comprador que confirme las especificaciones pendientes en un solo correo. Separe la aprobación del diseño de la autorización de compra: la producción solo comienza tras la confirmación formal del alcance por el cliente y la recepción del número de orden de compra (PO)."
+      ],
       [
         "Dos instrumentos iguales llegan para la revisión anual",
         "El instrumento A llegó en marzo y el B en junio. Para cada número de serie, anota la fecha de la última revisión y la orden de trabajo. Si el certificado de A lleva el número de B, deja pendiente la revisión de A y pide al taller que confirme qué instrumento revisó."
@@ -189,10 +201,14 @@
     "heading": "Préparer un formulaire de demande",
     "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
-    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture.",
+    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture. Découvrez l’exemple de devis de sacs pour préciser les dimensions, l’épaisseur, l’impression et le visuel avant le chiffrage.",
     "examples": "Exemples de demandes",
     "pilot": "Définir le périmètre du pilote",
     "scenarios": [
+      [
+        "Sacs personnalisés : préciser la demande avant le devis",
+        "Dans cet exemple fictif, un magasin demande 2 000 sacs de 30 × 40 cm avec un logo en une couleur. La largeur et la hauteur ne précisent ni le matériau, ni l’épaisseur, ni le soufflet, ni les poignées. Consignez chaque dimension et son unité, l’épaisseur et son unité, la quantité par format, le matériau, les couleurs et les faces à imprimer, la version approuvée du visuel, le lieu de livraison et la date souhaitée. Demandez à l’acheteur de confirmer les caractéristiques manquantes dans un seul courriel. Distinguez l’approbation du visuel de l’autorisation d’achat : la production ne commence qu’après la confirmation formelle du périmètre par le client et la réception du numéro de bon de commande (PO)."
+      ],
       [
         "Deux instruments identiques arrivent pour leur révision annuelle",
         "L’instrument A est arrivé en mars et le B en juin. Pour chaque numéro de série, relevez la date de la dernière révision et le numéro du bon d’intervention. Si le certificat de A porte le numéro de B, laissez le dossier de A en attente et demandez à l’atelier quel instrument a été révisé."
@@ -249,10 +265,14 @@
     "heading": "Ein Anfrageformular planen",
     "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
-    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht.",
+    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht. Klären Sie im Beispiel für bedruckte Tragetaschen Maße, Stärke, Druck und Motiv vor der Angebotserstellung.",
     "examples": "Beispiele für Anfragen",
     "pilot": "Den Umfang des Piloten festlegen",
     "scenarios": [
+      [
+        "Bedruckte Tragetaschen: die Anfrage vor dem Angebot klären",
+        "In diesem fiktiven Beispiel fragt ein Geschäft 2.000 Taschen im Format 30 × 40 cm mit einem einfarbigen Logo an. Breite und Höhe legen Material, Stärke, Falte und Griff noch nicht fest. Erfassen Sie jedes Maß mit Einheit, Materialstärke mit Einheit, Stückzahl je Format, Material, Druckfarben und bedruckte Seiten, freigegebene Motivversion, Lieferort und Wunschtermin. Bitten Sie den Einkauf in einer E-Mail um Bestätigung der fehlenden Angaben. Trennen Sie die Freigabe des Druckmotivs von der Bestellung: Die Produktion beginnt erst nach der formellen Bestätigung des Umfangs durch den Kunden und Eingang der Bestellnummer (PO)."
+      ],
       [
         "Zwei baugleiche Messgeräte kommen zur Jahreswartung",
         "Gerät A kam im März, Gerät B im Juni. Erfassen Sie zu jeder Seriennummer das Datum der letzten Wartung und die Auftragsnummer. Steht auf dem Zertifikat für A die Seriennummer von B, lassen Sie den Auftrag für A offen und fragen Sie in der Werkstatt nach, welches Gerät gewartet wurde."

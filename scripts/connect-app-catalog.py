@@ -45,7 +45,7 @@ class Links(HTMLParser):
 # The legacy English paths are GitHub project redirects to HTTP custom domains.
 # The first-party English guides are served under the language directory.
 PILOTS = json.loads((Path(__file__).resolve().parents[1] / "content/catalog-pilot-examples.json").read_text())
-ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES)
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES, *nav_ui.PROJECTS)
 LANGUAGES = {
     "en": ("en", "English", "Pilot example"),
     "pt": ("pt-BR", "Português", "Exemplo de piloto"),
@@ -254,6 +254,14 @@ def localize_detail(source, locale, hub, slug, entries, catalog):
 
 
 def connect(root):
+    # Build these profiles from the already filtered public export. The project
+    # roots stay untouched and retain their own independent Pages deployments.
+    for slug in nav_ui.PROJECTS:
+        target = root / 'en' / slug / 'index.html'
+        if target.exists() and 'data-original-project' not in target.read_text():
+            raise ValueError(f'An English edition already owns {target}')
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text((root / slug / 'index.html').read_text())
     add_planning_cases(root)
     baseline = None
     updated = 0
@@ -298,7 +306,8 @@ def connect(root):
             if not page.is_file():
                 continue
             original = page.read_text()
-            clean = secure_destinations(MANAGED.sub('', original))
+            clean = nav_ui.strip_practice(secure_destinations(MANAGED.sub('', original)))
+            clean = re.sub(r'<nav class="catalog-sequence".*?</nav>', '', clean, flags=re.S)
             clean = localize_detail(clean, locale, hub, slug, entries, catalog)
             links = Links()
             links.feed(clean)
@@ -312,8 +321,9 @@ def connect(root):
             if slug in ('ai-ticket-sentinel', 'zion-ai-help-desk', 'zion-ai-field-dispatch-optimizer',
                         'ai-customer-support-pro', 'zion-ai-site-survey-brief', 'zion-ai-rma-tracker'):
                 items.append(nav_ui.planner_link(locale))
+            clean = nav_ui.category_navigation(clean, locale, slug, entries)
             if not items:
-                clean = nav_ui.detail(clean, locale, slug, catalog)
+                clean = nav_ui.detail(clean, locale, slug, catalog, entries)
                 if clean != original:
                     updated += 1
                     page.write_text(clean)
@@ -325,7 +335,7 @@ def connect(root):
             if not closing:
                 raise ValueError(f'Missing navigation insertion point for {path}')
             rendered = clean.replace(closing, nav + closing, 1)
-            rendered = nav_ui.detail(rendered, locale, slug, catalog)
+            rendered = nav_ui.detail(rendered, locale, slug, catalog, entries)
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
@@ -333,7 +343,7 @@ def connect(root):
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
-        hub_file.write_text(nav_ui.local_metadata(source))
+        hub_file.write_text(nav_ui.practice_links(nav_ui.local_metadata(source), locale))
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))

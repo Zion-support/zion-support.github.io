@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
+IT_TOOLS = json.loads((ROOT / 'content/it-planning-tools.json').read_text(encoding='utf-8'))
 FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 EXPENSE = json.loads((ROOT / 'content/expense-review.json').read_text(encoding='utf-8'))
 PLANNING = json.loads((ROOT / 'content/catalog-pilot-planner.json').read_text(encoding='utf-8'))
@@ -288,6 +289,76 @@ def insert_multi_site(content, locale):
     assert protected_parts(after) == protected_parts(content), 'Planning promotion preserves page behavior'
     return after
 
+def planning_tools(locale):
+    """Keep the original language at each standalone app's root."""
+    copy = IT_TOOLS[locale]
+    groups = (('ai-infrastructure-monitor', 'sla-forecast-guardian'),
+              ('ai-capacity-planner', 'managed-it-health-check'),
+              ('website-carbon-estimator', 'zion-context-window-planner'))
+    cards = []
+    for slugs, (title, *labels) in zip(groups, copy['groups'], strict=True):
+        links = []
+        for slug, label in zip(slugs, labels, strict=True):
+            original = 'pt' if slug == 'managed-it-health-check' else 'en'
+            suffix = '' if locale == original else locale + '/'
+            links.append(f'<a href="/{slug}/{suffix}" hreflang="{COPY[locale]["lang"]}">{e(label)}</a>')
+        cards.append(f'<div class="zhg-card"><strong>{e(title)}</strong>{"".join(links)}</div>')
+    return (f'<section id="it-planning-tools" aria-labelledby="it-planning-title">'
+            f'<h3 id="it-planning-title">{e(copy["title"])}</h3>'
+            f'<p class="zhg-intro">{e(copy["intro"])}</p>'
+            f'<div class="it-options">{"".join(cards)}</div></section>')
+
+
+def connect_planning_tools(source, locale):
+    # Own only this section inside the shared home promotion. Leave separately
+    # maintained shortcuts, cards, scripts and forms intact when regenerating.
+    section = r'<!--it-tools:start-->[\s\S]*?<!--it-tools:end-->'
+    styles = r'/\*it-tools:start\*/[\s\S]*?/\*it-tools:end\*/'
+    css = ('/*it-tools:start*/#it-planning-tools{scroll-margin-top:6rem;margin:1.5rem 0 2rem}'
+           '#it-planning-title{font-size:clamp(1.35rem,2.5vw,1.8rem);line-height:1.25;'
+           'letter-spacing:-.018em;color:#f8fafc;margin:0 0 .6rem}'
+           '#it-planning-tools .it-options{display:grid;gap:1rem;'
+           'grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}'
+           '#it-planning-tools strong{font-size:1.05rem;color:#fff;margin-bottom:.4rem}'
+           '#it-planning-tools .zhg-card{padding:1rem 1.2rem;border-top:2px solid #67e8f9}'
+           '#it-planning-tools a{display:flex;align-items:center;line-height:1.4;'
+           'min-height:44px;margin:0;padding:.45rem 0;color:#a5f3fc;font-weight:550}'
+           '#it-planning-tools a+a{border-top:1px solid #334155}/*it-tools:end*/')
+    assert len(re.findall(section, source)) <= 1 and len(re.findall(styles, source)) <= 1
+    base = re.sub(styles, '', re.sub(section, '', source))
+    style = '<style id="zion-home-guides-styles">'
+    assert base.count(style) == 1 and 'id="it-planning-tools"' not in base
+    base = base.replace(style, style + css, 1)
+    anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
+    block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    result, count = re.subn(anchor, lambda match: match[0] + block, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source)
+    return result
+
+
+def scope_change_promotion(locale):
+    c = COPY[locale]
+    copy = c['scopeChangePromotion']
+    route = resource_routes(locale)[1] + '#scope-change-example'
+    return (
+        f'<p class="scope-change-promotion">{e(copy["body"])} '
+        f'<a href="{e(route)}" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(copy["label"])}</a></p>'
+    )
+
+
+def logistics_handoff_promotion(locale):
+    c = COPY[locale]
+    copy = c['logisticsHandoffPromotion']
+    suffix = '' if locale == 'en' else '-pt-br' if locale == 'pt' else '-' + locale
+    route = f'/zion-app-network/app/network-industry-planning{suffix}.html#logistics-shift-handoff'
+    return (
+        f'<p class="logistics-handoff-promotion">{e(copy["body"])} '
+        f'<a href="{e(route)}" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(copy["label"])}</a></p>'
+    )
+
+
 def render(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A page belongs to one route family'
     c = COPY[locale]
@@ -326,6 +397,8 @@ def render(locale, is_home=False, *, is_catalog=False):
         )
     next_step = catalog_guides(locale) if is_catalog else multi_site_promotion(locale)
     expense_review_example = expense_promotion(locale) if is_home else ''
+    scope_change_example = scope_change_promotion(locale) if is_home else ''
+    logistics_handoff_example = logistics_handoff_promotion(locale) if is_home else ''
     logistics_example = f'''<section class="process" aria-labelledby="triagem-logistica-title">
   <h2 id="triagem-logistica-title">Organize chamados de manutenção na intralogística</h2>
   <p>Em um exemplo de locação de empilhadeiras, registre equipamento, local, sintoma e impacto na operação antes de encaminhar o chamado. Compare o tempo de triagem e a quantidade de pedidos de informações antes de testar uma automação.</p>
@@ -389,7 +462,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
-{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
+{scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
 {expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
@@ -451,7 +524,7 @@ def compose_home(locale, existing):
         'navigation': r'<nav class="home-language-nav"[^>]*data-home-language-selector[^>]*>[\s\S]*?</nav>',
         'promotion': r'<!--zion-network-home:start-->[\s\S]*?<!--zion-network-home:end-->',
     }
-    existing = add_form_guide_to_home(existing, locale)
+    existing = connect_planning_tools(add_form_guide_to_home(existing, locale), locale)
     parts = {}
     for name, pattern in patterns.items():
         matches = re.findall(pattern, existing)
@@ -508,18 +581,43 @@ def files():
                 content=re.sub(pattern,lambda match: alternates if match.start()==first else '',content,flags=re.I)
             else:
                 content=content.replace('</head>',alternates+'</head>',1)
+        promotion_block = promotion('en')
         pattern=r'<!-- '+RELEASE+r':start -->.*?<!-- '+RELEASE+r':end -->'
         if re.search(pattern,content,re.S):
-            content=re.sub(pattern,lambda _:promotion('en'),content,flags=re.S)
+            content=re.sub(pattern,lambda _:promotion_block,content,flags=re.S)
         else:
             closing='</main>' if '</main>' in content else '</body>'
             assert closing in content, path
-            content=content.replace(closing,promotion('en')+'\n'+closing,1)
+            content=content.replace(closing,promotion_block+'\n'+closing,1)
         if path != 'public/apps/index.html':
+            scope_pattern = r'<!--scope-change-home:start-->[\s\S]*?<!--scope-change-home:end-->'
+            scope_block = (
+                '<!--scope-change-home:start--><div class="wrap" '
+                'style="max-width:1200px;margin:1rem auto;padding:0 1.25rem">'
+                + scope_change_promotion('en') + '</div><!--scope-change-home:end-->'
+            )
+            assert len(re.findall(scope_pattern, content)) <= 1, 'Unique homepage scope-change promotion'
+            assert content.count(promotion_block) == 1, 'Preserved canonical English promotion'
+            if re.search(scope_pattern, content):
+                content = re.sub(scope_pattern, lambda _: scope_block, content)
+            else:
+                content = content.replace(promotion_block, promotion_block + '\n' + scope_block, 1)
+            handoff_pattern = r'<!--logistics-handoff-home:start-->[\s\S]*?<!--logistics-handoff-home:end-->'
+            handoff_block = (
+                '<!--logistics-handoff-home:start--><div class="wrap" '
+                'style="max-width:1200px;margin:1rem auto;padding:0 1.25rem">'
+                + logistics_handoff_promotion('en') + '</div><!--logistics-handoff-home:end-->'
+            )
+            assert len(re.findall(handoff_pattern, content)) <= 1, 'Unique homepage logistics handoff promotion'
+            if re.search(handoff_pattern, content):
+                content = re.sub(handoff_pattern, lambda _: handoff_block, content)
+            else:
+                content = content.replace(scope_block, scope_block + '\n' + handoff_block, 1)
             card = None
             if path == 'public/index.html':
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
+            content = connect_planning_tools(content, "en")
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content

@@ -81,3 +81,113 @@ main .hero h1 { hyphens: auto; overflow-wrap: anywhere; }
   .wrap .scroll:has(> table) { max-width: 100%; overflow-x: auto; }
 }
 #pilot-planner-start a { display: block; padding-block: .55rem; width: fit-content; max-width: 100%; }
+
+/* Keep the category and adjacent tools accessible on every detail page. */
+nav.catalog-sequence {
+  box-sizing: border-box; width: min(100%, 66rem); margin: 2rem auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
+  padding: .6rem; background: #0a1425; border-radius: 1rem;
+}
+nav.catalog-sequence a {
+  box-sizing: border-box; min-width: 0; min-height: 44px; display: block; margin: 0;
+  border: 1px solid #3d5572; border-radius: .65rem; background: #12233a; padding: .9rem;
+  font: 600 1rem/1.4 system-ui, sans-serif; color: #f3f6ff; overflow-wrap: anywhere;
+  text-decoration: none; white-space: normal;
+}
+nav.catalog-sequence a span { display: block; color: #8eeafb; font-size: .85rem; margin-bottom: .3rem; }
+nav.catalog-sequence a:hover { border-color: #67e8f9; text-decoration: underline; }
+nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-record a:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px;
+}
+#visit-time-record { scroll-margin-top: 6rem; }
+#visit-time-record ol { padding-inline-start: 1.35rem; margin: auto 0 0; color: #a5f3fc; }
+#visit-time-record > a { margin-top: .75rem; }
+#visit-time-record li a { display: inline-flex; min-height: 44px; align-items: center; padding: 0; }
+#time-check .time-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+#time-check label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
+#time-check input, #time-check button {
+  box-sizing: border-box; padding: .75rem; border: 1px solid #7791ac; border-radius: .5rem;
+  background: #091627; color: #fff; font: inherit; min-height: 44px; max-width: 100%;
+}
+#time-check input[aria-invalid=true] { border-color: #fbbf24; }
+#time-check button { color: #b6e6ff; cursor: pointer; }
+#time-check output { display: block; margin-bottom: 1rem; color: #99f6e4; font-weight: 650; }
+#time-check output[data-state=review] { color: #fde68a; }
+@media (max-width: 680px) {
+  nav.catalog-sequence { grid-template-columns: 1fr; }
+}
+
+/* Deep links and a shared reading surface on both legacy and current profiles. */
+#task-example {
+  box-sizing: border-box; width: min(100%, 64rem); margin: 1.5rem auto;
+  border: 1px solid #395574; border-radius: 1rem; background: #101d31;
+  padding: clamp(1rem, 3vw, 1.6rem); color: #eff6ff; overflow-wrap: anywhere;
+  text-align: start; scroll-margin-top: 5rem;
+}
+#task-example > h2, #spare-stock h3 { margin: 0; color: #fff; line-height: 1.35; }
+#task-example > p, #spare-stock p { color: #cfddf0; margin-block: .7rem; max-width: 70ch; }
+#task-example .practice-question, #task-example .practice-next, a.catalog-sample, #parts-availability a {
+  display: flex; align-items: center; min-height: 44px; min-width: 0; max-width: 100%;
+  gap: .4rem 1rem; flex-wrap: wrap; color: #a5f3fc; font-size: 1rem;
+  text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere;
+}
+#task-example .practice-next { margin-top: 1rem; border-top: 1px solid #405674; padding-block: .6rem 0; }
+#task-example .practice-next span { color: #e1e9f6; font-weight: 600; }
+.card[id^="app-"] .catalog-sample { margin-top: .6rem; font-weight: 600; }
+#parts-availability { scroll-margin-top: 5rem; }
+#parts-availability a + a { margin-top: .25rem; }
+#parts-availability :focus-visible, #task-example :focus-visible, a.catalog-sample:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px;
+}
+#spare-stock { padding-top: 1.2rem; }
+#spare-stock .stock-fields {
+  display: grid; gap: .8rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+#spare-stock label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
+#spare-stock input, #spare-stock button {
+  box-sizing: border-box; font: inherit; min-width: 0; max-width: 100%; min-height: 44px;
+  border-radius: .5rem; border: 1px solid #7a91af; padding: .7rem; color: #fff; background: #071426;
+}
+#spare-stock input[aria-invalid="true"] { border-color: #fbbf24; }
+#spare-stock button { cursor: pointer; color: #b6e6ff; }
+#spare-stock output {
+  display: grid; gap: .75rem; padding: 1rem; margin-bottom: 1rem;
+  background: #071426; color: #fde68a; border-radius: .7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#spare-stock output span { min-width: 0; color: #e2e8f0; }
+#spare-stock output strong { display: block; color: #fde68a; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+#spare-stock output[data-state="ready"] strong, #spare-stock output span:first-child strong { color: #99f6e4; }
+
+#visit-distance { scroll-margin-top: 5rem; }
+#visit-distance summary, #task-example .sample-locales summary {
+  cursor: pointer; padding-block: .8rem; color: #bfe7ff; font-size: 1rem; line-height: 1.5;
+}
+#visit-distance a, #task-example .sample-locales a {
+  display: inline-flex; align-items: center; min-height: 44px; color: #99f6e4;
+  text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere;
+}
+#visit-distance a { display: flex; }
+#task-example .sample-locales { margin-top: 1rem; border-top: 1px solid #405674; }
+#task-example .sample-locales > div { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+#distance-check .distance-fields, #distance-check output:not([hidden]) {
+  display: grid; gap: .9rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#distance-check label, #distance-check output span {
+  display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  font-size: 1rem; color: #deebfe; line-height: 1.5; overflow-wrap: anywhere;
+}
+#distance-check input, #distance-check button, #distance-check output span {
+  background: #071426; border-radius: .65rem; padding: .85rem; min-width: 0; box-sizing: border-box;
+}
+#distance-check input, #distance-check button {
+  font: inherit; color: white; border: 1px solid #7799bc; max-width: 100%; min-height: 44px;
+}
+#distance-check button { cursor: pointer; color: #bfe7ff; }
+#distance-check strong { display: block; font-size: 1.6rem; color: #99f6e4; font-variant-numeric: tabular-nums; }
+#distance-check [aria-invalid="true"] { border-color: #fbbf24; }
+#distance-error { color: #fde68a; }
+#distance-check [hidden] { display: none; }
+#visit-distance :focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
