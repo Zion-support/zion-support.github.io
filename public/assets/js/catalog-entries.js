@@ -4,14 +4,14 @@
   const search = document.querySelector('.catalog-search');
   const query = search?.querySelector('input');
   const status = search?.querySelector('output');
-  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 
   const groups = Array.from(categories, link => {
     const section = document.getElementById(link.hash.slice(1));
     const cards = Array.from(section.querySelectorAll('.card'), card => ({
       card,
       text: normalize([link.textContent, card.querySelector('h3 a').textContent,
-        card.querySelector('p').textContent].join(' ')),
+        card.querySelector('p').textContent, card.id.slice(4).replaceAll('-', ' ')].join(' ')),
     }));
     return { section, link, cards };
   });

@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import catalog_navigation as nav_ui
+
 
 COPY = {
     "en": ("Link to this entry", "Related apps", "View this catalog entry"),
@@ -43,7 +45,7 @@ class Links(HTMLParser):
 # The legacy English paths are GitHub project redirects to HTTP custom domains.
 # The first-party English guides are served under the language directory.
 PILOTS = json.loads((Path(__file__).resolve().parents[1] / "content/catalog-pilot-examples.json").read_text())
-ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS)
+ENGLISH_GUIDES = ("zion-edge-ai-platform", "zion-project-master", *PILOTS, *nav_ui.GUIDES)
 LANGUAGES = {
     "en": ("en", "English", "Pilot example"),
     "pt": ("pt-BR", "Português", "Exemplo de piloto"),
@@ -166,7 +168,7 @@ def write_english_guide(page, slug, name, siblings, names):
     marker = '<!--catalog-pilot-guide-->'
     if page.exists() and marker not in page.read_text():
         return
-    if set(PILOTS[slug]) != set(LANGUAGES):
+    if slug in PILOTS and set(PILOTS[slug]) != set(LANGUAGES):
         raise ValueError(f'Incomplete pilot translations for {slug}')
     origin = 'https://ziontechgroup.com'
     route = f'/en/{slug}/'
@@ -183,7 +185,7 @@ def write_english_guide(page, slug, name, siblings, names):
                     for p in dict.fromkeys(siblings) if p in names and p != route)
     if not links:
         raise ValueError(f'No related catalog entries for {slug}')
-    example = html.escape(PILOTS[slug]['en'])
+    example = html.escape(PILOTS[slug]['en'] if slug in PILOTS else nav_ui.DATA['en']['tasks'][slug][0])
     page.parent.mkdir(exist_ok=True, parents=True)
     page.write_text(f"""<!doctype html>
 <html lang="en"><head>{marker}
@@ -263,7 +265,8 @@ def connect(root):
         # Normalize our presentation before rebuilding it on a repeated run.
         source = re.sub(r'<a class="catalog-permalink"[^>]*>[^<]*</a>', '', source)
         source = re.sub(r'(<div class="card") id="app-[a-z0-9-]+"', r'\1', source)
-        source = connect_related_cards(source)
+        nav_ui.promote(root, locale)
+        source = connect_related_cards(nav_ui.prepare_hub(source, locale))
         entries = catalog_copy(source)
         matches = list(HEADING.finditer(source))
         rows = {}
@@ -292,7 +295,7 @@ def connect(root):
             heading = match[1].replace('class="card"', f'class="card" id="{anchor}"') + match[2] + link + match[5]
             source = source[:start] + heading + source[end:]
             page = root / path.strip('/') / 'index.html'
-            if locale == 'en' and slug in PILOTS:
+            if locale == 'en' and (slug in PILOTS or slug in nav_ui.GUIDES):
                 write_english_guide(page, slug, names[path], siblings, names)
             if not page.is_file():
                 continue
@@ -301,8 +304,12 @@ def connect(root):
             clean = localize_detail(clean, locale, hub, slug, entries, catalog)
             links = Links()
             links.feed(clean)
-            if links.redirect or (links.destinations & (app_paths - {path})):
+            if links.redirect:
+                continue
+            if links.destinations & (app_paths - {path}):
+                clean = nav_ui.detail(clean, locale, slug, catalog)
                 if clean != original:
+                    updated += 1
                     page.write_text(clean)
                 continue
             options = [(p, names[p]) for p in dict.fromkeys(siblings) if p in names and p != path]
@@ -319,8 +326,7 @@ def connect(root):
             if closing not in clean:
                 continue
             rendered = clean.replace(closing, nav + closing, 1)
-            if STYLES not in rendered:
-                rendered = rendered.replace('</head>', STYLES + '</head>', 1)
+            rendered = nav_ui.detail(rendered, locale, slug, catalog)
             if rendered != original:
                 page.write_text(rendered)
                 updated += 1
@@ -328,7 +334,7 @@ def connect(root):
             source = source.replace('</head>', STYLES + '</head>', 1)
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
-        hub_file.write_text(source)
+        hub_file.write_text(nav_ui.local_metadata(source))
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))
