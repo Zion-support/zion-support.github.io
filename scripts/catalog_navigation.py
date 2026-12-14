@@ -266,6 +266,24 @@ def finder_path(lang):
     return f'/zion-app-network/projects-{lang}.html'
 
 
+SCENARIOS = json.loads((CONTENT / 'scenario-calculators.json').read_text())
+
+
+def scenario_card(lang):
+    copy = SCENARIOS[lang]
+    resources = (
+        ('cpu', 'ai-infrastructure-monitor'),
+        ('capacity', 'ai-capacity-planner'),
+        ('carbon', 'website-carbon-estimator'),
+        ('risk', 'vendor-risk-scorecard'),
+    )
+    links = ''.join(f'<a href="/zion-app-network/lab/{lang}/{slug}.html">{escape(copy[key])}</a>'
+                    for key, slug in resources)
+    return (f'<article class="zhg-card" id="scenario-calculators"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p>{links}'
+            f'<a href="{finder_path(lang)}?labs=1#search">{escape(copy["all"])}</a></article>')
+
+
 def finder_card(lang):
     copy = FINDER[lang]
     finder = finder_path(lang)
@@ -390,6 +408,8 @@ def promote(root, lang):
         source = source.replace(marker, marker + practice_card(lang), 1)
         source = re.sub(r'<article class="zhg-card" id="project-finder">.*?</article>', '', source, flags=re.S)
         source = source.replace(marker, marker + finder_card(lang), 1)
+        source = re.sub(r'<article class="zhg-card" id="scenario-calculators">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + scenario_card(lang), 1)
         file.write_text(with_css(source))
 
 
@@ -411,6 +431,10 @@ def prepare_hub(source, lang):
     finder = f'<a class="btn alt" href="{finder_path(lang)}">{escape(FINDER[lang]["find"])}</a>'
     if finder not in source:
         source = source.replace(planner, planner + '\n        ' + finder, 1)
+    labs = (f'<a class="btn alt" href="{finder_path(lang)}?labs=1#search">'
+            f'{escape(SCENARIOS[lang]["all"])}</a>')
+    if labs not in source:
+        source = source.replace(finder, finder + '\n        ' + labs, 1)
     journey = collection_link(lang, 'btn alt')
     if journey not in source:
         source = source.replace(planner, planner + '\n        ' + journey, 1)
