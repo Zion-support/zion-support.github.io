@@ -26,12 +26,8 @@ assert.equal(discovery.offers?.url, 'https://ziontechgroup.com/discovery/',
   'The free offer must lead to the online questionnaire');
 assert.match(html, /<a\b[^>]*\bhref=["']#dq["'][^>]*>/i,
   'The page must link directly to its free online questionnaire');
-for (const checkout of [
-  'https://buy.stripe.com/9B69AU8NW5dt71t8BG4ZG09',
-  'https://buy.stripe.com/8x214o8NW35l5Xp3hm4ZG0b',
-]) {
-  assert.ok(!html.includes(checkout), 'Legacy paid Discovery checkouts must not return');
-}
+assert.doesNotMatch(html, /buy\.stripe\.com/i,
+  'Free Discovery links to optional plan information, never directly to paid checkout');
 function questionnaireSource(markup) {
   return [...markup.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes("var MAP="));
 }
