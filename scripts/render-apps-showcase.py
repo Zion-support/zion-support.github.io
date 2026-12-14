@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
 FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 EXPENSE = json.loads((ROOT / 'content/expense-review.json').read_text(encoding='utf-8'))
+PLANNING = json.loads((ROOT / 'content/catalog-pilot-planner.json').read_text(encoding='utf-8'))
 ORIGIN = 'https://ziontechgroup.com'
 RELEASE = 'apps-showcase-2026-11-12-v1'
 e = html.escape
@@ -134,6 +135,11 @@ def expense_promotion(locale):
             f'hreflang="{COPY[locale]["lang"]}">{e(c["open"])}</a></p></section>')
 
 
+def localized_planner(locale):
+    prefix = '' if locale == 'pt' else f'/{locale}'
+    return f'<a href="{prefix}/automation-pilot-planner/">{e(PLANNING[locale]["action"])}</a>'
+
+
 def render_expense_review(locale):
     c, labels = EXPENSE[locale], COPY[locale]
     route = app_route(locale, 'ai-expense-tracker-pro')
@@ -142,7 +148,7 @@ def render_expense_review(locale):
     switcher = ''.join(f'<a href="{url}" hreflang="{lang}" lang="{lang}"'
                        + (' aria-current="page"' if url == route else '') + f'>{name}</a>' for lang, url, name in editions)
     cases = '\n'.join(f'<details><summary>{e(question)}</summary><p>{e(action)}</p></details>' for question, action in c['cases'])
-    planner = '<a href="/automation-pilot-planner/">Automation Pilot Planner</a>' if locale == 'en' else ''
+    planner = localized_planner(locale)
     return f'''<!doctype html>
 <html lang="{labels['lang']}">
 <head>
@@ -195,10 +201,7 @@ def render_form_guide(locale):
 </section>
 '''
     steps = ''.join(f'<li>{e(step)}</li>' for step in copy['steps'])
-    related = (
-        '<a href="/automation-pilot-planner/">Automation Pilot Planner</a>'
-        if locale == 'en' else ''
-    )
+    related = localized_planner(locale)
     related += f'<a href="{app_route(locale, "ai-expense-tracker-pro")}">{e(EXPENSE[locale]["home"])}</a>'
     return f'''<!doctype html>
 <html lang="{lang}">
