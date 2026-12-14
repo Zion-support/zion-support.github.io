@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
-echo "stub: scripts/automation/commit-and-push-main.sh executed (no-op)"
-exit 0
+set -euo pipefail
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$script_dir/controlled-git-publish.py" commit "$@"
