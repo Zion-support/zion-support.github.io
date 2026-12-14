@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog_navigation import PROJECTS, PRACTICE, STOCK
+from catalog_navigation import PROJECTS, PRACTICE, STOCK, FIELD_CHECKS, CALCULATORS
 from html import unescape
 
 ROOT = Path(sys.argv[1])
@@ -80,6 +80,10 @@ for lang, hub in hubs.items():
     assert (collection, '') in hub.links, hub.url
     practice = f'/zion-app-network/collections-{lang}.html'
     assert (practice, '') in hub.links, hub.url
+    network = '/zion-app-network/' + ('' if lang == 'en' else f'home-{lang}.html')
+    assert (network, 'field-calculators') in hub.links, hub.url
+    assert set(FIELD_CHECKS).issubset(hub.cards)
+    assert set(CALCULATORS[lang]['links']) == set(FIELD_CHECKS.values())
     if lang != 'en':
         forward = (ROOT / lang / 'technician-scheduler-ai/index.html').read_text()
         dest = f'/technician-scheduler-ai/{lang}/'
@@ -146,6 +150,9 @@ for lang, hub in hubs.items():
         next_url = order[(index + 1) % len(order)]
         assert f'class="practice-next" href="{next_url}#task-example"' in page.source, url
         assert page.source.count('class="practice-next"') == 1
+        if slug in FIELD_CHECKS:
+            check = CALCULATORS[lang]['links'][FIELD_CHECKS[slug]]
+            assert page.source.count('class="field-check"') == 1 and (check['path'], '') in page.links, url
         assert page.ids['spare-stock'] == int(slug == 'depot-stock-balancer')
         if slug == 'depot-stock-balancer':
             assert all(page.ids[f'part-{n}'] == 1 for n in range(5))
@@ -167,6 +174,9 @@ for lang, hub in hubs.items():
         assert (mapper, '') in page.links, home
         assert (collection, '') in page.links, home
         assert page.ids['visit-time-record'] == 1, home
+        assert page.ids['field-calculators'] == 1 and ('', 'field-calculators') in page.links, home
+        for stem in ('batch67-sept27', 'batch55-sept27', 'batch73-oct03', 'batch59-sept27'):
+            assert (collection.replace('batch49-sept26', stem), '') in page.links, home
         assert page.ids['incident-to-visit'] == 1 and (practice, '') in page.links, home
         for stem in ('batch50-sept26', 'batch91-oct05'):
             assert (collection.replace('batch49-sept26', stem), '') in page.links, home

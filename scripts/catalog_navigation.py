@@ -41,6 +41,13 @@ for language in LANGS:
 CONTENT = Path(__file__).resolve().parents[1] / 'content'
 PRACTICE = json.loads((CONTENT / 'catalog-practice.json').read_text())
 STOCK = json.loads((CONTENT / 'catalog-stock.json').read_text())
+CALCULATORS = json.loads((CONTENT / 'field-calculators.json').read_text())
+FIELD_CHECKS = {
+    'zion-ai-site-survey-planner': 'delay', 'zion-ai-site-survey-brief': 'delay',
+    'zion-ai-field-dispatch-optimizer': 'team', 'partner-marketplace': 'team',
+    'depot-stock-balancer': 'stock', 'zion-ai-spare-parts-matcher': 'stock',
+    'zion-performance-monitor': 'line', 'zion-ai-incident-commander': 'line',
+}
 DEPOT = 'depot-stock-balancer'
 PROFILES = {DEPOT: 'summary', 'healthcare-ai-suite': 'health', 'partner-marketplace': 'partner'}
 if set(STOCK) != set(LANGS) or any(set(row) != set(LANGS) for row in PRACTICE.values()):
@@ -90,6 +97,7 @@ def practice_links(source, lang):
 def strip_practice(source):
     """Do not count generated example links as original related links on reruns."""
     source = re.sub(r'<!--practice:start-->.*?<!--practice:end-->', '', source, flags=re.S)
+    source = re.sub(r'<p class="field-check">.*?</p>', '', source, flags=re.S)
     source = re.sub(r'<a class="practice-next".*?</a>', '', source, flags=re.S)
     return source
 
@@ -124,10 +132,15 @@ def add_practice(source, lang, slug, entries):
     order = list(entries)
     following = order[(order.index(slug) + 1) % len(order)]
     path, name = entries[following][2:4]
+    extra = ''
+    if slug in FIELD_CHECKS:
+        calc = CALCULATORS[lang]['links'][FIELD_CHECKS[slug]]
+        extra = (f'<p class="field-check"><a href="{calc["path"]}">'
+                 f'{escape(CALCULATORS[lang]["label"])} · {escape(calc["label"])}</a></p>')
     onward = (f'<a class="practice-next" href="{path}#task-example">'
               f'<span>{escape(copy["next"])}</span>{name}</a>')
     return re.sub(r'(<section id="task-example">.*?)(</section>)',
-                  lambda m: m[1] + onward + m[2], source, count=1, flags=re.S)
+                  lambda m: m[1] + extra + onward + m[2], source, count=1, flags=re.S)
 
 
 def collection_link(lang, css=''):
@@ -240,6 +253,12 @@ def promote(root, lang):
 
     for file in [root / lang / 'index.html'] + ([root / 'index.html'] if lang == 'en' else []):
         source = file.read_text()
+        card = calculators_promo(lang)
+        if 'id="field-calculators"' in source:
+            source = re.sub(r'<article class="zhg-card" id="field-calculators">.*?</article>',
+                            lambda _: card, source, count=1, flags=re.S)
+        else:
+            source = source.replace('<div class="zhg-grid">', '<div class="zhg-grid">\n  ' + card, 1)
         block = field_path(lang)
         marker = '<div class="zhg-grid">'
         if 'id="field-service-path"' in source:
@@ -264,6 +283,14 @@ def promote(root, lang):
         file.write_text(with_css(source))
 
 
+def calculators_promo(lang):
+    item = CALCULATORS[lang]
+    links = ''.join(f'<a href="{link["path"]}">{escape(link["label"])}</a>'
+                    for link in item["links"].values())
+    return (f'<article class="zhg-card" id="field-calculators"><h3>{escape(item["title"])}</h3>'
+            f'<p>{escape(item["intro"])}</p>{links}</article>')
+
+
 def prepare_hub(source, lang):
     planner = planner_link(lang, 'btn alt')
     if planner not in source:
@@ -283,6 +310,11 @@ def prepare_hub(source, lang):
                 f'{escape(exercises[lang])}</a>')
     if practice not in source:
         source = source.replace(journey, journey + '\n        ' + practice, 1)
+    network = '' if lang == 'en' else 'home-' + lang + '.html'
+    calculators = (f'<a class="btn alt" href="/zion-app-network/{network}#field-calculators">'
+                   f'{escape(CALCULATORS[lang]["label"])}</a>')
+    if calculators not in source:
+        source = source.replace(practice, practice + '\n        ' + calculators, 1)
     copy = DATA[lang]
     for slug, (title, _) in copy['tools'].items():
         url = re.escape(route(lang, slug))
