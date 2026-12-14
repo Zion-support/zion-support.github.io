@@ -154,8 +154,7 @@ class CurrentDirectoryContract(unittest.TestCase):
         for path in ('index.html', 'en/index.html', 'apps/index.html'):
             text = (PUBLIC / path).read_text()
             self.assertEqual(text.count('id="zion-apps-showcase"'), 1, path)
-            is_home = path != 'apps/index.html'
-            self.assertEqual(text.count(showcase.promotion('en', is_home=is_home)), 1, path)
+            self.assertEqual(text.count(showcase.promotion('en')), 1, path)
 
     def test_current_sitemap_index_and_all_maintained_routes(self):
         validate_sitemaps(*self.sitemap_sources())
