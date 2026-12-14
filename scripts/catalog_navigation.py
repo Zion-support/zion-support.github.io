@@ -83,6 +83,9 @@ class AlternatePaths(HTMLParser):
 
 def example_languages(source, lang):
     paths = AlternatePaths(source).paths
+    # Discovery's canonical PT form has no worked example. The catalog copy does.
+    if paths.get('pt') == '/discovery/':
+        paths['pt'] = '/pt/discovery/'
     links = ''.join(f'<a lang="{code}" hreflang="{code}" href="{paths[code]}#task-example">{name}</a>'
                     for code, name in LANGS.items() if code != lang)
     return (f'<details class="sample-locales"><summary>{escape(TRAVEL[lang]["other"])}</summary>'
