@@ -243,6 +243,24 @@ def time_example(lang, slug):
             + check + time_links(lang, slug) + collection_link(lang) + '</div>')
 
 
+FINDER = json.loads((CONTENT / 'project-finder.json').read_text())
+
+
+def finder_path(lang):
+    return f'/zion-app-network/projects-{lang}.html'
+
+
+def finder_card(lang):
+    copy = FINDER[lang]
+    finder = finder_path(lang)
+    example = route(lang, 'cloud-cost-estimator') + '#task-example'
+    return (f'<article class="zhg-card" id="project-finder"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p>'
+            f'<a href="{example}">{escape(copy["example"])}</a>'
+            f'<a href="{finder}#case-3">{escape(copy["guide"])}</a>'
+            f'<a href="{finder}">{escape(copy["find"])}</a></article>')
+
+
 def category_navigation(source, lang, slug, entries):
     """Use the actual published order and routes, including English aliases."""
     group, title = entries[slug][:2]
@@ -264,7 +282,11 @@ def category_navigation(source, lang, slug, entries):
                    f'<a href="/{slug}/">Open the standalone project · {entries[slug][3]}</a></p>')
         nav = project + nav
     closing = '</main>' if '</main>' in source else '</body>'
-    return source.replace(closing, nav + closing, 1)
+    # Return to the exact card, including profiles whose English page lives under /en/.
+    source = re.sub(r'<p class="catalog-return" data-finder>.*?</p>', '', source, flags=re.S)
+    back = (f'<p class="catalog-return" data-finder><a href="{finder_path(lang)}#p-{slug}">'
+            f'{escape(FINDER[lang]["back"])}</a></p>')
+    return source.replace(closing, nav + back + closing, 1)
 
 
 def languages(lang, slug):
@@ -344,6 +366,8 @@ def promote(root, lang):
         source = source.replace(marker, marker + travel_card(lang), 1)
         source = re.sub(r'<article class="zhg-card" id="practice-by-topic">.*?</article>', '', source, flags=re.S)
         source = source.replace(marker, marker + practice_card(lang), 1)
+        source = re.sub(r'<article class="zhg-card" id="project-finder">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + finder_card(lang), 1)
         file.write_text(with_css(source))
 
 
@@ -354,6 +378,9 @@ def prepare_hub(source, lang):
         if marker not in source:
             raise ValueError(f'Missing catalog actions: {lang}')
         source = source.replace(marker, marker + '\n        ' + planner, 1)
+    finder = f'<a class="btn alt" href="{finder_path(lang)}">{escape(FINDER[lang]["find"])}</a>'
+    if finder not in source:
+        source = source.replace(planner, planner + '\n        ' + finder, 1)
     journey = collection_link(lang, 'btn alt')
     if journey not in source:
         source = source.replace(planner, planner + '\n        ' + journey, 1)
