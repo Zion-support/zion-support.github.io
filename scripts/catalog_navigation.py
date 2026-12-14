@@ -41,6 +41,9 @@ for language in LANGS:
 # extend the same addressable example pattern to all other catalog entries.
 CONTENT = Path(__file__).resolve().parents[1] / 'content'
 PRACTICE = json.loads((CONTENT / 'catalog-practice.json').read_text())
+QUIZ = json.loads((CONTENT / 'catalog-quiz.json').read_text())
+QUIZ_LINKS = json.loads((CONTENT / 'catalog-quiz-links.json').read_text())
+QUIZ_ROOT = '/zion-app-network/practice/'
 STOCK = json.loads((CONTENT / 'catalog-stock.json').read_text())
 CALCULATORS = json.loads((CONTENT / 'field-calculators.json').read_text())
 FIELD_CHECKS = {
@@ -129,6 +132,16 @@ def stock_check(lang):
             '<script defer src="/assets/js/spare-stock.js"></script>')
 
 
+def practice_card(lang):
+    copy = QUIZ[lang]
+    visit = f'{QUIZ_ROOT}field-{lang}.html'
+    return (f'<article class="zhg-card" id="practice-by-topic"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p>'
+            f'<a href="{visit}">{escape(copy["field"])}</a>'
+            f'<a href="{QUIZ_ROOT}costs-{lang}.html">{escape(copy["costs"])}</a>'
+            f'<a href="{visit}#topics">{escape(copy["all"])}</a></article>')
+
+
 def stock_promo(lang):
     copy = STOCK[lang]
     return (f'<article class="zhg-card" id="parts-availability"><h3>{escape(copy["title"])}</h3>'
@@ -158,6 +171,7 @@ def strip_practice(source):
     source = re.sub(r'<!--practice:start-->.*?<!--practice:end-->', '', source, flags=re.S)
     source = re.sub(r'<p class="field-check">.*?</p>', '', source, flags=re.S)
     source = re.sub(r'<a class="practice-next".*?</a>', '', source, flags=re.S)
+    source = re.sub(r'<a class="practice-question".*?</a>', '', source, flags=re.S)
     return re.sub(r'<details class="sample-locales">.*?</details>', '', source, flags=re.S)
 
 
@@ -200,7 +214,10 @@ def add_practice(source, lang, slug, entries):
                  f'{escape(CALCULATORS[lang]["label"])} · {escape(calc["label"])}</a></p>')
     onward = (f'<a class="practice-next" href="{path}#task-example">'
               f'<span>{escape(copy["next"])}</span>{name}</a>')
-    onward = example_languages(source, lang) + onward
+    topic, key = QUIZ_LINKS[slug]
+    question = (f'<a class="practice-question" href="{QUIZ_ROOT}{topic}-{lang}.html#{key}">'
+                f'{escape(QUIZ[lang]["question"])} →</a>')
+    onward = question + example_languages(source, lang) + onward
     return re.sub(r'(<section id="task-example">.*?)(</section>)',
                   lambda m: m[1] + extra + onward + m[2], source, count=1, flags=re.S)
 
@@ -344,6 +361,8 @@ def promote(root, lang):
         source = source.replace(marker, marker + stock_promo(lang), 1)
         source = re.sub(r'<article class="zhg-card" id="visit-distance">.*?</article>', '', source, flags=re.S)
         source = source.replace(marker, marker + travel_card(lang), 1)
+        source = re.sub(r'<article class="zhg-card" id="practice-by-topic">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + practice_card(lang), 1)
         file.write_text(with_css(source))
 
 
@@ -374,6 +393,10 @@ def prepare_hub(source, lang):
                 f'{escape(exercises[lang])}</a>')
     if practice not in source:
         source = source.replace(journey, journey + '\n        ' + practice, 1)
+    topics = (f'<a class="btn alt" href="{QUIZ_ROOT}field-{lang}.html#topics">'
+              f'{escape(QUIZ[lang]["all"])}</a>')
+    if topics not in source:
+        source = source.replace(practice, practice + '\n        ' + topics, 1)
     network = '' if lang == 'en' else 'home-' + lang + '.html'
     calculators = (f'<a class="btn alt" href="/zion-app-network/{network}#field-calculators">'
                    f'{escape(CALCULATORS[lang]["label"])}</a>')
