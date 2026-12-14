@@ -145,36 +145,55 @@ jobs:
             const notes = fs.readFileSync('release-notes.md', 'utf-8');
             const today = new Date().toISOString().split('T')[0];
             const tagName = `v${today.replace(/-/g, '.')}`;
-            let existingRelease;
-            try {
-              const response = await github.rest.repos.getReleaseByTag({
-                ...context.repo,
-                tag: tagName,
-              });
-              existingRelease = response.data;
-            } catch (error) {
-              if (error.status !== 404) throw error;
+            const findRelease = async () => {
+              try {
+                const { data } = await github.rest.repos.getReleaseByTag({
+                  ...context.repo,
+                  tag: tagName,
+                });
+                return data;
+              } catch (error) {
+                if (error.status === 404) return null;
+                throw error;
+              }
+            };
+
+            let release = await findRelease();
+            for (let attempt = 1; !release && attempt <= 2; attempt++) {
+              try {
+                const { data } = await github.rest.repos.createRelease({
+                  ...context.repo,
+                  tag_name: tagName,
+                  target_commitish: context.sha,
+                  name: `Release ${today}`,
+                  body: notes,
+                  draft: false,
+                  prerelease: false,
+                });
+                core.info(`Created release ${data.tag_name}`);
+                return;
+              } catch (error) {
+                const serverError = error.status >= 500 && error.status < 600;
+                const tagExists = error.status === 422 && error.response?.data?.errors?.some(
+                  detail => detail.field === 'tag_name' && detail.code === 'already_exists'
+                );
+                if (!serverError && !tagExists) throw error;
+
+                core.warning(`Create release returned HTTP ${error.status}. Checking ${tagName} before continuing.`);
+                await new Promise(resolve => setTimeout(resolve, 5000));
+                release = await findRelease();
+                if (!release && (attempt === 2 || !serverError)) throw error;
+              }
             }
 
-            if (existingRelease) {
+            if (release.body !== notes) {
               await github.rest.repos.updateRelease({
                 ...context.repo,
-                release_id: existingRelease.id,
+                release_id: release.id,
                 body: notes,
               });
-              core.info(`Updated release ${tagName}`);
-            } else {
-              await github.rest.repos.createRelease({
-                ...context.repo,
-                tag_name: tagName,
-                target_commitish: context.sha,
-                name: `Release ${today}`,
-                body: notes,
-                draft: false,
-                prerelease: false,
-              });
-              core.info(`Created release ${tagName}`);
             }
+            core.info(`Verified release ${tagName}`);
 
       - name: Summary
         if: always()

@@ -118,8 +118,12 @@ export default function AgentDashboard() {
 
   const filtered = useMemo(() => {
     let list = agentActionsLog;
-    if (filterCat !== 'all') list = list.filter(a => a.category === filterCat);
-    if (filterAgent !== 'all') list = list.filter(a => a.agent === filterAgent);
+    if (filterCat !== 'all') {
+      list = list.filter(a => a.category === filterCat);
+    }
+    if (filterAgent !== 'all') {
+      list = list.filter(a => a.agent === filterAgent);
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(a => a.action.toLowerCase().includes(q) || a.agentName.toLowerCase().includes(q) || a.impact.toLowerCase().includes(q));

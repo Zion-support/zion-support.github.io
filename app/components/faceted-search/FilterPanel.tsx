@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { clsx } from "clsx";
+import { ChevronDown } from "lucide-react";
 
 interface FilterState {
   industry: string[];
@@ -33,14 +32,14 @@ const FILTER_OPTIONS = {
   ],
 };
 
-export default function FilterPanel({
+const FILTER_PANEL = ({
   filters,
   setFilters,
   activeCount,
   onClearAll,
   isMobile = false,
   onClose,
-}: FilterPanelProps) {
+}: FilterPanelProps) => {
   const [openSections, setOpenSections] = useState({
     industry: true,
     category: true,
@@ -71,11 +70,8 @@ export default function FilterPanel({
         className="flex items-center justify-between w-full text-left text-sm font-medium text-slate-300 mb-3"
       >
         <span className="capitalize">{type} ({options.filter((o) => filters[type].includes(o)).length})</span>
-        <ChevronDownIcon
-          className={clsx(
-            "w-4 h-4 transition-transform duration-200",
-            openSections[type] && "rotate-180"
-          )}
+        <ChevronDown
+          className={`w-4 h-4 transition-transform duration-200${openSections[type] ? " rotate-180" : ""}`}
         />
       </button>
 
@@ -130,4 +126,6 @@ export default function FilterPanel({
       )}
     </div>
   );
-}
+};
+
+export default FILTER_PANEL;

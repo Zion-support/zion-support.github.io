@@ -3,56 +3,73 @@
 import { useEffect, useRef, useState } from 'react';
 import { allServices } from '../data/servicesData';
 
-/** Animated number counter — counts up from 0 to target on mount */
+const ANIMATION_DURATION_MS = 1200;
+
+/** Animate the catalog total and any subsequently loaded statistics. */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- React components retain PascalCase for JSX and hook tooling.
 export default function ServiceCounter() {
   const [displayed, setDisplayed] = useState(0);
-  const [target, setTarget] = useState<number>(() => {
-    const base = (allServices as readonly any[]).length;
-    if (base > 0) {return base;}
-    return 0;
-  });
-  const started = useRef(false);
-  const raf = useRef<number>(0);
+  const [target, setTarget] = useState(() => allServices.length);
+  const currentCount = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
-    async function loadStats() {
-      try {
-        const res = await fetch('/data/serviceStats.json', { cache: 'no-store' });
-        if (!res.ok) {return;}
-        const data = await res.json();
-        const total = Number(data?.total_services || 0);
-        if (total > 0) {setTarget(total);}
-      } catch {
-        // ignore
-      }
-    }
-    loadStats();
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+
+    fetch('/data/serviceStats.json', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then((data: unknown) => {
+        if (cancelled || typeof data !== 'object' || data === null || !('total_services' in data)) {
+          return;
+        }
+        const value = data.total_services;
+        if (typeof value !== 'number' && typeof value !== 'string') {
+          return;
+        }
+        const total = Number(value);
+        if (Number.isSafeInteger(total) && total > 0) {
+          setTarget(total);
+        }
+      })
+      .catch(() => {
+        // The local catalog total remains available if the request fails or is aborted.
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, []);
 
   useEffect(() => {
-    if (started.current) {return;}
-    started.current = true;
-
-    const duration  = 1200;        // ms
+    let cancelled = false;
+    let frameId: number;
+    const initialCount = currentCount.current;
     const startTime = performance.now();
 
     const tick = (now: number) => {
-      const elapsed  = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased    = 1 - Math.pow(1 - progress, 3);
-      setDisplayed(Math.floor(eased * target));
+      if (cancelled) {
+        return;
+      }
+      const elapsed = now - startTime;
+      const progress = Math.min(Math.max(elapsed / ANIMATION_DURATION_MS, 0), 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const nextCount = progress < 1
+        ? Math.floor(initialCount + eased * (target - initialCount))
+        : target;
+      currentCount.current = nextCount;
+      setDisplayed(nextCount);
 
       if (progress < 1) {
-        raf.current = requestAnimationFrame(tick);
-      } else {
-        setDisplayed(target);        // snap to exact
+        frameId = requestAnimationFrame(tick);
       }
     };
 
-    raf.current = requestAnimationFrame(tick);
-    return () => { if (raf.current) {cancelAnimationFrame(raf.current);} };
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frameId);
+    };
   }, [target]);
 
   return (
@@ -61,3 +78,4 @@ export default function ServiceCounter() {
     </span>
   );
 }
+

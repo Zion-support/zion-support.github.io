@@ -15,7 +15,13 @@ function verify(html,l){
   assert(html.includes('hreflang="'+lang+'" href="'+origin+route(other)+'"'),'alternate '+l+' '+other);
   assert(html.includes('href="'+route(other)+'"'),'language navigation '+l+' '+other);
  }
- for(const url of ['/apps/supplier-quote-evidence-workbench.html','/sla-calculator/','/automation-pilot-planner/'])assert(html.includes('href="'+url+'"'),'tool link '+url);
+ const links=Array.from(html.matchAll(/href="(\/(?:[a-z]{2}\/)?(?:sla-calculator|automation-pilot-planner)\/)"/g),m=>m[1]);
+ for(const slug of ['sla-calculator','automation-pilot-planner']){
+  const home=slug==='sla-calculator'?'en':'pt';
+  const target=(l===home?'':'/'+l)+'/'+slug+'/';
+  assert.deepEqual([...new Set(links.filter(link=>link.endsWith('/'+slug+'/')))], [target], 'localized '+slug+' '+l);
+ }
+ assert(html.includes('href="/apps/supplier-quote-evidence-workbench.html"'),'workbench link '+l);
  assert(html.includes('href="'+roiRoute(l)+'"'),'localized ROI tool link '+l);
  for(const other of Object.keys(locales))if(other!==l)assert(!html.includes('href="'+roiRoute(other)+'"'),'wrong-language ROI tool link '+l+' → '+other);
 }

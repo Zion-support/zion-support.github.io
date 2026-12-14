@@ -146,6 +146,7 @@ node scripts/render-legacy-service-aliases.cjs out/
 node scripts/render-productivity-release.cjs out/
 node scripts/render-field-evidence-release.cjs out/
 node scripts/render-finops-scenario.cjs out/ --tool-promotions-only
+python3 scripts/connect-app-catalog.py out/
 node scripts/normalize-zion-contact.cjs out/
 node scripts/test-discovery-current-form.cjs out/discovery/index.html
 node scripts/test-discovery-locales.cjs out/
