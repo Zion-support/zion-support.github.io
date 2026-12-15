@@ -38,7 +38,7 @@ function browserLocks() {
   const held=new Set();
   return {async request(key,options,callback){
     assert.equal(options.ifAvailable,true);
-    if(held.has(key))return callback(null);
+    if(held.has(key)){ return callback(null); }
     held.add(key);try{return await callback({name:key});}finally{held.delete(key);}
   }};
 }
@@ -51,7 +51,7 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     .filter(([, name, value]) => answers[name] === value)
     .map(([, name, , label]) => ({name, labels:[{textContent:label}]}));
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}});
+    if(!nodes.has(id)){ nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}}); }
     return nodes.get(id);
   }
   const context={
@@ -60,26 +60,26 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     AbortController,TextEncoder,console,
     crypto:{randomUUID,subtle:{async digest(algorithm,data){assert.equal(algorithm,'SHA-256');return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
     navigator:options.noLocks?{}:{locks:options.locks||browserLocks()},
-    localStorage:{getItem(k){if(options.storageFails)throw Error('storage blocked');return storage.get(k)??null;},setItem(k,v){if(options.storageFails)throw Error('storage blocked');storage.set(k,v);}},
+    localStorage:{getItem(k){if(options.storageFails){ throw Error('storage blocked'); }return storage.get(k)??null;},setItem(k,v){if(options.storageFails){ throw Error('storage blocked'); }storage.set(k,v);}},
     window:{turnstile:{reset(){}}},
     setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);},
     fetch:async(url,init)=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
       const status=mode==='rejected'?400:mode==='http-error'?503:202;
       const response={ok:status<400,status,json:async()=>{
-        if(mode==='invalid-json')throw new SyntaxError('Synthetic invalid JSON');
-        if(mode==='json-pending')return new Promise(r=>{release=r;});
-        if(mode==='missing'||mode==='http-error')return {};
-        if(mode==='null')return null;
+        if(mode==='invalid-json'){ throw new SyntaxError('Synthetic invalid JSON'); }
+        if(mode==='json-pending'){ return new Promise(r=>{release=r;}); }
+        if(mode==='missing'||mode==='http-error'){ return {}; }
+        if(mode==='null'){ return null; }
         return {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true,status:mode==='rejected'?'rejected':'accepted',requestId:mode==='mismatched-id'?'00000000-0000-4000-8000-000000000001':data.requestId,...options.rejectionCode?{code:options.rejectionCode}:{}};
       }};
-      if(mode==='network')throw Error('Synthetic offline');
-      if(mode==='pending')return new Promise(r=>{release=()=>r(response);});
+      if(mode==='network'){ throw Error('Synthetic offline'); }
+      if(mode==='pending'){ return new Promise(r=>{release=()=>r(response);}); }
       return response;
     }
   };
   vm.runInNewContext(script,context);
-  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
+  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()]){ fn(); }},release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 function downloadedReport(markup) {
@@ -145,7 +145,7 @@ async function testRecommendationMatrix(markup, locale) {
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      for (const [, kind, url] of screen) { assert.equal(kind, expectedKind(url), pair + ' kind: ' + url); }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
@@ -159,7 +159,7 @@ async function testRecommendationMatrix(markup, locale) {
       const emailLines = downloadedReport(form.get('dq-results').innerHTML).split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
-      for (const url of paths) represented.add(url);
+      for (const url of paths) { represented.add(url); }
       scenarios++;
     }
   }

@@ -95,6 +95,7 @@ def form_guide_card(locale, location):
     if location in ('home', 'catalog'):
         rolls_link = f'<p><a href="{route}#label-rolls">{e(copy["labelRolls"]["link"])}</a></p>'
         repeat_link = f'<p><a href="{route}#repeat-order">{e(copy["repeatOrder"]["link"])}</a></p>'
+        repeat_link += f'<p><a href="{route}#shipping-check">{e(copy["shippingCheck"]["link"])}</a></p>'
     receipt_link = ''
     if location == 'home' and (receipt := copy.get('partsReceipt')):
         receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
@@ -201,6 +202,7 @@ def render_form_guide(locale):
                       for title, description in copy['scenarios'])
     rolls = copy['labelRolls']
     repeat = copy['repeatOrder']
+    shipping = copy['shippingCheck']
     receipt_section = ''
     if receipt := copy.get('partsReceipt'):
         receipt_section = f'''<section class="process" aria-labelledby="{e(receipt['anchor'])}">
@@ -242,6 +244,13 @@ def render_form_guide(locale):
 <section class="hero"><h1>{e(copy['title'])}</h1><p class="intro">{e(copy['intro'])}</p></section>
 <section class="process" aria-labelledby="examples"><h2 id="examples">{e(copy['examples'])}</h2>
 {cases}</section>
+<section class="process" aria-labelledby="shipping-check">
+<h2 id="shipping-check" style="scroll-margin-top:6rem">{e(shipping['title'])}</h2>
+<p>{e(shipping['case'])}</p>
+<details><summary>{e(shipping['question'])}</summary>
+<p>{e(shipping['answer'])}</p>
+<blockquote>{e(shipping['email'])}</blockquote></details>
+<a href="{discovery(locale)}">{e(shipping['next'])}</a></section>
 <section class="process" aria-labelledby="label-rolls">
 <h2 id="label-rolls" style="scroll-margin-top:6rem">{e(rolls['title'])}</h2>
 <p>{e(rolls['intro'])}</p>
