@@ -5,6 +5,15 @@
     "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
     "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report. Try the printed-bag quote example to clarify dimensions, thickness, printing and artwork before pricing.",
+    "shippingCheck": {
+      "link": "Check the shipping weight before requesting freight",
+      "title": "What will the carrier actually collect?",
+      "case": "Example. Four printers weigh 2 kg each. Each sealed carton weighs 3 kg including the printer. The supplier lists the printer dimensions but leaves out the carton dimensions.",
+      "question": "Can you request a firm freight quote yet?",
+      "answer": "The four cartons weigh 12 kg in total. The 8 kg net weight excludes packaging. Ask for the outside dimensions before comparing carrier quotes.",
+      "email": "Please confirm the length, width and height of each sealed carton, with units, and whether all four cartons are the same size.",
+      "next": "Plan a free online Discovery for order intake"
+    },
     "repeatOrder": {
       "link": "Check an artwork change on a repeat order",
       "title": "Same box, new logo. Which file is approved?",
@@ -77,6 +86,15 @@
     "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
     "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão. Explore o exemplo de cotação de sacolas para esclarecer medidas, espessura, impressão e arte antes de precificar.",
+    "shippingCheck": {
+      "link": "Confira o peso da remessa antes de cotar o frete",
+      "title": "O que a transportadora vai coletar?",
+      "case": "Exemplo fictício. Quatro impressoras pesam 2 kg cada. Cada caixa fechada pesa 3 kg com a impressora. O fornecedor informou as dimensões do equipamento e deixou em branco as da embalagem.",
+      "question": "Já é possível pedir um preço fechado para o frete?",
+      "answer": "As quatro caixas pesam 12 kg no total. Os 8 kg de peso líquido excluem a embalagem. Peça as medidas externas antes de comparar os fretes.",
+      "email": "Podem confirmar comprimento, largura e altura de cada caixa fechada, com a unidade de medida, e informar se as quatro caixas têm o mesmo tamanho?",
+      "next": "Avalie a entrada de pedidos no Discovery online gratuito"
+    },
     "repeatOrder": {
       "link": "Confira a troca de arte em uma recompra",
       "title": "Mesma caixa, novo logotipo. Qual arquivo foi aprovado?",
@@ -154,6 +172,15 @@
     "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
     "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre. Explore el ejemplo de cotización de bolsas para aclarar medidas, espesor, impresión y diseño antes de fijar el precio.",
+    "shippingCheck": {
+      "link": "Comprueba el peso del envío antes de cotizar el transporte",
+      "title": "¿Qué recogerá el transportista?",
+      "case": "Ejemplo ficticio. Cuatro impresoras pesan 2 kg cada una. Cada caja cerrada pesa 3 kg con la impresora. El proveedor indica las medidas del equipo y deja en blanco las del embalaje.",
+      "question": "¿Ya puedes pedir un precio cerrado para el transporte?",
+      "answer": "Las cuatro cajas pesan 12 kg en total. Los 8 kg de peso neto excluyen el embalaje. Pide las medidas exteriores antes de comparar las ofertas.",
+      "email": "¿Pueden confirmar el largo, el ancho y la altura de cada caja cerrada, con la unidad de medida, e indicar si las cuatro cajas son iguales?",
+      "next": "Revisa la recepción de pedidos en el Discovery gratuito en línea"
+    },
     "repeatOrder": {
       "link": "Revisa un cambio de diseño en un pedido repetido",
       "title": "La misma caja con otro logotipo. ¿Qué archivo se aprobó?",
@@ -226,6 +253,15 @@
     "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
     "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture. Découvrez l’exemple de devis de sacs pour préciser les dimensions, l’épaisseur, l’impression et le visuel avant le chiffrage.",
+    "shippingCheck": {
+      "link": "Vérifiez le poids des colis avant de demander un devis de transport",
+      "title": "Que prendra en charge le transporteur ?",
+      "case": "Exemple fictif. Quatre imprimantes pèsent 2 kg chacune. Chaque carton fermé pèse 3 kg, imprimante comprise. Le fournisseur indique les dimensions de la machine et laisse celles du carton en blanc.",
+      "question": "Peut-on déjà demander un tarif ferme ?",
+      "answer": "Les quatre colis pèsent 12 kg au total. Les 8 kg de poids net excluent les emballages. Demandez les dimensions extérieures avant de comparer les devis.",
+      "email": "Pouvez-vous préciser la longueur, la largeur et la hauteur de chaque carton fermé, avec les unités, et confirmer que les quatre cartons ont les mêmes dimensions ?",
+      "next": "Évaluez la réception des commandes avec le Discovery gratuit en ligne"
+    },
     "repeatOrder": {
       "link": "Vérifier un changement de visuel lors d’un réassort",
       "title": "Même carton, nouveau logo. Quel fichier a été validé ?",
@@ -298,6 +334,15 @@
     "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
     "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht. Klären Sie im Beispiel für bedruckte Tragetaschen Maße, Stärke, Druck und Motiv vor der Angebotserstellung.",
+    "shippingCheck": {
+      "link": "Versandgewicht vor der Frachtanfrage prüfen",
+      "title": "Was holt die Spedition ab?",
+      "case": "Beispiel mit fiktiven Daten. Vier Drucker wiegen jeweils 2 kg. Jeder verschlossene Karton wiegt mit Drucker 3 kg. Der Lieferant nennt die Gerätemaße und lässt die Außenmaße der Kartons offen.",
+      "question": "Reichen diese Angaben für ein verbindliches Frachtangebot?",
+      "answer": "Die vier Pakete wiegen insgesamt 12 kg. Die 8 kg Nettogewicht schließen die Verpackung aus. Fragen Sie vor dem Preisvergleich nach den Außenmaßen.",
+      "email": "Können Sie Länge, Breite und Höhe der geschlossenen Kartons mit Maßeinheit angeben und bestätigen, dass alle vier gleich groß sind?",
+      "next": "Auftragseingang im kostenlosen Online-Discovery prüfen"
+    },
     "repeatOrder": {
       "link": "Das Druckmotiv bei einer Nachbestellung prüfen",
       "title": "Gleicher Karton, neues Logo. Welche Datei ist freigegeben?",
