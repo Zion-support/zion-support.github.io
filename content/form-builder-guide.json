@@ -5,6 +5,14 @@
     "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
     "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report. Try the printed-bag quote example to clarify dimensions, thickness, printing and artwork before pricing.",
+    "repeatOrder": {
+      "link": "Check an artwork change on a repeat order",
+      "title": "Same box, new logo. Which file is approved?",
+      "example": "In this example, a buyer reorders 500 boxes. The last approval names artwork B. The new email includes artwork C and asks for the same dimensions.",
+      "question": "Keep the dimensions and quantity on the form. Record B as the last approval and C as pending. Ask the buyer in writing, “May we use artwork C for all 500 boxes?”",
+      "approval": "Record who approved the change and when. Confirm the scope and purchase order separately before releasing production.",
+      "try": "Try this check in the free online Discovery"
+    },
     "examples": "Intake examples",
     "pilot": "Scope your form pilot",
     "scenarios": [
@@ -69,6 +77,14 @@
     "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
     "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão. Explore o exemplo de cotação de sacolas para esclarecer medidas, espessura, impressão e arte antes de precificar.",
+    "repeatOrder": {
+      "link": "Confira a troca de arte em uma recompra",
+      "title": "Mesma caixa, novo logotipo. Qual arquivo foi aprovado?",
+      "example": "Neste exemplo, o cliente repete o pedido de 500 caixas. A última aprovação menciona a arte B. O novo e-mail traz a arte C e pede as mesmas medidas.",
+      "question": "Mantenha as medidas e a quantidade na ficha. Registre B como a última arte aprovada e C como pendente. Pergunte por escrito ao cliente “Podemos usar a arte C nas 500 caixas?”",
+      "approval": "Anote quem aprovou a alteração e quando. Antes de liberar a produção, confira separadamente a confirmação do escopo e a ordem de compra.",
+      "try": "Teste essa conferência no Discovery online gratuito"
+    },
     "examples": "Exemplos de triagem",
     "pilot": "Defina o escopo do piloto",
     "scenarios": [
@@ -138,6 +154,14 @@
     "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
     "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre. Explore el ejemplo de cotización de bolsas para aclarar medidas, espesor, impresión y diseño antes de fijar el precio.",
+    "repeatOrder": {
+      "link": "Revisa un cambio de diseño en un pedido repetido",
+      "title": "La misma caja con otro logotipo. ¿Qué archivo se aprobó?",
+      "example": "En este ejemplo, el cliente vuelve a pedir 500 cajas. La última aprobación indica el diseño B. El nuevo correo adjunta el diseño C y pide las mismas medidas.",
+      "question": "Conserva las medidas y la cantidad en la ficha. Anota B como último diseño aprobado y C como pendiente. Pregunta por escrito al cliente «¿Podemos usar el diseño C en las 500 cajas?»",
+      "approval": "Registra quién aprobó el cambio y cuándo. Antes de iniciar la producción, comprueba por separado la confirmación del alcance y la orden de compra.",
+      "try": "Prueba esta revisión en el Discovery gratuito en línea"
+    },
     "examples": "Ejemplos de solicitudes",
     "pilot": "Defina el alcance del piloto",
     "scenarios": [
@@ -202,6 +226,14 @@
     "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
     "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture. Découvrez l’exemple de devis de sacs pour préciser les dimensions, l’épaisseur, l’impression et le visuel avant le chiffrage.",
+    "repeatOrder": {
+      "link": "Vérifier un changement de visuel lors d’un réassort",
+      "title": "Même carton, nouveau logo. Quel fichier a été validé ?",
+      "example": "Dans cet exemple, le client commande à nouveau 500 cartons. La dernière validation porte sur le visuel B. Le nouveau courriel joint le visuel C et reprend les mêmes dimensions.",
+      "question": "Conservez les dimensions et la quantité sur la fiche. Indiquez que B est le dernier visuel validé et que C reste à confirmer. Demandez par écrit au client « Pouvons-nous utiliser le visuel C pour les 500 cartons ? »",
+      "approval": "Notez qui a validé le changement et à quelle date. Avant de lancer la fabrication, vérifiez séparément le périmètre confirmé et le bon de commande.",
+      "try": "Tester cette vérification avec le Discovery gratuit en ligne"
+    },
     "examples": "Exemples de demandes",
     "pilot": "Définir le périmètre du pilote",
     "scenarios": [
@@ -266,6 +298,14 @@
     "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
     "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht. Klären Sie im Beispiel für bedruckte Tragetaschen Maße, Stärke, Druck und Motiv vor der Angebotserstellung.",
+    "repeatOrder": {
+      "link": "Das Druckmotiv bei einer Nachbestellung prüfen",
+      "title": "Gleicher Karton, neues Logo. Welche Datei ist freigegeben?",
+      "example": "In diesem Beispiel bestellt ein Kunde 500 Kartons nach. Die letzte Freigabe gilt für Motiv B. Der neuen E-Mail liegt Motiv C bei. Die Maße bleiben gleich.",
+      "question": "Übernehmen Sie Maße und Menge in das Formular. Vermerken Sie B als zuletzt freigegeben und C als offen. Fragen Sie schriftlich nach, ob Motiv C auf alle 500 Kartons gedruckt werden darf.",
+      "approval": "Halten Sie fest, wer die Änderung wann freigegeben hat. Prüfen Sie den bestätigten Leistungsumfang und die Bestellung separat vor dem Produktionsstart.",
+      "try": "Diesen Ablauf im kostenlosen Online-Discovery testen"
+    },
     "examples": "Beispiele für Anfragen",
     "pilot": "Den Umfang des Piloten festlegen",
     "scenarios": [
