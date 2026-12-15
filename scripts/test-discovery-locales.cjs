@@ -86,18 +86,31 @@ async function check(l,file){
     return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId:body.requestId})};
    }
   });
-  await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
-  const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
-  assert(download,'Local report download remains available: '+l+'/'+mode);
-  assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
-  if(l!=='pt'){ assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l); }
-  const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
-  assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted'){ assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/); }
-  const originalId=lastPayload.requestId;
-  await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
-  assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  try {
+   await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
+   const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
+   assert(download,'Local report download remains available: '+l+'/'+mode);
+   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
+   if(l!=='pt'){ assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l); }
+   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
+   assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
+   if(mode!=='accepted'){ assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/); }
+   const originalId=lastPayload.requestId;
+   await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+   assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  } catch (error) {
+   throw new Error(`Discovery delivery check failed for ${l} / ${mode}`, {cause:error});
+  }
  }
 
 }
-(async()=>{for(const [l,file]of files){ await check(l,file); }console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{
+ for(const [l,file] of files){
+  try {
+   await check(l,file);
+  } catch (error) {
+   throw new Error(`Discovery locale check failed for ${file}`, {cause:error});
+  }
+ }
+ console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));
+})().catch(e=>{console.error(e);process.exitCode=1;});
