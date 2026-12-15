@@ -1,0 +1,42 @@
+{
+  "en": {
+    "title": "Compare monthly returns and control effort",
+    "intro": "For 2,000 orders, a return rate of 8% means 160 returns. A relative reduction of 25% brings the rate to 6%. At USD 35 per return, the modeled difference is USD 1,400 per month. 120 controls at two hours each take 240 hours. A 25% reduction in documentation time would free 60 hours, valued at USD 5,100 at USD 85 per hour. Keep the control count unchanged.",
+    "note": "Illustrative scenarios only; neither savings nor compliance are guaranteed.",
+    "returns": "Compare return costs",
+    "controls": "Compare control effort",
+    "related": "Explore related guides"
+  },
+  "pt": {
+    "title": "Compare devoluções e esforço de controle no mês",
+    "intro": "Em 2.000 pedidos, uma taxa de 8% representa 160 devoluções. Uma redução relativa de 25% leva a taxa a 6%. A US$ 35 por devolução, a diferença simulada é de US$ 1.400 por mês. 120 controles de duas horas somam 240 horas. Reduzir o tempo de documentação em 25% liberaria 60 horas, equivalentes a US$ 5.100 a US$ 85 por hora. Mantenha a quantidade de controles.",
+    "note": "Cenários ilustrativos, sem garantia de economia ou conformidade.",
+    "returns": "Comparar custos de devoluções",
+    "controls": "Comparar esforço de controle",
+    "related": "Explorar guias relacionados"
+  },
+  "es": {
+    "title": "Compara las devoluciones y el esfuerzo de control mensual",
+    "intro": "En 2.000 pedidos, una tasa del 8 % equivale a 160 devoluciones. Una reducción relativa del 25 % lleva la tasa al 6 %. A 35 USD por devolución, la diferencia simulada es de 1.400 USD al mes. 120 controles de dos horas suman 240 horas. Reducir el tiempo de documentación un 25 % liberaría 60 horas, valoradas en 5.100 USD a 85 USD por hora. Mantén el número de controles.",
+    "note": "Escenarios ilustrativos, sin garantía de ahorro ni de cumplimiento.",
+    "returns": "Comparar costes de devolución",
+    "controls": "Comparar esfuerzo de control",
+    "related": "Explorar guías relacionadas"
+  },
+  "fr": {
+    "title": "Comparez les retours et le temps de contrôle mensuel",
+    "intro": "Sur 2 000 commandes, un taux de 8 % représente 160 retours. Une réduction relative de 25 % ramène ce taux à 6 %. À 35 USD par retour, l’écart simulé est de 1 400 USD par mois. 120 contrôles de deux heures représentent 240 heures. Réduire le temps de documentation de 25 % libérerait 60 heures, valorisées à 5 100 USD à 85 USD par heure. Gardez le même nombre de contrôles.",
+    "note": "Scénarios illustratifs, sans garantie d’économie ni de conformité.",
+    "returns": "Comparer le coût des retours",
+    "controls": "Comparer le temps de contrôle",
+    "related": "Explorer les guides associés"
+  },
+  "de": {
+    "title": "Monatliche Retouren und Kontrollaufwand vergleichen",
+    "intro": "Bei 2.000 Bestellungen bedeuten 8 % Retourenquote 160 Retouren. Eine relative Senkung um 25 % reduziert die Quote auf 6 %. Bei 35 USD pro Retoure beträgt die modellierte Differenz 1.400 USD pro Monat. 120 Kontrollen zu je zwei Stunden ergeben 240 Stunden. 25 % weniger Dokumentationszeit würden 60 Stunden freisetzen, bei 85 USD pro Stunde im Wert von 5.100 USD. Die Anzahl der Kontrollen bleibt gleich.",
+    "note": "Illustrative Szenarien; weder Einsparungen noch Konformität sind garantiert.",
+    "returns": "Retourenkosten vergleichen",
+    "controls": "Kontrollaufwand vergleichen",
+    "related": "Verwandte Leitfäden entdecken"
+  }
+}

@@ -202,6 +202,11 @@ for lang, hub in hubs.items():
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
         assert page.ids['project-finder'] == 1 and (finder, '') in page.links, home
+        assert page.ids['monthly-comparisons'] == 1, home
+        suffix = '' if lang == 'en' else lang + '/'
+        for slug in ('returns-optimization-ai', 'ai-compliance-guardian'):
+            assert (f'/{slug}/{suffix}', 'task-example') in page.links, home
+        assert (network, 'resources') in page.links, home
         assert (finder, 'case-3') in page.links and (hub.cards['cloud-cost-estimator'], 'task-example') in page.links, home
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home

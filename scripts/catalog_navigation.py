@@ -284,6 +284,20 @@ def scenario_card(lang):
             f'<a href="{finder_path(lang)}?labs=1#search">{escape(copy["all"])}</a></article>')
 
 
+MONTHLY = json.loads((CONTENT / 'monthly-comparisons.json').read_text())
+
+
+def monthly_card(lang):
+    copy = MONTHLY[lang]
+    suffix = '' if lang == 'en' else lang + '/'
+    network = '/zion-app-network/' + ('' if lang == 'en' else f'home-{lang}.html')
+    return (f'<article class="zhg-card" id="monthly-comparisons"><h3>{escape(copy["title"])}</h3>'
+            f'<p>{escape(copy["intro"])}</p><p>{escape(copy["note"])}</p>'
+            f'<a href="/returns-optimization-ai/{suffix}#task-example">{escape(copy["returns"])}</a>'
+            f'<a href="/ai-compliance-guardian/{suffix}#task-example">{escape(copy["controls"])}</a>'
+            f'<a href="{network}#resources">{escape(copy["related"])}</a></article>')
+
+
 def finder_card(lang):
     copy = FINDER[lang]
     finder = finder_path(lang)
@@ -410,6 +424,8 @@ def promote(root, lang):
         source = source.replace(marker, marker + finder_card(lang), 1)
         source = re.sub(r'<article class="zhg-card" id="scenario-calculators">.*?</article>', '', source, flags=re.S)
         source = source.replace(marker, marker + scenario_card(lang), 1)
+        source = re.sub(r'<article class="zhg-card" id="monthly-comparisons">.*?</article>', '', source, flags=re.S)
+        source = source.replace(marker, marker + monthly_card(lang), 1)
         file.write_text(with_css(source))
 
 
