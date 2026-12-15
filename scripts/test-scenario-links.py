@@ -30,4 +30,9 @@ with TemporaryDirectory() as tmp:
             assert text.count(f'/zion-app-network/lab/{lang}/') == 4
             assert text.count('id="project-finder"') == 1
             assert text.count('id="field-calculators"') == 1
+            card = text.split('id="visit-distance">', 1)[1].split('</article>', 1)[0]
+            for slug in (nav.SUPPORT, nav.TIME_STEPS[-1]):
+                assert card.count(f'href="{nav.route(lang, slug)}#task-example"') == 1, path
+            assert card.count(nav.CONSULTING_BRL) == 1, path
+            assert all(km in card for km in ('42 km', '25 km', '34 km', '84 km')), path
 print('Six homepages and five catalogs verified after two passes.')
