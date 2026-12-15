@@ -14,6 +14,16 @@
       "email": "Please confirm the length, width and height of each sealed carton, with units, and whether all four cartons are the same size.",
       "next": "Plan a free online Discovery for order intake"
     },
+    "labelRolls": {
+      "link": "Check the number of labels per roll",
+      "title": "Can you quote 12,000 labels without knowing the roll count?",
+      "intro": "A customer requests 12,000 labels and gives the dimensions. Try both versions of this fictional request.",
+      "known": "The buyer specifies 24 equal rolls",
+      "answer": "12,000 ÷ 24 = 500 labels per roll. Keep the total and the roll count on the request. Ask the operator to verify the winding direction and core diameter.",
+      "unknown": "The buyer gives only the total",
+      "clarify": "Leave the roll count blank. Ask “How many labels do you need on each roll?” Have the sales team confirm the answer before quoting.",
+      "try": "Try a sample request in free online Discovery"
+    },
     "repeatOrder": {
       "link": "Check an artwork change on a repeat order",
       "title": "Same box, new logo. Which file is approved?",
@@ -94,6 +104,16 @@
       "answer": "As quatro caixas pesam 12 kg no total. Os 8 kg de peso líquido excluem a embalagem. Peça as medidas externas antes de comparar os fretes.",
       "email": "Podem confirmar comprimento, largura e altura de cada caixa fechada, com a unidade de medida, e informar se as quatro caixas têm o mesmo tamanho?",
       "next": "Avalie a entrada de pedidos no Discovery online gratuito"
+    },
+    "labelRolls": {
+      "link": "Confira a quantidade de etiquetas por rolo",
+      "title": "Como cotar 12 mil etiquetas sem saber o número de rolos?",
+      "intro": "Um cliente pediu 12 mil etiquetas e informou as medidas. Compare duas versões desse pedido fictício.",
+      "known": "O comprador especificou 24 rolos iguais",
+      "answer": "12.000 ÷ 24 = 500 etiquetas por rolo. Registre o total e a quantidade de rolos. Peça ao operador que confira o sentido de saída e o diâmetro do tubete.",
+      "unknown": "O comprador informou só o total",
+      "clarify": "Deixe a quantidade de rolos em branco. Pergunte “Quantas etiquetas vocês precisam em cada rolo?” A equipe comercial confere a resposta antes de enviar o orçamento.",
+      "try": "Teste um pedido fictício no Discovery online gratuito"
     },
     "repeatOrder": {
       "link": "Confira a troca de arte em uma recompra",
@@ -181,6 +201,16 @@
       "email": "¿Pueden confirmar el largo, el ancho y la altura de cada caja cerrada, con la unidad de medida, e indicar si las cuatro cajas son iguales?",
       "next": "Revisa la recepción de pedidos en el Discovery gratuito en línea"
     },
+    "labelRolls": {
+      "link": "Comprueba la cantidad de etiquetas por rollo",
+      "title": "¿Cómo cotizar 12.000 etiquetas sin saber cuántos rollos hay?",
+      "intro": "Un cliente pide 12.000 etiquetas e indica las medidas. Compara dos versiones de este pedido ficticio.",
+      "known": "El comprador pide 24 rollos iguales",
+      "answer": "12.000 ÷ 24 = 500 etiquetas por rollo. Anota el total y el número de rollos. Pide al operador que verifique el sentido de salida y el diámetro del mandril.",
+      "unknown": "El comprador solo indica el total",
+      "clarify": "Deja en blanco el número de rollos. Pregunta «¿Cuántas etiquetas necesitan por rollo?». El equipo comercial revisará la respuesta antes de enviar el presupuesto.",
+      "try": "Prueba un pedido ficticio en el Discovery gratuito en línea"
+    },
     "repeatOrder": {
       "link": "Revisa un cambio de diseño en un pedido repetido",
       "title": "La misma caja con otro logotipo. ¿Qué archivo se aprobó?",
@@ -262,6 +292,16 @@
       "email": "Pouvez-vous préciser la longueur, la largeur et la hauteur de chaque carton fermé, avec les unités, et confirmer que les quatre cartons ont les mêmes dimensions ?",
       "next": "Évaluez la réception des commandes avec le Discovery gratuit en ligne"
     },
+    "labelRolls": {
+      "link": "Vérifier le nombre d’étiquettes par rouleau",
+      "title": "Comment chiffrer 12 000 étiquettes sans connaître le nombre de rouleaux ?",
+      "intro": "Un client demande 12 000 étiquettes et précise les dimensions. Comparez deux versions de cette demande fictive.",
+      "known": "Le client demande 24 rouleaux identiques",
+      "answer": "12 000 ÷ 24 = 500 étiquettes par rouleau. Notez le total et le nombre de rouleaux. Demandez à l’opérateur de vérifier le sens de déroulement et le diamètre du mandrin.",
+      "unknown": "Le client indique seulement le total",
+      "clarify": "Laissez le nombre de rouleaux vide. Demandez « Combien d’étiquettes souhaitez-vous par rouleau ? » L’équipe commerciale vérifie la réponse avant d’envoyer le devis.",
+      "try": "Testez une demande fictive avec le Discovery gratuit en ligne"
+    },
     "repeatOrder": {
       "link": "Vérifier un changement de visuel lors d’un réassort",
       "title": "Même carton, nouveau logo. Quel fichier a été validé ?",
@@ -342,6 +382,16 @@
       "answer": "Die vier Pakete wiegen insgesamt 12 kg. Die 8 kg Nettogewicht schließen die Verpackung aus. Fragen Sie vor dem Preisvergleich nach den Außenmaßen.",
       "email": "Können Sie Länge, Breite und Höhe der geschlossenen Kartons mit Maßeinheit angeben und bestätigen, dass alle vier gleich groß sind?",
       "next": "Auftragseingang im kostenlosen Online-Discovery prüfen"
+    },
+    "labelRolls": {
+      "link": "Etiketten pro Rolle ermitteln",
+      "title": "Wie lässt sich ein Angebot für 12.000 Etiketten ohne Rollenanzahl vorbereiten?",
+      "intro": "Ein Kunde fragt 12.000 Etiketten an und gibt die Maße an. Vergleichen Sie zwei Varianten dieser fiktiven Anfrage.",
+      "known": "Der Kunde möchte 24 gleich große Rollen",
+      "answer": "12.000 ÷ 24 = 500 Etiketten pro Rolle. Erfassen Sie die Gesamtmenge und die Anzahl der Rollen. Lassen Sie Wickelrichtung und Kerndurchmesser in der Produktion prüfen.",
+      "unknown": "Der Kunde gibt nur die Gesamtmenge an",
+      "clarify": "Lassen Sie das Feld für die Rollenanzahl frei. Fragen Sie „Wie viele Etiketten benötigen Sie pro Rolle?“ Der Vertrieb prüft die Antwort vor dem Versand des Angebots.",
+      "try": "Testen Sie eine Beispielanfrage im kostenlosen Online-Discovery"
     },
     "repeatOrder": {
       "link": "Das Druckmotiv bei einer Nachbestellung prüfen",
