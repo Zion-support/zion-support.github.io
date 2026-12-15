@@ -90,13 +90,16 @@ def form_guide_card(locale, location):
         element, attrs, heading = 'article', ' class="catalog-guide-card"', 'h3'
     else:
         element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
+    repeat_link = ''
+    if location in ('home', 'catalog'):
+        repeat_link = f'<p><a href="{route}#repeat-order">{e(copy["repeatOrder"]["link"])}</a></p>'
     receipt_link = ''
     if location == 'home' and (receipt := copy.get('partsReceipt')):
         receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
-            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}'
+            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}{repeat_link}'
             f'<p>{handoff_link(locale)}</p></{element}>')
 
 
@@ -194,6 +197,7 @@ def render_form_guide(locale):
     )
     cases = '\n'.join(f'<details><summary>{e(title)}</summary><p>{e(description)}</p></details>'
                       for title, description in copy['scenarios'])
+    repeat = copy['repeatOrder']
     receipt_section = ''
     if receipt := copy.get('partsReceipt'):
         receipt_section = f'''<section class="process" aria-labelledby="{e(receipt['anchor'])}">
@@ -235,6 +239,11 @@ def render_form_guide(locale):
 <section class="hero"><h1>{e(copy['title'])}</h1><p class="intro">{e(copy['intro'])}</p></section>
 <section class="process" aria-labelledby="examples"><h2 id="examples">{e(copy['examples'])}</h2>
 {cases}</section>
+<section class="process" aria-labelledby="repeat-order">
+<h2 id="repeat-order" style="scroll-margin-top:6rem">{e(repeat['title'])}</h2>
+<p>{e(repeat['example'])}</p>
+<ol><li>{e(repeat['question'])}</li><li>{e(repeat['approval'])}</li></ol>
+<a href="{discovery(locale)}">{e(repeat['try'])}</a></section>
 {receipt_section}<section class="process" aria-labelledby="visit-report"><h2 id="visit-report">{e(copy['reportTitle'])}</h2>
 <p>{e(copy['reportExample'])}</p></section>
 <section class="process" aria-labelledby="late-availability"><h2 id="late-availability">{e(copy['lateAvailabilityTitle'])}</h2>
