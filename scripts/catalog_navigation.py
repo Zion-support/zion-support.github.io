@@ -98,6 +98,7 @@ def travel_card(lang):
     return (f'<article class="zhg-card" id="visit-distance"><h3>{escape(copy["title"])}</h3>'
             f'<p>{escape(copy["intro"])}</p>'
             f'<a href="{route(lang, SUPPORT)}#task-example">{escape(copy["try"])}</a>'
+            f'<a href="{route(lang, TIME_STEPS[-1])}#task-example">{escape(copy["hours"])}</a>'
             f'<a href="{discovery}#dq">{escape(copy["discovery"])}</a>'
             f'<details><summary>{escape(copy["plan"])}</summary><p>{escape(copy["offer"])}</p>'
             f'<a href="{CONSULTING_BRL}">{escape(copy["pay"])}</a></details></article>')
