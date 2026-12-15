@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Solutions Configurator',
   description: 'Configure your custom AI & IT solutions',
 };
 
-export default function SolutionsConfiguratorPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page text-center">
