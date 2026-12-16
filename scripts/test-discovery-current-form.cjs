@@ -39,7 +39,14 @@ function browserLocks() {
   return {async request(key,options,callback){
     assert.equal(options.ifAvailable,true);
     if(held.has(key)){ return callback(null); }
-    held.add(key);try{return await callback({name:key});}finally{held.delete(key);}
+    held.add(key);
+    try {
+      return await callback({name:key});
+    } catch (error) {
+      throw new Error('Discovery lock callback failed', {cause:error});
+    } finally {
+      held.delete(key);
+    }
   }};
 }
 function fixture(mode = 'accepted', script = source, options = {}) {
@@ -139,7 +146,11 @@ async function testRecommendationMatrix(markup, locale) {
       const pair = industry + '/' + challenge;
       const form = fixture('accepted', runtime, {locale,markup});
       Object.assign(form.answers, { industry, challenge });
-      await form.submit();
+      try {
+        await form.submit();
+      } catch (error) {
+        throw new Error(`Discovery submission failed for ${locale} / ${pair}`, {cause:error});
+      }
       const screen = [...form.get('dq-results').innerHTML.matchAll(/<li><strong>([^<]+)<\/strong>: <a href="([^"]+)">([^<]+)<\/a><\/li>/g)];
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
@@ -215,176 +226,180 @@ async function testNameValidation(markup, locale) {
   }
 }
 async function run() {
-  {
-    const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';
-    const extracted = questionnaireSource(mixedCase);
-    assert.equal(extracted, source, 'HTML script tag names are case-insensitive');
-    const f=fixture('accepted', extracted);await f.submit();
-    assert.equal(f.calls.length,1);
-    scenarios++;
-  }
-  for(const mode of ['accepted','string-true','rejected','string-false','http-error','invalid-json','missing','null','network','mismatched-id']) {
-    const f=fixture(mode); await f.submit();
-    assert.equal(f.calls.length,1);
-    assert.equal(f.calls[0].url,'https://discovery-api.ziontechgroup.com/v1/discovery');
-    assert.equal(f.calls[0].options.method,'POST');
-    assert.deepEqual(Object.keys(f.calls[0].data).sort(),
-      ['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),
-      'Only the reviewed report and recipient fields may be submitted');
-    assert.equal(f.calls[0].data.email,'client@example.test');
-    assert.equal(f.calls[0].data.locale,'pt');
-    assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
-    assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
-    assert.equal(f.get('dq-results').hidden,false);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
-    assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
-    assert.equal(f.button.disabled,false);
-    assert.equal(f.get('dq').attrs['aria-busy'],'false');
-    assert.equal(f.timers.size,0);
-    const status=f.get('dq-mail-status').textContent;
-    const expectedPhase = {
-      accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
-      'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
-      null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response'
-    };
-    const diagnostic = f.get('dq-mail-status').attrs;
-    assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
-    assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
-    assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode==='rejected'?'4xx':'2xx');
-    assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
-    if(mode==='accepted'){
-      assert.match(status,/aceita pelo serviço/);
-      assert.match(status,/ainda não foi confirmada/);
-    } else {
-      assert.doesNotMatch(status,/Solicitação aceita/);
-      const href = f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
-      const manual = new URL(href);
-      assert.equal(manual.pathname,'client%40example.test');
-      assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
-      assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
-      assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
-    }
-    await f.submit();
-    assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
-    scenarios++;
-  }
-  {
-    const f=fixture('pending'), p=f.submit();await f.submit();
-    assert.equal(f.calls.length,1);assert.equal(f.button.disabled,true);
-    const saved = downloadedReport(f.get('dq-results').innerHTML);
-    assert.match(saved,/Setor: Finanças \/ FinOps/, 'The download is ready before the provider responds');
-    f.answers.industry='healthcare';await f.submit();assert.equal(f.calls.length,1);
-    assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
-      'Editing answers while sending does not change the saved report snapshot');
-    f.release();await p;assert.equal(f.button.disabled,false);
-    const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Saúde/,'A new questionnaire result refreshes the saved report');
-    f.release(); await second;
-    scenarios++;
-  }
-  for(const mode of ['pending','json-pending']) {
-    const f=fixture(mode),p=f.submit();await flush();f.expire();await p;
-    assert.equal(f.calls[0].options.signal.aborted,true);
-    assert.equal(f.button.disabled,false);
-    assert.match(f.get('dq-mail-status').textContent,/nenhum reenvio automático/);
-    const status=f.get('dq-mail-status').textContent;
-    const diagnostic = {...f.get('dq-mail-status').attrs};
-    assert.equal(diagnostic['data-request-phase'],mode==='pending'?'request-timeout':'body-timeout');
-    assert.equal(diagnostic['data-http-class'],mode==='pending'?'none':'2xx');
-    f.release({success:true});await flush();
-    assert.deepEqual(f.get('dq-mail-status').attrs,diagnostic,'late response cannot change diagnostics');
-    assert.equal(f.get('dq-mail-status').textContent,status,'late response cannot change timeout state');
-    await f.submit();assert.equal(f.calls.length,1);
-    scenarios++;
-  }
-  {
-    const f=fixture();await f.submit();f.answers.challenge='support';await f.submit();
-    assert.equal(f.calls.length,2);f.answers.challenge='costs';await f.submit();
-    assert.equal(f.calls.length,2,'earlier accepted payload remains suppressed');scenarios++;
-  }
-  for(const email of ['a@example.test,b@example.test','a@example.test;b@example.test','a@example.test\r\nBcc: b@example.test','bad']) {
-    const f=fixture();f.answers.email=email;await f.submit();assert.equal(f.calls.length,0);scenarios++;
-  }
-  {
-    const f=fixture();f.answers.email='COMMERCIAL@ziontechgroup.com';await f.submit();
-    assert.equal(f.calls[0].data.email,'commercial@ziontechgroup.com');assert.ok(!('_cc' in f.calls[0].data));scenarios++;
-  }
-  {
-    const f=fixture();f.setValid(false);await f.submit();assert.equal(f.calls.length,0);scenarios++;
-  }
-  {
-    const f=fixture('rejected');f.answers.name='João D\'Ávila <img src=x onerror=alert(1)> & "QA"';await f.submit();
-    assert.equal(f.calls.length,0,'HTML-sensitive input is retained only in the local report, never posted');
-    assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
-    assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);
-    assert.ok(downloadedReport(f.get('dq-results').innerHTML).includes(f.answers.name),'Unicode and HTML-sensitive characters round-trip as plain text');scenarios++;
-  }
-
-  for(const mode of ['accepted','network']){
-    const storage=new Map(),first=fixture(mode,source,{storage});await first.submit();
-    const saved=JSON.parse([...storage.values()][0]);
-    assert.deepEqual(Object.keys(saved).sort(),mode==='accepted'?['acceptedAt','phase','requestId','version']:['phase','requestId','version']);
-    assert.ok(!JSON.stringify([...storage]).includes(first.answers.email),'No contact details in persisted record');
-    assert.match([...storage.keys()][0],/^zion-discovery-request-v1:[0-9a-f]{64}$/);
-    const reload=fixture('accepted',source,{storage});await reload.submit();
-    assert.equal(reload.calls.length,0,'Reload does not resend '+mode);
-    assert.ok(reload.get('dq-mail-status').textContent.includes(saved.requestId));scenarios++;
-  }
-  {
-    const storage=new Map(),first=fixture('rejected',source,{storage});await first.submit();
-    const retry=fixture('accepted',source,{storage,token:'fresh-token'});await retry.submit();
-    assert.equal(retry.calls.length,1);assert.equal(retry.calls[0].data.requestId,first.calls[0].data.requestId);
-    assert.equal(retry.calls[0].data.turnstileToken,'fresh-token');scenarios++;
-  }
-  {
-    const storage=new Map(),locks=browserLocks(),first=fixture('pending',source,{storage,locks}),other=fixture('accepted',source,{storage,locks});
-    const running=first.submit();await flush();await other.submit();
-    assert.equal(first.calls.length,1);assert.equal(other.calls.length,0);assert.match(other.get('dq-mail-status').textContent,/outra aba/);
-    first.release();await running;await other.submit();assert.equal(other.calls.length,0);scenarios++;
-  }
-  {
-    const storage=new Map(),first=fixture('accepted',source,{storage});await first.submit();
-    const [key,value]=[...storage][0],old=JSON.parse(value);
-    assert.ok(Number.isFinite(old.acceptedAt));
-    old.acceptedAt=Date.now()-24*60*60*1000-1;storage.set(key,JSON.stringify(old));
-    const again=fixture('accepted',source,{storage});
-    assert.equal(again.calls.length,0,'An expired acceptance never starts a send by itself');
-    await again.submit();assert.equal(again.calls.length,1);
-    assert.notEqual(again.calls[0].data.requestId,old.requestId,'A new explicit submission after 24h gets a new reference');scenarios++;
-  }
-  {
-    const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
-    const [key,value]=[...storage][0],old=JSON.parse(value);
-    old.acceptedAt=Date.now()-30*24*60*60*1000;storage.set(key,JSON.stringify(old));
-    const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'Old uncertainty never expires into another automatic request');
-    assert.ok(again.get('dq-mail-status').textContent.includes(old.requestId));scenarios++;
-  }
-  {
-    const storage=new Map(),first=fixture('pending',source,{storage}),running=first.submit();await flush();
-    const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'A persisted pending request blocks sending after a reload');
-    first.release();await running;scenarios++;
-  }
-  for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
-    const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
-  }
-  await testRecommendationMatrix(html, 'pt');
   try {
-    await testNameValidation(html, 'pt');
-  } catch (error) {
-    throw new Error('Canonical Discovery name validation failed', {cause:error});
-  }
-  for (const locale of Object.keys(resourceKinds)) {
-    const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
-    const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
-    await testRecommendationMatrix(localizedMarkup, locale);
-    try {
-      await testNameValidation(localizedMarkup, locale);
-    } catch (error) {
-      throw new Error(`Localized Discovery name validation failed for ${locale}`, {cause:error});
+    {
+      const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';
+      const extracted = questionnaireSource(mixedCase);
+      assert.equal(extracted, source, 'HTML script tag names are case-insensitive');
+      const f=fixture('accepted', extracted);await f.submit();
+      assert.equal(f.calls.length,1);
+      scenarios++;
     }
+    for(const mode of ['accepted','string-true','rejected','string-false','http-error','invalid-json','missing','null','network','mismatched-id']) {
+      const f=fixture(mode); await f.submit();
+      assert.equal(f.calls.length,1);
+      assert.equal(f.calls[0].url,'https://discovery-api.ziontechgroup.com/v1/discovery');
+      assert.equal(f.calls[0].options.method,'POST');
+      assert.deepEqual(Object.keys(f.calls[0].data).sort(),
+        ['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),
+        'Only the reviewed report and recipient fields may be submitted');
+      assert.equal(f.calls[0].data.email,'client@example.test');
+      assert.equal(f.calls[0].data.locale,'pt');
+      assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
+      assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
+      assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
+      assert.equal(f.get('dq-results').hidden,false);
+      assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
+      assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
+      assert.equal(f.button.disabled,false);
+      assert.equal(f.get('dq').attrs['aria-busy'],'false');
+      assert.equal(f.timers.size,0);
+      const status=f.get('dq-mail-status').textContent;
+      const expectedPhase = {
+        accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
+        'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
+        null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response'
+      };
+      const diagnostic = f.get('dq-mail-status').attrs;
+      assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
+      assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
+      assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode==='rejected'?'4xx':'2xx');
+      assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
+      if(mode==='accepted'){
+        assert.match(status,/aceita pelo serviço/);
+        assert.match(status,/ainda não foi confirmada/);
+      } else {
+        assert.doesNotMatch(status,/Solicitação aceita/);
+        const href = f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
+        const manual = new URL(href);
+        assert.equal(manual.pathname,'client%40example.test');
+        assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
+        assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
+        assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
+      }
+      await f.submit();
+      assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
+      scenarios++;
+    }
+    {
+      const f=fixture('pending'), p=f.submit();await f.submit();
+      assert.equal(f.calls.length,1);assert.equal(f.button.disabled,true);
+      const saved = downloadedReport(f.get('dq-results').innerHTML);
+      assert.match(saved,/Setor: Finanças \/ FinOps/, 'The download is ready before the provider responds');
+      f.answers.industry='healthcare';await f.submit();assert.equal(f.calls.length,1);
+      assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
+        'Editing answers while sending does not change the saved report snapshot');
+      f.release();await p;assert.equal(f.button.disabled,false);
+      const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
+      assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Saúde/,'A new questionnaire result refreshes the saved report');
+      f.release(); await second;
+      scenarios++;
+    }
+    for(const mode of ['pending','json-pending']) {
+      const f=fixture(mode),p=f.submit();await flush();f.expire();await p;
+      assert.equal(f.calls[0].options.signal.aborted,true);
+      assert.equal(f.button.disabled,false);
+      assert.match(f.get('dq-mail-status').textContent,/nenhum reenvio automático/);
+      const status=f.get('dq-mail-status').textContent;
+      const diagnostic = {...f.get('dq-mail-status').attrs};
+      assert.equal(diagnostic['data-request-phase'],mode==='pending'?'request-timeout':'body-timeout');
+      assert.equal(diagnostic['data-http-class'],mode==='pending'?'none':'2xx');
+      f.release({success:true});await flush();
+      assert.deepEqual(f.get('dq-mail-status').attrs,diagnostic,'late response cannot change diagnostics');
+      assert.equal(f.get('dq-mail-status').textContent,status,'late response cannot change timeout state');
+      await f.submit();assert.equal(f.calls.length,1);
+      scenarios++;
+    }
+    {
+      const f=fixture();await f.submit();f.answers.challenge='support';await f.submit();
+      assert.equal(f.calls.length,2);f.answers.challenge='costs';await f.submit();
+      assert.equal(f.calls.length,2,'earlier accepted payload remains suppressed');scenarios++;
+    }
+    for(const email of ['a@example.test,b@example.test','a@example.test;b@example.test','a@example.test\r\nBcc: b@example.test','bad']) {
+      const f=fixture();f.answers.email=email;await f.submit();assert.equal(f.calls.length,0);scenarios++;
+    }
+    {
+      const f=fixture();f.answers.email='COMMERCIAL@ziontechgroup.com';await f.submit();
+      assert.equal(f.calls[0].data.email,'commercial@ziontechgroup.com');assert.ok(!('_cc' in f.calls[0].data));scenarios++;
+    }
+    {
+      const f=fixture();f.setValid(false);await f.submit();assert.equal(f.calls.length,0);scenarios++;
+    }
+    {
+      const f=fixture('rejected');f.answers.name='João D\'Ávila <img src=x onerror=alert(1)> & "QA"';await f.submit();
+      assert.equal(f.calls.length,0,'HTML-sensitive input is retained only in the local report, never posted');
+      assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
+      assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);
+      assert.ok(downloadedReport(f.get('dq-results').innerHTML).includes(f.answers.name),'Unicode and HTML-sensitive characters round-trip as plain text');scenarios++;
+    }
+
+    for(const mode of ['accepted','network']){
+      const storage=new Map(),first=fixture(mode,source,{storage});await first.submit();
+      const saved=JSON.parse([...storage.values()][0]);
+      assert.deepEqual(Object.keys(saved).sort(),mode==='accepted'?['acceptedAt','phase','requestId','version']:['phase','requestId','version']);
+      assert.ok(!JSON.stringify([...storage]).includes(first.answers.email),'No contact details in persisted record');
+      assert.match([...storage.keys()][0],/^zion-discovery-request-v1:[0-9a-f]{64}$/);
+      const reload=fixture('accepted',source,{storage});await reload.submit();
+      assert.equal(reload.calls.length,0,'Reload does not resend '+mode);
+      assert.ok(reload.get('dq-mail-status').textContent.includes(saved.requestId));scenarios++;
+    }
+    {
+      const storage=new Map(),first=fixture('rejected',source,{storage});await first.submit();
+      const retry=fixture('accepted',source,{storage,token:'fresh-token'});await retry.submit();
+      assert.equal(retry.calls.length,1);assert.equal(retry.calls[0].data.requestId,first.calls[0].data.requestId);
+      assert.equal(retry.calls[0].data.turnstileToken,'fresh-token');scenarios++;
+    }
+    {
+      const storage=new Map(),locks=browserLocks(),first=fixture('pending',source,{storage,locks}),other=fixture('accepted',source,{storage,locks});
+      const running=first.submit();await flush();await other.submit();
+      assert.equal(first.calls.length,1);assert.equal(other.calls.length,0);assert.match(other.get('dq-mail-status').textContent,/outra aba/);
+      first.release();await running;await other.submit();assert.equal(other.calls.length,0);scenarios++;
+    }
+    {
+      const storage=new Map(),first=fixture('accepted',source,{storage});await first.submit();
+      const [key,value]=[...storage][0],old=JSON.parse(value);
+      assert.ok(Number.isFinite(old.acceptedAt));
+      old.acceptedAt=Date.now()-24*60*60*1000-1;storage.set(key,JSON.stringify(old));
+      const again=fixture('accepted',source,{storage});
+      assert.equal(again.calls.length,0,'An expired acceptance never starts a send by itself');
+      await again.submit();assert.equal(again.calls.length,1);
+      assert.notEqual(again.calls[0].data.requestId,old.requestId,'A new explicit submission after 24h gets a new reference');scenarios++;
+    }
+    {
+      const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
+      const [key,value]=[...storage][0],old=JSON.parse(value);
+      old.acceptedAt=Date.now()-30*24*60*60*1000;storage.set(key,JSON.stringify(old));
+      const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'Old uncertainty never expires into another automatic request');
+      assert.ok(again.get('dq-mail-status').textContent.includes(old.requestId));scenarios++;
+    }
+    {
+      const storage=new Map(),first=fixture('pending',source,{storage}),running=first.submit();await flush();
+      const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'A persisted pending request blocks sending after a reload');
+      first.release();await running;scenarios++;
+    }
+    for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
+      const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
+      assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
+    }
+    await testRecommendationMatrix(html, 'pt');
+    try {
+      await testNameValidation(html, 'pt');
+    } catch (error) {
+      throw new Error('Canonical Discovery name validation failed', {cause:error});
+    }
+    for (const locale of Object.keys(resourceKinds)) {
+      const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
+      const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
+      await testRecommendationMatrix(localizedMarkup, locale);
+      try {
+        await testNameValidation(localizedMarkup, locale);
+      } catch (error) {
+        throw new Error(`Localized Discovery name validation failed for ${locale}`, {cause:error});
+      }
+    }
+  } catch (error) {
+    throw new Error(`Discovery test failed after ${scenarios} completed scenarios`, {cause:error});
   }
   console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
 }
