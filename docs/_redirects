@@ -877,3 +877,10 @@
 /ai-lead-capture/ /lead-generation-outreach-automation/ 301
 /ai-client-onboarding/ /services/ 301
 /ai-contract-automation/ /services/ 301
+# 2026-12-16: retired app pages → live replacements (Pages serves HTML fallbacks)
+/apps/field-service-sourcing-control.html /apps/field-service-evidence-guide.html 301
+/apps/field-service-sourcing-control /apps/field-service-evidence-guide.html 301
+/global-fe-dispatch/ /apps/field-service-evidence-guide.html 301
+/global-fe-dispatch /apps/field-service-evidence-guide.html 301
+/apps/discovery-report-workbench.html /apps/discovery-to-action-en.html 301
+/apps/discovery-report-workbench /apps/discovery-to-action-en.html 301
