@@ -180,7 +180,7 @@ function pageInfo(url, lastmod) {
   else if (['/ai', '/ai-services', '/industry-solutions', '/solutions', '/products', '/tools'].some(x => url.startsWith(SITE_URL + x))) { freq = 'weekly'; prio = '0.5'; }
   else { freq = 'monthly'; prio = '0.4'; }
 
-  const loc = url.replace(/"/g, '&quot;');
+  const loc = escapeXml(url);
   const lastmodStr = lastmod.toISOString().split('T')[0];
   return `<url><loc>${loc}</loc><lastmod>${lastmodStr}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`;
 }
@@ -229,10 +229,10 @@ function buildFeed(services, blogEntries) {
     items += `
   <item>
     <title>${title}</title>
-    <link>${url}</link>
-    <guid isPermaLink="true">${url}</guid>
+    <link>${escapeXml(url)}</link>
+    <guid isPermaLink="true">${escapeXml(url)}</guid>
     <pubDate>${feedDate}</pubDate>
-    <category>${cat}</category>
+    <category>${escapeXml(cat || "")}</category>
     <description><![CDATA[${desc}]]></description>
   </item>`;
   }
@@ -245,8 +245,8 @@ function buildFeed(services, blogEntries) {
     items += `
   <item>
     <title>${title}</title>
-    <link>${url}</link>
-    <guid isPermaLink="true">${url}</guid>
+    <link>${escapeXml(url)}</link>
+    <guid isPermaLink="true">${escapeXml(url)}</guid>
     <pubDate>${rfc822(pub)}</pubDate>
     <category>blog</category>
     <description><![CDATA[Latest insights from Zion Tech Group.]]></description>
@@ -258,11 +258,11 @@ function buildFeed(services, blogEntries) {
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '<channel>',
     `  <title>Zion Tech Group</title>`,
-    `  <link>${SITE_URL}</link>`,
+    `  <link>${escapeXml(SITE_URL)}</link>`,
     `  <description>AI, IT &amp; Micro SAAS Solutions — ${services.length} services and growing.</description>`,
     '  <language>en-us</language>',
     `  <lastBuildDate>${feedDate}</lastBuildDate>`,
-    `  <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>`,
+    `  <atom:link href="${escapeXml(`${SITE_URL}/feed.xml`)}" rel="self" type="application/rss+xml"/>`,
     items,
     '</channel>',
     '</rss>',
