@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eine SQL-Abfrage verstehen | Zion Tech Group</title><meta name="description" content="Erkennen Sie Klauseln und prüfen Sie ihre Bedeutung. Das Werkzeug sucht im Browser nach Schlüsselwörtern. Es führt keine Abfrage aus, verbindet sich mit keiner Datenbank und prüft keine Syntax.">
+<link rel="canonical" href="https://ziontechgroup.com/de/sql-query-explainer/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/sql-query-explainer/">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/sql-query-explainer/">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/sql-query-explainer/">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/sql-query-explainer/">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="stylesheet" href="/assets/css/discovery.css">
+<link rel="stylesheet" href="/assets/css/technical-tools.css">
+<script src="/assets/js/technical-tools.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header><nav><a href="/de/"><strong>Zion Tech Group</strong></a><a href="/de/apps-network/">App-Katalog</a>
+<a href="/de/discovery/#dq">Kostenlose Discovery</a></nav>
+<nav class="languages" aria-label="Sprache"><a lang="en" hreflang="en" href="/sql-query-explainer/">English</a><a lang="pt-BR" hreflang="pt-BR" href="/pt/sql-query-explainer/">Português</a><a lang="es" hreflang="es" href="/es/sql-query-explainer/">Español</a><a lang="fr" hreflang="fr" href="/fr/sql-query-explainer/">Français</a><a lang="de" hreflang="de" href="/de/sql-query-explainer/" aria-current="page">Deutsch</a></nav></header>
+<main id="main" tabindex="-1"><h1>Eine SQL-Abfrage verstehen</h1><p>Erkennen Sie Klauseln und prüfen Sie ihre Bedeutung. Das Werkzeug sucht im Browser nach Schlüsselwörtern. Es führt keine Abfrage aus, verbindet sich mit keiner Datenbank und prüft keine Syntax.</p><p id="limits">Nutzen Sie ein fiktives Beispiel ohne Kundendaten. Prüfen Sie den Ausführungsplan in der dafür freigegebenen Umgebung Ihres Teams.</p>
+
+<section class="panel" id="sql" hidden>
+<label for="q">SQL-Abfrage</label>
+<textarea id="q" rows="6" maxlength="20000" aria-describedby="limits" spellcheck="false" autocomplete="off"></textarea>
+<div class="buttons"><button id="explain" type="button">Abfrage erklären</button>
+<button class="btn alt" type="button" id="example">Beispiel laden</button>
+<button class="btn alt" type="button" id="clear">Zurücksetzen</button></div>
+<ul id="out" aria-live="polite" aria-atomic="true" data-empty="Geben Sie zuerst eine Abfrage ein." data-unknown="Keine Klausel erkannt. Probieren Sie das Beispiel aus."></ul>
+<template id="rules"><ul><li>Entfernt doppelte Zeilen. Prüfen Sie, welche Spalten ein Duplikat bestimmen.</li><li>Wählt Spalten oder Ausdrücke für das Ergebnis aus.</li><li>Gibt alle Spalten zurück. Wählen Sie nur die für den Bericht erforderlichen Spalten.</li><li>Behält alle Zeilen der linken Tabelle, auch ohne Treffer auf der rechten Seite.</li><li>Behält alle Zeilen der rechten Tabelle, auch ohne Treffer auf der linken Seite.</li><li>Verknüpft Tabellen. Prüfen Sie, ob mehrere Treffer die Zeilenzahl vervielfachen.</li><li>Filtert Zeilen vor der Gruppierung.</li><li>Gruppiert die Zeilen nach den angegebenen Feldern.</li><li>Filtert Gruppen nach der Zusammenfassung.</li><li>Sortiert die Ergebnisse. Ergänzen Sie bei Gleichstand ein weiteres Sortierkriterium.</li><li>Begrenzt die Zeilenzahl. Eine stabile Sortierung sorgt für vorhersehbare Ergebnisse.</li><li>Mit % am Anfang kann das Muster Text an jeder Position finden.</li><li>Enthält die Liste NULL, kann das Ergebnis unbekannt sein. Prüfen Sie fehlende Werte.</li><li>Führt Ergebnisse zusammen und entfernt Duplikate. UNION ALL behält Wiederholungen bei.</li><li>Prüfen Sie, wie die innere Abfrage mit den Zeilen der äußeren Abfrage zusammenhängt.</li></ul></template></section>
+<noscript><p>Sie können das Beispiel ohne JavaScript lesen. Aktivieren Sie JavaScript, um weitere Texte zu prüfen.</p></noscript>
+<section class="card"><h2>Was macht die Abfrage?</h2><pre id="demo">SELECT site_id, COUNT(*) AS visits
+FROM service_visits
+WHERE status = &#x27;done&#x27;
+GROUP BY site_id
+ORDER BY visits DESC, site_id
+LIMIT 10;</pre><p>Ein Team zählt Besuche je Standort. WHERE wählt abgeschlossene Besuche aus. GROUP BY gruppiert die Zeilen nach Standort und COUNT(*) zählt die Zeilen je Gruppe. Zwei Besuche zum selben Ticket zählen doppelt.</p></section>
+</main><footer><h2>Passende Angebote</h2><nav>
+<a href="/de/zion-agent-observability/">Beobachtbarkeit von KI-Agenten</a>
+<a href="/technician-scheduler-ai/de/">Besuch planen</a>
+<a href="/zion-app-network/projects-de.html#p-sql-query-explainer">Im Projektverzeichnis anzeigen</a>
+<a href="https://github.com/Zion-support/sql-query-explainer" hreflang="en">Quellcode der englischen Version</a></nav></footer>
+</body></html>

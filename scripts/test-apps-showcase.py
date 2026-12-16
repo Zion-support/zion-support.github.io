@@ -36,6 +36,48 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_field_report_case(self):
+        generated = m.files()
+        self.assertEqual(set(m.COPY), set(m.FIELD_CASE))
+        self.assertEqual(len({copy['title'] for copy in m.FIELD_CASE.values()}), 5)
+        for code, translation in m.COPY.items():
+            paths = ['public' + m.home(code) + 'index.html']
+            if code == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                html = generated[path]
+                self.assertEqual(html.count('id="field-report-case"'), 1)
+                self.assertEqual(html.count('/*report:start*/'), 1)
+                links = Page(html).find('a', section='field-report-case')
+                prefix = '/zion-app-network/'
+                expected = [f'{prefix}brief/{code}/ai-document-{key}.html#task-example'
+                            for key in ('classifier', 'search', 'summarizer')]
+                self.assertEqual([link['href'] for link in links], expected + [f'{prefix}cases-{code}.html'])
+                self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
+                self.assertEqual(m.connect_planning_tools(html, code), html)
+
+    def test_six_planning_tools_use_each_homepage_language(self):
+        files = m.files()
+        slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+        for locale in m.COPY:
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                self.assertEqual(source.count('id="it-planning-tools"'), 1)
+                self.assertEqual(source.count('<div class="zhg-grid">'), 1)
+                self.assertEqual(m.connect_planning_tools(source, locale), source)
+                promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+                links = Page(promo).find('a')
+                self.assertEqual(len(links), len(slugs))
+                for slug, link in zip(slugs, links):
+                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                    suffix = '' if locale == default else locale + '/'
+                    self.assertEqual(link['href'], '/' + slug + '/' + suffix)
+                    self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
@@ -89,13 +131,34 @@ class Showcase(unittest.TestCase):
                 alt={a['hreflang']:a['href'] for a in p.find('link') if a.get('rel')=='alternate'}
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
-                hrefs = [a['href'] for a in p.find('a')]
-                if locale == 'pt' and is_home:
-                    self.assertEqual(hrefs.count('/zion-app-network/directory-pt.html'), 2)
-                    self.assertNotIn(m.network(locale), hrefs)
-                else:
-                    self.assertIn(m.network(locale), hrefs)
-                    self.assertNotIn('/zion-app-network/directory-pt.html', hrefs)
+                self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+
+    def test_portuguese_home_catalog_and_planning_guides_are_distinct(self):
+        home = (ROOT / "public/pt/index.html").read_text(encoding="utf-8")
+        self.assertEqual(m.compose_home("pt", home), home)
+        page = Page(home)
+        catalog_route = "/pt/apps-network/"
+        self.assertEqual(
+            [(a["href"], a["hreflang"]) for a in page.find("a") if "data-home-app-catalog" in a],
+            [(catalog_route, "pt-BR")],
+        )
+        links = page.find("a")
+        cta_index = next(i for i, a in enumerate(links) if "data-home-app-catalog" in a)
+        self.assertEqual(
+            [(a["href"], a.get("hreflang")) for a in links[cta_index:cta_index + 3]],
+            [(catalog_route, "pt-BR"), ("/pt/apps/", "pt-BR"), (m.discovery("pt"), "pt-BR")],
+        )
+        self.assertEqual([a["href"] for a in links].count(m.network("pt")), 2)
+        self.assertIn(
+            f'<a href="{catalog_route}" hreflang="pt-BR">Explorar o catálogo completo <span',
+            home,
+        )
+        target = Page((ROOT / ("public" + catalog_route + "index.html")).read_text(encoding="utf-8"))
+        self.assertEqual(target.find("html")[0]["lang"], "pt-BR")
+        self.assertEqual([a["href"] for a in target.find("link") if a.get("rel") == "canonical"],
+                         [m.ORIGIN + catalog_route])
+        for other in (m.render("pt"), m.render("pt", is_catalog=True), m.render("es", is_home=True)):
+            self.assertNotIn("Explorar o catálogo completo", other)
 
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
@@ -199,28 +262,6 @@ class Showcase(unittest.TestCase):
                 if location == 'paths':
                     self.assertIn('plan-request-form', [a.get('id') for a in source.find('h2')])
         self.assertEqual(files['public/index.html'].count('data-form-builder="home"'), 1)
-
-    def test_portuguese_home_hero_opens_full_catalog_directly(self):
-        home = m.render('pt', is_home=True)
-        hero = home.split('<section class="hero">', 1)[1].split('</section>', 1)[0]
-        links = Page(hero).find('a')
-        self.assertIn({'href': '/pt/apps-network/', 'hreflang': 'pt-BR'}, links)
-        self.assertNotIn(m.network('pt'), [a.get('href') for a in links])
-        for region in ('header', 'footer'):
-            nav = home.split('<' + region, 1)[1].split('</' + region + '>', 1)[0]
-            self.assertIn('<a href="/zion-app-network/directory-pt.html" hreflang="pt-BR">Explorar o diretório</a>', nav)
-        for other in (m.render('pt'), m.render('pt', is_catalog=True), m.render('es', is_home=True)):
-            self.assertNotIn('Explorar o catálogo completo', other)
-
-    def test_portuguese_home_planning_links_remain_distinct(self):
-        source = (ROOT / 'public/pt/index.html').read_text()
-        home = m.compose_home('pt', source)
-        self.assertEqual(home, source)
-        routes = Page(home).find('a')
-        self.assertEqual([a['href'] for a in routes if 'data-home-app-catalog' in a], ['/pt/apps-network/'])
-        self.assertEqual(home.count('<a href="/pt/apps/" hreflang="pt-BR">Guias de planejamento</a>'), 1)
-        self.assertIn(m.discovery('pt'), [a['href'] for a in routes])
-        self.assertIn(m.showcase('pt'), [a['href'] for a in routes])
 
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):

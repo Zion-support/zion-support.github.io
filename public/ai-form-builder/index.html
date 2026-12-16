@@ -31,12 +31,31 @@
 <main id="main" class="wrap" tabindex="-1">
 <section class="hero"><h1>AI Form Builder</h1><p class="intro">Plan an intake form with required fields, conditional questions and a clear handoff for each request.</p></section>
 <section class="process" aria-labelledby="examples"><h2 id="examples">Intake examples</h2>
+<details><summary>Custom printed bags: clarify the brief before quoting</summary><p>In this fictional example, a retailer requests 2,000 bags measuring 30 × 40 cm with a one-color logo. Width and height alone leave the material, thickness, gusset and handle unspecified. Record each dimension and its unit, thickness and its unit, quantity per size, material, print colors and sides, approved artwork revision, delivery location and requested date. Ask the buyer to confirm missing specifications in one email. Treat artwork approval and the purchase order as separate steps: production starts only after the customer formally confirms the scope and supplies a PO.</p></details>
 <details><summary>Two identical instruments arrive for their annual service</summary><p>Instrument A arrived in March and instrument B in June. Record each serial number, its last service date and its work order. If the number on a certificate belongs to the other instrument, leave the record pending and ask the workshop to confirm which one it serviced.</p></details>
 <details><summary>A date code is only partly legible</summary><p>In this example, the lot number prints correctly but two digits of the date are missing. Record the printer model and the expected text, and request a photo of a sample print with fictitious data. If the operator cannot identify the model, ask for the equipment label. Route the report to technical support for review.</p></details>
 <details><summary>A replacement part is on its way to a site</summary><p>Record the device, spare part and site contact. An estimated arrival time leaves the request pending. Once the site confirms receipt, record the approved access window and purchase order. The coordinator can then check technician availability and issue the dispatch release.</p></details>
 <details><summary>A customer reports a delivery exception</summary><p>Collect the shipment reference and exception type. Ask for a delivery window if another attempt is needed. Route damage reports to a reviewer who can request evidence through the approved channel.</p></details>
 <details><summary>A team requests expense approval</summary><p>Collect the amount, currency and business purpose. If it exceeds the approval threshold, assign an authorized reviewer and hold the request for their decision.</p></details>
 <details><summary>The asset on the label differs from the request</summary><p>In this fictional example, the scope names switch SW-014 but the label photo shows SW-015. Record both identifiers and ask the owner to confirm the intended device. Keep the technical change pending, then carry the approved identifier into the visit report.</p></details></section>
+<section class="process" aria-labelledby="shipping-check">
+<h2 id="shipping-check" style="scroll-margin-top:6rem">What will the carrier actually collect?</h2>
+<p>Example. Four printers weigh 2 kg each. Each sealed carton weighs 3 kg including the printer. The supplier lists the printer dimensions but leaves out the carton dimensions.</p>
+<details><summary>Can you request a firm freight quote yet?</summary>
+<p>The four cartons weigh 12 kg in total. The 8 kg net weight excludes packaging. Ask for the outside dimensions before comparing carrier quotes.</p>
+<blockquote>Please confirm the length, width and height of each sealed carton, with units, and whether all four cartons are the same size.</blockquote></details>
+<a href="/en/discovery/#dq">Plan a free online Discovery for order intake</a></section>
+<section class="process" aria-labelledby="label-rolls">
+<h2 id="label-rolls" style="scroll-margin-top:6rem">Can you quote 12,000 labels without knowing the roll count?</h2>
+<p>A customer requests 12,000 labels and gives the dimensions. Try both versions of this fictional request.</p>
+<details><summary>The buyer specifies 24 equal rolls</summary><p>12,000 ÷ 24 = 500 labels per roll. Keep the total and the roll count on the request. Ask the operator to verify the winding direction and core diameter.</p></details>
+<details><summary>The buyer gives only the total</summary><p>Leave the roll count blank. Ask “How many labels do you need on each roll?” Have the sales team confirm the answer before quoting.</p></details>
+<a href="/en/discovery/#dq">Try a sample request in free online Discovery</a></section>
+<section class="process" aria-labelledby="repeat-order">
+<h2 id="repeat-order" style="scroll-margin-top:6rem">Same box, new logo. Which file is approved?</h2>
+<p>In this example, a buyer reorders 500 boxes. The last approval names artwork B. The new email includes artwork C and asks for the same dimensions.</p>
+<ol><li>Keep the dimensions and quantity on the form. Record B as the last approval and C as pending. Ask the buyer in writing, “May we use artwork C for all 500 boxes?”</li><li>Record who approved the change and when. Confirm the scope and purchase order separately before releasing production.</li></ol>
+<a href="/en/discovery/#dq">Try this check in the free online Discovery</a></section>
 <section class="process" aria-labelledby="confirm-parts-receipt">
 <h2 id="confirm-parts-receipt">The carrier shows delivery. Is the part ready for the technician?</h2>
 <p>In this example, the tracking record shows a delivery at reception. The technician will collect the part from a different building. Ask the site contact to match the part number on the box to the work order and confirm the pickup location. Record who checked it and when.</p>
@@ -52,5 +71,5 @@
 <footer class="wrap"><nav aria-label="Related apps and guides">
 <a href="/apps/discovery-app-paths.html#plan-request-form">Discovery app paths</a>
 <a href="/apps/field-ticket-types.html">Compare field ticket types before assigning a request</a>
-<a href="/apps/ai-it-ops-command-center.html">Organize the operations review after a request is assigned</a><a href="/zion-app-network/form-builder-planning-guide.html#request-to-completion" hreflang="en">Connect the request to its completion report</a><a href="/automation-pilot-planner/">Automation Pilot Planner</a><a href="/ai-expense-tracker-pro/">Review expense exceptions</a></nav></footer>
+<a href="/apps/ai-it-ops-command-center.html">Organize the operations review after a request is assigned</a><a href="/zion-app-network/form-builder-planning-guide.html#request-to-completion" hreflang="en">Connect the request to its completion report</a><a href="/en/automation-pilot-planner/">Plan a 30-day pilot</a><a href="/ai-expense-tracker-pro/">Review expense exceptions</a></nav></footer>
 </body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entenda uma consulta SQL | Zion Tech Group</title><meta name="description" content="Identifique cláusulas e veja o que conferir em cada uma. A ferramenta usa palavras-chave no navegador. Ela não executa consultas, não se conecta ao banco e não valida a sintaxe.">
+<link rel="canonical" href="https://ziontechgroup.com/pt/sql-query-explainer/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/sql-query-explainer/">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/sql-query-explainer/">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/sql-query-explainer/">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/sql-query-explainer/">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="stylesheet" href="/assets/css/discovery.css">
+<link rel="stylesheet" href="/assets/css/technical-tools.css">
+<script src="/assets/js/technical-tools.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Ir ao conteúdo</a>
+<header><nav><a href="/pt/"><strong>Zion Tech Group</strong></a><a href="/pt/apps-network/">Catálogo de apps</a>
+<a href="/discovery/#dq">Discovery gratuito</a></nav>
+<nav class="languages" aria-label="Idioma"><a lang="en" hreflang="en" href="/sql-query-explainer/">English</a><a lang="pt-BR" hreflang="pt-BR" href="/pt/sql-query-explainer/" aria-current="page">Português</a><a lang="es" hreflang="es" href="/es/sql-query-explainer/">Español</a><a lang="fr" hreflang="fr" href="/fr/sql-query-explainer/">Français</a><a lang="de" hreflang="de" href="/de/sql-query-explainer/">Deutsch</a></nav></header>
+<main id="main" tabindex="-1"><h1>Entenda uma consulta SQL</h1><p>Identifique cláusulas e veja o que conferir em cada uma. A ferramenta usa palavras-chave no navegador. Ela não executa consultas, não se conecta ao banco e não valida a sintaxe.</p><p id="limits">Use um exemplo fictício, sem dados de clientes. Confira o plano de execução no ambiente autorizado da sua equipe.</p>
+
+<section class="panel" id="sql" hidden>
+<label for="q">Consulta SQL</label>
+<textarea id="q" rows="6" maxlength="20000" aria-describedby="limits" spellcheck="false" autocomplete="off"></textarea>
+<div class="buttons"><button id="explain" type="button">Explicar consulta</button>
+<button class="btn alt" type="button" id="example">Carregar exemplo</button>
+<button class="btn alt" type="button" id="clear">Limpar</button></div>
+<ul id="out" aria-live="polite" aria-atomic="true" data-empty="Digite uma consulta primeiro." data-unknown="Nenhuma cláusula reconhecida. Tente o exemplo."></ul>
+<template id="rules"><ul><li>Elimina linhas duplicadas do resultado. Confira quais colunas definem uma duplicata.</li><li>Seleciona as colunas ou expressões que aparecem no resultado.</li><li>Retorna todas as colunas. Selecione só as necessárias para o relatório.</li><li>Mantém as linhas da tabela à esquerda mesmo sem correspondência à direita.</li><li>Mantém as linhas da tabela à direita mesmo sem correspondência à esquerda.</li><li>Combina tabelas. Confira se várias correspondências multiplicam as linhas.</li><li>Filtra as linhas antes do agrupamento.</li><li>Agrupa linhas pelos campos indicados.</li><li>Filtra os grupos depois da agregação.</li><li>Ordena o resultado. Acrescente um critério de desempate se a ordem for importante.</li><li>Limita a quantidade de linhas. Use uma ordem estável para obter resultados previsíveis.</li><li>Com % no início, o padrão pode encontrar o texto em qualquer posição.</li><li>Se a lista contiver NULL, o resultado pode ser desconhecido. Confira os valores ausentes.</li><li>Combina resultados e elimina duplicatas. UNION ALL mantém as repetições.</li><li>Confira como a consulta interna se relaciona com cada linha da consulta externa.</li></ul></template></section>
+<noscript><p>O exemplo abaixo pode ser lido sem JavaScript. Ative o JavaScript para analisar outros textos.</p></noscript>
+<section class="card"><h2>O que a consulta faz?</h2><pre id="demo">SELECT site_id, COUNT(*) AS visits
+FROM service_visits
+WHERE status = &#x27;done&#x27;
+GROUP BY site_id
+ORDER BY visits DESC, site_id
+LIMIT 10;</pre><p>Uma equipe quer contar visitas por unidade. WHERE seleciona as visitas concluídas. GROUP BY agrupa os registros por unidade e COUNT(*) conta as linhas de cada grupo. Duas visitas ao mesmo chamado contam duas vezes.</p></section>
+</main><footer><h2>Recursos relacionados</h2><nav>
+<a href="/pt/zion-agent-observability/">Observabilidade de agentes de IA</a>
+<a href="/technician-scheduler-ai/pt/">Agendar uma visita</a>
+<a href="/zion-app-network/projects-pt.html#p-sql-query-explainer">Ver no índice de projetos</a>
+<a href="https://github.com/Zion-support/sql-query-explainer" hreflang="en">Código da versão em inglês</a></nav></footer>
+</body></html>
