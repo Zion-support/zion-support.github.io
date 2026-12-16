@@ -78,8 +78,8 @@
 /help/ /services/ 301
 /index.html / 301
 /index.html/ / 301
-/industries/financial-services /docs/industries/financial-services/index.html 301
-/industries/financial-services/ /docs/industries/financial-services/index.html 200
+/industries/financial-services /industries/financial-services/index.html 200
+/industries/financial-services/ /industries/financial-services/index.html 200
 /industries/healthcare /industries/healthcare/ 301
 /industries/insurance /industries/insurance/ 301
 /industries/legal /industries/legal/ 301
