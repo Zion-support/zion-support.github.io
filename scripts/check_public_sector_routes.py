@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ORIGIN = "https://ziontechgroup.com"
-DISCOVERY = ORIGIN + "/discovery/#dq"
+DISCOVERY = ORIGIN + "/en/discovery/#dq"
 ROUTES = {
     "/solutions/healthcare/": (
         r"\bhealthcare\b",

@@ -11,7 +11,7 @@ from scripts import check_public_sector_routes as guard
 
 HEALTH = "/solutions/healthcare/"
 FINANCE = "/industries/financial-services/"
-CTA = '<a href="/discovery/#dq">Start <strong>Free Discovery</strong></a>'
+CTA = '<a href="/en/discovery/#dq">Start <strong>Free Discovery</strong></a>'
 HEADINGS = {HEALTH: "Healthcare technology planning", FINANCE: "Financial services technology planning"}
 COPY = {HEALTH: "Plan reliable IT for clinics and hospitals.", FINANCE: "Plan reliable IT for banks and insurers."}
 
@@ -71,12 +71,14 @@ class SectorRoutesTests(TestCase):
     def test_wrong_missing_or_navigation_only_cta_cannot_pass(self):
         false_ctas = [
             "",
-            '<a href="/discovery/">Free Discovery</a>',
-            '<a href="/discovery/#about">Free Discovery</a>',
+            '<a href="/en/discovery/">Free Discovery</a>',
+            '<a href="/en/discovery/#about">Free Discovery</a>',
             '<a href="/services/#dq">Free Discovery</a>',
-            '<a href="https://example.com/discovery/#dq">Free Discovery</a>',
-            '<a href="/discovery/#dq">Pay for Discovery</a>',
-            '<a hidden href="/discovery/#dq">Free Discovery</a>',
+            '<a href="/discovery/#dq">Free Discovery</a>',
+            '<a href="/pt/discovery/#dq">Free Discovery</a>',
+            '<a href="https://example.com/en/discovery/#dq">Free Discovery</a>',
+            '<a href="/en/discovery/#dq">Pay for Discovery</a>',
+            '<a hidden href="/en/discovery/#dq">Free Discovery</a>',
             f"<nav>{CTA}</nav>",
             f"<footer>{CTA}</footer>",
         ]
