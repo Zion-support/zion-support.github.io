@@ -36,6 +36,48 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_field_report_case(self):
+        generated = m.files()
+        self.assertEqual(set(m.COPY), set(m.FIELD_CASE))
+        self.assertEqual(len({copy['title'] for copy in m.FIELD_CASE.values()}), 5)
+        for code, translation in m.COPY.items():
+            paths = ['public' + m.home(code) + 'index.html']
+            if code == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                html = generated[path]
+                self.assertEqual(html.count('id="field-report-case"'), 1)
+                self.assertEqual(html.count('/*report:start*/'), 1)
+                links = Page(html).find('a', section='field-report-case')
+                prefix = '/zion-app-network/'
+                expected = [f'{prefix}brief/{code}/ai-document-{key}.html#task-example'
+                            for key in ('classifier', 'search', 'summarizer')]
+                self.assertEqual([link['href'] for link in links], expected + [f'{prefix}cases-{code}.html'])
+                self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
+                self.assertEqual(m.connect_planning_tools(html, code), html)
+
+    def test_six_planning_tools_use_each_homepage_language(self):
+        files = m.files()
+        slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+        for locale in m.COPY:
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                self.assertEqual(source.count('id="it-planning-tools"'), 1)
+                self.assertEqual(source.count('<div class="zhg-grid">'), 1)
+                self.assertEqual(m.connect_planning_tools(source, locale), source)
+                promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+                links = Page(promo).find('a')
+                self.assertEqual(len(links), len(slugs))
+                for slug, link in zip(slugs, links):
+                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                    suffix = '' if locale == default else locale + '/'
+                    self.assertEqual(link['href'], '/' + slug + '/' + suffix)
+                    self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
@@ -65,7 +107,15 @@ class Showcase(unittest.TestCase):
                 if is_home and locale == 'pt':
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
-                        ['/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/', m.discovery('pt')],
+                        [
+                            '/cases/#substituicao-bateria-storage',
+                            '/cases/#atendimento-presencial-storage',
+                            '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/#visit-report',  # Disk replacement report
+                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            m.discovery('pt'),
+                        ],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
@@ -82,6 +132,31 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(len(alt),6)
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
+
+    def test_home_form_update_preserves_adjacent_owned_cards(self):
+        before = '<article data-owned="before"><h3>Other promotion</h3></article>'
+        after = '<article data-batch113-promo="insurance"><h3>Insurance promotion</h3></article>'
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            stale = fresh.replace('<h3>', '<h3>Old: ', 1)
+            for separator in ('', '\n'):
+                source = '<!--zion-network-home:start--><div>' + before + stale + separator + after + '</div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+                expected = source.replace(stale, fresh)
+                result = m.add_form_guide_to_home(source, locale)
+                self.assertEqual(result, expected)
+                self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+                self.assertEqual(result.count('data-form-builder="home"'), 1)
+
+    def test_home_form_insertion_is_unique_and_duplicates_fail_closed(self):
+        for locale in m.COPY:
+            fresh = m.form_guide_card(locale, 'home')
+            source = '<!--zion-network-home:start--><div><article data-owned="other">Other</article></div><div class="zhg-actions"></div><!--zion-network-home:end-->'
+            result = m.add_form_guide_to_home(source, locale)
+            self.assertEqual(result.count('data-form-builder="home"'), 1)
+            self.assertIn('<article data-owned="other">Other</article>', result)
+            self.assertEqual(m.add_form_guide_to_home(result, locale), result)
+            with self.assertRaises(AssertionError):
+                m.add_form_guide_to_home(result.replace(fresh, fresh + fresh), locale)
 
     def test_generated_sources_are_current_and_promotions_unique(self):
         for path,s in m.files().items():self.assertEqual((ROOT/path).read_text(),s,path)
@@ -119,7 +194,13 @@ class Showcase(unittest.TestCase):
             lang = labels['lang']
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
-            self.assertEqual(len(page.find('details')), 3)
+            scenarios = m.FORM_GUIDE[locale]['scenarios']
+            self.assertGreaterEqual(len(scenarios), 3)
+            self.assertEqual(len(page.find('details', section='examples')), len(scenarios))
+            for title, description in scenarios:
+                self.assertIn(f'<summary>{m.e(title)}</summary><p>{m.e(description)}</p>',
+                              files['public' + route + 'index.html'])
+            self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)
             self.assertFalse(page.find('form'))

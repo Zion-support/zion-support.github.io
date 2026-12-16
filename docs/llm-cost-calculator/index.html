@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Cost Calculator · Zion Tech Group</title>
+<meta name="description" content="Compare GPT, Claude, Gemini and Llama pricing per workload.">
+<link rel="canonical" href="https://ziontechgroup.com/llm-cost-calculator/">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0b1220;color:#e6f0ff;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 72px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0 28px;border-bottom:1px solid #1e293b}
+header a{color:#e6f0ff;text-decoration:none;font-weight:600}
+nav a{color:#94a3b8;text-decoration:none;margin-left:14px;font-size:.95rem}
+nav a:hover{color:#a78bfa}
+.kicker{color:#a78bfa;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;margin:28px 0 10px}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 14px}
+.lede{font-size:1.1rem;color:#cbd5e1;margin-bottom:24px}
+h2{font-size:1.2rem;margin:30px 0 12px}
+ul{margin:0 0 20px 20px}
+li{margin:6px 0;color:#cbd5e1}
+a{color:#a78bfa}
+.cta{display:inline-block;margin:10px 10px 0 0;padding:12px 22px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:600;text-decoration:none}
+.cta.ghost{background:#0f172a;border:1px solid #334155;color:#e6f0ff}
+.note{color:#94a3b8;font-size:.9rem;margin-top:26px;border-top:1px solid #1e293b;padding-top:18px}
+label{display:block;margin:14px 0 4px;color:#cbd5e1}
+input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e6f0ff;font-size:1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+#result{margin-top:18px;padding:16px;border:1px solid #334155;border-radius:10px;background:#0f172a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="https://ziontechgroup.com/">Zion Tech Group</a><nav><a href="https://ziontechgroup.com/tools/">Tools</a> <a href="https://ziontechgroup.com/services/">Services</a> <a href="https://ziontechgroup.com/plans/">Prices</a></nav></header>
+<main>
+<p class="kicker">Tool</p>
+<h1>LLM Cost Calculator</h1>
+<p class="lede">Estimate the inference cost of a workload by entering your token volumes and the price per 1,000 tokens for each model you are considering.</p>
+<h2>What it does</h2>
+<ul><li>Cost per model for input, output and total tokens</li><li>Editable unit prices so the maths uses your current rates</li><li>A comparison you can export from the numbers you enter</li></ul>
+
+<h2>Estimate the cost</h2>
+<div class="row">
+  <div><label for="inTok">Input tokens</label><input id="inTok" type="number" min="0" value="100000"></div>
+  <div><label for="outTok">Output tokens</label><input id="outTok" type="number" min="0" value="20000"></div>
+</div>
+<div class="row">
+  <div><label for="inPrice">Input price per 1K tokens (USD)</label><input id="inPrice" type="number" min="0" step="0.001" value="0.01"></div>
+  <div><label for="outPrice">Output price per 1K tokens (USD)</label><input id="outPrice" type="number" min="0" step="0.001" value="0.03"></div>
+</div>
+<div id="result">Enter token volumes and unit prices to see an estimate.</div>
+<p class="note">Prices are entered by you and are not fetched or verified by this page. Confirm current rates with each vendor before budgeting.</p>
+<script>
+(function(){var i=document.getElementById('inTok'),o=document.getElementById('outTok'),ip=document.getElementById('inPrice'),op=document.getElementById('outPrice'),r=document.getElementById('result');
+function calc(){var iv=Number(i.value)||0,ov=Number(o.value)||0,ipn=Number(ip.value)||0,opn=Number(op.value)||0;
+var cost=(iv/1000)*ipn+(ov/1000)*opn;
+r.textContent='Estimated cost: USD '+cost.toFixed(4)+' ('+iv.toLocaleString()+' input + '+ov.toLocaleString()+' output tokens).';}
+[i,o,ip,op].forEach(function(el){el.addEventListener('input',calc);});calc();})();
+</script>
+
+<p><a class="cta" href="https://ziontechgroup.com/book/">Book Free Discovery</a> <a class="cta ghost" href="https://ziontechgroup.com/plans/">Prices</a></p>
+<p class="note">Validate the model and vendor choice after the Free AI/IT Discovery. This page is a static overview; it is not a quote or a commitment.</p>
+</main>
+</div>
+</body>
+</html>

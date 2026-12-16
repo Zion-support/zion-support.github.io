@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'AI Solutions for Healthcare & Life Sciences | Zion Tech Group',
@@ -91,9 +93,7 @@ export default function HealthcareLifeSciencesPage() {
       {/* JSON-LD Structured Data for Healthcare */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             'name': 'Healthcare AI Solutions - Zion Tech Group',
@@ -123,9 +123,7 @@ export default function HealthcareLifeSciencesPage() {
               }
             ],
             'keywords': 'healthcare AI, medical AI, drug discovery, clinical trials, hospital automation, HIPAA compliant'
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">

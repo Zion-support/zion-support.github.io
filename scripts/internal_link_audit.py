@@ -7,8 +7,10 @@ import re
 import json
 from pathlib import Path
 
-ROOT = Path('/data/data/com.termux/files/home/zion-support.github.io')
+ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'app'
+if not APP.is_dir():
+    raise SystemExit(f'Expected Next.js app directory: {APP}')
 
 LINK_RE = re.compile(r'href="(/[^"]+)"')
 IGNORE_PREFIXES = ('http://', 'https://', '//', '#', 'mailto:', 'tel:', '{', '`')

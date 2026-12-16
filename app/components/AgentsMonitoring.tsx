@@ -9,13 +9,13 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
   useEffect(() => {
     let start = 0;
     const end = target;
-    if (start === end) return;
+    if (start === end) {return;}
     const duration = 1500;
     const increment = end / (duration / 16);
     const timer = setInterval(() => {
       start += increment;
       if (start >= end) { setCount(end); clearInterval(timer); }
-      else setCount(Math.floor(start));
+      else {setCount(Math.floor(start));}
     }, 16);
     return () => clearInterval(timer);
   }, [target]);
@@ -75,16 +75,16 @@ const DEFAULT_ACTIONS: AgentAction[] = [
 const STORAGE_KEY = 'zion_agent_actions';
 
 function loadActions(): AgentAction[] {
-  if (typeof window === 'undefined') return DEFAULT_ACTIONS;
+  if (typeof window === 'undefined') {return DEFAULT_ACTIONS;}
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    if (stored) {return JSON.parse(stored);}
   } catch { /* ignore */ }
   return DEFAULT_ACTIONS;
 }
 
 function saveActions(actions: AgentAction[]) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') {return;}
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(actions)); } catch { /* ignore */ }
 }
 
