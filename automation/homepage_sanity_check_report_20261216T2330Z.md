@@ -44,7 +44,7 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 
 ## Entrega ao origin
 
-- Entrega ao origin: este relatório e os commits de sync desta execução, em `deliver-homepage-sanity-20261114`. A ordem e os SHAs completos estão em `.cron_last_commit_tracker` (raiz do repo), que termina no HEAD entregue. A verificação `local == origin == GitHub API` foi confirmada nesse HEAD final — este estado (relatório + tracker) é o entregue.
+- Entrega ao origin: este relatório e os commits de sync desta execução, em `deliver-homepage-sanity-20261114`. A ordem e os SHAs completos estão em `.cron_last_commit_tracker` (raiz do repo), que registra todos os commits da execução até o último commit de sync; o HEAD entregue é o commit final de tracker. A verificação `local == origin == GitHub API` foi confirmada nesse HEAD final — este estado (relatório + tracker) é o entregue.
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito (`git add <arquivo específico>`, nunca `git add -A`; a branch tem centenas de entradas não commitadas de outros ciclos).
 - `deliver: "origin"` do job = destino configurado (Telegram chat `8435383377`, Kleber Garcia Alcatrão); esta execução commitou/pushou o relatório porque spawn retornou, e a resposta final é a entrega configurada.
 - Correção de escopo: o tracker autoritativo é `.cron_last_commit_tracker` na raiz do repo (o que os commits de sync escrevem). Existe um `automation/.cron_last_commit_tracker` parado, fora do fluxo de sync — não foi tocado.
