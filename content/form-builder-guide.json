@@ -4,10 +4,41 @@
     "heading": "Plan a request form",
     "open": "Open the AI Form Builder guide",
     "intro": "Plan an intake form with required fields, conditional questions and a clear handoff for each request.",
-    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report.",
+    "promotion": "Prepare a service request, spot conflicting asset details and carry the approved scope into a completion report. Try the printed-bag quote example to clarify dimensions, thickness, printing and artwork before pricing.",
+    "shippingCheck": {
+      "link": "Check the shipping weight before requesting freight",
+      "title": "What will the carrier actually collect?",
+      "case": "Example. Four printers weigh 2 kg each. Each sealed carton weighs 3 kg including the printer. The supplier lists the printer dimensions but leaves out the carton dimensions.",
+      "question": "Can you request a firm freight quote yet?",
+      "answer": "The four cartons weigh 12 kg in total. The 8 kg net weight excludes packaging. Ask for the outside dimensions before comparing carrier quotes.",
+      "email": "Please confirm the length, width and height of each sealed carton, with units, and whether all four cartons are the same size.",
+      "next": "Plan a free online Discovery for order intake"
+    },
+    "labelRolls": {
+      "link": "Check the number of labels per roll",
+      "title": "Can you quote 12,000 labels without knowing the roll count?",
+      "intro": "A customer requests 12,000 labels and gives the dimensions. Try both versions of this fictional request.",
+      "known": "The buyer specifies 24 equal rolls",
+      "answer": "12,000 ÷ 24 = 500 labels per roll. Keep the total and the roll count on the request. Ask the operator to verify the winding direction and core diameter.",
+      "unknown": "The buyer gives only the total",
+      "clarify": "Leave the roll count blank. Ask “How many labels do you need on each roll?” Have the sales team confirm the answer before quoting.",
+      "try": "Try a sample request in free online Discovery"
+    },
+    "repeatOrder": {
+      "link": "Check an artwork change on a repeat order",
+      "title": "Same box, new logo. Which file is approved?",
+      "example": "In this example, a buyer reorders 500 boxes. The last approval names artwork B. The new email includes artwork C and asks for the same dimensions.",
+      "question": "Keep the dimensions and quantity on the form. Record B as the last approval and C as pending. Ask the buyer in writing, “May we use artwork C for all 500 boxes?”",
+      "approval": "Record who approved the change and when. Confirm the scope and purchase order separately before releasing production.",
+      "try": "Try this check in the free online Discovery"
+    },
     "examples": "Intake examples",
     "pilot": "Scope your form pilot",
     "scenarios": [
+      [
+        "Custom printed bags: clarify the brief before quoting",
+        "In this fictional example, a retailer requests 2,000 bags measuring 30 × 40 cm with a one-color logo. Width and height alone leave the material, thickness, gusset and handle unspecified. Record each dimension and its unit, thickness and its unit, quantity per size, material, print colors and sides, approved artwork revision, delivery location and requested date. Ask the buyer to confirm missing specifications in one email. Treat artwork approval and the purchase order as separate steps: production starts only after the customer formally confirms the scope and supplies a PO."
+      ],
       [
         "Two identical instruments arrive for their annual service",
         "Instrument A arrived in March and instrument B in June. Record each serial number, its last service date and its work order. If the number on a certificate belongs to the other instrument, leave the record pending and ask the workshop to confirm which one it serviced."
@@ -64,10 +95,41 @@
     "heading": "Planeje um formulário de solicitação",
     "open": "Abrir o guia do AI Form Builder",
     "intro": "Planeje um formulário de entrada com campos obrigatórios, perguntas condicionais e um responsável por cada solicitação.",
-    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão.",
+    "promotion": "Prepare um pedido de serviço, identifique divergências no equipamento e leve o escopo aprovado até o relatório de conclusão. Explore o exemplo de cotação de sacolas para esclarecer medidas, espessura, impressão e arte antes de precificar.",
+    "shippingCheck": {
+      "link": "Confira o peso da remessa antes de cotar o frete",
+      "title": "O que a transportadora vai coletar?",
+      "case": "Exemplo fictício. Quatro impressoras pesam 2 kg cada. Cada caixa fechada pesa 3 kg com a impressora. O fornecedor informou as dimensões do equipamento e deixou em branco as da embalagem.",
+      "question": "Já é possível pedir um preço fechado para o frete?",
+      "answer": "As quatro caixas pesam 12 kg no total. Os 8 kg de peso líquido excluem a embalagem. Peça as medidas externas antes de comparar os fretes.",
+      "email": "Podem confirmar comprimento, largura e altura de cada caixa fechada, com a unidade de medida, e informar se as quatro caixas têm o mesmo tamanho?",
+      "next": "Avalie a entrada de pedidos no Discovery online gratuito"
+    },
+    "labelRolls": {
+      "link": "Confira a quantidade de etiquetas por rolo",
+      "title": "Como cotar 12 mil etiquetas sem saber o número de rolos?",
+      "intro": "Um cliente pediu 12 mil etiquetas e informou as medidas. Compare duas versões desse pedido fictício.",
+      "known": "O comprador especificou 24 rolos iguais",
+      "answer": "12.000 ÷ 24 = 500 etiquetas por rolo. Registre o total e a quantidade de rolos. Peça ao operador que confira o sentido de saída e o diâmetro do tubete.",
+      "unknown": "O comprador informou só o total",
+      "clarify": "Deixe a quantidade de rolos em branco. Pergunte “Quantas etiquetas vocês precisam em cada rolo?” A equipe comercial confere a resposta antes de enviar o orçamento.",
+      "try": "Teste um pedido fictício no Discovery online gratuito"
+    },
+    "repeatOrder": {
+      "link": "Confira a troca de arte em uma recompra",
+      "title": "Mesma caixa, novo logotipo. Qual arquivo foi aprovado?",
+      "example": "Neste exemplo, o cliente repete o pedido de 500 caixas. A última aprovação menciona a arte B. O novo e-mail traz a arte C e pede as mesmas medidas.",
+      "question": "Mantenha as medidas e a quantidade na ficha. Registre B como a última arte aprovada e C como pendente. Pergunte por escrito ao cliente “Podemos usar a arte C nas 500 caixas?”",
+      "approval": "Anote quem aprovou a alteração e quando. Antes de liberar a produção, confira separadamente a confirmação do escopo e a ordem de compra.",
+      "try": "Teste essa conferência no Discovery online gratuito"
+    },
     "examples": "Exemplos de triagem",
     "pilot": "Defina o escopo do piloto",
     "scenarios": [
+      [
+        "Sacolas personalizadas: esclareça o pedido antes de cotar",
+        "Neste exemplo fictício, uma loja pede 2.000 sacolas de 30 × 40 cm com logotipo em uma cor. Largura e altura não definem o material, a espessura, a sanfona ou a alça. Registre cada medida e sua unidade, a espessura e sua unidade, a quantidade por tamanho, o material, as cores e faces de impressão, a versão aprovada da arte, o local de entrega e a data desejada. Peça ao comprador que confirme as especificações ausentes em um único e-mail. Separe a aprovação da arte da autorização de compra: a produção só começa após a confirmação formal do escopo pelo cliente e o recebimento do número da ordem de compra (PO)."
+      ],
       [
         "Dois instrumentos iguais chegam para a revisão anual",
         "O instrumento A chegou em março e o B em junho. Para cada número de série, registre a data da última revisão e a ordem de serviço. Se o certificado de A trouxer a série de B, deixe a revisão de A pendente e peça à oficina que confira qual instrumento atendeu."
@@ -129,10 +191,41 @@
     "heading": "Planifique un formulario de solicitudes",
     "open": "Abrir la guía de AI Form Builder",
     "intro": "Planifique un formulario con campos obligatorios, preguntas condicionales y una persona responsable de cada solicitud.",
-    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre.",
+    "promotion": "Prepara una solicitud de servicio, identifica discrepancias del equipo y lleva el alcance aprobado al informe de cierre. Explore el ejemplo de cotización de bolsas para aclarar medidas, espesor, impresión y diseño antes de fijar el precio.",
+    "shippingCheck": {
+      "link": "Comprueba el peso del envío antes de cotizar el transporte",
+      "title": "¿Qué recogerá el transportista?",
+      "case": "Ejemplo ficticio. Cuatro impresoras pesan 2 kg cada una. Cada caja cerrada pesa 3 kg con la impresora. El proveedor indica las medidas del equipo y deja en blanco las del embalaje.",
+      "question": "¿Ya puedes pedir un precio cerrado para el transporte?",
+      "answer": "Las cuatro cajas pesan 12 kg en total. Los 8 kg de peso neto excluyen el embalaje. Pide las medidas exteriores antes de comparar las ofertas.",
+      "email": "¿Pueden confirmar el largo, el ancho y la altura de cada caja cerrada, con la unidad de medida, e indicar si las cuatro cajas son iguales?",
+      "next": "Revisa la recepción de pedidos en el Discovery gratuito en línea"
+    },
+    "labelRolls": {
+      "link": "Comprueba la cantidad de etiquetas por rollo",
+      "title": "¿Cómo cotizar 12.000 etiquetas sin saber cuántos rollos hay?",
+      "intro": "Un cliente pide 12.000 etiquetas e indica las medidas. Compara dos versiones de este pedido ficticio.",
+      "known": "El comprador pide 24 rollos iguales",
+      "answer": "12.000 ÷ 24 = 500 etiquetas por rollo. Anota el total y el número de rollos. Pide al operador que verifique el sentido de salida y el diámetro del mandril.",
+      "unknown": "El comprador solo indica el total",
+      "clarify": "Deja en blanco el número de rollos. Pregunta «¿Cuántas etiquetas necesitan por rollo?». El equipo comercial revisará la respuesta antes de enviar el presupuesto.",
+      "try": "Prueba un pedido ficticio en el Discovery gratuito en línea"
+    },
+    "repeatOrder": {
+      "link": "Revisa un cambio de diseño en un pedido repetido",
+      "title": "La misma caja con otro logotipo. ¿Qué archivo se aprobó?",
+      "example": "En este ejemplo, el cliente vuelve a pedir 500 cajas. La última aprobación indica el diseño B. El nuevo correo adjunta el diseño C y pide las mismas medidas.",
+      "question": "Conserva las medidas y la cantidad en la ficha. Anota B como último diseño aprobado y C como pendiente. Pregunta por escrito al cliente «¿Podemos usar el diseño C en las 500 cajas?»",
+      "approval": "Registra quién aprobó el cambio y cuándo. Antes de iniciar la producción, comprueba por separado la confirmación del alcance y la orden de compra.",
+      "try": "Prueba esta revisión en el Discovery gratuito en línea"
+    },
     "examples": "Ejemplos de solicitudes",
     "pilot": "Defina el alcance del piloto",
     "scenarios": [
+      [
+        "Bolsas personalizadas: aclare la solicitud antes de cotizar",
+        "En este ejemplo ficticio, una tienda solicita 2.000 bolsas de 30 × 40 cm con un logotipo a un color. La anchura y la altura no especifican el material, el espesor, el fuelle ni el asa. Registre cada medida y su unidad, el espesor y su unidad, la cantidad por tamaño, el material, los colores y las caras de impresión, la versión aprobada del diseño, el lugar de entrega y la fecha deseada. Pida al comprador que confirme las especificaciones pendientes en un solo correo. Separe la aprobación del diseño de la autorización de compra: la producción solo comienza tras la confirmación formal del alcance por el cliente y la recepción del número de orden de compra (PO)."
+      ],
       [
         "Dos instrumentos iguales llegan para la revisión anual",
         "El instrumento A llegó en marzo y el B en junio. Para cada número de serie, anota la fecha de la última revisión y la orden de trabajo. Si el certificado de A lleva el número de B, deja pendiente la revisión de A y pide al taller que confirme qué instrumento revisó."
@@ -189,10 +282,41 @@
     "heading": "Préparer un formulaire de demande",
     "open": "Ouvrir le guide AI Form Builder",
     "intro": "Préparez un formulaire de demande avec des champs obligatoires, des questions conditionnelles et un responsable pour chaque demande.",
-    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture.",
+    "promotion": "Préparez une demande de service, repérez les incohérences du matériel et transmettez le périmètre approuvé au compte rendu de clôture. Découvrez l’exemple de devis de sacs pour préciser les dimensions, l’épaisseur, l’impression et le visuel avant le chiffrage.",
+    "shippingCheck": {
+      "link": "Vérifiez le poids des colis avant de demander un devis de transport",
+      "title": "Que prendra en charge le transporteur ?",
+      "case": "Exemple fictif. Quatre imprimantes pèsent 2 kg chacune. Chaque carton fermé pèse 3 kg, imprimante comprise. Le fournisseur indique les dimensions de la machine et laisse celles du carton en blanc.",
+      "question": "Peut-on déjà demander un tarif ferme ?",
+      "answer": "Les quatre colis pèsent 12 kg au total. Les 8 kg de poids net excluent les emballages. Demandez les dimensions extérieures avant de comparer les devis.",
+      "email": "Pouvez-vous préciser la longueur, la largeur et la hauteur de chaque carton fermé, avec les unités, et confirmer que les quatre cartons ont les mêmes dimensions ?",
+      "next": "Évaluez la réception des commandes avec le Discovery gratuit en ligne"
+    },
+    "labelRolls": {
+      "link": "Vérifier le nombre d’étiquettes par rouleau",
+      "title": "Comment chiffrer 12 000 étiquettes sans connaître le nombre de rouleaux ?",
+      "intro": "Un client demande 12 000 étiquettes et précise les dimensions. Comparez deux versions de cette demande fictive.",
+      "known": "Le client demande 24 rouleaux identiques",
+      "answer": "12 000 ÷ 24 = 500 étiquettes par rouleau. Notez le total et le nombre de rouleaux. Demandez à l’opérateur de vérifier le sens de déroulement et le diamètre du mandrin.",
+      "unknown": "Le client indique seulement le total",
+      "clarify": "Laissez le nombre de rouleaux vide. Demandez « Combien d’étiquettes souhaitez-vous par rouleau ? » L’équipe commerciale vérifie la réponse avant d’envoyer le devis.",
+      "try": "Testez une demande fictive avec le Discovery gratuit en ligne"
+    },
+    "repeatOrder": {
+      "link": "Vérifier un changement de visuel lors d’un réassort",
+      "title": "Même carton, nouveau logo. Quel fichier a été validé ?",
+      "example": "Dans cet exemple, le client commande à nouveau 500 cartons. La dernière validation porte sur le visuel B. Le nouveau courriel joint le visuel C et reprend les mêmes dimensions.",
+      "question": "Conservez les dimensions et la quantité sur la fiche. Indiquez que B est le dernier visuel validé et que C reste à confirmer. Demandez par écrit au client « Pouvons-nous utiliser le visuel C pour les 500 cartons ? »",
+      "approval": "Notez qui a validé le changement et à quelle date. Avant de lancer la fabrication, vérifiez séparément le périmètre confirmé et le bon de commande.",
+      "try": "Tester cette vérification avec le Discovery gratuit en ligne"
+    },
     "examples": "Exemples de demandes",
     "pilot": "Définir le périmètre du pilote",
     "scenarios": [
+      [
+        "Sacs personnalisés : préciser la demande avant le devis",
+        "Dans cet exemple fictif, un magasin demande 2 000 sacs de 30 × 40 cm avec un logo en une couleur. La largeur et la hauteur ne précisent ni le matériau, ni l’épaisseur, ni le soufflet, ni les poignées. Consignez chaque dimension et son unité, l’épaisseur et son unité, la quantité par format, le matériau, les couleurs et les faces à imprimer, la version approuvée du visuel, le lieu de livraison et la date souhaitée. Demandez à l’acheteur de confirmer les caractéristiques manquantes dans un seul courriel. Distinguez l’approbation du visuel de l’autorisation d’achat : la production ne commence qu’après la confirmation formelle du périmètre par le client et la réception du numéro de bon de commande (PO)."
+      ],
       [
         "Deux instruments identiques arrivent pour leur révision annuelle",
         "L’instrument A est arrivé en mars et le B en juin. Pour chaque numéro de série, relevez la date de la dernière révision et le numéro du bon d’intervention. Si le certificat de A porte le numéro de B, laissez le dossier de A en attente et demandez à l’atelier quel instrument a été révisé."
@@ -249,10 +373,41 @@
     "heading": "Ein Anfrageformular planen",
     "open": "Leitfaden zum AI Form Builder öffnen",
     "intro": "Planen Sie ein Anfrageformular mit Pflichtfeldern, bedingten Fragen und einer klaren Zuständigkeit für jede Anfrage.",
-    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht.",
+    "promotion": "Bereiten Sie eine Serviceanfrage vor, erkennen Sie widersprüchliche Geräteangaben und übernehmen Sie den freigegebenen Umfang in den Abschlussbericht. Klären Sie im Beispiel für bedruckte Tragetaschen Maße, Stärke, Druck und Motiv vor der Angebotserstellung.",
+    "shippingCheck": {
+      "link": "Versandgewicht vor der Frachtanfrage prüfen",
+      "title": "Was holt die Spedition ab?",
+      "case": "Beispiel mit fiktiven Daten. Vier Drucker wiegen jeweils 2 kg. Jeder verschlossene Karton wiegt mit Drucker 3 kg. Der Lieferant nennt die Gerätemaße und lässt die Außenmaße der Kartons offen.",
+      "question": "Reichen diese Angaben für ein verbindliches Frachtangebot?",
+      "answer": "Die vier Pakete wiegen insgesamt 12 kg. Die 8 kg Nettogewicht schließen die Verpackung aus. Fragen Sie vor dem Preisvergleich nach den Außenmaßen.",
+      "email": "Können Sie Länge, Breite und Höhe der geschlossenen Kartons mit Maßeinheit angeben und bestätigen, dass alle vier gleich groß sind?",
+      "next": "Auftragseingang im kostenlosen Online-Discovery prüfen"
+    },
+    "labelRolls": {
+      "link": "Etiketten pro Rolle ermitteln",
+      "title": "Wie lässt sich ein Angebot für 12.000 Etiketten ohne Rollenanzahl vorbereiten?",
+      "intro": "Ein Kunde fragt 12.000 Etiketten an und gibt die Maße an. Vergleichen Sie zwei Varianten dieser fiktiven Anfrage.",
+      "known": "Der Kunde möchte 24 gleich große Rollen",
+      "answer": "12.000 ÷ 24 = 500 Etiketten pro Rolle. Erfassen Sie die Gesamtmenge und die Anzahl der Rollen. Lassen Sie Wickelrichtung und Kerndurchmesser in der Produktion prüfen.",
+      "unknown": "Der Kunde gibt nur die Gesamtmenge an",
+      "clarify": "Lassen Sie das Feld für die Rollenanzahl frei. Fragen Sie „Wie viele Etiketten benötigen Sie pro Rolle?“ Der Vertrieb prüft die Antwort vor dem Versand des Angebots.",
+      "try": "Testen Sie eine Beispielanfrage im kostenlosen Online-Discovery"
+    },
+    "repeatOrder": {
+      "link": "Das Druckmotiv bei einer Nachbestellung prüfen",
+      "title": "Gleicher Karton, neues Logo. Welche Datei ist freigegeben?",
+      "example": "In diesem Beispiel bestellt ein Kunde 500 Kartons nach. Die letzte Freigabe gilt für Motiv B. Der neuen E-Mail liegt Motiv C bei. Die Maße bleiben gleich.",
+      "question": "Übernehmen Sie Maße und Menge in das Formular. Vermerken Sie B als zuletzt freigegeben und C als offen. Fragen Sie schriftlich nach, ob Motiv C auf alle 500 Kartons gedruckt werden darf.",
+      "approval": "Halten Sie fest, wer die Änderung wann freigegeben hat. Prüfen Sie den bestätigten Leistungsumfang und die Bestellung separat vor dem Produktionsstart.",
+      "try": "Diesen Ablauf im kostenlosen Online-Discovery testen"
+    },
     "examples": "Beispiele für Anfragen",
     "pilot": "Den Umfang des Piloten festlegen",
     "scenarios": [
+      [
+        "Bedruckte Tragetaschen: die Anfrage vor dem Angebot klären",
+        "In diesem fiktiven Beispiel fragt ein Geschäft 2.000 Taschen im Format 30 × 40 cm mit einem einfarbigen Logo an. Breite und Höhe legen Material, Stärke, Falte und Griff noch nicht fest. Erfassen Sie jedes Maß mit Einheit, Materialstärke mit Einheit, Stückzahl je Format, Material, Druckfarben und bedruckte Seiten, freigegebene Motivversion, Lieferort und Wunschtermin. Bitten Sie den Einkauf in einer E-Mail um Bestätigung der fehlenden Angaben. Trennen Sie die Freigabe des Druckmotivs von der Bestellung: Die Produktion beginnt erst nach der formellen Bestätigung des Umfangs durch den Kunden und Eingang der Bestellnummer (PO)."
+      ],
       [
         "Zwei baugleiche Messgeräte kommen zur Jahreswartung",
         "Gerät A kam im März, Gerät B im Juni. Erfassen Sie zu jeder Seriennummer das Datum der letzten Wartung und die Auftragsnummer. Steht auf dem Zertifikat für A die Seriennummer von B, lassen Sie den Auftrag für A offen und fragen Sie in der Werkstatt nach, welches Gerät gewartet wurde."

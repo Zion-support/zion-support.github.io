@@ -1,0 +1,282 @@
+{
+  "cloud-cost-estimator": [
+    "costs",
+    "guide-blog-october-2026-app-network"
+  ],
+  "cloud-waste": [
+    "costs",
+    "sept25-batch39"
+  ],
+  "finops-autopilot": [
+    "costs",
+    "sept25-batch39"
+  ],
+  "finops-estimator": [
+    "costs",
+    "guide-blog-october-2026-app-network"
+  ],
+  "roi-calc": [
+    "costs",
+    "sept26-microapps"
+  ],
+  "token-cost": [
+    "ai",
+    "sept25-batch38"
+  ],
+  "zion-ai-billing-harmonizer": [
+    "costs",
+    "batch53-sept26"
+  ],
+  "zion-ai-payroll-cleaner": [
+    "services",
+    "batch75-oct04"
+  ],
+  "zion-ai-sales-campaign-orbiter": [
+    "shop",
+    "batch63-sept27"
+  ],
+  "zion-invoice-genius": [
+    "costs",
+    "sept25-revops"
+  ],
+  "finops-suite": [
+    "costs",
+    "guide-blog-october-2026-app-network"
+  ],
+  "zion-ai-lead-scoring": [
+    "support",
+    "sept26-batch53"
+  ],
+  "ai-ticket-sentinel": [
+    "field",
+    "batch74-oct04"
+  ],
+  "change-risk": [
+    "operations",
+    "spotlight"
+  ],
+  "incident-cost": [
+    "operations",
+    "batch50-sept26"
+  ],
+  "it-support-services": [
+    "field",
+    "guide-batch91-showcase"
+  ],
+  "ops-runbook-ai": [
+    "operations",
+    "batch64-sept27"
+  ],
+  "patch-window": [
+    "field",
+    "batch91-oct05"
+  ],
+  "sla-calculator": [
+    "operations",
+    "batch59-sept27"
+  ],
+  "zion-ai-chatbot-analytics": [
+    "data",
+    "batch90-oct05"
+  ],
+  "zion-ai-help-desk": [
+    "support",
+    "wave2-sept23"
+  ],
+  "zion-ai-incident-commander": [
+    "operations",
+    "guide-govtech-sustainability-showcase"
+  ],
+  "zion-ai-sla-breach-sentinel": [
+    "operations",
+    "batch50-sept26"
+  ],
+  "zion-ai-workforce-optimizer": [
+    "field",
+    "batch55-sept27"
+  ],
+  "zion-performance-monitor": [
+    "operations",
+    "guide-data-quantum-devops-showcase"
+  ],
+  "zion-project-master": [
+    "ai",
+    "guide-industry-suites-showcase"
+  ],
+  "itad-tracker": [
+    "audit",
+    "batch52-sept26"
+  ],
+  "zion-ai-observability": [
+    "data",
+    "batch51-sept26"
+  ],
+  "ai-governance-checklist": [
+    "ai",
+    "guide-ai-trust-safety-showcase"
+  ],
+  "ai-tender-scout": [
+    "audit",
+    "batch58-sept27"
+  ],
+  "licitacao-radar": [
+    "audit",
+    "batch52-sept26"
+  ],
+  "rfp-readiness": [
+    "support",
+    "guide-batch92-showcase"
+  ],
+  "secrets-sentinel": [
+    "audit",
+    "batch42-sept26"
+  ],
+  "stack-audit": [
+    "audit",
+    "sept25-compliance"
+  ],
+  "zion-ai-trade-compliance-checker": [
+    "audit",
+    "batch52-sept26"
+  ],
+  "zion-security-shield": [
+    "audit",
+    "batch42-sept26"
+  ],
+  "edital-desk": [
+    "audit",
+    "batch58-sept27"
+  ],
+  "ai-soc": [
+    "operations",
+    "guide-govtech-sustainability-showcase"
+  ],
+  "agent-brief": [
+    "ai",
+    "batch42-sept25"
+  ],
+  "discovery": [
+    "ai",
+    "guide-industry-suites-showcase"
+  ],
+  "services-hub": [
+    "services",
+    "sept26-verticals"
+  ],
+  "prompt-library": [
+    "ai",
+    "batch34-sept25"
+  ],
+  "ai-chatbot-builder": [
+    "ai",
+    "batch54-sept27"
+  ],
+  "ai-customer-support-pro": [
+    "support",
+    "wave2-sept23"
+  ],
+  "llm-gateway": [
+    "ai",
+    "sept25-batch38"
+  ],
+  "model-observatory": [
+    "ai",
+    "batch54-sept27"
+  ],
+  "prompt-shield": [
+    "ai",
+    "guide-ai-trust-safety-showcase"
+  ],
+  "zion-ai-customer-support-pro": [
+    "support",
+    "sept25-batch31"
+  ],
+  "zion-chatbot-builder": [
+    "shop",
+    "batch37-sept25"
+  ],
+  "zion-edge-ai-platform": [
+    "operations",
+    "batch64-sept27"
+  ],
+  "zion-ai-chatbot-builder": [
+    "ai",
+    "batch42-sept25"
+  ],
+  "healthcare-ai-suite": [
+    "services",
+    "guide-healthcare-platform-showcase"
+  ],
+  "retail-ai-suite": [
+    "shop",
+    "batch35-sept25"
+  ],
+  "logistics-ai-suite": [
+    "field",
+    "batch67-sept27"
+  ],
+  "financial-services-ai-suite": [
+    "data",
+    "batch43-sept26"
+  ],
+  "depot-stock-balancer": [
+    "costs",
+    "batch73-oct03"
+  ],
+  "warranty-lens": [
+    "audit",
+    "batch101-oct06"
+  ],
+  "zion-ai-field-dispatch-optimizer": [
+    "field",
+    "batch55-sept27"
+  ],
+  "zion-ai-hours-tracker": [
+    "services",
+    "batch75-oct04"
+  ],
+  "zion-ai-rma-tracker": [
+    "field",
+    "batch74-oct04"
+  ],
+  "zion-ai-site-survey-brief": [
+    "field",
+    "guide-october-2026-master-showcase"
+  ],
+  "zion-ai-site-survey-planner": [
+    "field",
+    "batch91-oct05"
+  ],
+  "zion-ai-spare-parts-matcher": [
+    "field",
+    "batch67-sept27"
+  ],
+  "zion-ai-warranty-lifecycle": [
+    "support",
+    "sept25-batch37"
+  ],
+  "zion-ai-warranty-tracker": [
+    "audit",
+    "batch101-oct06"
+  ],
+  "amazon-dc-field-services": [
+    "field",
+    "guide-october-2026-master-showcase"
+  ],
+  "zion-crm-intelligence": [
+    "support",
+    "batch85-oct05"
+  ],
+  "zion-lead-magnet": [
+    "shop",
+    "batch56-sept27"
+  ],
+  "partner-marketplace": [
+    "costs",
+    "sept25-revops"
+  ],
+  "zion-ai-agent-marketplace": [
+    "ai",
+    "batch42-sept25"
+  ]
+}
