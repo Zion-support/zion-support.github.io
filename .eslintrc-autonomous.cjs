@@ -130,6 +130,17 @@ module.exports = [
     },
   },
   {
+    files: ['app/GlobalErrorBoundary.tsx'],
+    rules: {
+      // Keep the component name visible in React DevTools and error stacks.
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint rule IDs are fixed API keys.
+      '@typescript-eslint/naming-convention': ['error', ...namingConventions, {
+        selector: 'function', modifiers: ['exported'],
+        filter: { regex: '^GlobalErrorBoundary$', match: true }, format: ['PascalCase'],
+      }],
+    },
+  },
+  {
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     // eslint-disable-next-line @typescript-eslint/naming-convention -- ESLint plugin and rule IDs are fixed API keys.
