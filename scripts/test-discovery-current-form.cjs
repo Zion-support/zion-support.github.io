@@ -26,12 +26,8 @@ assert.equal(discovery.offers?.url, 'https://ziontechgroup.com/discovery/',
   'The free offer must lead to the online questionnaire');
 assert.match(html, /<a\b[^>]*\bhref=["']#dq["'][^>]*>/i,
   'The page must link directly to its free online questionnaire');
-for (const checkout of [
-  'https://buy.stripe.com/9B69AU8NW5dt71t8BG4ZG09',
-  'https://buy.stripe.com/8x214o8NW35l5Xp3hm4ZG0b',
-]) {
-  assert.ok(!html.includes(checkout), 'Legacy paid Discovery checkouts must not return');
-}
+assert.doesNotMatch(html, /buy\.stripe\.com/i,
+  'Free Discovery links to optional plan information, never directly to paid checkout');
 function questionnaireSource(markup) {
   return [...markup.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(s => s.includes("var MAP="));
 }
@@ -42,7 +38,7 @@ function browserLocks() {
   const held=new Set();
   return {async request(key,options,callback){
     assert.equal(options.ifAvailable,true);
-    if(held.has(key))return callback(null);
+    if(held.has(key)){ return callback(null); }
     held.add(key);try{return await callback({name:key});}finally{held.delete(key);}
   }};
 }
@@ -51,8 +47,11 @@ function fixture(mode = 'accepted', script = source, options = {}) {
   const answers={name:'Synthetic Visitor',email:'client@example.test',industry:'finance',challenge:'costs',size:'1-10',speed:'days',aiuse:'none',outcome:'save-time',deploy:'saas'};
   let valid=true,handler,release,serial=0,token=options.token??'synthetic-challenge-token';
   const button={disabled:false};
+  const selectedInputs = () => [...(options.markup || html).matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+    .filter(([, name, value]) => answers[name] === value)
+    .map(([, name, , label]) => ({name, labels:[{textContent:label}]}));
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},setAttribute(k,v){this.attrs[k]=v;}});
+    if(!nodes.has(id)){ nodes.set(id,{hidden:true,innerHTML:'',textContent:'',attrs:{},scrollIntoView(){},addEventListener(type,fn){handler=fn;},reportValidity(){return valid;},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}}); }
     return nodes.get(id);
   }
   const context={
@@ -61,26 +60,26 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     AbortController,TextEncoder,console,
     crypto:{randomUUID,subtle:{async digest(algorithm,data){assert.equal(algorithm,'SHA-256');return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
     navigator:options.noLocks?{}:{locks:options.locks||browserLocks()},
-    localStorage:{getItem(k){if(options.storageFails)throw Error('storage blocked');return storage.get(k)??null;},setItem(k,v){if(options.storageFails)throw Error('storage blocked');storage.set(k,v);}},
+    localStorage:{getItem(k){if(options.storageFails){ throw Error('storage blocked'); }return storage.get(k)??null;},setItem(k,v){if(options.storageFails){ throw Error('storage blocked'); }storage.set(k,v);}},
     window:{turnstile:{reset(){}}},
     setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);},
     fetch:async(url,init)=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
       const status=mode==='rejected'?400:mode==='http-error'?503:202;
       const response={ok:status<400,status,json:async()=>{
-        if(mode==='invalid-json')throw new SyntaxError('Synthetic invalid JSON');
-        if(mode==='json-pending')return new Promise(r=>{release=r;});
-        if(mode==='missing'||mode==='http-error')return {};
-        if(mode==='null')return null;
-        return {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true,status:mode==='rejected'?'rejected':'accepted',requestId:mode==='mismatched-id'?'00000000-0000-4000-8000-000000000001':data.requestId};
+        if(mode==='invalid-json'){ throw new SyntaxError('Synthetic invalid JSON'); }
+        if(mode==='json-pending'){ return new Promise(r=>{release=r;}); }
+        if(mode==='missing'||mode==='http-error'){ return {}; }
+        if(mode==='null'){ return null; }
+        return {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true,status:mode==='rejected'?'rejected':'accepted',requestId:mode==='mismatched-id'?'00000000-0000-4000-8000-000000000001':data.requestId,...options.rejectionCode?{code:options.rejectionCode}:{}};
       }};
-      if(mode==='network')throw Error('Synthetic offline');
-      if(mode==='pending')return new Promise(r=>{release=()=>r(response);});
+      if(mode==='network'){ throw Error('Synthetic offline'); }
+      if(mode==='pending'){ return new Promise(r=>{release=()=>r(response);}); }
       return response;
     }
   };
   vm.runInNewContext(script,context);
-  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
+  return {answers,calls,get,button,storage,submit:()=>handler({preventDefault(){}}),setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()]){ fn(); }},release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 function downloadedReport(markup) {
@@ -138,7 +137,7 @@ async function testRecommendationMatrix(markup, locale) {
   for (const industry of industries) {
     for (const challenge of challenges) {
       const pair = industry + '/' + challenge;
-      const form = fixture('accepted', runtime, {locale});
+      const form = fixture('accepted', runtime, {locale,markup});
       Object.assign(form.answers, { industry, challenge });
       await form.submit();
       const screen = [...form.get('dq-results').innerHTML.matchAll(/<li><strong>([^<]+)<\/strong>: <a href="([^"]+)">([^<]+)<\/a><\/li>/g)];
@@ -146,19 +145,74 @@ async function testRecommendationMatrix(markup, locale) {
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
       assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) assert.equal(kind, expectedKind(url), pair + ' kind: ' + url);
+      for (const [, kind, url] of screen) { assert.equal(kind, expectedKind(url), pair + ' kind: ' + url); }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
-      assert.match(downloadedReport(form.get('dq-results').innerHTML),new RegExp('Industry: '+industry+'\\nChallenge: '+challenge));
+      const report = downloadedReport(form.get('dq-results').innerHTML);
+      const labels = {pt:['Setor','Desafio'],en:['Industry','Challenge'],es:['Sector','Desafío'],
+        de:['Branche','Herausforderung'],fr:['Secteur','Défi']}[locale];
+      const copy = (name, value) => [...markup.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+        .find(([, field, option]) => name === field && value === option)[3].trim();
+      assert.ok(report.includes(labels[0]+': '+copy('industry',industry)+'\n'+labels[1]+': '+copy('challenge',challenge)+'\n'),
+        locale+' '+pair+' presents the visible choices');
       const emailLines = downloadedReport(form.get('dq-results').innerHTML).split('\n').filter(line => line.startsWith('- '));
       assert.deepEqual(emailLines, screen.map(([, kind, url, label]) =>
         '- [' + kind + '] ' + label + ': https://ziontechgroup.com' + url), pair + ' screen/email mismatch');
-      for (const url of paths) represented.add(url);
+      for (const url of paths) { represented.add(url); }
       scenarios++;
     }
   }
   assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+}
+async function testNameValidation(markup, locale) {
+  try {
+    const runtime = questionnaireSource(markup);
+    // Independent expected copy also keeps this suite runnable in its existing sparse CI checkout.
+    const message = {
+      pt:'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.',
+      en:'Check the Name field: use up to 120 characters consisting of letters, numbers, spaces, periods, apostrophes, parentheses or simple hyphens (-). Your summary remains available.',
+      es:'Revise el campo Nombre: use hasta 120 caracteres, con letras, números, espacios, puntos, apóstrofos, paréntesis o guiones simples (-). El resumen sigue disponible.',
+      fr:'Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.',
+      de:'Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.'
+    }[locale];
+    const invalid = fixture('accepted', runtime, {locale, markup});
+    invalid.answers.name = 'TESTE INTERNO ZION — QA 20261214-DF5BBB6E';
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 0, locale + ' rejects the known invalid name before any POST');
+    assert.equal(invalid.storage.size, 0, 'Local validation does not create a delivery reference');
+    assert.equal(invalid.get('dq-mail-status').textContent, message, locale + ' explains the name rule');
+    assert.equal(invalid.get('dq-mail-status').attrs['data-request-phase'], 'invalid-name');
+    assert.equal(invalid.get('dq-mail-status').attrs['data-http-class'], 'none');
+    assert.ok(downloadedReport(invalid.get('dq-results').innerHTML).includes(invalid.answers.name),
+      'Recommendations and the local report remain available when sending is blocked');
+    assert.equal(invalid.button.disabled, false);
+    invalid.answers.name = 'TESTE INTERNO ZION - QA 20261214-DF5BBB6E';
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 1, 'An explicit submit after correcting the name can request delivery');
+    await invalid.submit();
+    assert.equal(invalid.calls.length, 1, 'Existing duplicate suppression still applies after correction');
+    scenarios++;
+
+    const unicode = fixture('accepted', runtime, {locale, markup});
+    unicode.answers.name = "João D’Ávila O'Connor (QA-2) 李";
+    await unicode.submit();
+    assert.equal(unicode.calls.length, 1, 'Names allowed by the existing API remain accepted');
+    assert.equal(unicode.calls[0].data.name, unicode.answers.name, 'Name characters are preserved');
+    scenarios++;
+
+    const rejected = fixture('rejected', runtime, {locale, markup, rejectionCode:'invalid_name'});
+    await rejected.submit();
+    assert.equal(rejected.calls.length, 1);
+    assert.ok(rejected.get('dq-mail-status').textContent.startsWith(message),
+      locale + ' explains an explicit invalid_name response from the API');
+    assert.ok(rejected.get('dq-mail-status').textContent.includes(rejected.calls[0].data.requestId),
+      'An actual rejection keeps its delivery reference');
+    assert.equal(rejected.get('dq-mail-status').attrs['data-request-phase'], 'rejected');
+    scenarios++;
+  } catch (error) {
+    throw new Error(`Name validation contract failed for ${locale}`, {cause:error});
+  }
 }
 async function run() {
   {
@@ -181,10 +235,10 @@ async function run() {
     assert.equal(f.calls[0].data.locale,'pt');
     assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
     assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: finance\nChallenge: costs/);
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
     assert.equal(f.get('dq-results').hidden,false);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Name: Synthetic Visitor\nEmail: client@example.test/,mode+' preserves the complete local report');
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
     assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
     assert.equal(f.button.disabled,false);
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
@@ -205,7 +259,12 @@ async function run() {
       assert.match(status,/ainda não foi confirmada/);
     } else {
       assert.doesNotMatch(status,/Solicitação aceita/);
-      assert.match(f.get('dq-fallback').innerHTML,/mailto:client%40example.test\?cc=commercial@ziontechgroup.com/);
+      const href = f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
+      const manual = new URL(href);
+      assert.equal(manual.pathname,'client%40example.test');
+      assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
+      assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
+      assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
     }
     await f.submit();
     assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
@@ -215,13 +274,13 @@ async function run() {
     const f=fixture('pending'), p=f.submit();await f.submit();
     assert.equal(f.calls.length,1);assert.equal(f.button.disabled,true);
     const saved = downloadedReport(f.get('dq-results').innerHTML);
-    assert.match(saved,/Industry: finance/, 'The download is ready before the provider responds');
+    assert.match(saved,/Setor: Finanças \/ FinOps/, 'The download is ready before the provider responds');
     f.answers.industry='healthcare';await f.submit();assert.equal(f.calls.length,1);
     assert.equal(downloadedReport(f.get('dq-results').innerHTML), saved,
       'Editing answers while sending does not change the saved report snapshot');
     f.release();await p;assert.equal(f.button.disabled,false);
     const second=f.submit();await flush();assert.equal(f.calls.length,2); // changed answers allowed
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Industry: healthcare/,'A new questionnaire result refreshes the saved report');
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Saúde/,'A new questionnaire result refreshes the saved report');
     f.release(); await second;
     scenarios++;
   }
@@ -257,6 +316,7 @@ async function run() {
   }
   {
     const f=fixture('rejected');f.answers.name='João D\'Ávila <img src=x onerror=alert(1)> & "QA"';await f.submit();
+    assert.equal(f.calls.length,0,'HTML-sensitive input is retained only in the local report, never posted');
     assert.doesNotMatch(f.get('dq-results').innerHTML,/<img/);
     assert.doesNotMatch(f.get('dq-fallback').innerHTML,/<img/);
     assert.ok(downloadedReport(f.get('dq-results').innerHTML).includes(f.answers.name),'Unicode and HTML-sensitive characters round-trip as plain text');scenarios++;
@@ -308,12 +368,23 @@ async function run() {
   }
   for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
     const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FREE AI DISCOVERY/);scenarios++;
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
   }
   await testRecommendationMatrix(html, 'pt');
+  try {
+    await testNameValidation(html, 'pt');
+  } catch (error) {
+    throw new Error('Canonical Discovery name validation failed', {cause:error});
+  }
   for (const locale of Object.keys(resourceKinds)) {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
-    await testRecommendationMatrix(fs.readFileSync(localizedPath, 'utf8'), locale);
+    const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
+    await testRecommendationMatrix(localizedMarkup, locale);
+    try {
+      await testNameValidation(localizedMarkup, locale);
+    } catch (error) {
+      throw new Error(`Localized Discovery name validation failed for ${locale}`, {cause:error});
+    }
   }
   console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
 }

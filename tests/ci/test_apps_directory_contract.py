@@ -170,6 +170,7 @@ class CurrentDirectoryContract(unittest.TestCase):
                           if tag.get('rel') == 'canonical'], [ORIGIN + directory])
         self.assertTrue(any(schema.get('@type') == 'CollectionPage' for schema in destination.schemas))
 
+
     def test_current_sitemap_index_and_all_maintained_routes(self):
         validate_sitemaps(*self.sitemap_sources())
 
