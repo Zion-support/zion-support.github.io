@@ -30,7 +30,7 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 
 ## Verificação ao vivo independente (cache-busting)
 
-`curl -sS 'https://ziontechgroup.com/?v=20261216T1702Z'` (sem `--compressed`): HTTP **200**, **108.139** bytes brutos, sha256 `6ff89e51da898ccda4925d1d7015ad35f760ccc511035882e05ccda5e22337c5` — **idêntico** ao ciclo de 2026-12-16T1502Z, ou seja, **sem edição de conteúdo entre ciclos**. Título normal: "Zion Tech Group | Advanced AI Services & IT Solutions". 52.628 caracteres de texto visível (parser próprio: remove `<script>`, `<style>` e tags).
+`curl -sS 'https://ziontechgroup.com/?v=20261216T1702Z'` (sem `--compressed`): HTTP **200**, **108.139** bytes brutos, sha256 `6ff89e51da898ccda4925d1d7015ad35f760ccc511035882e05ccda5e22337c5` — **idêntico** ao ciclo de 2026-12-16T1502Z, ou seja, **sem edição de conteúdo entre ciclos**. Título normal: "Zion Tech Group | Advanced AI Services & IT Solutions". 44.272 caracteres de texto visível (mesmo parser do script: BeautifulSoup `get_text(separator=" ", strip=True)`).
 
 - Os 7 indicadores do script sobre o texto completo, conferidos por contagem: `build failed` 0 · `failed to compile` 0 · `application error` 0 · `unable to render` 0 · `error:` 0 · `500 internal server error` 0 · `something went wrong` 0.
 - `under construction`: 0.
