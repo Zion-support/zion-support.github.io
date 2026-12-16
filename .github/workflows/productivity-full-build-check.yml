@@ -32,6 +32,8 @@ jobs:
         run: python3 scripts/assert-no-private-ops.py out
       - name: Validate every semantic scope on the unchanged canonical artifact
         run: node scripts/verify-productivity-publication.cjs out
+      - name: Verify English homepage links to the assembled catalog
+        run: python3 tests/ci/test_apps_directory_contract.py --artifact out
       - name: Fetch pinned catalog source (bytes checked before staging)
         run: curl --fail --silent --show-error --location --max-time 30 https://raw.githubusercontent.com/Zion-support/zion-app-network/632cf44285d3841a4738e628f2497eb8e552fc53/CATALOG-PRODUCTIVITY-REVIEW.md -o _productivity-catalog.md
       - name: Test scoped artifact staging
