@@ -416,8 +416,13 @@ def promote(root, lang):
 
 def calculators_promo(lang):
     item = CALCULATORS[lang]
-    links = ''.join(f'<a href="{link["path"]}">{escape(link["label"])}</a>'
-                    for link in item["links"].values())
+    links = []
+    for link in item["links"].values():
+        homepage = link.get("homepage")
+        target = homepage or link
+        hreflang = f' hreflang="{escape(homepage["hreflang"], quote=True)}"' if homepage else ''
+        links.append(f'<a href="{escape(target["path"], quote=True)}"{hreflang}>{escape(target["label"])}</a>')
+    links = ''.join(links)
     returns = item['returns']
     stock = item['links']['stock']['path']
     return (f'<article class="zhg-card" id="field-calculators"><h3>{escape(item["title"])}</h3>'
