@@ -17,6 +17,9 @@ interface HealthScore {
   recommendations: string[];
 }
 
+const excellentThreshold = 80;
+const fairThreshold = 40;
+
 const questions: Question[] = [
   {
     id: 'security_q1',
@@ -130,35 +133,35 @@ const questions: Question[] = [
   },
 ];
 
-const serviceRecommendations: Record<string, string[]> = {
-  Security: [
+const serviceRecommendations = new Map<string, string[]>([
+  ['Security', [
     'AI Cybersecurity Monitor - Real-time threat detection',
     'Zero Trust Security Architecture - Modern security framework',
     'Penetration Testing Service - Identify vulnerabilities',
-  ],
-  Automation: [
+  ]],
+  ['Automation', [
     'Workflow Orchestration Platform - Visual automation builder',
     'RPA Automation Platform - Robotic process automation',
     'AI Workflow Automation - Intelligent process optimization',
-  ],
-  Data: [
+  ]],
+  ['Data', [
     'Real-Time Analytics Platform - Sub-second insights',
     'Machine Learning Platform - End-to-end ML',
     'Data Lakehouse Platform - Modern data architecture',
-  ],
-  Cloud: [
+  ]],
+  ['Cloud', [
     'Multi-Cloud Management Platform - Unified control',
     'Serverless Computing Platform - Infinite scale',
     'Cloud Disaster Recovery - 99.999% uptime',
-  ],
-  AI: [
+  ]],
+  ['AI', [
     'AI Chatbot Builder - 80% support automation',
     'AI Code Review Platform - 70% faster reviews',
     'AI Lead Generation Platform - 5x more qualified leads',
-  ],
-};
+  ]],
+]);
 
-export default function BusinessHealthCheck() {
+export default function businessHealthCheck() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showResults, setShowResults] = useState(false);
@@ -177,35 +180,36 @@ export default function BusinessHealthCheck() {
   };
 
   const calculateHealthScores = (answers: Record<string, string>) => {
-    const categoryScores: Record<string, number[]> = {
-      Security: [],
-      Automation: [],
-      Data: [],
-      Cloud: [],
-      AI: [],
-    };
+    const categoryScores = new Map<string, number[]>(
+      questions.map(question => [question.category, []])
+    );
 
     questions.forEach((q) => {
       const answer = answers[q.id];
       const option = q.options.find((o) => o.value === answer);
       if (option) {
-        categoryScores[q.category].push(option.score);
+        categoryScores.get(q.category)?.push(option.score);
       }
     });
 
-    const scores: HealthScore[] = Object.entries(categoryScores).map(
+    const scores: HealthScore[] = Array.from(categoryScores).map(
       ([category, scores]) => {
         const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
         const percentage = (avgScore / 5) * 100;
 
         let status: HealthScore['status'];
-        if (percentage >= 80) status = 'excellent';
-        else if (percentage >= 60) status = 'good';
-        else if (percentage >= 40) status = 'fair';
-        else status = 'poor';
+        if (percentage >= excellentThreshold) {
+          status = 'excellent';
+        } else if (percentage >= 60) {
+          status = 'good';
+        } else if (percentage >= fairThreshold) {
+          status = 'fair';
+        } else {
+          status = 'poor';
+        }
 
         const recommendations =
-          percentage < 80 ? serviceRecommendations[category] : [];
+          percentage < excellentThreshold ? (serviceRecommendations.get(category) ?? []) : [];
 
         return {
           category,
@@ -240,16 +244,24 @@ export default function BusinessHealthCheck() {
   };
 
   const getOverallScore = () => {
-    if (healthScores.length === 0) return 0;
+    if (healthScores.length === 0) {
+      return 0;
+    }
     const total = healthScores.reduce((sum, s) => sum + s.score, 0);
     return Math.round(total / healthScores.length);
   };
 
   const getOverallStatus = (): HealthScore['status'] => {
     const score = getOverallScore();
-    if (score >= 80) return 'excellent';
-    if (score >= 60) return 'good';
-    if (score >= 40) return 'fair';
+    if (score >= excellentThreshold) {
+      return 'excellent';
+    }
+    if (score >= 60) {
+      return 'good';
+    }
+    if (score >= fairThreshold) {
+      return 'fair';
+    }
     return 'poor';
   };
 
@@ -353,7 +365,7 @@ export default function BusinessHealthCheck() {
               for quick wins
             </li>
             <li>
-              <strong className="text-white">Priority 3:</strong> Schedule a free consultation to
+              <strong className="text-white">Priority 3:</strong> Continue by email to
               discuss implementation
             </li>
             <li>
@@ -372,7 +384,7 @@ export default function BusinessHealthCheck() {
             ← Retake Assessment
           </button>
           <a
-            href="mailto:kleber@ziontechgroup.com?subject=Business Health Check Follow-up"
+            href="mailto:kleber@ziontechgroup.com?cc=commercial%40ziontechgroup.com&amp;subject=Business%20Health%20Check%20Follow-up"
             className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg font-semibold hover:from-green-700 hover:to-emerald-700 transition-all text-center"
           >
             📧 Get Expert Consultation
@@ -440,3 +452,4 @@ export default function BusinessHealthCheck() {
     </div>
   );
 }
+
