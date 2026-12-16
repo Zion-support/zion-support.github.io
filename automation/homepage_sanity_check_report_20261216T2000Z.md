@@ -45,7 +45,7 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 
 ## Entrega ao origin
 
-- Commit deste relatório em `deliver-homepage-sanity-20261114`; tracker atualizado com o SHA desse commit pelo commit de sync imediatamente seguinte; push e verificação `local == origin == GitHub API` nesta execução.
+- Commit deste relatório em `deliver-homepage-sanity-20261114`: `130a59bfcd` (deliverable), seguido do commit de sync `818d808959` que adicionou `130a59bfcd` ao `automation/.cron_last_commit_tracker`. Push feito (`c577fe3fb9..818d808959`) e verificação `local == origin == GitHub API` = `818d808959`.
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito.
 - `deliver: "origin"` do job = destino configurado (Telegram chat `8435383377`, Kleber Garcia Alcatrão); esta execução commitou/pushou o relatório porque spawn retornou, e a resposta final é a entrega configurada.
 
