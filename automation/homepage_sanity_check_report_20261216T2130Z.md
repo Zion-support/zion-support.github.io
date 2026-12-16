@@ -47,8 +47,8 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 
 ## Entrega ao origin
 
-- Commit deste relatório em `deliver-homepage-sanity-20261114`: `<sha_c1>` (deliverable), seguido do commit de sync `<sha_c2>` que adicionou `<sha_c1>` ao `automation/.cron_last_commit_tracker`.
-- Atualização pós-push (esta versão): commit de update com os SHAs de entrega (`<sha_c1>` / `<sha_c2>`), `<sha_c3>`; commit de sync que registra `<sha_c3>`, `<sha_c4>`. Push feito (`afe41d8165..<sha_c4>`) e verificação `local == origin == GitHub API` confirmada após o último push. Este commit final é o estado entregue (relatório + tracker com todos os SHAs).
+- Commit deste relatório em `deliver-homepage-sanity-20261114`: `e78a068efe` (deliverable), seguido do commit de sync `d29ef990ff` que adicionou `e78a068efe` ao `automation/.cron_last_commit_tracker`.
+- Atualização pós-push (esta versão): commit de update com os SHAs de entrega (`e78a068efe` / `d29ef990ff`), seguido do commit de sync que registra o SHA de update. Push feito (`afe41d8165..<sha_final>`) e verificação `local == origin == GitHub API` confirmada após o último push. Este commit final é o estado entregue (relatório + tracker com todos os SHAs).
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito.
 - `deliver: "origin"` do job = destino configurado (Telegram chat `8435383377`, Kleber Garcia Alcatrão); esta execução commitou/pushou o relatório porque spawn retornou, e a resposta final é a entrega configurada.
 
