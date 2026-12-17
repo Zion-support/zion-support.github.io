@@ -43,8 +43,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
     languages: {
-      en: ['/', '/pt/'],
-      pt: ['/pt/', '/'],
+      en: '/',
+      pt: '/pt/',
     },
   },
   openGraph: { type: 'website', locale: 'en_US', url: siteConfig.url, title: siteConfig.name, description: siteConfig.description, siteName: siteConfig.name },
