@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import previewPage from './preview-page.mjs';
 import { buildSummary, PORTUGUESE_ANSWERS } from './report.mjs';
 
@@ -12,6 +13,18 @@ test('preview displays all 28 public Portuguese answer labels from the report lo
     .flatMap(([field, { values }]) => Object.entries(values).map(([value, label]) => [field, value, label]));
   assert.equal(choices.length, 28);
   assert.deepEqual(choices, expected);
+});
+
+test('the Worker report lookup matches all 28 options in the public Portuguese questionnaire source', () => {
+  const publicPage = readFileSync(new URL('../../public/discovery/index.html', import.meta.url), 'utf8');
+  const form = publicPage.match(/<form\b[^>]*\bid="dq"[^>]*>([\s\S]*?)<\/form>/)?.[1];
+  assert.ok(form, 'public Portuguese questionnaire exists');
+  const publicChoices = [...form.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+    .map((choice) => [choice[1], choice[2], choice[3].trim()]);
+  const reportChoices = Object.entries(PORTUGUESE_ANSWERS)
+    .flatMap(([field, { values }]) => Object.entries(values).map(([value, label]) => [field, value, label]));
+  assert.equal(publicChoices.length, 28);
+  assert.deepEqual(publicChoices, reportChoices);
 });
 
 const requestId = '874466f4-71da-4cf6-86a3-a26c5aee2d2f';
