@@ -5,7 +5,7 @@ import { escapeJsonLd } from '@/utils/serialize-json-ld';
 
 const FINANCIAL_SERVICES = [
   {
-    id: 'ai-fraud-detection',
+    href: '/services/?industry=Financial',
     title: 'AI Fraud Detection & Prevention',
     description: 'Real-time fraud detection system that identifies suspicious transactions, patterns, and anomalies. Protects revenue and customer trust with adaptive machine learning.',
     features: [
