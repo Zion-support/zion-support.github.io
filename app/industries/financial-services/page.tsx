@@ -202,7 +202,7 @@ export default function FinancialServicesPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             {FINANCIAL_SERVICES.map((service) => (
               <Link
-                key={service.id}
+                key={service.href}
                 href={service.href}
                 className="group block rounded-2xl border border-slate-700 bg-slate-900/50 hover:bg-slate-800/80 hover:border-purple-500/40 p-6 transition-all"
               >
