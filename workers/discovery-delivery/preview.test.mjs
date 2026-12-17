@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import previewPage from './preview-page.mjs';
-import { buildSummary } from './report.mjs';
+import { buildSummary, PORTUGUESE_ANSWERS } from './report.mjs';
+
+test('preview displays all 28 public Portuguese answer labels from the report lookup', () => {
+  const choices = [...previewPage.matchAll(/<select name="([^"]+)" required>([\s\S]*?)<\/select>/g)]
+    .flatMap((select) => [...select[2].matchAll(/<option value="([^"]+)">([^<]*)<\/option>/g)]
+      .map((option) => [select[1], option[1], option[2]]));
+  const expected = Object.entries(PORTUGUESE_ANSWERS)
+    .flatMap(([field, { values }]) => Object.entries(values).map(([value, label]) => [field, value, label]));
+  assert.equal(choices.length, 28);
+  assert.deepEqual(choices, expected);
+});
 
 const requestId = '874466f4-71da-4cf6-86a3-a26c5aee2d2f';
 const source = [...previewPage.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((script) => script.includes('var submissions=new Map()'));
