@@ -1,16 +1,6 @@
 import { QUESTIONS, RESOURCES, PORTUGUESE_ANSWERS } from './report.mjs';
 
-const labels = {
-  industry: ['Setor', ['Serviços de campo / MSP', 'Saúde', 'Finanças / FinOps', 'Energia', 'Varejo / e-commerce', 'Outro']],
-  challenge: ['Principal desafio', ['Carga do suporte', 'SLA / confiabilidade', 'Custos de nuvem e operação', 'Vendas e geração de leads', 'Dados e relatórios']],
-  size: ['Tamanho da empresa', ['1–10', '11–100', '101–1.000', '1.000+']],
-  speed: ['Prazo desejado', ['Dias', 'Semanas', 'Este trimestre']],
-  aiuse: ['Uso atual de IA', ['Ainda não', 'Algumas ferramentas', 'Muitas ferramentas']],
-  outcome: ['Resultado prioritário', ['Economizar tempo', 'Reduzir custos', 'Aumentar receita', 'Reduzir riscos']],
-  deploy: ['Implantação preferida', ['SaaS', 'Nossa nuvem', 'Local / híbrida']],
-};
-
-const questions = Object.entries(QUESTIONS).map(([name, choices]) => '<label>' + labels[name][0] + '<select name="' + name + '" required><option value="">Selecione</option>' + choices.map((value, index) => '<option value="' + value + '">' + labels[name][1][index] + '</option>').join('') + '</select></label>').join('\n');
+const questions = Object.entries(QUESTIONS).map(([name, choices]) => '<label>' + PORTUGUESE_ANSWERS[name].label + '<select name="' + name + '" required><option value="">Selecione</option>' + choices.map((value) => '<option value="' + value + '">' + PORTUGUESE_ANSWERS[name].values[value] + '</option>').join('') + '</select></label>').join('\n');
 
 // This validation page uses the real public endpoint and real Turnstile. It has
 // no test token, privileged send route, or protection bypass, and is unavailable
