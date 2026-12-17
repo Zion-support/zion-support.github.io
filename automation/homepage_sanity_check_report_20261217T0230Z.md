@@ -47,7 +47,6 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 - Commit deste relatório em `deliver-homepage-sanity-20261114`, seguido do commit de sync que o registra em `.cron_last_commit_tracker` (raiz do repo). Os SHAs ficam no tracker, não neste corpo (regra: sem enumeração de SHA no relatório, para não criar cadeia de commits de preenchimento).
 - Commits de sync e commits de preenchimento de SHA: vários, no padrão já estabelecido; o commit final desta execução é o de sync que registra este relatório.
 - Push feito e verificação `local == origin == GitHub API` confirmada após o último push.
-- Push feito e verificação `local == origin == GitHub API` confirmada após o último push. O commit final é o estado entregue (relatório + tracker com os SHAs).
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito (`git add <arquivo específico>`, nunca `git add -A`; a branch tem centenas de entradas não commitadas de outros ciclos).
 - `deliver: "origin"` do job = destino configurado (Telegram chat `8435383377`, Kleber Garcia Alcatrão); esta execução commitou/pushou o relatório porque spawn retornou, e a resposta final é a entrega configurada.
 - Correção de escopo: o tracker autoritativo é `.cron_last_commit_tracker` na raiz do repo (o que os commits de sync escrevem). Existe um `automation/.cron_last_commit_tracker` parado, fora do fluxo de sync — não foi tocado.
