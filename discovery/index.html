@@ -76,7 +76,7 @@
   <div class="grid">
     <div class="card"><h3>O que a diretoria pode avaliar</h3><p>Na avaliação posterior por e-mail, podemos organizar um recorte escrito: o processo, o dono, o que já se mede e a chamada fazer / esperar / não automatizar, conforme as informações que você compartilhar.</p></div>
     <div class="card"><h3>Ordem de grandeza, não garantia</h3><p>Uma eventual estimativa de ROI depende da sua linha de base e de avaliação posterior; o questionário não calcula retorno. Se os dados ainda não existem, o próximo passo pode ser definir uma janela de medição. Detalhe em inglês: <a href="/ai-consulting-services/#board-level-roi">Board-level ROI</a>.</p></div>
-    <div class="card"><h3>Exemplo de atendimento em campo</h3><p>Se o relatório de uma visita voltou por falta de aceite, use o <a href="/pt/ai-form-builder/#visit-report">modelo de relatório de visita</a> para definir quem registra o teste e quem aprova a entrega. No questionário, selecione serviços de campo para explorar recursos relacionados.</p></div>
+    <div class="card"><h3>Exemplo de atendimento em campo</h3><p>Se o relatório de uma visita voltou por falta de aceite, use o <a href="/zion-app-network/field-service-completion-pack-2026-pt-br.html#report">modelo de relatório de visita</a> para definir quem registra o teste e quem aprova a entrega. No questionário, selecione serviços de campo para explorar recursos relacionados.</p></div>
     <div class="card"><h3>Quando o tema é TI gerenciada</h3><p>Se o recorte é ops, fila e retainer — não um processo de IA — o mapa ainda vale. A landing é <a href="/managed-it-services/">managed IT</a>.</p></div>
   </div>
 </section>
@@ -115,7 +115,7 @@
 </section>
 
 <section id="questionario">
-  <h2>Questionário Discovery — 7 perguntas, ~2 minutos</h2>
+  <h2 id="dq-title">Questionário Discovery: 7 perguntas sobre sua operação + dados de contato</h2>
   <p class="lead">Veja recomendações na tela e solicite uma cópia do resumo para você e para commercial@ziontechgroup.com.</p>
   <style>
     #dq .q{border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(15,23,42,.5)}
@@ -126,7 +126,7 @@
     #dq-results ul{margin:.5rem 0 0;padding-left:1.2rem}
   </style>
   <noscript><p>Ative o JavaScript para ver recomendações e solicitar o resumo nesta página, ou escreva para <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a>. O formulário permanece desativado sem JavaScript.</p></noscript>
-  <form id="dq" method="post">
+  <form id="dq" method="post" tabindex="-1" aria-labelledby="dq-title">
     <div class="q"><h3>1. Qual é o seu setor?</h3>
       <label><input type="radio" name="industry" value="field-service" required> Field Service / MSP</label>
       <label><input type="radio" name="industry" value="healthcare"> Saúde</label>
@@ -169,7 +169,7 @@
       <label><input type="radio" name="deploy" value="cloud"> Nossa cloud</label>
       <label><input type="radio" name="deploy" value="onprem"> On-prem / híbrido</label>
     </div>
-    <div class="q"><h3>8. Onde devemos enviar seus resultados?</h3>
+    <div class="q"><h3>Onde devemos enviar seu resumo?</h3>
       <input type="text" name="name" placeholder="Seu nome" maxlength="120" required>
       <input type="email" name="email" placeholder="voce@empresa.com" maxlength="254" required>
       <p class="lead" style="margin:.4rem 0 0">Ao enviar, a Zion processa seu nome, e-mail e respostas, e usa a Resend para solicitar o mesmo resumo para você e commercial@ziontechgroup.com. A Cloudflare verifica o desafio de segurança. A aceitação pelo serviço não confirma a entrega nas caixas de entrada. Este navegador guarda somente uma referência e o estado do envio para evitar duplicatas, sem salvar o relatório ou seu contato.</p>
