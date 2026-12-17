@@ -76,30 +76,30 @@ const QUESTIONS = [
 ];
 
 // ── Industry → category mapping ──
-const INDUSTRY_CATS: Record<string, string> = {
-  'technology-&-saas': 'it',
-  'financial-services-&-fintech': 'ai',
-  'healthcare-&-life-sciences': 'ai',
-  'retail-&-e-commerce': 'ai',
-  'manufacturing-&-industrial': 'automation',
-  'education-&-research': 'ai',
-  'logistics-&-supply-chain': 'data',
-  'media-&-entertainment': 'ai',
-  'energy-&-utilities': 'data',
-  'legal-&-compliance': 'ai',
-  'other': 'ai',
-};
+const INDUSTRY_CATS: Record<string, string> = Object.fromEntries<string>([
+  ['technology-&-saas', 'it'],
+  ['financial-services-&-fintech', 'ai'],
+  ['healthcare-&-life-sciences', 'ai'],
+  ['retail-&-e-commerce', 'ai'],
+  ['manufacturing-&-industrial', 'automation'],
+  ['education-&-research', 'ai'],
+  ['logistics-&-supply-chain', 'data'],
+  ['media-&-entertainment', 'ai'],
+  ['energy-&-utilities', 'data'],
+  ['legal-&-compliance', 'ai'],
+  ['other', 'ai'],
+]);
 
 // ── Challenge → category boost ──
-const CHALLENGE_BOOST: Record<string, string[]> = {
-  'manual-processes': ['automation', 'ai'],
-  'data-insights': ['data', 'ai'],
-  'customer-experience': ['ai', 'automation'],
-  'cost-reduction': ['cloud', 'automation'],
-  'security-compliance': ['security', 'it'],
-  'scaling': ['cloud', 'it'],
-  'ai-adoption': ['ai', 'automation'],
-};
+const CHALLENGE_BOOST: Record<string, string[]> = Object.fromEntries<string[]>([
+  ['manual-processes', ['automation', 'ai']],
+  ['data-insights', ['data', 'ai']],
+  ['customer-experience', ['ai', 'automation']],
+  ['cost-reduction', ['cloud', 'automation']],
+  ['security-compliance', ['security', 'it']],
+  ['scaling', ['cloud', 'it']],
+  ['ai-adoption', ['ai', 'automation']],
+]);
 
 // ── Budget → pricing tier filter ──
 const BUDGET_TIERS: Record<string, { min: number; max: number; label: string }> = {
@@ -167,15 +167,15 @@ function calculateResults(answers: Record<string, string>): QuizResult {
   const matchScore = Math.min(Math.round((avgScore / 80) * 100), 98);
 
   // Estimate ROI based on challenge + budget
-  const roiMap: Record<string, string> = {
-    'manual-processes': '40–60% time savings within 3 months',
-    'data-insights': '25–40% improvement in decision speed',
-    'customer-experience': '30–50% increase in satisfaction scores',
-    'cost-reduction': '20–35% operational cost reduction',
-    'security-compliance': '90%+ compliance gap closure',
-    'scaling': '3–5x infrastructure capacity without proportional cost increase',
-    'ai-adoption': '50–70% faster time-to-value on AI initiatives',
-  };
+  const roiMap: Record<string, string> = Object.fromEntries<string>([
+    ['manual-processes', '40–60% time savings within 3 months'],
+    ['data-insights', '25–40% improvement in decision speed'],
+    ['customer-experience', '30–50% increase in satisfaction scores'],
+    ['cost-reduction', '20–35% operational cost reduction'],
+    ['security-compliance', '90%+ compliance gap closure'],
+    ['scaling', '3–5x infrastructure capacity without proportional cost increase'],
+    ['ai-adoption', '50–70% faster time-to-value on AI initiatives'],
+  ]);
 
   const catLabels: Record<string, string> = {
     ai: 'AI & Machine Learning',
