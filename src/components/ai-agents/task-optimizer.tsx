@@ -87,7 +87,7 @@ export default function AITaskOptimizer() {
 
       {/* Task List */}
       <div className="space-y-2 mb-4">
-        {tasks.map((task, index) => (
+        {tasks.map((task) => (
           <div
             key={task.id}
             className={`p-3 rounded-lg border flex items-start space-x-3 ${
