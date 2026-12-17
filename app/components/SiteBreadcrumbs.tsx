@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
 
 interface BreadcrumbItem {
   label?: string;
@@ -16,6 +17,17 @@ interface SiteBreadcrumbsProps {
 /** Human-friendly display text for a breadcrumb item. */
 function labelOf(item: BreadcrumbItem): string {
   return (item.label || item.name || '').trim();
+}
+
+/** Resolve structured-data links without changing the visible navigation. */
+function breadcrumbItemUrl(href: string): string | undefined {
+  try {
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ziontechgroup.com';
+    const url = new URL(href, baseUrl);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -41,7 +53,10 @@ export default function SiteBreadcrumbs({ items, className = '' }: SiteBreadcrum
         name: labelOf(item),
       };
       if (item.href) {
-        entry.item = `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}${item.href}`;
+        const url = breadcrumbItemUrl(item.href);
+        if (url) {
+          entry.item = url;
+        }
       }
       return entry;
     }),
@@ -65,8 +80,7 @@ export default function SiteBreadcrumbs({ items, className = '' }: SiteBreadcrum
       {/* JSON-LD structured data — primary source for search engines */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      >{escapeJsonLd(JSON.stringify(jsonLd))}</script>
 
       <nav aria-label="Breadcrumb" className={`w-full ${className}`}>
         <ol
