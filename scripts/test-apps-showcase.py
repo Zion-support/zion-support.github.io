@@ -133,6 +133,33 @@ class Showcase(unittest.TestCase):
                 for l,v in m.COPY.items():self.assertEqual(alt[v['lang']],m.ORIGIN+route(l))
                 self.assertIn(m.network(locale),[a['href'] for a in p.find('a')])
 
+    def test_portuguese_home_catalog_and_planning_guides_are_distinct(self):
+        home = (ROOT / "public/pt/index.html").read_text(encoding="utf-8")
+        self.assertEqual(m.compose_home("pt", home), home)
+        page = Page(home)
+        catalog_route = "/pt/apps-network/"
+        self.assertEqual(
+            [(a["href"], a["hreflang"]) for a in page.find("a") if "data-home-app-catalog" in a],
+            [(catalog_route, "pt-BR")],
+        )
+        links = page.find("a")
+        cta_index = next(i for i, a in enumerate(links) if "data-home-app-catalog" in a)
+        self.assertEqual(
+            [(a["href"], a.get("hreflang")) for a in links[cta_index:cta_index + 3]],
+            [(catalog_route, "pt-BR"), ("/pt/apps/", "pt-BR"), (m.discovery("pt"), "pt-BR")],
+        )
+        self.assertEqual([a["href"] for a in links].count(m.network("pt")), 2)
+        self.assertIn(
+            f'<a href="{catalog_route}" hreflang="pt-BR">Explorar o catálogo completo <span',
+            home,
+        )
+        target = Page((ROOT / ("public" + catalog_route + "index.html")).read_text(encoding="utf-8"))
+        self.assertEqual(target.find("html")[0]["lang"], "pt-BR")
+        self.assertEqual([a["href"] for a in target.find("link") if a.get("rel") == "canonical"],
+                         [m.ORIGIN + catalog_route])
+        for other in (m.render("pt"), m.render("pt", is_catalog=True), m.render("es", is_home=True)):
+            self.assertNotIn("Explorar o catálogo completo", other)
+
     def test_home_form_update_preserves_adjacent_owned_cards(self):
         before = '<article data-owned="before"><h3>Other promotion</h3></article>'
         after = '<article data-batch113-promo="insurance"><h3>Insurance promotion</h3></article>'
