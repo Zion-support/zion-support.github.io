@@ -52,27 +52,27 @@ const questions = [
   },
 ];
 
-const advice: Record<number, string[]> = {
-  4: [
+const advice = Object.fromEntries<string[]>([
+  ['4', [
     'Add an AI chatbot or email triage assistant to reduce delays immediately.',
     'Introduce workflow automation for repetitive approvals and handoffs.',
     'Use a lightweight protection stack: EDR + MFA + backup verification.',
-  ],
-  8: [
+  ]],
+  ['8', [
     'Expand AI automation with document processing and knowledge-base search.',
     'Add observability and cost controls so cloud spend stays predictable.',
     'Run quarterly AI-focused reviews on use-case impact and latency.',
-  ],
-  12: [
+  ]],
+  ['12', [
     'Advance toward governance, responsible AI, and incident-response readiness.',
     'Integrate AI orchestration across tools with secure data pipelines.',
     'Schedule a strategy review to align AI investments with business outcomes.',
-  ],
-  17: [
+  ]],
+  ['17', [
     'You have strong foundations—optimize for speed, resilience, and AI scale.',
     'A short conversation can help prioritize MLOps, security ops, and growth levers.',
-  ],
-};
+  ]],
+]);
 
 function getAdvice(score: number) {
   if (score >= 17) {return advice[17];}
