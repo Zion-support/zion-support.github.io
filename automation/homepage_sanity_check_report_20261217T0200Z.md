@@ -44,7 +44,7 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 
 ## Entrega ao origin
 
-- Commit deste relatório em `deliver-homepage-sanity-20261114`: `REPORT_SHA` (a preencher), seguido do commit de sync `SYNC_SHA` que o registra em `.cron_last_commit_tracker` (`sync: cron-last-commit tracker with report 20261217T0200Z`).
+- Commit deste relatório em `deliver-homepage-sanity-20261114`: `536713e4cc`, seguido do commit de sync `bc88c59d6a` que o registra em `.cron_last_commit_tracker` (`sync: cron-last-commit tracker with report 20261217T0200Z`).
 - Commits de preenchimento de SHAs: vários commits finais até o sync; este commit final é o estado entregue.
 - Push feito e verificação `local == origin == GitHub API` confirmada após o último push. Este commit final é o estado entregue (relatório + tracker com os SHAs).
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito (`git add <arquivo específico>`, nunca `git add -A`; a branch tem centenas de entradas não commitadas de outros ciclos).
