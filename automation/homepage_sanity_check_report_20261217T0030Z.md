@@ -42,6 +42,14 @@ Exit code: **0**. Indicadores build-failed encontrados pelo script: **0**.
 - **Site:** vivo e normal — **NÃO** está mostrando fallback de build-failed.
 - **Script:** **PASS** — exit 0 e `✅ Homepage OK — no build-failed fallback detected`.
 
+## Entrega ao origin
+
+- Commit deste relatório em `deliver-homepage-sanity-20261114`: `e10ed5ebb6` (`docs(sanity): deliver homepage sanity check report 20261217T0030Z`), seguido do commit de sync `aa9c4993d1` que o registra em `.cron_last_commit_tracker` (`sync: cron-last-commit tracker with report 20261217T0030Z`).
+- Push feito e verificação `local == origin == GitHub API` confirmada após o último push. Este commit final é o estado entregue (relatório + tracker com os SHAs).
+- Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito (`git add <arquivo específico>`, nunca `git add -A`; a branch tem centenas de entradas não commitadas de outros ciclos).
+- `deliver: "origin"` do job = destino configurado (Telegram chat `8435383377`, Kleber Garcia Alcatrão); esta execução commitou/pushou o relatório porque spawn retornou, e a resposta final é a entrega configurada.
+- Correção de escopo: o tracker autoritativo é `.cron_last_commit_tracker` na raiz do repo (o que os commits de sync escrevem). Existe um `automation/.cron_last_commit_tracker` parado, fora do fluxo de sync — não foi tocado.
+
 ## Post-mortem
 
 - **O que funcionou:** spawn normal, comando exato com exit 0 e saída esperada; verificação independente com cache-busting confirmou 0/7 e sha256 de HTML idêntico ao ciclo anterior (estabilidade de conteúdo); `git add` por caminho explícito isola o relatório; push e verificação local==origin==API.
