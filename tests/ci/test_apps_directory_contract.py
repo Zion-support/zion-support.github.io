@@ -4,6 +4,7 @@ import json
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
@@ -129,6 +130,20 @@ def validate_sitemaps(index_text, documents):
     assert required <= all_routes, 'All fifteen maintained routes are indexed'
 
 
+def assert_english_home_catalog_ctas(test, artifact):
+    directory = '/apps-network/'
+    for path in ('index.html', 'en/index.html'):
+        page = Page((artifact / path).read_text(encoding='utf-8'))
+        targets = [(a.get('href'), a.get('hreflang')) for a in page.find('a')
+                   if 'data-home-app-catalog' in a]
+        test.assertEqual(targets, [(directory, 'en')])
+    destination = Page((artifact / directory.lstrip('/') / 'index.html').read_text(encoding='utf-8'))
+    test.assertEqual([tag.get('lang') for tag in destination.find('html')], ['en'])
+    test.assertEqual([tag.get('href') for tag in destination.find('link')
+                  if tag.get('rel') == 'canonical'], [ORIGIN + directory])
+    test.assertTrue(any(schema.get('@type') == 'CollectionPage' for schema in destination.schemas))
+
+
 class CurrentDirectoryContract(unittest.TestCase):
     def source(self, locale='pt', family='catalog'):
         return (PUBLIC / route(locale, family).lstrip('/') / 'index.html').read_text()
@@ -155,6 +170,43 @@ class CurrentDirectoryContract(unittest.TestCase):
             text = (PUBLIC / path).read_text()
             self.assertEqual(text.count('id="zion-apps-showcase"'), 1, path)
             self.assertEqual(text.count(showcase.promotion('en')), 1, path)
+
+    def test_english_home_catalog_ctas_open_the_full_english_directory(self):
+        assert_english_home_catalog_ctas(self, PUBLIC)
+
+    def test_english_artifact_contract_detects_bad_root_link_and_missing_catalog(self):
+        homepage = (PUBLIC / 'index.html').read_text(encoding='utf-8')
+        english = (PUBLIC / 'en/index.html').read_text(encoding='utf-8')
+        catalog = (PUBLIC / 'apps-network/index.html').read_text(encoding='utf-8')
+        artifact = Path('/candidate-artifact')
+        files = {
+            artifact / 'index.html': homepage,
+            artifact / 'en/index.html': english,
+            artifact / 'apps-network/index.html': catalog,
+        }
+
+        def read_text(path, **_kwargs):
+            if path not in files:
+                raise FileNotFoundError(path)
+            return files[path]
+
+        with patch.object(Path, 'read_text', read_text):
+            assert_english_home_catalog_ctas(self, artifact)
+            target = artifact / 'apps-network/index.html'
+            del files[target]
+            with self.assertRaises(FileNotFoundError):
+                assert_english_home_catalog_ctas(self, artifact)
+            files[target] = catalog
+            wrong_homepage = homepage.replace(
+                'data-home-app-catalog href="/apps-network/"',
+                'data-home-app-catalog href="/apps/"',
+                1,
+            )
+            self.assertNotEqual(homepage, wrong_homepage)
+            files[artifact / 'index.html'] = wrong_homepage
+            with self.assertRaises(AssertionError):
+                assert_english_home_catalog_ctas(self, artifact)
+
 
     def test_current_sitemap_index_and_all_maintained_routes(self):
         validate_sitemaps(*self.sitemap_sources())
@@ -233,4 +285,9 @@ class CurrentDirectoryContract(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    from sys import argv
+    if len(argv) == 3 and argv[1] == '--artifact':
+        assert_english_home_catalog_ctas(unittest.TestCase(), Path(argv[2]))
+        print('English homepage and catalog artifact routes verified')
+    else:
+        unittest.main()
