@@ -152,7 +152,11 @@ export default function HomePage() {
   // Stage health counts — deterministic from catalog
   const byStage = useMemo(() => {
     const acc: Record<string,number> = { published:0, beta:0, planned:0 };
-    services.forEach((s: any) => { if (s.stage in acc) acc[s.stage]++; });
+    services.forEach((s: any) => {
+      if (s.stage in acc) {
+        acc[s.stage]++;
+      }
+    });
     return acc;
   }, [services]);
 
@@ -197,7 +201,9 @@ export default function HomePage() {
 
   const filteredShowcase = useMemo(() => {
     let list = services;
-    if (catFilter) list = list.filter((s: any) => s.category === catFilter);
+    if (catFilter) {
+      list = list.filter((s: any) => s.category === catFilter);
+    }
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((s: any) =>
@@ -224,7 +230,9 @@ export default function HomePage() {
 
   const byCategory = useMemo(() => {
     const map: Record<string, Service[]> = {};
-    for (const c of CATEGORIES) map[c.key] = services.filter((s: any) => s.category === c.key);
+    for (const c of CATEGORIES) {
+      map[c.key] = services.filter((s: any) => s.category === c.key);
+    }
     return map;
   }, [services]);
 
@@ -262,7 +270,9 @@ export default function HomePage() {
       .filter(r => r.featured !== false)
       .map(r => {
         const svc = lookup.get(r.id);
-        if (!svc) return null;
+        if (!svc) {
+          return null;
+        }
         const daysAgo = Math.max(0, Math.round((now - new Date(r.released_at).getTime()) / DAY));
         const tagCount = (r.tags || []).filter(t => ENTRY_TAG_MAP[t]).length;
         return {
@@ -280,7 +290,9 @@ export default function HomePage() {
       .filter((r): r is NonNullable<typeof r> => r !== null)
       .sort((a, b) => b._score - a._score)
       .slice(0, 6);
-    if (merged.length) return merged;
+    if (merged.length) {
+      return merged;
+    }
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
       .sort((a: any, b: any) => b._score - a._score)
@@ -1022,7 +1034,9 @@ export default function HomePage() {
           </div>
           {CATEGORIES.map(cat => {
             const catServices = (byCategory[cat.key] || []).slice(0, 30);
-            if (catServices.length === 0) return null;
+            if (catServices.length === 0) {
+              return null;
+            }
             return (
               <div key={cat.key} className="mb-16 last:mb-0">
                 <div className="flex items-center gap-3 mb-6">
@@ -1216,7 +1230,11 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={() => setQuickView(null)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setQuickView(null); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setQuickView(null);
+            }
+          }}
           role="dialog"
           aria-modal="true"
           aria-label={`Quick view: ${quickView.title}`}
@@ -1401,7 +1419,9 @@ export default function HomePage() {
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
                   return { id: svc.id, title: svc.title, description: r.changelog_summary || r.changelog.slice(0, 160) + '...', tag, daysAgo, href: svc.href };
                 });
-              if (!items.length) return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>;
+              if (!items.length) {
+                return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>;
+              }
               return items.map(item => (
                 <Link key={item.id} href={item.href} className="group block rounded-2xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/80 hover:border-purple-500/40 p-5 transition-all duration-300">
                   <div className="flex items-center justify-between mb-3">
