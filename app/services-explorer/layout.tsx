@@ -5,6 +5,6 @@ export const metadata: Metadata = {
   description: 'Browse and filter enterprise AI and IT services by category, industry, and keyword.',
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
+export default function pageLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
