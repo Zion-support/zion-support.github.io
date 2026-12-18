@@ -1,0 +1,194 @@
+'use strict';
+
+// Run from the repository root: node --test scripts/test-discovery-delivery-shadow.cjs
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { reconcileDeliveryShadow } = require('./discovery-delivery-shadow.cjs');
+
+const ID = 'fixture-submission';
+const P = 'fixture-p';
+const C = 'fixture-c';
+
+function submission(participant = P, commercial = C, currentAttempts = {}) {
+  return { id: ID, recipients: { participant, commercial }, currentAttempts };
+}
+
+function observation(id, kind, recipient = P, attempt = 1, reason) {
+  return { id: 'fixture-event-' + id, submissionId: ID, recipient, attempt, kind, reason };
+}
+
+function approval(recipient = P, attempt = 1, reason = 'transient-preflight') {
+  return { submissionId: ID, recipient, attempt, reason };
+}
+
+function reconcile(observations = [], retryApprovals = [], sample = submission()) {
+  return reconcileDeliveryShadow({ submissions: [sample], observations, retryApprovals });
+}
+
+function lane(result, role = 'participant') {
+  const recipient = result.status[0].roles[role];
+  return recipient.attempts[recipient.currentAttempt - 1];
+}
+
+test('no evidence is neither delivery nor proof to retry', () => {
+  const result = reconcile([], [approval()]);
+  assert.equal(lane(result).status, 'awaiting-evidence');
+  assert.equal(lane(result, 'commercial').status, 'awaiting-evidence');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('request and SMTP acceptance never stand in for mailbox confirmation', () => {
+  const request = observation('request', 'request-accepted');
+  const smtp = observation('smtp', 'smtp-accepted');
+  const result = reconcile([request, smtp], [approval()]);
+  assert.equal(lane(reconcile([request])).status, 'request-accepted');
+  assert.equal(lane(result).status, 'smtp-accepted');
+  assert.deepEqual(lane(result).evidence, {
+    requestAccepted: true,
+    smtpAccepted: true,
+    mailboxConfirmed: false,
+    confirmedNotSent: false,
+    unknown: false,
+  });
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('out-of-order delivery and exact duplicate IDs are idempotent', () => {
+  const request = observation('request', 'request-accepted');
+  const smtp = observation('smtp', 'smtp-accepted');
+  const mailbox = observation('mailbox', 'mailbox-confirmed');
+  const result = reconcile([mailbox, smtp, mailbox, request, smtp]);
+  assert.equal(lane(result).status, 'mailbox-confirmed');
+  assert.deepEqual(result, reconcile([request, smtp, mailbox]));
+  assert.equal(lane(reconcile([mailbox])).evidence.smtpAccepted, false);
+});
+
+test('one delivered recipient and one verified preflight failure are independent', () => {
+  const delivered = observation('delivered', 'mailbox-confirmed');
+  const notSent = observation('preflight', 'confirmed-not-sent', C, 1, 'transient-preflight');
+  const result = reconcile([delivered, notSent], [approval(), approval(C), approval(C)]);
+  assert.equal(lane(result).status, 'mailbox-confirmed');
+  assert.equal(lane(result, 'commercial').status, 'confirmed-not-sent');
+  assert.deepEqual(result.retryPlan, [{
+    decision: 'plan-only',
+    submissionId: ID,
+    recipient: C,
+    roles: ['commercial'],
+    fromAttempt: 1,
+    nextAttempt: 2,
+    reason: 'transient-preflight',
+  }]);
+});
+
+test('identical recipient aliases share a lane and one plan', () => {
+  const shared = submission(P, P);
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const result = reconcile([notSent, notSent], [approval(), approval()], shared);
+  assert.deepEqual(result.status[0].roles.participant, result.status[0].roles.commercial);
+  assert.equal(result.retryPlan.length, 1);
+  assert.deepEqual(result.retryPlan[0].roles, ['participant', 'commercial']);
+  const delivered = reconcile([observation('delivery', 'mailbox-confirmed')], [], shared);
+  assert.equal(lane(delivered, 'participant').status, 'mailbox-confirmed');
+  assert.equal(lane(delivered, 'commercial').status, 'mailbox-confirmed');
+});
+
+test('unknown blocks a retry even with a positive preflight record and approval', () => {
+  const timeout = observation('timeout', 'unknown');
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const result = reconcile([timeout, notSent], [approval()]);
+  assert.equal(lane(result).status, 'unknown');
+  assert.deepEqual(result.retryPlan, []);
+  assert.deepEqual(result, reconcile([notSent, timeout], [approval()]));
+});
+
+test('later mailbox confirmation cannot be replaced by a stale unknown', () => {
+  const delivered = observation('delivered', 'mailbox-confirmed');
+  const timeout = observation('timeout', 'unknown');
+  const result = reconcile([delivered, timeout], [approval()]);
+  assert.equal(lane(result).status, 'mailbox-confirmed');
+  assert.equal(lane(result).evidence.unknown, true);
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('conflicting payloads under one occurrence ID require review', () => {
+  const notSent = observation('same', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const smtp = observation('same', 'smtp-accepted');
+  const result = reconcile([notSent, smtp], [approval()]);
+  assert.equal(lane(result).status, 'conflict');
+  assert.deepEqual(result.retryPlan, []);
+  assert.deepEqual(result, reconcile([smtp, notSent, smtp], [approval()]));
+});
+
+test('distinct contradictory SMTP and not-sent records require review', () => {
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const smtp = observation('accepted', 'smtp-accepted');
+  const result = reconcile([notSent, smtp], [approval()]);
+  assert.equal(lane(result).status, 'conflict');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('preflight reasons must be compatible; permanent failures never get a retry plan', () => {
+  const permanent = observation('permanent', 'confirmed-not-sent', P, 1, 'permanent-preflight');
+  const transient = observation('transient', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const result = reconcile([permanent, transient], [approval()]);
+  assert.equal(lane(result).status, 'conflict');
+  assert.deepEqual(result.retryPlan, []);
+  assert.equal(lane(reconcile([permanent], [approval()])).status, 'confirmed-not-sent');
+  assert.deepEqual(reconcile([permanent], [approval()]).retryPlan, []);
+});
+
+test('preflight confirmation without exact recipient approval never plans a retry', () => {
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const result = reconcile([notSent], [approval(C)]);
+  assert.equal(lane(result).status, 'confirmed-not-sent');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('old attempt receipts and duplicate conflicts remain historical', () => {
+  const sample = submission(P, C, { [P]: 2 });
+  const old = observation('receipt', 'mailbox-confirmed');
+  const oldConflict = observation('receipt', 'unknown');
+  const current = observation('receipt', 'smtp-accepted', P, 2);
+  const result = reconcile([current, old, oldConflict], [approval()], sample);
+  assert.equal(lane(result).status, 'smtp-accepted');
+  assert.equal(result.status[0].roles.participant.attempts[0].status, 'conflict');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('attempt two is terminal for retry planning even if preflight failed', () => {
+  const sample = submission(P, C, { [P]: 2 });
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 2, 'transient-preflight');
+  const result = reconcile([notSent], [approval(P, 2)], sample);
+  assert.equal(lane(result).status, 'confirmed-not-sent');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('undeclared future attempts and out-of-bound attempt histories are rejected', () => {
+  assert.throws(() => reconcile([observation('future', 'smtp-accepted', P, 2)]), RangeError);
+  assert.throws(() => reconcile([], [], submission(P, C, { [P]: 3 })), RangeError);
+});
+
+test('fixture IDs and exact submission/recipient bindings are mandatory', () => {
+  assert.throws(() => reconcile([], [], submission('not-fixture', C)), TypeError);
+  assert.throws(() => reconcile([observation('other', 'mailbox-confirmed', 'fixture-third')]),
+    /no matching fixture recipient/);
+  assert.throws(() => reconcile([observation('wrong-reason', 'confirmed-not-sent', P, 1)]),
+    TypeError);
+  assert.throws(() => reconcileDeliveryShadow({ submissions: [submission(), submission()] }),
+    /Duplicate fixture submission/);
+  assert.throws(() => reconcile([], [approval(P, 1, 'permanent-preflight')]), TypeError);
+});
+
+test('approval does not leak across submissions that share synthetic aliases', () => {
+  const other = { ...submission(), id: 'fixture-other-submission' };
+  const notSent = observation('preflight', 'confirmed-not-sent', P, 1, 'transient-preflight');
+  const second = { ...notSent, submissionId: other.id };
+  const result = reconcileDeliveryShadow({
+    submissions: [submission(), other],
+    observations: [second, notSent],
+    retryApprovals: [approval()],
+  });
+  assert.equal(result.retryPlan.length, 1);
+  assert.equal(result.retryPlan[0].submissionId, ID);
+  assert.equal(result.status[1].roles.participant.attempts[0].status, 'confirmed-not-sent');
+});
