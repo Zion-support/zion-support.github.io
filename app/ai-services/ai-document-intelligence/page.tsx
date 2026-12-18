@@ -1,8 +1,4 @@
 export default function Page() {
-  const serviceSlug = "ai-document-intelligence";
-  const title = "AI Document Intelligence";
-  const summary = "Extract insights from contracts, invoices, and operational documents with AI parsing and validation.";
-  const keywords = ["document AI", "contract extraction", "invoice parsing", "OCR automation", "enterprise document processing"];
   return (
     <>
       <main className="min-h-screen">
