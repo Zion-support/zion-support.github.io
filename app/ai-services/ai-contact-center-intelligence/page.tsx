@@ -1,8 +1,4 @@
 export default function Page() {
-  const serviceSlug = "ai-contact-center-intelligence";
-  const title = "AI Contact Center Intelligence";
-  const summary = "AI-driven contact center analytics, QA automation, and workforce optimization for support and sales teams.";
-  const keywords = ["contact center AI", "conversation intelligence", "call center analytics", "QA automation", "workforce optimization", "speech analytics"];
   return (
     <>
       <main className="min-h-screen">
