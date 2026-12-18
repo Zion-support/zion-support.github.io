@@ -6,7 +6,7 @@
 - **Branch de entrega:** `deliver-homepage-sanity-20261114`
 - **Script:** `automation/scripts/homepage_sanity_check.py` — 92 linhas / 2519 bytes, sha256 `d0395566f0e6f5b866e22b91f05b6bbf6fc6b21af01f9ae7201505ded2494c5d`, conteúdo **intacto** (idêntico às execuções anteriores; o script na raiz do repo é outra variante e não foi usado)
 - **Comando exato:** `cd /Users/miami2/zion.app/automation && python3 scripts/homepage_sanity_check.py`
-- **Tracker antes:** `.cron_last_commit_tracker` (raiz do repo) terminava no SHA do sync de 0900Z (`d2661abe75`); HEAD antes era `d2661abe75`.
+- **Tracker antes:** `.cron_last_commit_tracker` (raiz do repo) terminava no SHA do commit de relatório do ciclo de 0900Z (`0aa021104f`); HEAD antes era `d2661abe75` (sync de 0900Z).
 
 ## Resultado: script executado com exit 0 — site saudável
 
