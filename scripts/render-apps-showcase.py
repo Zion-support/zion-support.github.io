@@ -514,6 +514,22 @@ def render(locale, is_home=False, *, is_catalog=False):
     catalog_style = CATALOG_STYLE if is_catalog else ''
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
+    pt_home = is_home and locale == 'pt'
+    default_directory_links = f'<a href="{showcase(locale)}">{e(c["network"])}</a><a href="{network(locale)}">{e(c["directory"])}</a>'
+    pt_catalog = '<a href="/pt/apps-network/" hreflang="pt-BR">Catálogo de apps</a>'
+    header_directory_links = pt_catalog if pt_home else default_directory_links
+    footer_directory_links = (
+        pt_catalog + '<a href="/pt/apps/" hreflang="pt-BR">Ferramentas e guias</a><a href="/pt/apps-network-showcase/" hreflang="pt-BR">Vitrine de soluções</a>'
+        '<a href="/zion-app-network/home-pt.html" hreflang="pt-BR">Diretório da rede de apps</a>'
+        if pt_home else default_directory_links
+    )
+    hero_actions = (
+        '<a class="button" href="/pt/discovery/#dq" hreflang="pt-BR">Começar o Discovery gratuito <span aria-hidden="true">→</span></a>'
+        '<a class="button secondary" href="/pt/apps-network/" hreflang="pt-BR">Ver o catálogo de apps</a>'
+        if pt_home else
+        f'<a class="button" href="#resources">{e(c["tools"])} <span aria-hidden="true">↓</span></a>'
+        f'<a href="{network(locale)}">{e(c["directory"])} <span aria-hidden="true">↗</span></a>'
+    )
     return f'''<!doctype html>
 <html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Zion Tech Group</title><meta name="description" content="{e(intro)}">
@@ -522,13 +538,13 @@ def render(locale, is_home=False, *, is_catalog=False):
 <link rel="stylesheet" href="/assets/css/apps-showcase.css"><script type="application/ld+json">{schema}</script>{catalog_style}</head>
 <body class="zion-showcase" data-apps-showcase="{RELEASE}">
 <a class="skip" href="#main">{e(c['skip'])}</a>
-<header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
-<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
+<header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a>{header_directory_links}<a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
+<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions">{hero_actions}</div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
 {expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
-<footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
+<footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}">{footer_directory_links}<a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
 '''
 
