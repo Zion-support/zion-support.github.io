@@ -44,6 +44,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Use the validated npm dependency resolver
+        # npm 10 installs inert optional packages and misreports scoped overrides.
+        # Keep npm ls --all strict; use the resolver verified with this lockfile.
+        run: |
+          npm install --global npm@11.21.3 --no-audit --no-fund
+          npm --version
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
