@@ -111,8 +111,27 @@ test('valid request verifies Turnstile before sending one fixed To+CC message', 
   assert.match(f.limits.ip[0], /^[0-9a-f]{64}$/);
   assert.match(f.limits.email[0], /^[0-9a-f]{64}$/);
   assert.equal(f.limits.global[0], 'discovery-email');
-  assert.equal(logs.length, 1);
+  assert.deepEqual(logs.map((line) => JSON.parse(line)), [
+    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 2 },
+  ]);
   for (const secret of ['qa@example.test', 'Synthetic Visitor', '192.0.2.10', 'synthetic-resend-secret', 'synthetic-turnstile-secret', 'synthetic-token']) assert.ok(!logs.join('').includes(secret));
+});
+
+test('Commercial as participant produces one accepted provider recipient without a duplicate copy', async (t) => {
+  const commercial = 'commercial@ziontechgroup.com';
+  const logs = [];
+  t.mock.method(console, 'info', (value) => logs.push(value));
+  const f = fixture();
+  const { response, json } = await f.send({ ...input(), email: commercial });
+  assert.equal(response.status, 202);
+  assert.deepEqual(json, { success: true, status: 'accepted', requestId });
+  const sends = f.calls.filter((call) => call.url === 'https://api.resend.com/emails');
+  assert.equal(sends.length, 1);
+  assert.deepEqual(sends[0].body.to, [commercial]);
+  assert.equal(Object.hasOwn(sends[0].body, 'cc'), false);
+  assert.deepEqual(logs.map((line) => JSON.parse(line)), [
+    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 1 },
+  ]);
 });
 
 test('retry with a fresh challenge preserves the exact provider idempotency key and email body', async (t) => {
