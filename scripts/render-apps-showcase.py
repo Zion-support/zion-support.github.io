@@ -519,7 +519,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     pt_catalog = '<a href="/pt/apps-network/" hreflang="pt-BR">Catálogo de apps</a>'
     header_directory_links = pt_catalog if pt_home else default_directory_links
     footer_directory_links = (
-        pt_catalog + '<a href="/pt/apps/" hreflang="pt-BR">Ferramentas e guias</a>'
+        pt_catalog + '<a href="/pt/apps/" hreflang="pt-BR">Ferramentas e guias</a><a href="/pt/apps-network-showcase/" hreflang="pt-BR">Vitrine de soluções</a>'
         '<a href="/zion-app-network/home-pt.html" hreflang="pt-BR">Diretório da rede de apps</a>'
         if pt_home else default_directory_links
     )
