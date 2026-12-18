@@ -39,18 +39,18 @@ interface HealthReport {
   slow_pages: Array<{ url: string; status: number; load_time_ms: number; ok: boolean }>;
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  ai: '#a78bfa', it: '#38bdf8', cloud: '#7dd3fc', security: '#fb923c',
-  data: '#34d399', automation: '#fb7185', 'micro-saas': '#fbbf24',
-  devops: '#22d3ee', blockchain: '#fbbf24', iot: '#2dd4bf',
-};
+const CATEGORY_COLORS = new Map<string, string>([
+  ['ai', '#a78bfa'], ['it', '#38bdf8'], ['cloud', '#7dd3fc'], ['security', '#fb923c'],
+  ['data', '#34d399'], ['automation', '#fb7185'], ['micro-saas', '#fbbf24'],
+  ['devops', '#22d3ee'], ['blockchain', '#fbbf24'], ['iot', '#2dd4bf'],
+]);
 
-const CATEGORY_LABELS: Record<string, string> = {
-  ai: '🧠 AI Services', it: '🖥️ IT Services', cloud: '☁️ Cloud Services',
-  security: '🔐 Security', data: '📊 Data & Analytics', automation: '🤖 Automation',
-  'micro-saas': '🚀 Micro-SaaS', devops: '⚙️ DevOps', blockchain: '⛓️ Blockchain',
-  iot: '📡 IoT & Edge',
-};
+const CATEGORY_LABELS = new Map<string, string>([
+  ['ai', '🧠 AI Services'], ['it', '🖥️ IT Services'], ['cloud', '☁️ Cloud Services'],
+  ['security', '🔐 Security'], ['data', '📊 Data & Analytics'], ['automation', '🤖 Automation'],
+  ['micro-saas', '🚀 Micro-SaaS'], ['devops', '⚙️ DevOps'], ['blockchain', '⛓️ Blockchain'],
+  ['iot', '📡 IoT & Edge'],
+]);
 
 function ProgressBar({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
@@ -132,10 +132,10 @@ export default function HealthDashboard() {
               {cats.map(([cat, count]) => (
                 <div key={cat}>
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-300">{CATEGORY_LABELS[cat] || cat}</span>
+                    <span className="text-gray-300">{CATEGORY_LABELS.get(cat) || cat}</span>
                     <span className="text-gray-400 font-mono">{count}</span>
                   </div>
-                  <ProgressBar value={count} max={maxCat} color={CATEGORY_COLORS[cat] || '#6b7280'} />
+                  <ProgressBar value={count} max={maxCat} color={CATEGORY_COLORS.get(cat) || '#6b7280'} />
                 </div>
               ))}
             </div>
