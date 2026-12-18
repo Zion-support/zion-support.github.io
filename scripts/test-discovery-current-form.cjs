@@ -89,6 +89,7 @@ function downloadedReport(markup) {
   assert.ok(links[0][1].startsWith(prefix), 'The report download must stay local and plain text');
   return decodeURIComponent(links[0][1].slice(prefix.length).replace(/&#39;/g, "'"));
 }
+const localizedCatalogType = {en:'Catalog',es:'Catálogo',fr:'Catalogue',de:'Katalog'};
 async function testRecommendationMatrix(markup, locale) {
   const runtime = questionnaireSource(markup);
   assert.ok(runtime, locale + ' questionnaire script');
@@ -158,7 +159,6 @@ async function testRecommendationMatrix(markup, locale) {
     "/pt/apps/discovery-first-win-guide.html": "Guia",
     "/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html": "Ferramenta"
   };
-  const localizedCatalogType = {"en":"Catalog","es":"Catálogo","fr":"Catalogue","de":"Katalog"};
   const catalogPrefix = locale === 'en' ? '/apps-network/' : '/' + locale + '/apps-network/';
   const sectionByIndustry = {'field-service':'field ops',healthcare:'ai govern',finance:'money govern',energy:'money ops',retail:'hub ai',other:'root work'};
   const sectionByChallenge = {support:'ops field',sla:'ops govern',costs:'money ops',sales:'hub work',data:'work govern'};
@@ -409,7 +409,7 @@ async function run() {
   } catch (error) {
     throw new Error('Canonical Discovery name validation failed', {cause:error});
   }
-  for (const locale of Object.keys(resourceKinds)) {
+  for (const locale of ['pt', ...Object.keys(localizedCatalogType)]) {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
     const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
     await testRecommendationMatrix(localizedMarkup, locale);
