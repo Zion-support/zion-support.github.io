@@ -82,7 +82,15 @@ function checkGuide(html, locale) {
     assert.equal(alternateTags.filter(tag => tag.includes('hreflang="' + key + '"') && tag.includes('href="' + ORIGIN + dest + '"')).length, 1, 'Missing reciprocal hreflang ' + key + ' on ' + url);
   }
   for (const other of LOCALES) {assert(html.includes('href="' + GUIDE(other) + '"'), 'Guide language navigation missing: ' + other);}
-  for (const tool of ['/apps/supplier-quote-evidence-workbench.html', '/sla-calculator/', '/automation-pilot-planner/']) {assert(html.includes('href="' + tool + '"'), 'Required field tool missing: ' + tool);}
+  const planner = l => (l === 'pt' ? '' : '/' + l) + '/automation-pilot-planner/';
+  const sla = l => (l === 'en' ? '' : '/' + l) + '/sla-calculator/';
+  for (const other of LOCALES) {
+    if (other === locale) continue;
+    for (const target of [planner(other), sla(other)]) {
+      assert(!html.includes('href="' + target + '"'), 'Wrong locale tool link: ' + url + ' → ' + target);
+    }
+  }
+  for (const tool of ['/apps/supplier-quote-evidence-workbench.html', sla(locale), planner(locale)]) {assert(html.includes('href="' + tool + '"'), 'Required field tool missing: ' + tool);}
   const roi = (locale === 'en' ? '/' : '/' + locale + '/') + 'roi-calc/';
   assert(html.includes('href="' + roi + '"'), 'Wrong locale ROI link: ' + url);
   for (const other of LOCALES) {

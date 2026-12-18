@@ -1,0 +1,34 @@
+.pilot{max-width:990px;margin:auto;padding:24px;overflow-wrap:anywhere}
+header.pilot,.pilot nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1.1rem}
+header.pilot{justify-content:space-between;border-bottom:1px solid var(--line)}
+header.pilot>a{color:var(--text);font-size:1.1rem;font-weight:800}
+.pilot nav a{padding:.35rem 0;font-size:.94rem}
+.pilot [aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px}
+.pilot h1{font-size:clamp(2rem,5vw,3.2rem);text-wrap:balance}
+.pilot p{max-width:78ch}
+.pilot .privacy,.pilot #status{color:#b9c9e6;font-size:.92rem}
+.pilot #inputs,.pilot #result{margin:1.5rem 0;padding:clamp(16px,3vw,32px);border:1px solid var(--line);background:var(--panel);border-radius:18px}
+.pilot h2{line-height:1.25;margin:0 0 16px}
+.pilot .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.pilot .field{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.pilot .risk{grid-column:1/-1}
+.pilot label{font-weight:650;margin-bottom:.4rem}
+.pilot input,.pilot select,.pilot button{font:inherit;border:1px solid #657799;border-radius:10px;padding:.65rem .85rem;max-width:100%;background:#091122;color:white}
+.pilot input,.pilot select{width:100%;min-width:0}
+.pilot input::placeholder{color:#a9b7cf}
+.pilot button{background:#1b2e4f;cursor:pointer;font-weight:650;line-height:1.35;min-height:46px}
+.pilot button:disabled{cursor:default;background:transparent;color:#a5b4ce;border-color:#465877}
+.pilot #build,.pilot #copy{background:#67e8f9;color:#082235;border-color:transparent}
+.pilot button:hover:enabled{box-shadow:0 0 0 2px #c4b5fd}
+.pilot :focus-visible{outline:3px solid #e2c4ff;outline-offset:4px}
+.pilot pre{white-space:pre-wrap;font:inherit}
+.pilot ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
+.pilot li a{display:block;height:100%;padding:.75rem 1rem;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+@media(max-width:680px){.pilot{padding:16px}.pilot .fields{grid-template-columns:minmax(0,1fr)}.pilot button{width:100%}.pilot select{white-space:normal}.pilot nav{column-gap:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.pilot #steps section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.pilot #steps section a, .pilot [data-case] a { text-decoration: underline; text-underline-offset: .25em; }
+.pilot-estimate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.pilot-estimate div { display: flex; flex-direction: column; border-inline-start: 3px solid #657799; padding-inline-start: 1rem; }
+.pilot-estimate div:first-child { border-color: var(--accent); color: #8feaff; }
+.pilot-estimate dd { font-size: 1.85rem; margin: auto 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
