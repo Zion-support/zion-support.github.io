@@ -24,9 +24,16 @@ const GROUPS: { key: AppsNetworkApp['group']; label: string; href: string }[] = 
   { key: 'work', label: 'Worksheets & briefs', href: '/apps-network/#work' },
 ];
 
+const localizedHubs = [
+  { language: 'pt-BR', label: 'Português', href: '/pt/apps-network/' },
+  { language: 'es', label: 'Español', href: '/es/apps-network/' },
+  { language: 'fr', label: 'Français', href: '/fr/apps-network/' },
+  { language: 'de', label: 'Deutsch', href: '/de/apps-network/' },
+];
+
 type AppCardData = Omit<AppsNetworkApp, 'related'> & { readonly related?: readonly string[] };
 
-function AppCard({ app }: { app: AppCardData }) {
+const APP_CARD = ({ app }: { app: AppCardData }) => {
   const related = (app.related ?? appsNetworkBySlug[app.slug]?.related ?? [])
     .map((slug) => appsNetworkCatalog.find((a) => a.slug === slug))
     .filter(Boolean)
@@ -53,9 +60,9 @@ function AppCard({ app }: { app: AppCardData }) {
       </div>
     </article>
   );
-}
+};
 
-export default function AppsNetworkPage() {
+export default function appsNetworkPage() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/25 to-slate-950">
@@ -70,6 +77,13 @@ export default function AppsNetworkPage() {
             Path calculators on this domain, product apps from the GitHub constellation, and
             commercial routes — cross-linked so discovery works from homepage, hub, or any tool.
           </p>
+          <nav aria-label="Apps Network languages" className="mt-6 flex flex-wrap gap-4 text-sm">
+            {localizedHubs.map(({ language, label, href }) => (
+              <Link key={language} href={href} hrefLang={language} lang={language} className="text-purple-200 underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
           <div className="mt-8 flex flex-wrap gap-3">
             {APPS_NETWORK_HUB.hubs.map((h) => (
               <Link
@@ -81,7 +95,7 @@ export default function AppsNetworkPage() {
               </Link>
             ))}
             <Link
-              href="/discovery/"
+              href="/en/discovery/#dq"
               className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
             >
               Start free Discovery
@@ -131,7 +145,7 @@ export default function AppsNetworkPage() {
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {homepageFeaturedApps.map((app) => (
-              <AppCard key={app.slug} app={app} />
+              <APP_CARD key={app.slug} app={app} />
             ))}
           </div>
         </div>
@@ -149,7 +163,7 @@ export default function AppsNetworkPage() {
                   AI opportunity, runs 7 quick checks, and shares a clear recommendation in minutes.
                 </p>
               </div>
-              <Link href="/discovery/" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">
+              <Link href="/en/discovery/#dq" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">
                 Start free discovery →
               </Link>
             </div>
@@ -166,7 +180,7 @@ export default function AppsNetworkPage() {
               ))}
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/discovery/" className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20 transition">
+              <Link href="/en/discovery/#dq" className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 hover:bg-emerald-500/20 transition">
                 Take the free discovery now
               </Link>
               <Link href="/apps/discovery-app-paths.html" className="text-slate-400 hover:text-white">
@@ -181,7 +195,7 @@ export default function AppsNetworkPage() {
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {appsNetworkCatalog.map((app) => (
-              <AppCard key={app.slug} app={app} />
+              <APP_CARD key={app.slug} app={app} />
             ))}
           </div>
           <div className="mt-10 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-slate-900 p-6">
@@ -191,7 +205,7 @@ export default function AppsNetworkPage() {
               Review Consulting, Starter, or Growth if you want help implementing the recommendations.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">
+              <Link href="/en/discovery/#dq" className="text-purple-300 font-semibold hover:text-pink-300">
                 Start free Discovery →
               </Link>
               <Link href="/en/plans/" className="text-slate-400 hover:text-white">
