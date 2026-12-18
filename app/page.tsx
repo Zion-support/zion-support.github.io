@@ -25,43 +25,43 @@ import { appsNetworkCatalog, homepageFeaturedApps, APPS_NETWORK_HUB } from './da
 
 // Category accent color for showcase cards (maps category key → gradient)
 // Category accent color for showcase card styles (static RGBA + hex)
-const catAccent: Record<string, string> = {
-  ai:        '#a78bfa',
-  it:        '#38bdf8',
-  cloud:     '#7dd3fc',
-  security:  '#fb923c',
-  data:      '#34d399',
-  automation:'#fb7185',
-  'micro-saas': '#fbbf24',
-  devops:    '#22d3ee',
-  blockchain: '#fbbf24',
-  iot:       '#2dd4bf',
-  'email-intelligence': '#a78bfa',
-};
+const catAccent: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#a78bfa"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#a78bfa"],
+]);
 
-const CATEGORY_HEX: Record<string, string> = {
-  ai: '#8b5cf6',
-  it: '#38bdf8',
-  cloud: '#7dd3fc',
-  security: '#fb923c',
-  data: '#34d399',
-  automation: '#fb7185',
-  'micro-saas': '#fbbf24',
-  devops: '#22d3ee',
-  blockchain: '#fbbf24',
-  iot: '#2dd4bf',
-  'email-intelligence': '#8b5cf6',
-  database: '#3b82f6',
-  collaboration: '#38bdf8',
-  'media-streaming': '#f43f5e',
-  'infrastructure-as-code': '#d97706',
-  'low-code': '#10b981',
-  'monitoring': '#3b82f6',
-  logging: '#94a3b8',
-  'security-scanning': '#f97316',
-  'backup-recovery': '#10b981',
-  'identity-management': '#a855f7',
-};
+const CATEGORY_HEX: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#8b5cf6"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#8b5cf6"],
+  ["database", "#3b82f6"],
+  ["collaboration", "#38bdf8"],
+  ["media-streaming", "#f43f5e"],
+  ["infrastructure-as-code", "#d97706"],
+  ["low-code", "#10b981"],
+  ["monitoring", "#3b82f6"],
+  ["logging", "#94a3b8"],
+  ["security-scanning", "#f97316"],
+  ["backup-recovery", "#10b981"],
+  ["identity-management", "#a855f7"],
+]);
 
 const hexToRgba = (hex: string, alpha = 0.35) => {
   const cleaned = hex.replace('#', '');
@@ -114,23 +114,23 @@ const CATEGORIES = [
 ];
 
 // Per-industry service-category mapping (derived from service catalog)
-const INDUSTRY_CATS: Record<string,string> = {
-  "technology-&-saas": "it",
-  "media-&-entertainment": "ai",
-  "legal-&-compliance": "ai",
-  "energy-&-utilities": "ai",
-  "retail-&-e-commerce": "ai",
-  "logistics-&-supply-chain": "ai",
-  "manufacturing-&-industrial": "ai",
-  "financial-services-&-fintech": "ai",
-  "education-&-research": "ai",
-  "healthcare-&-life-sciences": "ai",
-  "monitoring": "monitoring",
-  "logging": "logging",
-  "security-scanning": "security-scanning",
-  "backup-recovery": "backup-recovery",
-  "identity-management": "identity-management",
-};
+const INDUSTRY_CATS: Record<string,string> = Object.fromEntries<string>([
+  ["technology-&-saas", "it"],
+  ["media-&-entertainment", "ai"],
+  ["legal-&-compliance", "ai"],
+  ["energy-&-utilities", "ai"],
+  ["retail-&-e-commerce", "ai"],
+  ["logistics-&-supply-chain", "ai"],
+  ["manufacturing-&-industrial", "ai"],
+  ["financial-services-&-fintech", "ai"],
+  ["education-&-research", "ai"],
+  ["healthcare-&-life-sciences", "ai"],
+  ["monitoring", "monitoring"],
+  ["logging", "logging"],
+  ["security-scanning", "security-scanning"],
+  ["backup-recovery", "backup-recovery"],
+  ["identity-management", "identity-management"],
+]);
 
 // Industries we serve — derived live from service catalog
 const INDUSTRIES = [
