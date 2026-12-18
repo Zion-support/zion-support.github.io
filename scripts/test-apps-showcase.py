@@ -37,6 +37,48 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_field_report_case(self):
+        generated = m.files()
+        self.assertEqual(set(m.COPY), set(m.FIELD_CASE))
+        self.assertEqual(len({copy['title'] for copy in m.FIELD_CASE.values()}), 5)
+        for code, translation in m.COPY.items():
+            paths = ['public' + m.home(code) + 'index.html']
+            if code == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                html = generated[path]
+                self.assertEqual(html.count('id="field-report-case"'), 1)
+                self.assertEqual(html.count('/*report:start*/'), 1)
+                links = Page(html).find('a', section='field-report-case')
+                prefix = '/zion-app-network/'
+                expected = [f'{prefix}brief/{code}/ai-document-{key}.html#task-example'
+                            for key in ('classifier', 'search', 'summarizer')]
+                self.assertEqual([link['href'] for link in links], expected + [f'{prefix}cases-{code}.html'])
+                self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
+                self.assertEqual(m.connect_planning_tools(html, code), html)
+
+    def test_six_planning_tools_use_each_homepage_language(self):
+        files = m.files()
+        slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+        for locale in m.COPY:
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                self.assertEqual(source.count('id="it-planning-tools"'), 1)
+                self.assertEqual(source.count('<div class="zhg-grid">'), 1)
+                self.assertEqual(m.connect_planning_tools(source, locale), source)
+                promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+                links = Page(promo).find('a')
+                self.assertEqual(len(links), len(slugs))
+                for slug, link in zip(slugs, links):
+                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                    suffix = '' if locale == default else locale + '/'
+                    self.assertEqual(link['href'], '/' + slug + '/' + suffix)
+                    self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
@@ -93,7 +135,7 @@ class Showcase(unittest.TestCase):
                 directory_links = [a for a in p.find('a') if '/directory-' in a['href']]
                 expected = {'href': f'/zion-app-network/directory-{locale}.html',
                             'hreflang': c['lang']}
-                self.assertEqual(directory_links, [expected] * 3)
+                self.assertEqual(directory_links, [expected] * (1 if is_home and locale == 'pt' else 3))
                 self.assertIn(m.showcase(locale), [a['href'] for a in p.find('a')])
 
     def test_directory_labels_use_localized_destinations_in_all_generated_surfaces(self):
@@ -102,13 +144,14 @@ class Showcase(unittest.TestCase):
         for locale in m.COPY:
             pages.append((locale, 'public' + m.showcase(locale) + 'index.html', 3))
             if locale != 'en':
-                pages.extend((locale, path, 3) for path in (
-                    'public' + m.home(locale) + 'index.html',
-                    'public' + m.catalog(locale) + 'index.html'))
+                pages.append((locale, 'public' + m.catalog(locale) + 'index.html', 3))
+                pages.append((locale, 'public' + m.home(locale) + 'index.html',
+                              1 if locale == 'pt' else 3))
         for locale, path, count in pages:
             with self.subTest(path=path):
                 content = (ROOT / path).read_text()
-                label = re.escape(m.e(m.COPY[locale]['directory']))
+                label = re.escape(m.e('Diretório da rede de apps' if path == 'public/pt/index.html'
+                                      else m.COPY[locale]['directory']))
                 opening_tags = re.findall(r'(<a\b[^>]*>)\s*' + label + r'(?=\s*<)', content)
                 attrs = [Page(tag).find('a')[0] for tag in opening_tags]
                 self.assertEqual(len(attrs), count)

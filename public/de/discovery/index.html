@@ -66,7 +66,16 @@
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)) return;
       var picks=recommendedResources(a.industry,a.challenge);
       var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      const reportLabels = ["KOSTENLOSER KI-DISCOVERY","Name","E-Mail","Branche","Herausforderung","Unternehmensgröße","Zeitrahmen für Ergebnisse","KI-Nutzung","Wichtigstes Ergebnis","Bereitstellung","Empfohlene Ressourcen","Referenz","Ergebnisse des kostenlosen KI-Discovery"];
+      // Display the selected answers while retaining stable codes in the delivery request.
+      const selected = new Map();
+      for (const input of form.querySelectorAll('input[type="radio"]:checked')) {
+        selected.set(input.name, input.labels?.[0]?.textContent.trim());
+      }
+      const fields = ['industry','challenge','size','speed','aiuse','outcome','deploy'];
+      const answers = fields.map((name, index) => reportLabels[index+3]+': '+(selected.get(name) || '—'));
+      const summary = [reportLabels[0], reportLabels[1]+': '+a.name, reportLabels[2]+': '+a.email,
+        ...answers, '', reportLabels[10]+':', lines].join('\n');
       var box=document.getElementById('dq-results');
       box.hidden=false;
       var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(summary);
@@ -76,13 +85,16 @@
       var fallback=document.getElementById('dq-fallback');
       var accepted='Die Anfrage wurde vom E-Mail-Dienst angenommen. Die Zustellung beim Kunden und beim Vertrieb ist noch nicht bestätigt.';
       var uncertain='Die Annahme konnte nicht bestätigt werden. Die Anfrage wurde möglicherweise empfangen; sie wird nicht automatisch erneut gesendet. Prüfen Sie vor dem manuellen Versand Ihr Postfach.';
+      var invalidName='Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.';
       var storageFailure='Der E-Mail-Versand konnte in diesem Browser nicht gestartet werden. Speichern Sie die Zusammenfassung und kontaktieren Sie den Vertrieb.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referenz: '+record.requestId : '';}
       function manual(){
-        var body=summary+(record?'\n\nReference: '+record.requestId:'');
-        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(body);
+        const referenceLabel = reportLabels[11]+': ';
+        var body=summary+(record?'\n\n'+referenceLabel+record.requestId:'');
+        const emailSubject = reportLabels[12];
+        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(body);
         fallback.innerHTML='<a class="btn alt" href="'+esc(href)+'">Diese Ergebnisse manuell senden</a>';
       }
       function persist(){
@@ -97,6 +109,10 @@
       }
       pending=true;button.disabled=true;form.setAttribute('aria-busy','true');
       try{
+        // Match the delivery API rule before starting a request; keep the local summary available.
+        if(!/^[\p{L}\p{M}\p{N} .’'()-]{1,120}$/u.test(a.name)){
+          phase='invalid-name';status.textContent=invalidName;return;
+        }
         if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.randomUUID!=='function'||typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('safe-storage-unavailable');
         var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a)));
         key=storagePrefix+Array.from(new Uint8Array(digest),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
@@ -139,7 +155,7 @@
             if(responseStatus===202&&receipt&&receipt.success===true&&receipt.status==='accepted'&&receipt.requestId===record.requestId){
               phase='accepted';rememberPhase('accepted');status.textContent=accepted+reference();
             }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'){
-              phase='rejected';rememberPhase('rejected');status.textContent='Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.'+reference();manual();
+              phase='rejected';rememberPhase('rejected');status.textContent=(receipt.code==='invalid_name'?invalidName:'Der Dienst hat die Anfrage abgelehnt. Sie können es erneut versuchen oder manuell senden.')+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
             rememberPhase('unknown');status.textContent=uncertain+reference();manual();
