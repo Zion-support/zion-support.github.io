@@ -38,7 +38,7 @@
 
 <p class="crumb"><a href="/">Início</a> / Discovery</p>
 <span class="badge">Free Discovery</span>
-<h1>Discovery de Automação e IA online e gratuito</h1>
+<h1 id="dq-page-title">Discovery de Automação e IA online e gratuito</h1>
 <p class="lead"><strong>Comece sua avaliação de automação e IA com um questionário online gratuito.</strong> Veja até quatro recomendações de recursos na tela e solicite uma cópia do resumo por e-mail. O Comercial pode continuar a avaliação por escrito; reuniões são opcionais, quando necessárias ou solicitadas.</p>
 <p class="chips" aria-label="Planos e acesso online">
   <span class="chip">Free Discovery</span>
@@ -124,9 +124,10 @@
     #dq input[type=text],#dq input[type=email]{width:100%;padding:.65rem;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(2,6,23,.5);color:#e2e8f0;margin:.3rem 0}
     #dq-results{border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;background:rgba(6,78,59,.25)}
     #dq-results ul{margin:.5rem 0 0;padding-left:1.2rem}
+  #dq:focus{outline:3px solid #fbbf24;outline-offset:4px;scroll-margin-top:5rem}
   </style>
   <noscript><p>Ative o JavaScript para ver recomendações e solicitar o resumo nesta página, ou escreva para <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a>. O formulário permanece desativado sem JavaScript.</p></noscript>
-  <form id="dq" method="post">
+  <form id="dq" method="post" tabindex="-1" aria-labelledby="dq-page-title">
     <div class="q"><h3>1. Qual é o seu setor?</h3>
       <label><input type="radio" name="industry" value="field-service" required> Field Service / MSP</label>
       <label><input type="radio" name="industry" value="healthcare"> Saúde</label>

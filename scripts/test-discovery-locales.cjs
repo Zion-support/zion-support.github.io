@@ -19,6 +19,9 @@ async function check(l,file){
  if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
  assert.match(html,new RegExp('<html lang="'+expected+'"'));
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
+ assert(html.includes("<form id=\"dq\" method=\"post\" tabindex=\"-1\" aria-labelledby=\"dq-page-title\">"),'Fragment target must be focusable and named: '+l);
+ assert(html.includes("<h1 id=\"dq-page-title\">"),'Localized questionnaire title must label the form: '+l);
+ assert(html.includes('#dq:focus{outline:'),'Questionnaire focus must be visible: '+l);
  assert.equal((html.match(/<form\b/gi)||[]).length,1,'Only one questionnaire handler target: '+l);
  assert.equal((html.match(/\bid="dq-results"/g)||[]).length,1,'Unique result region: '+l);
  assert.match(html,/src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js"/,'Real Turnstile script: '+l);
