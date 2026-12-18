@@ -298,10 +298,10 @@ async function run() {
     assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
     assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Estimador de cenários FinOps: https:\/\/ziontechgroup.com\/pt\/apps\/finops-scenario-estimator\.html/);
     assert.equal(f.get('dq-results').hidden,false);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
-    assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
+    assert.match(f.get('dq-results').innerHTML,/Estimador de cenários FinOps/);
     assert.equal(f.button.disabled,false);
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
