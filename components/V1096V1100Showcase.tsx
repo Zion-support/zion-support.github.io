@@ -53,50 +53,50 @@ const engines = [
 export default function V1096V1100Showcase() {
   const [activeEngine, setActiveEngine] = useState(0);
   const [demoInput, setDemoInput] = useState('');
-  const [demoResult, setDemoResult] = useState<any>(null);
+  const [demoResult, setDemoResult] = useState<Record<string, unknown> | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const runDemo = () => {
     setIsProcessing(true);
     setTimeout(() => {
       const engine = engines[activeEngine];
-      const results: Record<string, any> = {
+      const results: Record<string, Record<string, unknown>> = {
         v1096: {
           sentiment: demoInput.includes('great') || demoInput.includes('happy') ? 0.7 : demoInput.includes('bad') || demoInput.includes('angry') ? -0.6 : 0.1,
           trend: demoInput.includes('great') ? 'improving' : demoInput.includes('bad') ? 'deteriorating' : 'stable',
           alert: demoInput.includes('terrible') || demoInput.includes('angry'),
           prediction: demoInput.includes('great') ? 'High satisfaction' : demoInput.includes('bad') ? 'At risk - churn likely' : 'Neutral',
-          reply_all: true
+          'reply_all': true
         },
         v1097: {
-          optimal_time: '10:30 AM (Tuesday)',
-          engagement_rate: '87%',
-          sla_status: 'Within SLA (3.2 hours remaining)',
+          'optimal_time': '10:30 AM (Tuesday)',
+          'engagement_rate': '87%',
+          'sla_status': 'Within SLA (3.2 hours remaining)',
           recommendation: 'Send now - optimal engagement window',
-          reply_all: demoInput.includes('team') || demoInput.includes('all')
+          'reply_all': demoInput.includes('team') || demoInput.includes('all')
         },
         v1098: {
-          key_points: ['Budget discussion', 'Action items identified', 'Decision pending'],
+          'key_points': ['Budget discussion', 'Action items identified', 'Decision pending'],
           decisions: demoInput.includes('approved') ? ['Budget approved'] : [],
           actions: demoInput.includes('please') ? ['Follow up required'] : [],
           participants: 4,
-          reading_time: '2 min summary (from 15 min thread)',
-          reply_all: true
+          'reading_time': '2 min summary (from 15 min thread)',
+          'reply_all': true
         },
         v1099: {
-          files_analyzed: 3,
-          sensitive_data: demoInput.includes('ssn') || demoInput.includes('password') ? 'ALERT: PII detected' : 'No sensitive data found',
-          risk_level: demoInput.includes('password') ? 'HIGH' : 'LOW',
+          'files_analyzed': 3,
+          'sensitive_data': demoInput.includes('ssn') || demoInput.includes('password') ? 'ALERT: PII detected' : 'No sensitive data found',
+          'risk_level': demoInput.includes('password') ? 'HIGH' : 'LOW',
           categories: ['Document', 'Spreadsheet', 'Code'],
-          reply_all: true
+          'reply_all': true
         },
         v1100: {
-          meeting_intent: demoInput.includes('meet') || demoInput.includes('call') || demoInput.includes('schedule'),
-          suggested_time: 'Tomorrow 2:00 PM - 3:00 PM',
-          available_slots: 5,
+          'meeting_intent': demoInput.includes('meet') || demoInput.includes('call') || demoInput.includes('schedule'),
+          'suggested_time': 'Tomorrow 2:00 PM - 3:00 PM',
+          'available_slots': 5,
           participants: 4,
-          calendar_invite: 'Generated',
-          reply_all: true
+          'calendar_invite': 'Generated',
+          'reply_all': true
         }
       };
       setDemoResult(results[engine.id]);
