@@ -6,6 +6,7 @@ import { escapeJsonLd } from '@/utils/serialize-json-ld';
 const FINANCIAL_SERVICES = [
   {
     id: 'ai-fraud-detection',
+    href: '/services/ai-fraud-detection/',
     title: 'AI Fraud Detection & Prevention',
     description: 'Real-time fraud detection system that identifies suspicious transactions, patterns, and anomalies. Protects revenue and customer trust with adaptive machine learning.',
     features: [
@@ -199,25 +200,37 @@ export default function FinancialServicesPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {FINANCIAL_SERVICES.map((service) => (
-              <Link
-                key={service.id}
-                href={service.href}
-                className="group block rounded-2xl border border-slate-700 bg-slate-900/50 hover:bg-slate-800/80 hover:border-purple-500/40 p-6 transition-all"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl">💳</span>
-                  <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">
-                    {service.roi}
-                  </span>
-                </div>
-                <h3 className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors mb-2">
-                  {service.title}
-                </h3>
-                <p className="text-xs text-slate-400 line-clamp-3 mb-2">{service.description}</p>
-                <div className="text-xs text-purple-400 font-medium">{service.category}</div>
-              </Link>
-            ))}
+            {FINANCIAL_SERVICES.map((service) => {
+              const cardClass = 'block rounded-2xl border border-slate-700 bg-slate-900/50 p-6';
+              const card = (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-2xl">💳</span>
+                    <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">
+                      {service.roi}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors mb-2">
+                    {service.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 line-clamp-3 mb-2">{service.description}</p>
+                  <div className="text-xs text-purple-400 font-medium">{service.category}</div>
+                </>
+              );
+              const key = service.href ?? service.id;
+
+              return service.href ? (
+                <Link
+                  key={key}
+                  href={service.href}
+                  className={`group ${cardClass} hover:bg-slate-800/80 hover:border-purple-500/40 transition-all`}
+                >
+                  {card}
+                </Link>
+              ) : (
+                <article key={key} className={cardClass}>{card}</article>
+              );
+            })}
           </div>
 
           <div className="text-center">
