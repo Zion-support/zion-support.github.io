@@ -2,8 +2,11 @@ import servicesJson from './servicesData.json';
 
 type Service = Record<string, any>;
 
-const rawObject: Service[] | { services?: Service[] } = servicesJson;
-const rawData: Service[] = Array.isArray(rawObject) ? rawObject : (rawObject.services || []);
+function extractServices(rawObject: Service[] | { services?: Service[] }): Service[] {
+  return Array.isArray(rawObject) ? rawObject : (rawObject.services || []);
+}
+
+const rawData = extractServices(servicesJson);
 
 // Normalize services data - ensure both 'name' and 'title' fields exist
 const allServices: readonly Service[] = rawData.map((service: Service) => ({
