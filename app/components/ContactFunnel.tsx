@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
 
 const SITE_URL   = 'https://ziontechgroup.com';
 const PHONE      = '+1 302 464 0950';
@@ -47,8 +48,7 @@ function ContactSchema() {
     <script
       type="application/ld+json"
       suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
+    >{escapeJsonLd(JSON.stringify(schema))}</script>
   );
 }
 
