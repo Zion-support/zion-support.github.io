@@ -26,7 +26,7 @@ class FakeAdapter {
     this.count.authorize += 1;
     this.calls.push({ op: 'authorize', id: operationId, payload: JSON.stringify(payload), ts: Date.now() });
     const existing = this.state.get(operationId);
-    if (!existing) return { ok: false, code: 'NOT_FOUND' };
+    if (!existing) { return { ok: false, code: 'NOT_FOUND' }; }
     if (existing.payload === payload) {
       existing.status = 'confirmed';
       return { ok: true, code: 'CONFIRMED', effect: 'no-new-send' };
@@ -38,7 +38,7 @@ class FakeAdapter {
     this.count.confirm += 1;
     this.calls.push({ op: 'confirm', id: operationId, ts: Date.now() });
     const existing = this.state.get(operationId);
-    if (!existing) return { ok: false, code: 'NOT_FOUND' };
+    if (!existing) { return { ok: false, code: 'NOT_FOUND' }; }
     if (existing.status === 'unknown') {
       existing.status = 'confirmed';
       return { ok: true, code: 'RECONCILED', effect: 'no-new-send' };
@@ -49,7 +49,7 @@ class FakeAdapter {
   // Seta status para 'unknown' (simula timeout antes de confirm)
   setUnknown(operationId) {
     const existing = this.state.get(operationId);
-    if (existing) existing.status = 'unknown';
+    if (existing) { existing.status = 'unknown'; }
   }
 }
 
