@@ -36,6 +36,10 @@ def operations_guide(locale):
 def network(locale):
     return '/zion-app-network/' if locale == 'en' else f'/zion-app-network/home-{locale}.html'
 
+def directory(locale):
+    return f'/zion-app-network/directory-{locale}.html'
+
+
 def resource_routes(locale):
     suffix = '' if locale == 'en' else '-pt-br' if locale == 'pt' else f'-{locale}'
     prefix = '/' if locale == 'en' else f'/{locale}/'
@@ -425,6 +429,7 @@ def logistics_handoff_promotion(locale):
 def render(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A page belongs to one route family'
     c = COPY[locale]
+    directory_url = directory(locale)
     title, intro = ((c['catalogTitle'], c['catalogIntro']) if is_catalog else
                     (c['homeTitle'], c['homeIntro']) if is_home else (c['title'], c['intro']))
     local_discovery = True
@@ -515,12 +520,12 @@ def render(locale, is_home=False, *, is_catalog=False):
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
     pt_home = is_home and locale == 'pt'
-    default_directory_links = f'<a href="{showcase(locale)}">{e(c["network"])}</a><a href="{network(locale)}">{e(c["directory"])}</a>'
+    default_directory_links = f'<a href="{showcase(locale)}">{e(c["network"])}</a><a href="{directory_url}" hreflang="{c["lang"]}">{e(c["directory"])}</a>'
     pt_catalog = '<a href="/pt/apps-network/" hreflang="pt-BR">Catálogo de apps</a>'
     header_directory_links = pt_catalog if pt_home else default_directory_links
     footer_directory_links = (
         pt_catalog + '<a href="/pt/apps/" hreflang="pt-BR">Ferramentas e guias</a><a href="/pt/apps-network-showcase/" hreflang="pt-BR">Vitrine de soluções</a>'
-        '<a href="/zion-app-network/home-pt.html" hreflang="pt-BR">Diretório da rede de apps</a>'
+        '<a href="/zion-app-network/directory-pt.html" hreflang="pt-BR">Diretório da rede de apps</a>'
         if pt_home else default_directory_links
     )
     hero_actions = (
@@ -528,7 +533,7 @@ def render(locale, is_home=False, *, is_catalog=False):
         '<a class="button secondary" href="/pt/apps-network/" hreflang="pt-BR">Ver o catálogo de apps</a>'
         if pt_home else
         f'<a class="button" href="#resources">{e(c["tools"])} <span aria-hidden="true">↓</span></a>'
-        f'<a href="{network(locale)}">{e(c["directory"])} <span aria-hidden="true">↗</span></a>'
+        f'<a href="{directory_url}" hreflang="{c["lang"]}">{e(c["directory"])} <span aria-hidden="true">↗</span></a>'
     )
     return f'''<!doctype html>
 <html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -551,7 +556,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 def promotion(locale):
     c=COPY[locale]
     return f'''<!-- {RELEASE}:start -->
-<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{network(locale)}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
+<section id="zion-apps-showcase" class="wrap" style="max-width:1200px;margin:2rem auto;padding:2rem 1.25rem;border:1px solid #475569;border-radius:1rem;background:#0f172a;color:#e2e8f0" aria-labelledby="zion-apps-showcase-title"><p style="color:#67e8f9">{e(c['eyebrow'])}</p><h2 id="zion-apps-showcase-title">{e(c['promo'])}</h2><p>{e(c['promoBody'])}</p><p><a href="{showcase(locale)}" style="color:#c4b5fd">{e(c['network'])} →</a> · <a href="{directory(locale)}" hreflang="{c['lang']}" style="color:#c4b5fd">{e(c['directory'])}</a></p><p>{e(FORM_GUIDE[locale]['promotion'])} {handoff_link(locale)}</p><nav aria-label="{e(c['languages'])}" style="display:flex;flex-wrap:wrap;gap:1rem">{languages(locale)}</nav></section>
 <!-- {RELEASE}:end -->'''
 
 def protected_parts(content):
