@@ -5,24 +5,20 @@ export const metadata = {
 };
 
 export default function Page() {
-  const content = `<p>AI CI execution and CI/CD AI automation can help enterprise IT catch issues earlier and reduce noisy manual checks.</p>
-<h3>Worth automating</h3>
-<ul>
-<li>Test selection and flake detection</li>
-<li>Release risk scoring</li>
-<li>Incident-to-fix correlation</li>
-<li>Post-deploy verification automation</li>
-</ul>
-<p><a href="/contact">Ask about CI/CD AI automation</a></p>`;
-
-  return (
+    return (
     <article className="container-page py-20">
       <h1 className="text-4xl font-bold mb-4 text-white">AI CI Execution and CI/CD AI Automation</h1>
       <div className="text-sm text-slate-500 mb-8">Published: 2026-07-07</div>
       <div
-        className="prose prose-invert max-w-none text-slate-300 leading-relaxed"
-        dangerouslySetInnerHTML={{ __html: content }}
-      />
+        className="prose prose-invert max-w-none text-slate-300 leading-relaxed">
+        <p>{"AI CI execution and CI/CD AI automation can help enterprise IT catch issues earlier and reduce noisy manual checks."}</p>
+        {"\n"}
+        <h3>{"Worth automating"}</h3>
+        {"\n"}
+        <ul>{"\n"}<li>{"Test selection and flake detection"}</li>{"\n"}<li>{"Release risk scoring"}</li>{"\n"}<li>{"Incident-to-fix correlation"}</li>{"\n"}<li>{"Post-deploy verification automation"}</li>{"\n"}</ul>
+        {"\n"}
+        <p><a href={"/contact"}>{"Ask about CI/CD AI automation"}</a></p>
+      </div>
     </article>
   );
 }
