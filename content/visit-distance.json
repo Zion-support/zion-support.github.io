@@ -1,0 +1,117 @@
+{
+  "pt": {
+    "title": "Quantos quilômetros entram na visita?",
+    "intro": "A unidade fica a 42 km da base e a visita inclui um raio de 25 km. A ida e a volta somam 84 km. Se só o excedente for cobrado, entram 34 km. Confirme a regra por escrito e registre as horas no local separadamente.",
+    "try": "Comparar trajetos",
+    "hours": "Conferir as horas da visita",
+    "discovery": "Fazer o Discovery online gratuito",
+    "offer": "O Discovery gratuito mostra recomendações na tela. Peça uma cópia por e-mail para você e para a equipe comercial da Zion. Para revisar as regras de deslocamento ou devolução de equipamentos, o plano Consulting inclui três sessões por R$ 499.",
+    "pay": "Consultar o pagamento de R$ 499 na Stripe",
+    "example": "Exemplo fictício. A unidade fica a 42 km da base e o raio incluído é de 25 km. Se a cobrança for pelo excedente, são 34 km de ida e volta. Se a visita fora do raio tornar a viagem inteira cobrável, são 84 km. Confirme a regra por escrito antes de agendar.",
+    "fields": [
+      "Distância de ida (km)",
+      "Raio incluído (km)"
+    ],
+    "results": [
+      "Viagem de ida e volta",
+      "Só o excedente",
+      "Viagem inteira se ultrapassar o raio"
+    ],
+    "invalid": "Use quilômetros inteiros de 0 a 10.000 nos dois campos.",
+    "reset": "Restaurar exemplo",
+    "other": "Ler este exemplo em outro idioma",
+    "plan": "Consultoria opcional · R$ 499"
+  },
+  "en": {
+    "title": "How much of the trip is billable?",
+    "intro": "A site is 42 km from the service base. The visit covers a 25 km radius. The round trip is 84 km, but only 34 km fall outside that radius. Confirm which distance is billable in writing and log time on site separately.",
+    "try": "Compare travel rules",
+    "hours": "Check time on site",
+    "discovery": "Start the free online Discovery",
+    "offer": "Free Discovery shows recommendations on screen. Request a copy by email for yourself and Zion’s commercial team. The Consulting plan includes three sessions for BRL 499 to review travel charges or equipment returns.",
+    "pay": "Review BRL 499 payment on Stripe",
+    "example": "Example with fictional distances. The site is 42 km from base and the included radius is 25 km. Charging only for the excess gives 34 km round trip. Charging the entire trip once outside the radius gives 84 km. Confirm the rule in writing before scheduling.",
+    "fields": [
+      "One-way distance (km)",
+      "Included radius (km)"
+    ],
+    "results": [
+      "Round trip",
+      "Excess only",
+      "Full trip if outside the radius"
+    ],
+    "invalid": "Enter whole kilometers from 0 to 10,000 in both fields.",
+    "reset": "Reset example",
+    "other": "Read this example in another language",
+    "plan": "Optional consulting · BRL 499"
+  },
+  "es": {
+    "title": "¿Cuántos kilómetros se facturan por visita?",
+    "intro": "La sede está a 42 km de la base y la visita incluye un radio de 25 km. La ida y la vuelta suman 84 km. Si solo se factura el exceso, son 34 km. Confirma la regla por escrito y registra por separado el tiempo en la sede.",
+    "try": "Comparar trayectos",
+    "hours": "Revisar las horas de la visita",
+    "discovery": "Iniciar el Discovery gratuito en línea",
+    "offer": "El Discovery gratuito muestra recomendaciones en pantalla. Puedes solicitar una copia por correo para ti y para el equipo comercial de Zion. El plan Consulting incluye tres sesiones por 499 BRL para revisar desplazamientos o devoluciones de equipos.",
+    "pay": "Consultar el pago de 499 BRL en Stripe",
+    "example": "Ejemplo ficticio. La sede está a 42 km de la base y el radio incluido es de 25 km. Cobrar solo el exceso supone 34 km de ida y vuelta. Si al superar el radio se cobra todo el viaje, son 84 km. Confirma la regla por escrito antes de programar la visita.",
+    "fields": [
+      "Distancia de ida (km)",
+      "Radio incluido (km)"
+    ],
+    "results": [
+      "Ida y vuelta",
+      "Solo el exceso",
+      "Viaje completo si se supera el radio"
+    ],
+    "invalid": "Usa números enteros entre 0 y 10.000 en ambos campos.",
+    "reset": "Restablecer el ejemplo",
+    "other": "Leer este ejemplo en otro idioma",
+    "plan": "Consultoría opcional · 499 BRL"
+  },
+  "fr": {
+    "title": "Combien de kilomètres facturer pour une visite ?",
+    "intro": "Le site se trouve à 42 km de la base. Le forfait couvre un rayon de 25 km. Sur les 84 km aller-retour, 34 km dépassent ce rayon. Confirmez par écrit la distance facturable et notez séparément le temps passé sur place.",
+    "try": "Comparer les trajets",
+    "hours": "Vérifier les heures sur place",
+    "discovery": "Lancer le Discovery gratuit en ligne",
+    "offer": "Discovery affiche gratuitement vos recommandations. Demandez un exemplaire par e-mail pour vous et pour l’équipe commerciale de Zion. La formule Consulting comprend trois séances pour 499 BRL afin de revoir les frais de déplacement ou les retours de matériel.",
+    "pay": "Consulter le paiement de 499 BRL sur Stripe",
+    "example": "Exemple fictif. Le site est à 42 km du point de départ et le rayon inclus est de 25 km. Seul le dépassement représente 34 km aller-retour. Si la totalité du trajet est facturée dès que le rayon est dépassé, le total atteint 84 km. Confirmez la règle par écrit avant de fixer la visite.",
+    "fields": [
+      "Distance aller (km)",
+      "Rayon inclus (km)"
+    ],
+    "results": [
+      "Aller-retour",
+      "Dépassement seul",
+      "Trajet complet si le rayon est dépassé"
+    ],
+    "invalid": "Saisissez des nombres entiers entre 0 et 10 000 dans les deux champs.",
+    "reset": "Rétablir l’exemple",
+    "other": "Lire cet exemple dans une autre langue",
+    "plan": "Conseil en option · 499 BRL"
+  },
+  "de": {
+    "title": "Wie viele Kilometer werden berechnet?",
+    "intro": "Der Einsatzort liegt 42 km vom Stützpunkt entfernt. Die Pauschale deckt einen Umkreis von 25 km ab. Von den 84 km für Hin- und Rückfahrt liegen 34 km außerhalb dieses Radius. Klären Sie die Abrechnung schriftlich und erfassen Sie die Zeit vor Ort separat.",
+    "try": "Fahrtstrecken vergleichen",
+    "hours": "Zeit vor Ort prüfen",
+    "discovery": "Kostenlosen Online-Discovery starten",
+    "offer": "Discovery zeigt Ihnen kostenlos Empfehlungen an. Sie können eine Kopie per E-Mail für sich und den Zion-Vertrieb anfordern. Das Paket Consulting umfasst drei Termine für insgesamt 499 BRL zur Prüfung von Fahrtkosten oder Geräterückgaben.",
+    "pay": "Zahlung über 499 BRL bei Stripe prüfen",
+    "example": "Fiktives Beispiel. Der Einsatzort ist 42 km entfernt. Im Preis enthalten sind 25 km je Richtung. Werden nur die zusätzlichen Kilometer berechnet, sind es für Hin- und Rückfahrt 34 km. Wird bei Überschreitung die gesamte Strecke berechnet, sind es 84 km. Klären Sie die Regel vor der Terminvereinbarung schriftlich.",
+    "fields": [
+      "Einfache Strecke (km)",
+      "Enthaltener Radius (km)"
+    ],
+    "results": [
+      "Hin- und Rückfahrt",
+      "Nur zusätzliche Kilometer",
+      "Gesamte Strecke bei Überschreitung"
+    ],
+    "invalid": "Geben Sie in beide Felder ganze Zahlen von 0 bis 10.000 ein.",
+    "reset": "Beispiel zurücksetzen",
+    "other": "Dieses Beispiel in einer anderen Sprache lesen",
+    "plan": "Optionale Beratung · 499 BRL"
+  }
+}

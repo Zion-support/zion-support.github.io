@@ -80,9 +80,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
         <div class="stat"><b>5</b><span>languages</span></div>
       </div>
     </div>
+<div class="catalog-jump" id="catalog-find">
+  <div class="catalog-search" role="search" hidden>
+    <label for="catalog-query">Find a tool or guide</label>
+    <div><input type="search" id="catalog-query" placeholder="Search by name or task" autocomplete="off"><button type="button">Clear</button></div>
+    <output for="catalog-query" aria-live="polite" data-results="Results" data-empty="No matches. Try a shorter term or a category."></output>
+  </div>
+  <nav aria-label="Browse by category"><a href="#money">Costs and FinOps</a><a href="#ops">Operations and reliability</a><a href="#govern">Governance and bids</a><a href="#work">Planning and briefs</a><a href="#ai">AI and automation</a><a href="#field">Field service and support</a><a href="#hub">Sales and CRM</a></nav>
+</div>
 <section id="money">
-  <h2>Money &amp; FinOps</h2>
-  <p class="sub">12 apps</p>
+  <h2>Costs and FinOps</h2>
+  <p class="sub">12 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/cloud-cost-estimator/">Cloud cost estimator</a></h3>
@@ -147,8 +155,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="ops">
-  <h2>Operations &amp; reliability</h2>
-  <p class="sub">16 apps</p>
+  <h2>Operations and reliability</h2>
+  <p class="sub">16 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/ai-ticket-sentinel/">AI Ticket Sentinel</a></h3>
@@ -233,8 +241,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="govern">
-  <h2>Governance &amp; bids</h2>
-  <p class="sub">10 apps</p>
+  <h2>Governance and bids</h2>
+  <p class="sub">10 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/ai-governance-checklist/">AI governance</a></h3>
@@ -289,8 +297,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="work">
-  <h2>Work &amp; briefs</h2>
-  <p class="sub">4 apps</p>
+  <h2>Planning and briefs</h2>
+  <p class="sub">4 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/agent-brief/">Agent brief</a></h3>
@@ -315,8 +323,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="ai">
-  <h2>AI &amp; automation</h2>
-  <p class="sub">13 apps</p>
+  <h2>AI and automation</h2>
+  <p class="sub">13 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/ai-chatbot-builder/">AI Chatbot Builder</a></h3>
@@ -386,8 +394,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="field">
-  <h2>Field &amp; support</h2>
-  <p class="sub">11 apps</p>
+  <h2>Field service and support</h2>
+  <p class="catalog-visit">Preparing a site visit? Allow time for access, tests and rollback before agreeing on a window. <a href="/zion-app-network/#visit-window">Try the visit planner</a></p>
+  <p class="sub">11 resources</p>
   <p class="sub"><a href="/apps/field-services-smart-hands-playbook.html#remote-to-onsite">Move a remote ticket to an onsite visit</a> — record remote tests, site access and completion evidence.</p>
   <div class="grid">
 <div class="card">
@@ -402,32 +411,32 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
 </div>
 <div class="card">
   <h3><a href="/zion-ai-field-dispatch-optimizer/">AI Field Dispatch Optimizer</a></h3>
-  <p>Route technicians by skill, location and SLA.</p>
+  <p>Plan technician assignments by skill, location and service deadline.</p>
   <div class="rel"><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a><a href="/warranty-lens/">Warranty Lens</a><a href="/zion-ai-rma-tracker/">AI RMA Tracker</a><a href="/depot-stock-balancer/">Depot Stock Balancer</a><a href="/zion-ai-workforce-optimizer/">Zion AI Workforce Optimizer</a></div>
 </div>
 <div class="card">
   <h3><a href="/zion-ai-hours-tracker/">Zion AI Hours Tracker</a></h3>
-  <p>Track field hours and billable time with automatic clock-in and validation.</p>
+  <p>Record time on site and check billable hours against the agreed scope.</p>
   <div class="rel"><a href="/zion-ai-field-dispatch-optimizer/">AI Field Dispatch Optimizer</a><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a><a href="/zion-ai-rma-tracker/">AI RMA Tracker</a><a href="/zion-ai-site-survey-planner/">AI Site Survey Planner</a><a href="/zion-ai-payroll-cleaner/">Zion AI Payroll Cleaner</a></div>
 </div>
 <div class="card">
   <h3><a href="/zion-ai-rma-tracker/">AI RMA Tracker</a></h3>
-  <p>RMA tracking with status, deadlines, and alerts.</p>
+  <p>Track the status and due date of a return authorization.</p>
   <div class="rel"><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a><a href="/zion-ai-site-survey-planner/">AI Site Survey Planner</a><a href="/depot-stock-balancer/">Depot Stock Balancer</a><a href="/warranty-lens/">Warranty Lens</a></div>
 </div>
 <div class="card">
   <h3><a href="/zion-ai-site-survey-brief/">AI Site Survey Brief</a></h3>
-  <p>AI-generated pre-visit briefs for data-center and field deployments.</p>
+  <p>Summarize the task, equipment and access requirements before the visit.</p>
   <div class="rel"><a href="/zion-ai-site-survey-planner/">AI Site Survey Planner</a><a href="/zion-ai-field-dispatch-optimizer/">AI Field Dispatch Optimizer</a><a href="/warranty-lens/">Warranty Lens</a><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a></div>
 </div>
 <div class="card">
   <h3><a href="/zion-ai-site-survey-planner/">AI Site Survey Planner</a></h3>
-  <p>Pre-visit checklists, site access docs and deployment readiness packs.</p>
+  <p>Check site access, required documents and readiness for installation.</p>
   <div class="rel"><a href="/zion-ai-site-survey-brief/">AI Site Survey Brief</a><a href="/zion-ai-field-dispatch-optimizer/">AI Field Dispatch Optimizer</a><a href="/warranty-lens/">Warranty Lens</a><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a><a href="/amazon-dc-field-services/">Amazon DC Field Services</a></div>
 </div>
 <div class="card">
   <h3><a href="/zion-ai-spare-parts-matcher/">AI Spare Parts Matcher</a></h3>
-  <p>Match spare parts by part number, photo, and equivalence.</p>
+  <p>Compare part numbers, photos and documented alternatives before ordering.</p>
   <div class="rel"><a href="/zion-ai-field-dispatch-optimizer/">AI Field Dispatch Optimizer</a><a href="/warranty-lens/">Warranty Lens</a><a href="/depot-stock-balancer/">Depot Stock Balancer</a><a href="/zion-ai-rma-tracker/">AI RMA Tracker</a></div>
 </div>
 <div class="card">
@@ -448,8 +457,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   </div>
 </section>
 <section id="hub">
-  <h2>Hub &amp; CRM</h2>
-  <p class="sub">4 apps</p>
+  <h2>Sales and CRM</h2>
+  <p class="sub">4 resources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/zion-crm-intelligence/">Zion CRM Intelligence</a></h3>

@@ -88,9 +88,17 @@ footer a{color:var(--muted)}
         <div class="stat"><b>5</b><span>langues</span></div>
       </div>
     </div>
+<div class="catalog-jump" id="catalog-find">
+  <div class="catalog-search" role="search" hidden>
+    <label for="catalog-query">Trouver un outil ou un guide</label>
+    <div><input type="search" id="catalog-query" placeholder="Rechercher par nom ou par tâche" autocomplete="off"><button type="button">Effacer</button></div>
+    <output for="catalog-query" aria-live="polite" data-results="Résultats" data-empty="Aucun résultat. Essayez un terme plus court ou choisissez une catégorie."></output>
+  </div>
+  <nav aria-label="Parcourir les catégories"><a href="#money">Coûts et FinOps</a><a href="#ops">Exploitation et fiabilité</a><a href="#govern">Gouvernance et appels d’offres</a><a href="#work">Planification et demandes</a><a href="#ai">IA et automatisation</a><a href="#field">Interventions et assistance</a><a href="#hub">Ventes et CRM</a></nav>
+</div>
 <section id="money">
-  <h2>Argent &amp; FinOps</h2>
-  <p class="sub">12 toutes les apps</p>
+  <h2>Coûts et FinOps</h2>
+  <p class="sub">12 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/cloud-cost-estimator/">Estimateur de coût cloud</a></h3>
@@ -155,8 +163,8 @@ footer a{color:var(--muted)}
   </div>
 </section>
 <section id="ops">
-  <h2>Opérations &amp; fiabilité</h2>
-  <p class="sub">16 toutes les apps</p>
+  <h2>Exploitation et fiabilité</h2>
+  <p class="sub">16 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/ai-ticket-sentinel/">Sentinelle de tickets IA</a></h3>
@@ -216,7 +224,7 @@ footer a{color:var(--muted)}
 <div class="card">
   <h3><a href="/fr/zion-ai-workforce-optimizer/">Optimiseur de main-d'œuvre IA</a></h3>
   <p>Visibilité des personnes, horaires et heures supplémentaires sur tous les territoires.</p>
-  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/zion-ai-payroll-cleaner/">Nettoyeur de paie IA</a><a href="/fr/zion-project-master/">Maître de projet Zion</a></div>
+  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/zion-ai-payroll-cleaner/">Nettoyeur de paie IA</a><a href="/fr/zion-project-master/">Maître de projet Zion</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-performance-monitor/">Moniteur de performance Zion</a></h3>
@@ -241,8 +249,8 @@ footer a{color:var(--muted)}
   </div>
 </section>
 <section id="govern">
-  <h2>Gouvernance &amp; appels d'offres</h2>
-  <p class="sub">10 toutes les apps</p>
+  <h2>Gouvernance et appels d’offres</h2>
+  <p class="sub">10 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/ai-governance-checklist/">Checklist de gouvernance IA</a></h3>
@@ -297,8 +305,8 @@ footer a{color:var(--muted)}
   </div>
 </section>
 <section id="work">
-  <h2>Travail &amp; briefs</h2>
-  <p class="sub">4 toutes les apps</p>
+  <h2>Planification et demandes</h2>
+  <p class="sub">4 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/agent-brief/">Brief d'agent</a></h3>
@@ -323,8 +331,8 @@ footer a{color:var(--muted)}
   </div>
 </section>
 <section id="ai">
-  <h2>IA &amp; automatisation</h2>
-  <p class="sub">13 toutes les apps</p>
+  <h2>IA et automatisation</h2>
+  <p class="sub">13 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/ai-chatbot-builder/">Constructeur de chatbots IA</a></h3>
@@ -384,7 +392,7 @@ footer a{color:var(--muted)}
 <div class="card">
   <h3><a href="/fr/logistics-ai-suite/">Suite d'Automatisation IA pour la Logistique</a></h3>
   <p>Optimisation de itinéraires par IA, gestion de flotte, automatisation des entrepôts et visibilité de la chaîne d'approvisionnement.</p>
-  <div class="rel"><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/warranty-lens/">Warranty Lens</a></div>
+  <div class="rel"><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/financial-services-ai-suite/">Suite d'Automatisation IA pour les Services Financiers</a></h3>
@@ -394,69 +402,70 @@ footer a{color:var(--muted)}
   </div>
 </section>
 <section id="field">
-  <h2>Terrain &amp; support</h2>
-  <p class="sub">11 toutes les apps</p>
+  <h2>Interventions et assistance</h2>
+  <p class="catalog-visit">Vous préparez une visite ? Prévoyez le temps d’accès, les tests et le retour arrière avant de fixer le créneau. <a href="/zion-app-network/home-fr.html#visit-window">Simuler la durée de la visite</a></p>
+  <p class="sub">11 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a></h3>
   <p>Équilibre le stock entre dépôts avec recommandations.</p>
-  <div class="rel"><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/logistics-ai-suite/">Suite d'Automatisation IA pour la Logistique</a></div>
+  <div class="rel"><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/logistics-ai-suite/">Suite d'Automatisation IA pour la Logistique</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/warranty-lens/">Warranty Lens</a></h3>
   <p>Recherche de garantie par numéro de série avec historique de couverture.</p>
-  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/zion-ai-warranty-tracker/">Suivi de garantie IA</a><a href="/fr/itad-tracker/">ITAD Tracker</a></div>
+  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/zion-ai-warranty-tracker/">Suivi de garantie IA</a><a href="/fr/itad-tracker/">ITAD Tracker</a></div>
 </div>
 <div class="card">
-  <h3><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a></h3>
-  <p>Achemine les techniciens par compétence, lieu et SLA.</p>
-  <div class="rel"><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-workforce-optimizer/">Optimiseur de main-d'œuvre IA</a></div>
+  <h3><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a></h3>
+  <p>Affectez les techniciens selon leur spécialité, le lieu et le délai d’intervention.</p>
+  <div class="rel"><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-workforce-optimizer/">Optimiseur de main-d'œuvre IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-hours-tracker/">Suiveur d'heures IA</a></h3>
-  <p>Suivi des heures terrain et du temps facturable avec pointage automatique et validation.</p>
-  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-payroll-cleaner/">Nettoyeur de paie IA</a></div>
+  <p>Notez le temps passé sur place et vérifiez les heures facturables selon le périmètre convenu.</p>
+  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-payroll-cleaner/">Nettoyeur de paie IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a></h3>
-  <p>Suivi des RMA avec statut, échéances et alertes.</p>
-  <div class="rel"><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a></div>
+  <p>Suivez le statut et l’échéance de chaque autorisation de retour.</p>
+  <div class="rel"><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-site-survey-brief/">Brief de visite IA</a></h3>
-  <p>Briefs pré-visite générés par IA pour data centers et terrain.</p>
-  <div class="rel"><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a></div>
+  <p>Résumez la tâche, les équipements et les conditions d’accès avant la visite.</p>
+  <div class="rel"><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a></h3>
-  <p>Checklists pré-visite, documents d'accès et packs de prêt.</p>
-  <div class="rel"><a href="/fr/zion-ai-site-survey-brief/">Brief de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a><a href="/fr/amazon-dc-field-services/">Amazon DC Field Services</a></div>
+  <p>Vérifiez l’accès au site, les documents et les conditions nécessaires à l’installation.</p>
+  <div class="rel"><a href="/fr/zion-ai-site-survey-brief/">Brief de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a><a href="/fr/amazon-dc-field-services/">Amazon DC Field Services</a></div>
 </div>
 <div class="card">
-  <h3><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a></h3>
-  <p>Associe les pièces par référence, photo et équivalence.</p>
-  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a></div>
+  <h3><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a></h3>
+  <p>Comparez références, photos et solutions de remplacement documentées avant la commande.</p>
+  <div class="rel"><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/depot-stock-balancer/">Équilibreur de stock</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-warranty-lifecycle/">Cycle de vie de garantie IA</a></h3>
   <p>Suivi du cycle de vie de garantie et EOL/EOSL pour le matériel d'entreprise.</p>
-  <div class="rel"><a href="/fr/zion-ai-warranty-tracker/">Suivi de garantie IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a></div>
+  <div class="rel"><a href="/fr/zion-ai-warranty-tracker/">Suivi de garantie IA</a><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/zion-ai-warranty-tracker/">Suivi de garantie IA</a></h3>
   <p>Suivi des garanties matérielles et EOSL avec alertes de renouvellement.</p>
-  <div class="rel"><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-warranty-lifecycle/">Cycle de vie de garantie IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Matching de pièces IA</a></div>
+  <div class="rel"><a href="/fr/warranty-lens/">Warranty Lens</a><a href="/fr/zion-ai-warranty-lifecycle/">Cycle de vie de garantie IA</a><a href="/fr/zion-ai-rma-tracker/">Suivi RMA IA</a><a href="/fr/zion-ai-spare-parts-matcher/">Recherche de pièces par IA</a></div>
 </div>
 <div class="card">
   <h3><a href="/fr/amazon-dc-field-services/">Amazon DC Field Services</a></h3>
   <p>Planifiez les interventions sur l’alimentation électrique, le refroidissement, le réseau et la mise en service d’un centre de données.</p>
-  <div class="rel"><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Optimiseur de dispatch terrain IA</a></div>
+  <div class="rel"><a href="/fr/zion-ai-site-survey-planner/">Planificateur de visite IA</a><a href="/fr/zion-ai-field-dispatch-optimizer/">Affectation des techniciens par IA</a></div>
 </div>
   </div>
 </section>
 <section id="hub">
-  <h2>Hub &amp; CRM</h2>
-  <p class="sub">4 toutes les apps</p>
+  <h2>Ventes et CRM</h2>
+  <p class="sub">4 ressources</p>
   <div class="grid">
 <div class="card">
   <h3><a href="/fr/zion-crm-intelligence/">Intelligence CRM Zion</a></h3>

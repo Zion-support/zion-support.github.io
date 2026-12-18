@@ -31,19 +31,112 @@ const downloadUI = {
 for (const [locale, labels] of Object.entries(downloadUI)) {
   C[locale].ui.push(...labels);
 }
+const nameValidationUI = {
+ pt:'Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.',
+ en:'Check the Name field: use up to 120 characters consisting of letters, numbers, spaces, periods, apostrophes, parentheses or simple hyphens (-). Your summary remains available.',
+ es:'Revise el campo Nombre: use hasta 120 caracteres, con letras, números, espacios, puntos, apóstrofos, paréntesis o guiones simples (-). El resumen sigue disponible.',
+ fr:'Vérifiez le champ Nom : utilisez au maximum 120 caractères parmi les lettres, chiffres, espaces, points, apostrophes, parenthèses ou traits d’union simples (-). Le récapitulatif reste disponible.',
+ de:'Prüfen Sie das Feld Name: Verwenden Sie höchstens 120 Zeichen aus Buchstaben, Zahlen, Leerzeichen, Punkten, Apostrophen, Klammern oder einfachen Bindestrichen (-). Die Zusammenfassung bleibt verfügbar.'
+};
+for (const locale of Object.keys(C)) {
+ C[locale].ui.push(nameValidationUI[locale]);
+}
 const originalUI=['Suas recomendações personalizadas','Enviar estes resultados manualmente',' Reenvio bloqueado para esta mesma solicitação.','Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.','Enviando a solicitação de e-mail…','Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.','O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.','Ferramenta','Guia ou catálogo','Serviço','Baixar resumo (.txt)','Guarde uma cópia do resumo no seu dispositivo.','Conclua a verificação de segurança e clique em enviar. Você já pode salvar o resumo.','Não foi possível iniciar o envio neste navegador. Salve o resumo e escreva ao Commercial.','Uma solicitação igual está em andamento em outra aba. Confira o resultado nessa aba antes de tentar novamente.',' Referência: '];
 const fields=[['industry',['field-service','healthcare','finance','energy','retail','other']],['challenge',['support','sla','costs','sales','data']],['size',['1-10','11-100','101-1000','1000+']],['speed',['days','weeks','quarter']],['aiuse',['none','some','many']],['outcome',['save-time','cut-costs','grow-revenue','reduce-risk']],['deploy',['saas','cloud','onprem']]];
 const css='*{box-sizing:border-box}body{margin:0;background:#080f20;color:#edf3ff;font:1rem/1.65 system-ui,sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:24px}a{color:#88d4ff;text-underline-offset:.2em}nav{display:flex;gap:12px;flex-wrap:wrap}nav a{padding:6px}h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.12;max-width:20ch}h2{font-size:1.5rem}p{max-width:78ch}.lead{font-size:1.15rem}.badge{color:#a7f3d0;font-weight:700}.btn{display:inline-block;border:1px solid #a78bfa;background:#8b5cf6;color:white;padding:12px 20px;border-radius:10px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.65}.q,section{border:1px solid #35445f;border-radius:14px;background:#101c31;padding:20px;margin:20px 0}.q legend{font-weight:700;padding:0 8px}.q label{display:block;padding:7px 0}.q input[type=radio]{margin-right:10px}.q input[type=text],.q input[type=email]{display:block;width:100%;max-width:540px;padding:12px;border:1px solid #64748b;border-radius:8px;background:#080f20;color:#fff;font:inherit}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}.grid a{display:block;border:1px solid #475569;border-radius:10px;padding:18px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}[aria-current=page]{font-weight:750}#dq-results{padding:24px;border:1px solid #34d399;border-radius:12px}footer{border-top:1px solid #334155;margin-top:32px}';
+const reportLabels = {
+  "pt": [
+    "DISCOVERY GRATUITO DE IA",
+    "Nome",
+    "E-mail",
+    "Setor",
+    "Desafio",
+    "Tamanho da empresa",
+    "Prazo para resultados",
+    "Uso de IA",
+    "Resultado prioritário",
+    "Implantação",
+    "Recursos recomendados",
+    "Referência",
+    "Resultados do Discovery gratuito de IA"
+  ],
+  "en": [
+    "FREE AI DISCOVERY",
+    "Name",
+    "Email",
+    "Industry",
+    "Challenge",
+    "Company size",
+    "Time to results",
+    "AI usage",
+    "Priority outcome",
+    "Deployment",
+    "Recommended resources",
+    "Reference",
+    "Free AI Discovery results"
+  ],
+  "es": [
+    "DISCOVERY GRATUITO DE IA",
+    "Nombre",
+    "Correo electrónico",
+    "Sector",
+    "Desafío",
+    "Tamaño de la empresa",
+    "Plazo para obtener resultados",
+    "Uso de IA",
+    "Resultado prioritario",
+    "Implementación",
+    "Recursos recomendados",
+    "Referencia",
+    "Resultados del Discovery gratuito de IA"
+  ],
+  "fr": [
+    "DISCOVERY IA GRATUIT",
+    "Nom",
+    "Courriel",
+    "Secteur",
+    "Défi",
+    "Taille de l’entreprise",
+    "Délai avant les premiers résultats",
+    "Utilisation de l’IA",
+    "Résultat prioritaire",
+    "Déploiement",
+    "Ressources recommandées",
+    "Référence",
+    "Résultats du Discovery IA gratuit"
+  ],
+  "de": [
+    "KOSTENLOSER KI-DISCOVERY",
+    "Name",
+    "E-Mail",
+    "Branche",
+    "Herausforderung",
+    "Unternehmensgröße",
+    "Zeitrahmen für Ergebnisse",
+    "KI-Nutzung",
+    "Wichtigstes Ergebnis",
+    "Bereitstellung",
+    "Empfohlene Ressourcen",
+    "Referenz",
+    "Ergebnisse des kostenlosen KI-Discovery"
+  ]
+};
 function runtime(source,l){
- let result=source;
+ const original = 'const reportLabels = '+JSON.stringify(reportLabels.pt)+';';
+ assert(source.includes(original), 'Reviewed Discovery report labels missing');
+ let result=source.replace(original,'const reportLabels = '+JSON.stringify(reportLabels[l])+';');
  for(let i=0;i<originalUI.length;i++){
   assert(result.includes(originalUI[i]),'Reviewed delivery text missing: '+originalUI[i]);
   // Replacement text is inside JS literals. Escape ASCII quotes and backslashes.
   const replacement=C[l].ui[i].replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   result=result.split(originalUI[i]).join(replacement);
  }
+ assert(result.includes(nameValidationUI.pt),'Reviewed name validation text missing');
+ result=result.split(nameValidationUI.pt).join(nameValidationUI[l].replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
  return result;
 }
+const guideJump={"en":"View practical guides","es":"Ver guías prácticas","fr":"Voir les guides pratiques","de":"Praxisleitfäden ansehen"};
+const relatedIntro={"en":"Use these free guides to plan a next step, even before completing the questionnaire.","es":"Usa estas guías gratuitas para planificar el siguiente paso, incluso antes de completar el cuestionario.","fr":"Appuyez-vous sur ces guides gratuits pour préparer la suite, même avant de remplir le questionnaire.","de":"Nutzen Sie diese kostenlosen Leitfäden, um den nächsten Schritt schon vor dem Ausfüllen des Fragebogens zu planen."};
 function page(l,source){
  const c=C[l],u=route(l);
  const alternates=Object.keys(languages).map(k=>'<link rel="alternate" hreflang="'+lang(k)+'" href="'+origin+route(k)+'">').join('')+'<link rel="alternate" hreflang="x-default" href="'+origin+route('en')+'">';
@@ -51,7 +144,7 @@ function page(l,source){
  const schema={'@context':'https://schema.org','@type':'Service',name:c.title,description:c.intro,url:origin+u,inLanguage:lang(l),provider:{'@type':'Organization',name:'Zion Tech Group',url:origin},offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:origin+u}};
  const noScript={en:'Enable JavaScript to view recommendations and request an email here, or contact our team directly. This form stays disabled without JavaScript.',es:'Active JavaScript para ver recomendaciones y solicitar el correo, o contacte directamente con nuestro equipo. El formulario permanece desactivado sin JavaScript.',fr:'Activez JavaScript pour voir les recommandations et demander le courriel, ou contactez directement notre équipe. Sans JavaScript, le formulaire reste désactivé.',de:'Aktivieren Sie JavaScript für Empfehlungen und die E-Mail-Anfrage, oder kontaktieren Sie unser Team direkt. Ohne JavaScript bleibt dieses Formular deaktiviert.'};
  const questions=fields.map(([name,values],i)=>'<fieldset class="q"><legend>'+(i+1)+'. '+esc(c.questions[i])+'</legend>'+values.map((v,j)=>'<label><input type="radio" name="'+name+'" value="'+v+'"'+(j===0?' required':'')+'>'+esc(c.answers[i][j])+'</label>').join('')+'</fieldset>').join('\n');
- return '<!DOCTYPE html>\n<html lang="'+lang(l)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.title)+' | Zion Tech Group</title><meta name="description" content="'+esc(c.intro)+'"><link rel="canonical" href="'+origin+u+'">'+alternates+'<meta property="og:title" content="'+esc(c.title)+'"><meta property="og:description" content="'+esc(c.intro)+'"><meta property="og:url" content="'+origin+u+'"><style>'+css+'</style><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body>\n<header><p><strong>Zion Tech Group</strong></p><nav aria-label="'+esc(c.home)+'"><a href="/'+(l==='en'?'':l+'/')+'">'+esc(c.home)+'</a><a href="'+app(l)+'">'+esc(c.catalog)+'</a><a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></nav><nav aria-label="Language">'+languageNav+'</nav></header>\n<main id="main"><span class="badge">Discovery · '+esc(l==='en'?'Free':l==='es'?'Gratuito':l==='fr'?'Gratuit':'Kostenlos')+'</span><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.intro)+'</p><a class="btn" href="#dq">'+esc(c.start)+'</a><section><h2>'+esc(c.how)+'</h2><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section><h2>'+esc(c.section)+'</h2><p>'+esc(c.limits)+'</p><noscript><p>'+esc(noScript[l])+' <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></noscript><form id="dq" method="post">'+questions+'<button class="btn" type="submit" disabled>'+esc(c.submit)+'</button></form><div id="dq-results" tabindex="-1" hidden></div><details id="dq-copy-options" hidden><summary>'+esc(c.copyOption)+'</summary><form id="dq-copy" method="post"><fieldset class="q"><legend>'+esc(c.contact)+'</legend><label>'+esc(c.name)+'<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>'+esc(c.email)+'<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>'+esc(c.notice)+'</p></fieldset><div class="cf-turnstile" data-sitekey="'+turnstileSiteKey+'" data-action="discovery" data-theme="dark" data-language="'+(l==='pt'?'pt-br':l)+'"></div><button class="btn" type="submit" disabled>'+esc(c.copy)+'</button></form></details>\n<script>'+runtime(source,l)+'</script>\n<section><h2>'+esc(c.related)+'</h2><div class="grid">'+['discovery-first-win-guide','field-services-smart-hands-playbook','ai-it-ops-command-center'].map((slug,i)=>'<a href="'+app(l)+slug+'.html">'+esc(c.links[i])+'</a>').join('')+'</div></section></main><footer><p>© 2026 Zion Tech Group · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a> · <a href="https://wa.me/5511976140076">WhatsApp +55 11 97614-0076</a></p><a href="/privacy/">'+esc(l==='en'?'Privacy':l==='es'?'Privacidad':l==='fr'?'Confidentialité':'Datenschutz')+'</a></footer></body></html>\n';
+ return '<!DOCTYPE html>\n<html lang="'+lang(l)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.title)+' | Zion Tech Group</title><meta name="description" content="'+esc(c.intro)+'"><link rel="canonical" href="'+origin+u+'">'+alternates+'<meta property="og:title" content="'+esc(c.title)+'"><meta property="og:description" content="'+esc(c.intro)+'"><meta property="og:url" content="'+origin+u+'"><style>'+css+'</style><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body>\n<header><p><strong>Zion Tech Group</strong></p><nav aria-label="'+esc(c.home)+'"><a href="/'+(l==='en'?'':l+'/')+'">'+esc(c.home)+'</a><a href="'+app(l)+'">'+esc(c.catalog)+'</a><a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></nav><nav aria-label="Language">'+languageNav+'</nav></header>\n<main id="main"><span class="badge">Discovery · '+esc(l==='en'?'Free':l==='es'?'Gratuito':l==='fr'?'Gratuit':'Kostenlos')+'</span><h1>'+esc(c.title)+'</h1><p class="lead">'+esc(c.intro)+'</p><a class="btn" href="#dq">'+esc(c.start)+'</a><p><a href="#discovery-practical-guides">'+esc(guideJump[l])+'</a></p><section><h2>'+esc(c.how)+'</h2><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section><h2>'+esc(c.section)+'</h2><p>'+esc(c.limits)+'</p><noscript><p>'+esc(noScript[l])+' <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></p></noscript><form id="dq" method="post">'+questions+'<button class="btn" type="submit" disabled>'+esc(c.submit)+'</button></form><div id="dq-results" tabindex="-1" hidden></div><details id="dq-copy-options" hidden><summary>'+esc(c.copyOption)+'</summary><form id="dq-copy" method="post"><fieldset class="q"><legend>'+esc(c.contact)+'</legend><label>'+esc(c.name)+'<input type="text" name="name" autocomplete="name" maxlength="120" required></label><label>'+esc(c.email)+'<input type="email" name="email" autocomplete="email" maxlength="254" required></label><p>'+esc(c.notice)+'</p></fieldset><div class="cf-turnstile" data-sitekey="'+turnstileSiteKey+'" data-action="discovery" data-theme="dark" data-language="'+(l==='pt'?'pt-br':l)+'"></div><button class="btn" type="submit" disabled>'+esc(c.copy)+'</button></form></details>\n<script>'+runtime(source,l)+'</script>\n<section aria-labelledby="discovery-practical-guides"><h2 id="discovery-practical-guides">'+esc(c.related)+'</h2><p>'+esc(relatedIntro[l])+'</p><div class="grid">'+['discovery-first-win-guide','field-services-smart-hands-playbook','ai-it-ops-command-center'].map((slug,i)=>'<a href="'+app(l)+slug+'.html">'+esc(c.links[i])+'</a>').join('')+'</div></section></main><footer><p>© 2026 Zion Tech Group · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a> · <a href="https://wa.me/5511976140076">WhatsApp +55 11 97614-0076</a></p><a href="/privacy/">'+esc(l==='en'?'Privacy':l==='es'?'Privacidad':l==='fr'?'Confidentialité':'Datenschutz')+'</a></footer></body></html>\n';
 }
 function render(root='public'){
  const canonical=fs.readFileSync(path.join(root,'discovery/index.html'),'utf8');

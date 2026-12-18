@@ -1,0 +1,24 @@
+[hidden]{display:none!important}
+header,main,footer{max-width:60rem}
+header{border-bottom:1px solid var(--zion-line)}
+main{padding-top:.3rem}
+nav{gap:.2rem 1.25rem}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.languages{margin-top:.6rem;gap:.25rem}
+.languages a{padding:.4rem .7rem}
+.languages [aria-current]{background:#29254d;border-radius:.6rem;color:white}
+h1{margin:.6em 0 .4em}
+#limits{padding-left:1rem;color:var(--zion-muted);border-left:3px solid #b9a1ff}
+.buttons{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.7rem}
+textarea,pre,code{font-family:ui-monospace,monospace}
+#out{padding-left:1.25rem}
+#out li{margin:.7rem 0}
+#out code{color:#90e5f5;font-weight:750}
+#checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.2rem}
+#checks fieldset{margin:0;background:var(--zion-panel);padding:.7rem 1rem}
+#checks legend{padding:0 .5rem;color:#a8ebff;font-size:1.12rem}
+#checks label{display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;padding:.6rem 0;font-weight:400;line-height:1.5}
+#checks label+label{border-top:1px solid #35425a}
+#checks input{width:1.25rem;height:1.25rem;flex:none;margin:.15rem 0}
+progress{width:100%;accent-color:#54ccdf}
+output{display:block;margin:1rem 0}

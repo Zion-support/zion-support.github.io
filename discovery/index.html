@@ -46,6 +46,7 @@
 </p>
 <div class="cta">
   <a class="btn" href="#dq">Começar Discovery grátis</a>
+  <a class="btn alt" href="#discovery-practical-guides">Ver guias práticos</a>
   <a class="btn alt" href="/contact/">Contato</a>
   <a class="btn alt" href="mailto:kleber@ziontechgroup.com?subject=Discovery%20Gr%C3%A1tis">kleber@ziontechgroup.com</a>
 </div>
@@ -92,8 +93,7 @@
   <div class="cta">
     <p><strong>Mapa pronto? Escolha o próximo degrau — ou pare.</strong></p>
     <a class="btn" href="#dq">Começar Discovery grátis</a>
-    <a class="btn alt" href="https://buy.stripe.com/bJe3cw1luaxNadF19e4ZR28" target="_blank" rel="noopener noreferrer">Starter em reais · R$ 2.500</a>
-    <a class="btn alt" href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26" target="_blank" rel="noopener noreferrer">Starter em dólares · US$ 2.500</a>
+    <a class="btn alt" href="/plans/">Ver escopo e condições do Starter</a>
     <a class="btn alt" href="/plans/">Growth / todos os planos</a>
     <a class="btn alt" href="/contact/">Consulte</a>
   </div>
@@ -224,6 +224,7 @@
     var form=document.getElementById('dq');
     var copy=document.getElementById('dq-copy');
     var options=document.getElementById('dq-copy-options');
+    const reportLabels = ["DISCOVERY GRATUITO DE IA","Nome","E-mail","Setor","Desafio","Tamanho da empresa","Prazo para resultados","Uso de IA","Resultado prioritário","Implantação","Recursos recomendados","Referência","Resultados do Discovery gratuito de IA"];
     var box=document.getElementById('dq-results');
     if(!form||!copy||!options||!box)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -261,7 +262,14 @@
       answers=a;
       var picks=recommendedResources(a.industry,a.challenge);
       var lines=picks.map(function(p){return '- ['+recommendationKind(p[1])+'] '+p[0]+': https://ziontechgroup.com'+p[1];}).join('\n');
-      var summary='FREE AI DISCOVERY\nIndustry: '+a.industry+'\nChallenge: '+a.challenge+'\nSize: '+a.size+'\nSpeed: '+a.speed+'\nAI usage: '+a.aiuse+'\nOutcome: '+a.outcome+'\nDeploy: '+a.deploy+'\n\nRecommended resources:\n'+lines;
+      // Display the selected answers while retaining stable codes in the delivery request.
+      const selected = new Map();
+      for (const input of form.querySelectorAll('input[type="radio"]:checked')) {
+        selected.set(input.name, input.labels?.[0]?.textContent.trim());
+      }
+      const fields = ['industry','challenge','size','speed','aiuse','outcome','deploy'];
+      const answerLines = fields.map((name, index) => reportLabels[index+3]+': '+(selected.get(name) || '—'));
+      const summary = [reportLabels[0], ...answerLines, '', reportLabels[10]+':', lines].join('\n');
       report=summary;
       box.hidden=false;
       var downloadHref='data:text/plain;charset=utf-8,'+encodeURIComponent(report);
@@ -283,19 +291,22 @@
         locale:(document.documentElement.lang||'pt').slice(0,2)};
       if(!a.name){copy.elements.namedItem('name').focus();return;}
       if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a.email)){copy.elements.namedItem('email').focus();return;}
-      var summary=report.replace('FREE AI DISCOVERY\n','FREE AI DISCOVERY\nName: '+a.name+'\nEmail: '+a.email+'\n');
+      const summary = [reportLabels[0], reportLabels[1]+': '+a.name, reportLabels[2]+': '+a.email, ...report.split(String.fromCharCode(10)).slice(1)].join(String.fromCharCode(10));
       var status=document.getElementById('dq-mail-status');
       var fallback=document.getElementById('dq-fallback');
       fallback.innerHTML='';
       var accepted='Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.';
       var uncertain='Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.';
+      var invalidName='Revise o campo Nome: use até 120 caracteres, com letras, números, espaços, pontos, apóstrofos, parênteses ou hífens simples (-). O resumo continua disponível.';
       var storageFailure='Não foi possível iniciar o envio neste navegador. Salve o resumo e escreva ao Commercial.';
       var record, key;
       var phase='preparing', httpClass='none', timedOut=false, attempted=false, startedAt=Date.now();
       function reference(){return record ? ' Referência: '+record.requestId : '';}
       function manual(){
-        var body=summary+(record?'\n\nReference: '+record.requestId:'');
-        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent('Free AI Discovery results')+'&body='+encodeURIComponent(body);
+        const referenceLabel = reportLabels[11]+': ';
+        var body=summary+(record?'\n\n'+referenceLabel+record.requestId:'');
+        const emailSubject = reportLabels[12];
+        var href='mailto:'+encodeURIComponent(a.email)+'?cc=commercial@ziontechgroup.com&subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(body);
         fallback.innerHTML='<a class="btn alt" href="'+esc(href)+'">Enviar estes resultados manualmente</a>';
       }
       function persist(){
@@ -310,6 +321,10 @@
       }
       pending=true;button.disabled=true;copy.setAttribute('aria-busy','true');
       try{
+        // Match the delivery API rule before starting a request; keep the local summary available.
+        if(!/^[\p{L}\p{M}\p{N} .’'()-]{1,120}$/u.test(a.name)){
+          phase='invalid-name';status.textContent=invalidName;return;
+        }
         if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.randomUUID!=='function'||typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('safe-storage-unavailable');
         var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a)));
         key=storagePrefix+Array.from(new Uint8Array(digest),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
@@ -352,7 +367,7 @@
             if(responseStatus===202&&receipt&&receipt.success===true&&receipt.status==='accepted'&&receipt.requestId===record.requestId){
               phase='accepted';rememberPhase('accepted');status.textContent=accepted+reference();
             }else if([400,403,413,415,429,503].includes(responseStatus)&&receipt&&receipt.success===false&&receipt.status==='rejected'){
-              phase='rejected';rememberPhase('rejected');status.textContent='O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.'+reference();manual();
+              phase='rejected';rememberPhase('rejected');status.textContent=(receipt.code==='invalid_name'?invalidName:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.')+reference();manual();
             }else{phase='unrecognized-response';throw new Error('unconfirmed-response');}
           }catch{
             rememberPhase('unknown');status.textContent=uncertain+reference();manual();
@@ -377,6 +392,16 @@
     button.disabled = false;
   })();
   </script>
+</section>
+
+<section aria-labelledby="discovery-practical-guides">
+  <h2 id="discovery-practical-guides">Continue com um guia prático</h2>
+  <p>Use estes guias gratuitos para detalhar o próximo passo, mesmo antes de preencher o questionário.</p>
+  <ul>
+    <li><a href="/pt/apps/discovery-first-win-guide.html">Planeje seu primeiro resultado mensurável</a>: defina como medir a situação atual e o que indicaria que vale continuar.</li>
+    <li><a href="/pt/apps/ai-it-ops-command-center.html">Organize a revisão das operações de TI</a>: reúna custos, responsáveis e evidências antes de decidir.</li>
+    <li><a href="/pt/apps/field-services-smart-hands-playbook.html">Prepare uma solicitação de atendimento em campo</a>: descreva o escopo, a janela de acesso e os critérios de aceite.</li>
+  </ul>
 </section>
 
 <section>
@@ -426,7 +451,7 @@
   <a class="btn alt" href="/contact/">Contato</a>
   <a class="btn alt" href="mailto:kleber@ziontechgroup.com?subject=Discovery%20Gr%C3%A1tis">kleber@ziontechgroup.com</a>
 </div>
-<p class="see-also">Ver também: <a href="/ai-consulting-services/">Consultoria de IA</a> · <a href="/ai-consulting-services/#board-level-roi">Board-level ROI</a> · <a href="/autonomous-ai-agents/">Agentes autônomos</a> · <a href="/finops-consulting/">FinOps</a> · <a href="/managed-it-services/">Managed IT</a> · <a href="/fintech-it-ai/">Fintech IT / AI</a> · <a href="/healthcare-it-hipaa/">Healthcare / HIPAA</a> · <a href="/ai-services/">Hub de IA</a> · <a href="#diagnostico-diretoria">Diagnóstico para diretoria</a> · <a href="/blog/">Blog</a> · <a href="/plans/">Planos</a> · <a href="#mapa-e-proximo-sku">Mapa + next SKU</a> · <a href="https://buy.stripe.com/eVqcN6fck5dtfxZdW04ZR26">Starter ZR26</a> · <a href="/contact/">Consulte</a></p>
+<p class="see-also">Ver também: <a href="/ai-consulting-services/">Consultoria de IA</a> · <a href="/ai-consulting-services/#board-level-roi">Board-level ROI</a> · <a href="/autonomous-ai-agents/">Agentes autônomos</a> · <a href="/finops-consulting/">FinOps</a> · <a href="/managed-it-services/">Managed IT</a> · <a href="/fintech-it-ai/">Fintech IT / AI</a> · <a href="/healthcare-it-hipaa/">Healthcare / HIPAA</a> · <a href="/ai-services/">Hub de IA</a> · <a href="#diagnostico-diretoria">Diagnóstico para diretoria</a> · <a href="/blog/">Blog</a> · <a href="/plans/">Planos</a> · <a href="#mapa-e-proximo-sku">Mapa + next SKU</a> · <a href="/plans/">Implementação opcional</a> · <a href="/contact/">Consulte</a></p>
 
 <footer>
   <p>© 2026 Zion Tech Group · 364 E Main St STE 1008, Middletown, DE 19709 · <a href="mailto:kleber@ziontechgroup.com">kleber@ziontechgroup.com</a> · +55 11 97614-0076</p>
