@@ -42,7 +42,7 @@ def resource_routes(locale):
     guide = lambda slug: f'/zion-app-network/{slug}{suffix}.html'
     return [guide('datacenter-service-request-guide-2026'), guide('field-visit-handoff-2026'),
             prefix+'apps/finops-scenario-estimator.html', prefix+'apps/finops-pilot-guide.html',
-            guide('app-selection-evidence-scorecard-2026'), guide('equipment-lifecycle-decision-guide-2026')]
+            guide('app-selection-evidence-scorecard-2026'), prefix+'apps/discovery-first-win-guide.html']
 
 def languages(locale, is_home=False, *, is_catalog=False):
     assert not (is_home and is_catalog), 'A language selector belongs to one route family'
