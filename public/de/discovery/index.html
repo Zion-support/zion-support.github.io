@@ -45,6 +45,10 @@
       if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/')) return 'Leitfaden oder Katalog';
       return 'Dienstleistung';
     }
+    MAP={"field-service":[["Außendienst und Support","/de/apps-network/#field","Katalog"],["Betrieb und Zuverlässigkeit","/de/apps-network/#ops","Katalog"]],"healthcare":[["KI und Automatisierung","/de/apps-network/#ai","Katalog"],["Governance und Ausschreibungen","/de/apps-network/#govern","Katalog"]],"finance":[["Kosten und FinOps","/de/apps-network/#money","Katalog"],["Governance und Ausschreibungen","/de/apps-network/#govern","Katalog"]],"energy":[["Kosten und FinOps","/de/apps-network/#money","Katalog"],["Betrieb und Zuverlässigkeit","/de/apps-network/#ops","Katalog"]],"retail":[["Vertrieb und CRM","/de/apps-network/#hub","Katalog"],["KI und Automatisierung","/de/apps-network/#ai","Katalog"]],"other":[["Zion-Katalog mit Tools und Leitfäden","/de/apps-network/","Katalog"],["Planung und Anfragen","/de/apps-network/#work","Katalog"]],"support":[["Betrieb und Zuverlässigkeit","/de/apps-network/#ops","Katalog"],["Außendienst und Support","/de/apps-network/#field","Katalog"]],"sla":[["Betrieb und Zuverlässigkeit","/de/apps-network/#ops","Katalog"],["Governance und Ausschreibungen","/de/apps-network/#govern","Katalog"]],"costs":[["Kosten und FinOps","/de/apps-network/#money","Katalog"],["Betrieb und Zuverlässigkeit","/de/apps-network/#ops","Katalog"]],"sales":[["Vertrieb und CRM","/de/apps-network/#hub","Katalog"],["Planung und Anfragen","/de/apps-network/#work","Katalog"]],"data":[["Planung und Anfragen","/de/apps-network/#work","Katalog"],["Governance und Ausschreibungen","/de/apps-network/#govern","Katalog"]]};
+    recommendationKind=function(path){
+      return Object.values(MAP).flat().find(function(resource){return resource[1]===path;})?.[2] || "";
+    };
     var form=document.getElementById('dq');
     if(!form)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

@@ -45,6 +45,10 @@
       if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/')) return 'Guide or catalog';
       return 'Service';
     }
+    MAP={"field-service":[["Field service and support","/apps-network/#field","Catalog"],["Operations and reliability","/apps-network/#ops","Catalog"]],"healthcare":[["AI and automation","/apps-network/#ai","Catalog"],["Governance and bids","/apps-network/#govern","Catalog"]],"finance":[["Costs and FinOps","/apps-network/#money","Catalog"],["Governance and bids","/apps-network/#govern","Catalog"]],"energy":[["Costs and FinOps","/apps-network/#money","Catalog"],["Operations and reliability","/apps-network/#ops","Catalog"]],"retail":[["Sales and CRM","/apps-network/#hub","Catalog"],["AI and automation","/apps-network/#ai","Catalog"]],"other":[["Zion tools and guides catalog","/apps-network/","Catalog"],["Planning and briefs","/apps-network/#work","Catalog"]],"support":[["Operations and reliability","/apps-network/#ops","Catalog"],["Field service and support","/apps-network/#field","Catalog"]],"sla":[["Operations and reliability","/apps-network/#ops","Catalog"],["Governance and bids","/apps-network/#govern","Catalog"]],"costs":[["Costs and FinOps","/apps-network/#money","Catalog"],["Operations and reliability","/apps-network/#ops","Catalog"]],"sales":[["Sales and CRM","/apps-network/#hub","Catalog"],["Planning and briefs","/apps-network/#work","Catalog"]],"data":[["Planning and briefs","/apps-network/#work","Catalog"],["Governance and bids","/apps-network/#govern","Catalog"]]};
+    recommendationKind=function(path){
+      return Object.values(MAP).flat().find(function(resource){return resource[1]===path;})?.[2] || "";
+    };
     var form=document.getElementById('dq');
     if(!form)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

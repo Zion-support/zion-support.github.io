@@ -121,8 +121,546 @@ const reportLabels = {
     "Ergebnisse des kostenlosen KI-Discovery"
   ]
 };
+const catalogResources = {
+  "en": {
+    "field-service": [
+      [
+        "Field service and support",
+        "/apps-network/#field",
+        "Catalog"
+      ],
+      [
+        "Operations and reliability",
+        "/apps-network/#ops",
+        "Catalog"
+      ]
+    ],
+    "healthcare": [
+      [
+        "AI and automation",
+        "/apps-network/#ai",
+        "Catalog"
+      ],
+      [
+        "Governance and bids",
+        "/apps-network/#govern",
+        "Catalog"
+      ]
+    ],
+    "finance": [
+      [
+        "Costs and FinOps",
+        "/apps-network/#money",
+        "Catalog"
+      ],
+      [
+        "Governance and bids",
+        "/apps-network/#govern",
+        "Catalog"
+      ]
+    ],
+    "energy": [
+      [
+        "Costs and FinOps",
+        "/apps-network/#money",
+        "Catalog"
+      ],
+      [
+        "Operations and reliability",
+        "/apps-network/#ops",
+        "Catalog"
+      ]
+    ],
+    "retail": [
+      [
+        "Sales and CRM",
+        "/apps-network/#hub",
+        "Catalog"
+      ],
+      [
+        "AI and automation",
+        "/apps-network/#ai",
+        "Catalog"
+      ]
+    ],
+    "other": [
+      [
+        "Zion tools and guides catalog",
+        "/apps-network/",
+        "Catalog"
+      ],
+      [
+        "Planning and briefs",
+        "/apps-network/#work",
+        "Catalog"
+      ]
+    ],
+    "support": [
+      [
+        "Operations and reliability",
+        "/apps-network/#ops",
+        "Catalog"
+      ],
+      [
+        "Field service and support",
+        "/apps-network/#field",
+        "Catalog"
+      ]
+    ],
+    "sla": [
+      [
+        "Operations and reliability",
+        "/apps-network/#ops",
+        "Catalog"
+      ],
+      [
+        "Governance and bids",
+        "/apps-network/#govern",
+        "Catalog"
+      ]
+    ],
+    "costs": [
+      [
+        "Costs and FinOps",
+        "/apps-network/#money",
+        "Catalog"
+      ],
+      [
+        "Operations and reliability",
+        "/apps-network/#ops",
+        "Catalog"
+      ]
+    ],
+    "sales": [
+      [
+        "Sales and CRM",
+        "/apps-network/#hub",
+        "Catalog"
+      ],
+      [
+        "Planning and briefs",
+        "/apps-network/#work",
+        "Catalog"
+      ]
+    ],
+    "data": [
+      [
+        "Planning and briefs",
+        "/apps-network/#work",
+        "Catalog"
+      ],
+      [
+        "Governance and bids",
+        "/apps-network/#govern",
+        "Catalog"
+      ]
+    ]
+  },
+  "es": {
+    "field-service": [
+      [
+        "Servicio de campo y soporte",
+        "/es/apps-network/#field",
+        "Catálogo"
+      ],
+      [
+        "Operaciones y fiabilidad",
+        "/es/apps-network/#ops",
+        "Catálogo"
+      ]
+    ],
+    "healthcare": [
+      [
+        "IA y automatización",
+        "/es/apps-network/#ai",
+        "Catálogo"
+      ],
+      [
+        "Gobernanza y licitaciones",
+        "/es/apps-network/#govern",
+        "Catálogo"
+      ]
+    ],
+    "finance": [
+      [
+        "Costes y FinOps",
+        "/es/apps-network/#money",
+        "Catálogo"
+      ],
+      [
+        "Gobernanza y licitaciones",
+        "/es/apps-network/#govern",
+        "Catálogo"
+      ]
+    ],
+    "energy": [
+      [
+        "Costes y FinOps",
+        "/es/apps-network/#money",
+        "Catálogo"
+      ],
+      [
+        "Operaciones y fiabilidad",
+        "/es/apps-network/#ops",
+        "Catálogo"
+      ]
+    ],
+    "retail": [
+      [
+        "Ventas y CRM",
+        "/es/apps-network/#hub",
+        "Catálogo"
+      ],
+      [
+        "IA y automatización",
+        "/es/apps-network/#ai",
+        "Catálogo"
+      ]
+    ],
+    "other": [
+      [
+        "Catálogo de herramientas y guías de Zion",
+        "/es/apps-network/",
+        "Catálogo"
+      ],
+      [
+        "Planificación y solicitudes",
+        "/es/apps-network/#work",
+        "Catálogo"
+      ]
+    ],
+    "support": [
+      [
+        "Operaciones y fiabilidad",
+        "/es/apps-network/#ops",
+        "Catálogo"
+      ],
+      [
+        "Servicio de campo y soporte",
+        "/es/apps-network/#field",
+        "Catálogo"
+      ]
+    ],
+    "sla": [
+      [
+        "Operaciones y fiabilidad",
+        "/es/apps-network/#ops",
+        "Catálogo"
+      ],
+      [
+        "Gobernanza y licitaciones",
+        "/es/apps-network/#govern",
+        "Catálogo"
+      ]
+    ],
+    "costs": [
+      [
+        "Costes y FinOps",
+        "/es/apps-network/#money",
+        "Catálogo"
+      ],
+      [
+        "Operaciones y fiabilidad",
+        "/es/apps-network/#ops",
+        "Catálogo"
+      ]
+    ],
+    "sales": [
+      [
+        "Ventas y CRM",
+        "/es/apps-network/#hub",
+        "Catálogo"
+      ],
+      [
+        "Planificación y solicitudes",
+        "/es/apps-network/#work",
+        "Catálogo"
+      ]
+    ],
+    "data": [
+      [
+        "Planificación y solicitudes",
+        "/es/apps-network/#work",
+        "Catálogo"
+      ],
+      [
+        "Gobernanza y licitaciones",
+        "/es/apps-network/#govern",
+        "Catálogo"
+      ]
+    ]
+  },
+  "fr": {
+    "field-service": [
+      [
+        "Interventions et assistance",
+        "/fr/apps-network/#field",
+        "Catalogue"
+      ],
+      [
+        "Exploitation et fiabilité",
+        "/fr/apps-network/#ops",
+        "Catalogue"
+      ]
+    ],
+    "healthcare": [
+      [
+        "IA et automatisation",
+        "/fr/apps-network/#ai",
+        "Catalogue"
+      ],
+      [
+        "Gouvernance et appels d’offres",
+        "/fr/apps-network/#govern",
+        "Catalogue"
+      ]
+    ],
+    "finance": [
+      [
+        "Coûts et FinOps",
+        "/fr/apps-network/#money",
+        "Catalogue"
+      ],
+      [
+        "Gouvernance et appels d’offres",
+        "/fr/apps-network/#govern",
+        "Catalogue"
+      ]
+    ],
+    "energy": [
+      [
+        "Coûts et FinOps",
+        "/fr/apps-network/#money",
+        "Catalogue"
+      ],
+      [
+        "Exploitation et fiabilité",
+        "/fr/apps-network/#ops",
+        "Catalogue"
+      ]
+    ],
+    "retail": [
+      [
+        "Ventes et CRM",
+        "/fr/apps-network/#hub",
+        "Catalogue"
+      ],
+      [
+        "IA et automatisation",
+        "/fr/apps-network/#ai",
+        "Catalogue"
+      ]
+    ],
+    "other": [
+      [
+        "Catalogue des outils et guides Zion",
+        "/fr/apps-network/",
+        "Catalogue"
+      ],
+      [
+        "Planification et demandes",
+        "/fr/apps-network/#work",
+        "Catalogue"
+      ]
+    ],
+    "support": [
+      [
+        "Exploitation et fiabilité",
+        "/fr/apps-network/#ops",
+        "Catalogue"
+      ],
+      [
+        "Interventions et assistance",
+        "/fr/apps-network/#field",
+        "Catalogue"
+      ]
+    ],
+    "sla": [
+      [
+        "Exploitation et fiabilité",
+        "/fr/apps-network/#ops",
+        "Catalogue"
+      ],
+      [
+        "Gouvernance et appels d’offres",
+        "/fr/apps-network/#govern",
+        "Catalogue"
+      ]
+    ],
+    "costs": [
+      [
+        "Coûts et FinOps",
+        "/fr/apps-network/#money",
+        "Catalogue"
+      ],
+      [
+        "Exploitation et fiabilité",
+        "/fr/apps-network/#ops",
+        "Catalogue"
+      ]
+    ],
+    "sales": [
+      [
+        "Ventes et CRM",
+        "/fr/apps-network/#hub",
+        "Catalogue"
+      ],
+      [
+        "Planification et demandes",
+        "/fr/apps-network/#work",
+        "Catalogue"
+      ]
+    ],
+    "data": [
+      [
+        "Planification et demandes",
+        "/fr/apps-network/#work",
+        "Catalogue"
+      ],
+      [
+        "Gouvernance et appels d’offres",
+        "/fr/apps-network/#govern",
+        "Catalogue"
+      ]
+    ]
+  },
+  "de": {
+    "field-service": [
+      [
+        "Außendienst und Support",
+        "/de/apps-network/#field",
+        "Katalog"
+      ],
+      [
+        "Betrieb und Zuverlässigkeit",
+        "/de/apps-network/#ops",
+        "Katalog"
+      ]
+    ],
+    "healthcare": [
+      [
+        "KI und Automatisierung",
+        "/de/apps-network/#ai",
+        "Katalog"
+      ],
+      [
+        "Governance und Ausschreibungen",
+        "/de/apps-network/#govern",
+        "Katalog"
+      ]
+    ],
+    "finance": [
+      [
+        "Kosten und FinOps",
+        "/de/apps-network/#money",
+        "Katalog"
+      ],
+      [
+        "Governance und Ausschreibungen",
+        "/de/apps-network/#govern",
+        "Katalog"
+      ]
+    ],
+    "energy": [
+      [
+        "Kosten und FinOps",
+        "/de/apps-network/#money",
+        "Katalog"
+      ],
+      [
+        "Betrieb und Zuverlässigkeit",
+        "/de/apps-network/#ops",
+        "Katalog"
+      ]
+    ],
+    "retail": [
+      [
+        "Vertrieb und CRM",
+        "/de/apps-network/#hub",
+        "Katalog"
+      ],
+      [
+        "KI und Automatisierung",
+        "/de/apps-network/#ai",
+        "Katalog"
+      ]
+    ],
+    "other": [
+      [
+        "Zion-Katalog mit Tools und Leitfäden",
+        "/de/apps-network/",
+        "Katalog"
+      ],
+      [
+        "Planung und Anfragen",
+        "/de/apps-network/#work",
+        "Katalog"
+      ]
+    ],
+    "support": [
+      [
+        "Betrieb und Zuverlässigkeit",
+        "/de/apps-network/#ops",
+        "Katalog"
+      ],
+      [
+        "Außendienst und Support",
+        "/de/apps-network/#field",
+        "Katalog"
+      ]
+    ],
+    "sla": [
+      [
+        "Betrieb und Zuverlässigkeit",
+        "/de/apps-network/#ops",
+        "Katalog"
+      ],
+      [
+        "Governance und Ausschreibungen",
+        "/de/apps-network/#govern",
+        "Katalog"
+      ]
+    ],
+    "costs": [
+      [
+        "Kosten und FinOps",
+        "/de/apps-network/#money",
+        "Katalog"
+      ],
+      [
+        "Betrieb und Zuverlässigkeit",
+        "/de/apps-network/#ops",
+        "Katalog"
+      ]
+    ],
+    "sales": [
+      [
+        "Vertrieb und CRM",
+        "/de/apps-network/#hub",
+        "Katalog"
+      ],
+      [
+        "Planung und Anfragen",
+        "/de/apps-network/#work",
+        "Katalog"
+      ]
+    ],
+    "data": [
+      [
+        "Planung und Anfragen",
+        "/de/apps-network/#work",
+        "Katalog"
+      ],
+      [
+        "Governance und Ausschreibungen",
+        "/de/apps-network/#govern",
+        "Katalog"
+      ]
+    ]
+  }
+};
 function runtime(source,l){
- // The four non-Portuguese editions keep their existing resource map.
+ // Use verified catalog categories in each non-Portuguese edition.
  source=source.replace(/^    \/\/ BEGIN PT resource overrides\n[\s\S]*?^    \/\/ END PT resource overrides\n/m,'');
  const original = 'const reportLabels = '+JSON.stringify(reportLabels.pt)+';';
  assert(source.includes(original), 'Reviewed Discovery report labels missing');
@@ -135,6 +673,8 @@ function runtime(source,l){
  }
  assert(result.includes(nameValidationUI.pt),'Reviewed name validation text missing');
  result=result.split(nameValidationUI.pt).join(nameValidationUI[l].replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+ const catalogRuntime='    MAP='+JSON.stringify(catalogResources[l])+';\n    recommendationKind=function(path){\n      return Object.values(MAP).flat().find(function(resource){return resource[1]===path;})?.[2] || "";\n    };\n';
+ result=result.replace("    var form=document.getElementById('dq');",()=>catalogRuntime+"    var form=document.getElementById('dq');");
  return result;
 }
 const guideJump={"en":"View practical guides","es":"Ver guías prácticas","fr":"Voir les guides pratiques","de":"Praxisleitfäden ansehen"};
