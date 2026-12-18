@@ -370,8 +370,8 @@ export default function LeadsControl() {
       // Tab shortcuts: 1-9, 0, -, =
       if (!e.metaKey && !e.ctrlKey && !e.altKey) {
         const tabs: typeof activeTab[] = ['leads', 'discovered', 'templates', 'stats', 'bulk', 'email', 'analytics', 'dedup', 'partnerships', 'tasks', 'quickadd', 'backup'];
-        const keyMap: Record<string, number> = {'1':0,'2':1,'3':2,'4':3,'5':4,'6':5,'7':6,'8':7,'9':8,'0':9,'-':10,'=':11};
-        if (keyMap[e.key] !== undefined) { e.preventDefault(); setActiveTab(tabs[keyMap[e.key]]); }
+        const tabIndex = e.key.length === 1 ? '1234567890-='.indexOf(e.key) : -1;
+        if (tabIndex >= 0) { e.preventDefault(); setActiveTab(tabs[tabIndex]); }
       }
     };
     window.addEventListener('keydown', handler);
