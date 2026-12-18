@@ -122,6 +122,8 @@ const reportLabels = {
   ]
 };
 function runtime(source,l){
+ // The four non-Portuguese editions keep their existing resource map.
+ source=source.replace(/^    \/\/ BEGIN PT resource overrides\n[\s\S]*?^    \/\/ END PT resource overrides\n/m,'');
  const original = 'const reportLabels = '+JSON.stringify(reportLabels.pt)+';';
  assert(source.includes(original), 'Reviewed Discovery report labels missing');
  let result=source.replace(original,'const reportLabels = '+JSON.stringify(reportLabels[l])+';');

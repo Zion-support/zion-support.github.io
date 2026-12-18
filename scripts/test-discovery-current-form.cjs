@@ -133,6 +133,66 @@ async function testRecommendationMatrix(markup, locale) {
   ]);
   const expectedKind = url => url === '/roi-calculator/' ? tool :
     (guideRoutes.has(url) ? guide : service);
+  const reviewedPortugueseRoutes = {
+    "field-service": [
+      "/zion-app-network/field-visit-handoff-2026-pt-br.html",
+      "/pt/apps/field-services-smart-hands-playbook.html"
+    ],
+    "healthcare": [
+      "/pt/healthcare-ai-suite/"
+    ],
+    "finance": [
+      "/pt/apps/finops-pilot-guide.html",
+      "/pt/apps/finops-scenario-estimator.html"
+    ],
+    "energy": [
+      "/zion-app-network/lab/pt/website-carbon-estimator.html"
+    ],
+    "retail": [
+      "/pt/retail-ai-suite/"
+    ],
+    "other": [
+      "/pt/apps-network/"
+    ],
+    "support": [
+      "/managed-it-health-check/",
+      "/pt/it-support-services/"
+    ],
+    "sla": [
+      "/pt/sla-calculator/",
+      "/pt/apps/ai-it-ops-command-center.html"
+    ],
+    "costs": [
+      "/pt/apps/finops-scenario-estimator.html",
+      "/pt/apps/finops-pilot-guide.html"
+    ],
+    "sales": [
+      "/pt/zion-ai-lead-scoring/",
+      "/pt/zion-ai-sales-campaign-orbiter/"
+    ],
+    "data": [
+      "/pt/apps/discovery-first-win-guide.html",
+      "/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html"
+    ]
+  };
+  const reviewedPortugueseKinds = {
+    "/zion-app-network/field-visit-handoff-2026-pt-br.html": "Guia",
+    "/pt/apps/field-services-smart-hands-playbook.html": "Guia",
+    "/pt/healthcare-ai-suite/": "Visão geral",
+    "/pt/apps/finops-pilot-guide.html": "Guia",
+    "/pt/apps/finops-scenario-estimator.html": "Ferramenta",
+    "/zion-app-network/lab/pt/website-carbon-estimator.html": "Ferramenta",
+    "/pt/retail-ai-suite/": "Visão geral",
+    "/pt/apps-network/": "Catálogo",
+    "/managed-it-health-check/": "Ferramenta",
+    "/pt/it-support-services/": "Serviço",
+    "/pt/sla-calculator/": "Ferramenta",
+    "/pt/apps/ai-it-ops-command-center.html": "Guia",
+    "/pt/zion-ai-lead-scoring/": "Visão geral",
+    "/pt/zion-ai-sales-campaign-orbiter/": "Visão geral",
+    "/pt/apps/discovery-first-win-guide.html": "Guia",
+    "/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html": "Ferramenta"
+  };
   const represented = new Set();
   for (const industry of industries) {
     for (const challenge of challenges) {
@@ -144,8 +204,10 @@ async function testRecommendationMatrix(markup, locale) {
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
-      assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) { assert.equal(kind, expectedKind(url), pair + ' kind: ' + url); }
+      const ptExpected = [...new Set(reviewedPortugueseRoutes[challenge].concat(reviewedPortugueseRoutes[industry]))];
+      if (ptExpected.length < 3 && !ptExpected.includes('/pt/apps-network/')) ptExpected.push('/pt/apps-network/');
+      assert.deepEqual(paths, locale === 'pt' ? ptExpected : overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
+      for (const [, kind, url] of screen) { assert.equal(kind, locale === 'pt' ? reviewedPortugueseKinds[url] : expectedKind(url), pair + ' kind: ' + url); }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
@@ -163,7 +225,7 @@ async function testRecommendationMatrix(markup, locale) {
       scenarios++;
     }
   }
-  assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+  assert.equal(represented.size, locale === 'pt' ? Object.keys(reviewedPortugueseKinds).length : 15, 'All reviewed resource destinations must remain reachable');
 }
 async function testNameValidation(markup, locale) {
   try {
