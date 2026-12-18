@@ -4,14 +4,14 @@ import { useMemo } from 'react';
 
 import { getToolVisits } from '@/data/tools_tracker';
 
-const TOOL_META: Record<string, {emoji:string;name:string;href:string}> = {
-  'ai-service-router':   {emoji:'🤖',name:'AI Service Router',   href:'/tools/ai-service-router'},
-  'roi-calculator':      {emoji:'📈',name:'ROI Calculator',      href:'/tools/roi-calculator'},
-  'service-comparison':  {emoji:'⚖️', name:'Service Comparison',  href:'/tools/service-comparison'},
-  'service-recommender': {emoji:'🎯',name:'Service Recommender', href:'/tools/service-recommender'},
-  'port-scanner':        {emoji:'🔓',name:'Port Scanner',        href:'/tools/port-scanner'},
-  'ssl-checker':         {emoji:'🔒',name:'SSL Checker',         href:'/tools/ssl-checker'},
-};
+const TOOL_META = new Map<string, { emoji: string; name: string; href: string }>([
+  ['ai-service-router', {emoji:'🤖',name:'AI Service Router',   href:'/tools/ai-service-router'}],
+  ['roi-calculator', {emoji:'📈',name:'ROI Calculator',      href:'/tools/roi-calculator'}],
+  ['service-comparison', {emoji:'⚖️', name:'Service Comparison',  href:'/tools/service-comparison'}],
+  ['service-recommender', {emoji:'🎯',name:'Service Recommender', href:'/tools/service-recommender'}],
+  ['port-scanner', {emoji:'🔓',name:'Port Scanner',        href:'/tools/port-scanner'}],
+  ['ssl-checker', {emoji:'🔒',name:'SSL Checker',         href:'/tools/ssl-checker'}],
+]);
 
 function fmt(n:number):string{
   if(n>=1e6) {return (n/1e6).toFixed(1)+'M';}
@@ -29,7 +29,7 @@ export default function Analytics(){
   },[]);
 
   const ranking = Object.entries(byTool)
-    .map(([slug,count])=>({slug,count,...(TOOL_META[slug]||{emoji:'🔧',name:slug,href:'#'})}))
+    .map(([slug,count])=>({slug,count,...(TOOL_META.get(slug) ?? {emoji:'🔧',name:slug,href:'#'})}))
     .sort((a,b)=>b.count-a.count);
   const maxCount = ranking[0]?.count||1;
 
