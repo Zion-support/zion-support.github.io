@@ -56,10 +56,12 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     .filter(([, name, value]) => answers[name] === value)
     .map(([, name, , label]) => ({name, labels:[{textContent:label}]}));
   function get(id){
-    if(!nodes.has(id))nodes.set(id,{hidden:true,open:false,innerHTML:'',textContent:'',attrs:{},
+    if(!nodes.has(id)){
+      nodes.set(id,{hidden:true,open:false,innerHTML:'',textContent:'',attrs:{},
       focus(){focused.push(id);},elements:{namedItem:k=>({focus(){focused.push(k);}})},
       addEventListener(type,fn){handlers.set(id+':'+type,fn);},requestSubmit(){handlers.get(id+':submit')(event);},
       reportValidity(){return valid;},querySelector(){return id==='dq'?showButton:button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}});
+    }
     return nodes.get(id);
   }
   const context={
@@ -96,8 +98,8 @@ function fixture(mode = 'accepted', script = source, options = {}) {
   const copy=()=>handlers.get('dq-copy:submit')(event);
   return {answers,calls,get,button,storage,show,openCopy,copy,focused,scripts,
     change(){handlers.get('dq:change')(event);reviewed=false;},
-    submit(){if(!reviewed)show();openCopy();return copy();},
-    setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()])fn();},release(v){release(v);},timers};
+    submit(){if(!reviewed){show();}openCopy();return copy();},
+    setValid(v){valid=v;},setToken(v){token=v;},expire(){for(const fn of [...timers.values()]){fn();}},release(v){release(v);},timers};
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 function downloadedReport(markup) {
@@ -233,7 +235,7 @@ async function testNameValidation(markup, locale) {
   }
 }
 async function run() {
-  {
+  try {
     const f=fixture();
     await f.copy();assert.equal(f.calls.length,0,'No copy before local recommendations');
     f.answers.name='';f.answers.email='';
@@ -248,6 +250,8 @@ async function run() {
     assert.match(f.get('dq-mail-status').textContent,/entrega .* ainda não foi confirmada/);
     f.answers.challenge='support';f.change();assert.equal(f.get('dq-copy-options').hidden,true);
     await f.copy();assert.equal(f.calls.length,1);scenarios++;
+  } catch (error) {
+    throw new Error('Discovery optional copy contract failed', {cause:error});
   }
   {
     const mixedCase = '<SCRIPT>' + source + '</ScRiPt>';

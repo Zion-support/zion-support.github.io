@@ -76,7 +76,7 @@ async function check(l,file){
    .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
   vm.runInNewContext(script,{
-   document:{getElementById:get,documentElement:{lang:expected}},FormData:class{constructor(form){this.form=form;}entries(){const {name,email,'cf-turnstile-response':token,...questions}=answers;return Object.entries(this.form===get('dq')?questions:{name,email,'cf-turnstile-response':token});}},
+   document:{getElementById:get,documentElement:{lang:expected}},FormData:class{constructor(form){this.form=form;}entries(){const {name,email,'cf-turnstile-response':token,...questions}=answers;return this.form===get('dq')?Object.entries(questions):[['name',name],['email',email],['cf-turnstile-response',token]];}},
    AbortController,TextEncoder,setTimeout,clearTimeout,console,
    crypto:{randomUUID,subtle:{async digest(algorithm,data){return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
    navigator:{locks:{async request(key,options,callback){return callback({name:key});}}},
