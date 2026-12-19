@@ -152,7 +152,7 @@ export default function HomePage() {
   // Stage health counts — deterministic from catalog
   const byStage = useMemo(() => {
     const acc: Record<string,number> = { published:0, beta:0, planned:0 };
-    services.forEach((s: any) => { if (s.stage in acc) { acc[s.stage]++; } });
+    services.forEach((s) => { if (s.stage in acc) { acc[s.stage]++; } });
     return acc;
   }, [services]);
 
@@ -197,10 +197,10 @@ export default function HomePage() {
 
   const filteredShowcase = useMemo(() => {
     let list = services;
-    if (catFilter) { list = list.filter((s: any) => s.category === catFilter); }
+    if (catFilter) { list = list.filter((s) => s.category === catFilter); }
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((s: any) =>
+      list = list.filter((s) =>
         s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
       );
     }
@@ -224,7 +224,7 @@ export default function HomePage() {
 
   const byCategory = useMemo(() => {
     const map: Record<string, Service[]> = {};
-    for (const c of CATEGORIES) { map[c.key] = services.filter((s: any) => s.category === c.key); }
+    for (const c of CATEGORIES) { map[c.key] = services.filter((s) => s.category === c.key); }
     return map;
   }, [services]);
 
