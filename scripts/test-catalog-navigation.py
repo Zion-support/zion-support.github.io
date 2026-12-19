@@ -27,6 +27,7 @@ class Page(HTMLParser):
         self.cards = {}
         self.entry = None
         self.related = set()
+        self.path_relative_resources = []
         target = ROOT / url.strip('/')
         self.source = (target / 'index.html' if url.endswith('/') else target).read_text()
         self.feed(self.source)
@@ -35,6 +36,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
+        for key in ('href', 'src', 'action', 'poster'):
+            address = data.get(key)
+            if address and not address.startswith(('/', '#', '?')) and not urlsplit(address).scheme:
+                self.path_relative_resources.append(address)
         key = data.get('id', '')
         if key:
             self.ids[key] += 1
@@ -69,6 +74,14 @@ class Page(HTMLParser):
 
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
+
+english_alias = Page('/en/apps-network/', 'en')
+assert english_alias.source == hubs['en'].source, 'English catalog alias must mirror the rendered canonical page'
+assert '<link rel="canonical" href="https://ziontechgroup.com/apps-network/">' in english_alias.source
+assert '<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/apps-network/">' in english_alias.source
+assert len(english_alias.cards) == 70 and all(english_alias.ids[f'app-{slug}'] == 1 for slug in english_alias.cards)
+assert not english_alias.path_relative_resources, english_alias.path_relative_resources
+
 app_sitemap = (ROOT / 'apps-network-sitemap.xml').read_text()
 assert len(PROJECTS) == 23 and set(PROJECTS) <= hubs['en'].cards.keys()
 examples = 0
@@ -205,6 +218,11 @@ for lang, hub in hubs.items():
         assert (finder, 'case-3') in page.links and (hub.cards['cloud-cost-estimator'], 'task-example') in page.links, home
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
+        suffix = {'en': '', 'pt': '-pt-br'}.get(lang, f'-{lang}')
+        cost_example = f'/zion-app-network/app-to-pilot-paths-2026{suffix}.html#pilot-unit-cost-example'
+        pilot_card = page.source.split('id="pilot-planner-start"', 1)[1].split('</article>', 1)[0]
+        assert page.source.count('data-pilot-cost-example') == 1, home
+        assert f'<a href="{cost_example}" hreflang="{LANG[lang]}" data-pilot-cost-example>' in pilot_card, home
         assert (collection, '') in page.links, home
         assert page.ids['visit-distance'] == 1 and TRAVEL[lang]['title'] in unescape(page.source)
         assert (hub.cards[SUPPORT], 'task-example') in page.links
