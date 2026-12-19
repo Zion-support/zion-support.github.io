@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deployment readiness console | Zion Tech Group</title><meta name="description" content="Review the evidence for a candidate release and identify which checks need an owner before deployment."><link rel="canonical" href="https://ziontechgroup.com/ai-lab/deployment-readiness-console/"><style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#183735;background:#f4f7f4}*{box-sizing:border-box}body{margin:0}header,main{max-width:52rem;margin:auto;padding:1.25rem}header,nav{display:flex;flex-wrap:wrap;gap:1rem}header{border-bottom:1px solid #b7c5be}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;max-width:20ch}p,li{line-height:1.6}a{color:#065846}form,section{background:#fff;padding:clamp(1rem,4vw,2rem);margin:1.2rem 0;border:1px solid #c5d2cb;border-radius:.6rem}fieldset{border:0;padding:0;margin:0}legend,h2{font-size:1.35rem;font-weight:700}label{display:block;margin:1rem 0 .3rem;font-weight:600}select,input,textarea,button{font:inherit;padding:.65rem;max-width:100%;border:1px solid #8b9d93;border-radius:.3rem}select,input,textarea{width:100%}textarea{min-height:4rem}button{margin-top:1.2rem;background:#145d4d;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}:focus-visible{outline:3px solid #406bd0;outline-offset:2px}
+</style></head>
+<body><header><a href="/">Zion Tech Group</a><a href="/apps/">Apps directory</a></header><main><h1>Deployment readiness console</h1><p>Review the evidence for a candidate release and identify which checks need an owner before deployment.</p>
+<form id="release"><fieldset><legend>Review the evidence</legend>
+<label for="tests">Acceptance tests passed for this release</label><select name="tests" id="tests" required><option value="">Choose a status</option><option value="verified">Verified</option><option value="pending">Awaiting evidence</option><option value="failed">Failed</option></select>
+<label for="quality">Code review and required quality checks completed</label><select name="quality" id="quality" required><option value="">Choose a status</option><option value="verified">Verified</option><option value="pending">Awaiting evidence</option><option value="failed">Failed</option></select>
+<label for="performance">Performance measured against the agreed budget</label><select name="performance" id="performance" required><option value="">Choose a status</option><option value="verified">Verified</option><option value="pending">Awaiting evidence</option><option value="failed">Failed</option></select>
+<label for="security">Open security findings reviewed by the release owner</label><select name="security" id="security" required><option value="">Choose a status</option><option value="verified">Verified</option><option value="pending">Awaiting evidence</option><option value="failed">Failed</option></select>
+<label for="rollback">Rollback procedure rehearsed and owner available</label><select name="rollback" id="rollback" required><option value="">Choose a status</option><option value="verified">Verified</option><option value="pending">Awaiting evidence</option><option value="failed">Failed</option></select>
+</fieldset><button>Review release</button></form><section aria-live="polite" aria-label="Release review" hidden id="result"><h2 id="verdict"></h2><ul id="next"></ul></section><noscript>Enable JavaScript to calculate the release review.</noscript>
+<p>Entries stay in this browser tab. Copy the result before leaving.</p>
+<nav aria-label="Related resources"><a href="/apps/pilot-delivery-plan.html">Pilot rollout plan</a><a href="/apps/experiment-brief.html">Experiment brief</a><a href="/en/discovery/#dq">Free online Discovery</a></nav></main>
+<script>
+const form = document.getElementById('release');
+const result = document.getElementById('result');
+form.addEventListener('input', () => { result.hidden = true; });
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const gates = Array.from(form.querySelectorAll('select'));
+  const unresolved = gates.filter(gate => gate.value !== 'verified');
+  const failed = unresolved.some(gate => gate.value === 'failed');
+  let verdict = 'Ready for the release owner’s decision';
+  if (unresolved.length) verdict = failed ? 'Hold the release and resolve failed checks' : 'Collect the outstanding evidence';
+  document.getElementById('verdict').textContent = verdict;
+  const list = document.getElementById('next');
+  list.replaceChildren();
+  for (const gate of unresolved) {
+    const item = document.createElement('li');
+    item.textContent = gate.labels[0].textContent + ' — ' + gate.selectedOptions[0].textContent;
+    list.append(item);
+  }
+  result.hidden = false;
+});
+</script></body></html>

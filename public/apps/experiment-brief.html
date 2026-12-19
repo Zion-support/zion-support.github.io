@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI pilot experiment brief | Zion Tech Group</title>
+  <meta name="description" content="Plan an AI pilot against a baseline, compare an observed result with your target and download the experiment brief.">
+  <link rel="canonical" href="https://ziontechgroup.com/apps/experiment-brief.html">
+  <style>
+    :root { color-scheme:dark; --bg:#0e1120; --panel:#191d30; --line:#3a425e; --ink:#f2f3fb; --dim:#b9c3db; --accent:#c4bcff; }
+    * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.55 Inter,system-ui,sans-serif; }
+    .wrap { max-width:68rem; width:calc(100% - 2.5rem); margin:auto; }
+    nav, footer { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1.5rem; padding:1.25rem 0; }
+    nav { border-bottom:1px solid var(--line); } nav a:first-child { margin-right:auto; font-weight:750; color:var(--ink); }
+    a { color:var(--accent); text-underline-offset:.2em; } h1,h2,p { margin:0; }
+    header { padding:clamp(2rem,5vw,4rem) 0 2rem; max-width:48rem; }
+    h1 { font-size:clamp(2rem,5.5vw,4.2rem); line-height:1.08; letter-spacing:-.045em; }
+    header p, .hint { color:var(--dim); } header p { margin-top:1rem; font-size:1.125rem; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start; gap:1.5rem; }
+    form, .result { padding:clamp(1.1rem,3vw,1.8rem); border:1px solid var(--line); border-radius:.9rem; background:var(--panel); }
+    h2 { font-size:1.4rem; } label { display:block; margin:.95rem 0 .3rem; font-weight:620; }
+    input, textarea, select { display:block; width:100%; border:1px solid #596681; border-radius:.35rem; padding:.65rem; font:inherit; background:#101524; color:var(--ink); }
+    textarea { resize:vertical; min-height:5rem; } input::placeholder,textarea::placeholder { color:#a7b2c9; }
+    .pair { display:grid; gap:0 1rem; grid-template-columns:1fr 1fr; }
+    button { margin-top:1rem; cursor:pointer; border:1px solid transparent; border-radius:.4rem; padding:.7rem 1rem; font:inherit; font-weight:650; background:var(--accent); color:#17112d; }
+    button.secondary { color:var(--accent); border-color:var(--line); background:transparent; }
+    :focus-visible { outline:3px solid #85e4fb; outline-offset:3px; }
+    .result pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:.8rem 0; }
+    #feedback { color:#ffd29d; } footer { margin-top:2rem; border-top:1px solid var(--line); }
+    [hidden] { display:none !important; } @media(max-width:48rem) { .layout { grid-template-columns:1fr; } }
+    @media(max-width:29rem) { .pair { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body><div class="wrap">
+  <nav aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/apps/">Apps</a><a href="/en/discovery/#dq">Free Discovery</a></nav>
+  <header><h1>AI pilot experiment brief</h1><p>Define what a pilot must improve, compare a result with your target and save the brief for review. Your entries stay in this tab.</p></header>
+  <main class="layout">
+    <form id="pilot">
+      <h2>Plan the comparison</h2>
+      <label for="change">Change to test</label>
+      <textarea id="change" required maxlength="1000" placeholder="Try an AI-assisted checklist when preparing field visit tickets."></textarea>
+      <label for="comparison">Comparison and review period</label>
+      <textarea id="comparison" required maxlength="1000" placeholder="Compare two weeks of assisted tickets with two weeks of comparable manually prepared tickets."></textarea>
+      <label for="metric">Metric and unit</label>
+      <input id="metric" required maxlength="140" placeholder="Minutes spent preparing each ticket">
+      <label for="direction">What counts as improvement?</label>
+      <select id="direction"><option value="lower">Lower is better</option><option value="higher">Higher is better</option></select>
+      <div class="pair"><div><label for="baseline">Baseline</label><input id="baseline" type="number" step="any" required placeholder="20"></div>
+      <div><label for="target">Target</label><input id="target" type="number" step="any" required placeholder="15"></div></div>
+      <label for="observed">Observed result (optional)</label><input id="observed" type="number" step="any" placeholder="Enter after the pilot">
+      <label for="guardrail">When should the team pause?</label>
+      <textarea id="guardrail" required maxlength="1000" placeholder="Pause if a ticket omits an access approval or equipment identifier."></textarea>
+      <p id="feedback" role="alert"></p>
+      <button type="submit">Generate brief</button>
+    </form>
+    <section class="result" aria-labelledby="result-title" tabindex="-1" id="result">
+      <h2 id="result-title">Experiment brief</h2>
+      <p class="hint" id="empty">Enter the baseline and target to prepare the plan. Add a result once you have measured it.</p>
+      <pre hidden id="summary"></pre>
+      <button hidden type="button" class="secondary" id="download">Download brief (.txt)</button>
+      <noscript><p>Enable JavaScript to generate and download your brief.</p></noscript>
+    </section>
+  </main>
+  <footer><a href="/en/discovery/#dq">Discuss your pilot in the free online Discovery</a><a href="/apps/">Explore more apps</a></footer>
+</div>
+<script>
+  const byId = id => document.getElementById(id);
+  const fields = ['change', 'comparison', 'metric', 'guardrail'];
+  const summary = byId('summary');
+  const download = byId('download');
+  function clearResult() {
+    summary.textContent = '';
+    summary.hidden = download.hidden = true;
+    byId('empty').hidden = false;
+    byId('feedback').textContent = '';
+  }
+  byId('pilot').addEventListener('input', clearResult);
+  byId('pilot').addEventListener('submit', event => {
+    event.preventDefault();
+    clearResult();
+    for (const id of fields) {
+      if (!byId(id).value.trim()) {
+        byId('feedback').textContent = 'Please fill in ' + byId(id).labels[0].textContent.toLowerCase() + '.';
+        byId(id).focus();
+        return;
+      }
+    }
+    const baseline = byId('baseline').valueAsNumber;
+    const target = byId('target').valueAsNumber;
+    const observed = byId('observed').valueAsNumber;
+    const lower = byId('direction').value === 'lower';
+    if (lower ? target >= baseline : target <= baseline) {
+      byId('feedback').textContent = 'Choose a target ' + (lower ? 'below' : 'above') + ' the baseline for this direction.';
+      byId('target').focus();
+      return;
+    }
+    const text = id => byId(id).value.trim();
+    const lines = [
+      'Change to test', text('change'), '', 'Comparison and review period', text('comparison'), '',
+      'Success measure', text('metric'), 'Baseline: ' + text('baseline'),
+      'Target: ' + text('target') + ' or ' + (lower ? 'lower' : 'higher'), ''
+    ];
+    if (Number.isFinite(observed)) {
+      const reached = lower ? observed <= target : observed >= target;
+      lines.push('Observed result: ' + text('observed'), reached ? 'The observed value meets the target.' : 'The observed value falls short of the target.');
+    } else {
+      lines.push('Observed result: pending measurement.');
+    }
+    lines.push('', 'Pause condition', text('guardrail'));
+    summary.textContent = lines.join('\n');
+    summary.hidden = download.hidden = false;
+    byId('empty').hidden = true;
+    byId('result').focus();
+  });
+  download.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([summary.textContent + '\n'], { type:'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'zion-pilot-experiment-brief.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+</script></body></html>

@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'content/apps-showcase.json'
+      - 'content/form-builder-guide.json'
+      - 'public/ai-form-builder/index.html'
+      - 'public/*/ai-form-builder/index.html'
+      - 'content/industrial-quote-intake.html'
       - 'scripts/render-apps-showcase.py'
       - 'scripts/test-apps-showcase.py'
       - 'tests/ci/test_apps_directory_contract.py'
@@ -36,6 +40,10 @@ on:
     branches: [main]
     paths:
       - 'content/apps-showcase.json'
+      - 'content/form-builder-guide.json'
+      - 'public/ai-form-builder/index.html'
+      - 'public/*/ai-form-builder/index.html'
+      - 'content/industrial-quote-intake.html'
       - 'scripts/render-apps-showcase.py'
       - 'scripts/test-apps-showcase.py'
       - 'tests/ci/test_apps_directory_contract.py'
