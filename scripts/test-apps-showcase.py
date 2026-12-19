@@ -103,7 +103,7 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(source.count(marker), 1)
                 block, closing, following = tail.partition('</p>')
                 self.assertTrue(closing)
-                self.assertTrue(following.startswith('</article>'))
+                self.assertTrue(following.startswith('<p data-home-rollout-evidence>'))
                 self.assertIn(examples[locale], block)
                 card_prefix = original.rsplit('<article', 1)[1]
                 lang = m.COPY[locale]['lang']
@@ -123,6 +123,48 @@ class Showcase(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'Homepage workload ownership'):
                     m.connect_illustrative_workload(original + (marker + block + closing) * 2 + following,
                                                     locale)
+
+    def test_rollout_example_follows_existing_operations_and_workload_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        homes = {'public' + m.home(code) + 'index.html': code for code in routes}
+        homes['public/index.html'] = 'en'
+        marker = '<p data-home-rollout-evidence>'
+        for path, output in files.items():
+            if path not in homes:
+                self.assertNotIn(marker, output, path)
+        for path, locale in homes.items():
+            with self.subTest(path=path):
+                source = (ROOT / path).read_text()
+                self.assertEqual(files[path], source)
+                prefix, found, tail = source.partition(marker)
+                self.assertEqual(found, marker)
+                self.assertEqual(source.count(marker), 1)
+                block, closing, following = tail.partition('</p>')
+                self.assertTrue(closing)
+                self.assertTrue(following.startswith('</article>'))
+                card_start = prefix.rsplit('<article', 1)[1]
+                lang = m.COPY[locale]['lang']
+                self.assertEqual(Page(card_start).find('a'), [{
+                    'data-home-guide': 'ai-it-ops-command-center',
+                    'href': m.catalog(locale) + 'ai-it-ops-command-center.html',
+                    'hreflang': lang,
+                }, {
+                    'href': '/sla-risk-forecaster/' + routes[locale] + '#workload-calculator',
+                    'hreflang': lang,
+                }])
+                self.assertEqual(Page(block).find('a'), [{
+                    'href': '/deployment-guardian-ai/' + routes[locale] + '#rollout-example',
+                    'hreflang': lang,
+                }])
+                without = prefix + following
+                self.assertEqual(m.connect_rollout_evidence_example(without, locale), source)
+                self.assertEqual(m.connect_rollout_evidence_example(source, locale), source)
+                self.assertEqual(m.protected_parts(without), m.protected_parts(source))
+                with self.assertRaisesRegex(AssertionError, 'Homepage rollout ownership'):
+                    m.connect_rollout_evidence_example(prefix + (marker + block + closing) * 2 + following,
+                                                      locale)
 
     def test_procurement_scope_example_extends_only_the_smart_hands_card(self):
         routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',

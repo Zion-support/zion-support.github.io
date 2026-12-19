@@ -597,8 +597,44 @@ def connect_illustrative_workload(source, locale):
         r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
         r'(?:(?!</article>)[\s\S])*?(?=</article>)'
     )
-    result, count = re.subn(pattern, lambda match: match[0] + addition, base)
+    def append(match):
+        prefix, marker, following = match[0].partition('<p data-home-rollout-evidence>')
+        return prefix + addition + marker + following
+
+    result, count = re.subn(pattern, append, base)
     assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage operations card: {locale}'
+    return result
+
+
+def connect_rollout_evidence_example(source, locale):
+    """Link the static, fictional release evidence example after the workload calculator."""
+    labels = {
+        'en': 'Fictional example: incomplete observation is not approval',
+        'pt': 'Exemplo fictício: observação incompleta não é aprovação',
+        'es': 'Ejemplo ficticio: una observación incompleta no es una aprobación',
+        'fr': 'Exemple fictif : une observation incomplète ne vaut pas approbation',
+        'de': 'Fiktives Beispiel: Eine unvollständige Beobachtung ist keine Freigabe',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-rollout-evidence><a href="/deployment-guardian-ai/{suffix}#rollout-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-rollout-evidence><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-rollout-evidence' not in base, f'Homepage rollout ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-rollout-evidence') == 1, f'Homepage rollout card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage rollout controls: {locale}'
     return result
 
 
@@ -687,6 +723,7 @@ def connect_planning_tools(source, locale):
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
     result = connect_rma_example(result, locale)
     result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
+    result = connect_rollout_evidence_example(result, locale)
     return connect_procurement_scope_example(result, locale)
 
 
