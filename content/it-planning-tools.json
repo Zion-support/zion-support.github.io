@@ -1,5 +1,6 @@
 {
   "en": {
+    "modelCost": "Compare AI model costs",
     "title": "A CPU spike with three hours left on the ticket",
     "intro": "CPU usage has jumped from 45% to 92%. Compare it with the usual range, check the eight-hour service window and see how much capacity you may need next year. Try all six tools here in your browser.",
     "groups": [
@@ -9,6 +10,7 @@
     ]
   },
   "pt": {
+    "modelCost": "Comparar custos de modelos de IA",
     "title": "Pico de CPU a três horas do fim do prazo",
     "intro": "O uso de CPU passou de 45% para 92%. Compare o pico com a faixa habitual, confira o prazo de oito horas do chamado e estime a capacidade para o próximo ano. Experimente as seis ferramentas no navegador.",
     "groups": [
@@ -18,6 +20,7 @@
     ]
   },
   "es": {
+    "modelCost": "Comparar costes de modelos de IA",
     "title": "Un pico de CPU a tres horas del vencimiento",
     "intro": "El uso de CPU pasó del 45 % al 92 %. Compara el pico con el rango habitual, comprueba el plazo de ocho horas del ticket y estima la capacidad del próximo año. Prueba las seis herramientas en el navegador.",
     "groups": [
@@ -27,6 +30,7 @@
     ]
   },
   "fr": {
+    "modelCost": "Comparer le coût des modèles d’IA",
     "title": "Un pic de processeur à trois heures de l’échéance",
     "intro": "La charge du processeur passe de 45 % à 92 %. Comparez le pic aux valeurs habituelles, vérifiez le délai de huit heures du ticket et estimez les besoins de l’an prochain. Essayez les six outils dans votre navigateur.",
     "groups": [
@@ -36,6 +40,7 @@
     ]
   },
   "de": {
+    "modelCost": "Kosten von KI-Modellen vergleichen",
     "title": "CPU-Spitze drei Stunden vor Ablauf der Ticketfrist",
     "intro": "Die CPU-Last ist von 45 % auf 92 % gestiegen. Vergleichen Sie die Spitze mit dem üblichen Bereich, prüfen Sie die Achtstundenfrist und schätzen Sie den Bedarf für das nächste Jahr. Testen Sie alle sechs Werkzeuge im Browser.",
     "groups": [
