@@ -56,10 +56,11 @@ class Showcase(unittest.TestCase):
                 self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
                 self.assertEqual(m.connect_planning_tools(html, code), html)
 
-    def test_six_planning_tools_use_each_homepage_language(self):
+    def test_planning_tools_and_model_cost_link_use_each_homepage_language(self):
         files = m.files()
         slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
-                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner',
+                 'ai-model-cost-calculator')
         for locale in m.COPY:
             paths = ['public' + m.home(locale) + 'index.html']
             if locale == 'en':
