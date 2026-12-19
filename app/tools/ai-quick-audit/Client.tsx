@@ -16,7 +16,7 @@ const questions = [
 
 const categories = ['Strategy', 'Data', 'Technology', 'Delivery', 'Governance'];
 
-export default function aiQuickAuditClient() {
+const AI_QUICK_AUDIT_CLIENT = () => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState(false);
 
@@ -189,4 +189,6 @@ export default function aiQuickAuditClient() {
       </div>
     </div>
   );
-}
+};
+
+export default AI_QUICK_AUDIT_CLIENT;
