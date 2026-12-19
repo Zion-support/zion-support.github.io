@@ -25,7 +25,11 @@ function verify(html,l){
  const workbenchLinks=Array.from(html.matchAll(/href="(\/apps\/supplier-quote-evidence-workbench(?:\.[a-z-]+)?\.html)"/g),m=>m[1]);
  assert.deepEqual([...new Set(workbenchLinks)],[workbenchRoute(l)],'localized workbench link '+l);
  assert(html.includes('href="'+roiRoute(l)+'"'),'localized ROI tool link '+l);
- for(const other of Object.keys(locales))if(other!==l)assert(!html.includes('href="'+roiRoute(other)+'"'),'wrong-language ROI tool link '+l+' → '+other);
+ for(const other of Object.keys(locales)) {
+  if(other!==l) {
+   assert(!html.includes('href="'+roiRoute(other)+'"'),'wrong-language ROI tool link '+l+' → '+other);
+  }
+ }
 }
 function verifyDiscovery(html,l){
  const owned=html.match(/<!--zion-field-return:start-->[\s\S]*?<!--zion-field-return:end-->/g)||[];
@@ -33,7 +37,11 @@ function verifyDiscovery(html,l){
  assert(owned[0].includes('lang="'+locales[l]+'"'),'Discovery return language '+l);
  assert(owned[0].includes('href="'+route(l)+'"'),'Discovery localized guide '+l);
  assert(owned[0].includes('href="'+networkRoute(l)+'"'),'Discovery localized network map '+l);
- for(const other of Object.keys(locales))if(other!==l)assert(!owned[0].includes('href="'+networkRoute(other)+'"'),'wrong-language Discovery network map '+l+' → '+other);
+ for(const other of Object.keys(locales)) {
+  if(other!==l) {
+   assert(!owned[0].includes('href="'+networkRoute(other)+'"'),'wrong-language Discovery network map '+l+' → '+other);
+  }
+ }
  assert(owned[0].includes('data-field-evidence-return="2026-10-09-v2"'),'Discovery return version '+l);
  assert(/<form\b/i.test(html),'Discovery form missing '+l);
 }
@@ -55,7 +63,9 @@ async function verifyFinalNavigation(readOnly){
   }
   for(const url of ['/apps/supplier-quote-evidence-workbench.html','/sla-calculator/','/roi-calc/','/automation-pilot-planner/']){
    const html=await readFinal(url);
-   for(const l of Object.keys(locales))assert(html.includes('href="'+route(l)+'"'),'Tool lost guide return '+url+' '+l);
+   for(const l of Object.keys(locales)) {
+    assert(html.includes('href="'+route(l)+'"'),'Tool lost guide return '+url+' '+l);
+   }
    console.log('PASS final reciprocal guide links '+url);
   }
 }
@@ -89,8 +99,14 @@ if(process.argv.includes('--live')){
   assert.throws(()=>verify(bad,l),/wrong-language ROI tool link/,'reject extra wrong-language ROI destination '+l);
  }
  for(const l of Object.keys(locales)){
-  const rel=l+'/index.html',f=path.join(out,rel);if(!fs.existsSync(f))continue;
-  const html=fs.readFileSync(f,'utf8');if(/http-equiv\s*=\s*["']?refresh/i.test(html))continue;
+  const rel=l+'/index.html',f=path.join(out,rel);
+  if(!fs.existsSync(f)) {
+   continue;
+  }
+  const html=fs.readFileSync(f,'utf8');
+  if(/http-equiv\s*=\s*["']?refresh/i.test(html)) {
+   continue;
+  }
   assert(html.includes('href="'+route(l)+'"'),'localized homepage '+l);
  }
  for(const l of Object.keys(locales)){
