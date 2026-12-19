@@ -86,7 +86,9 @@ function checkGuide(html, locale) {
   const planner = l => (l === 'pt' ? '' : '/' + l) + '/automation-pilot-planner/';
   const sla = l => (l === 'en' ? '' : '/' + l) + '/sla-calculator/';
   for (const other of LOCALES) {
-    if (other === locale) continue;
+    if (other === locale) {
+      continue;
+    }
     for (const target of [planner(other), sla(other)]) {
       assert(!html.includes('href="' + target + '"'), 'Wrong locale tool link: ' + url + ' → ' + target);
     }
