@@ -413,6 +413,23 @@ def seo_content_optimizer_link(locale):
     )
 
 
+def cloud_budget_review_link(locale):
+    """Link to a fixed fictional review, not a simulator or monitoring service."""
+    labels = {
+        'en': 'Review a fictional cloud budget (USD)',
+        'pt': 'Revisar um orçamento fictício de nuvem (USD)',
+        'es': 'Revisar un presupuesto ficticio de la nube (USD)',
+        'fr': 'Examiner un budget cloud fictif (USD)',
+        'de': 'Ein fiktives Cloud-Budget prüfen (USD)',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    return (
+        f'<p data-home-cloud-budget-review><a href="/cloud-budget-guard/{suffix}" hreflang="{language}">'
+        f'{e(labels[locale])}</a></p>'
+    )
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -459,7 +476,7 @@ def connect_planning_tools(source, locale):
         f'{e(IT_TOOLS[locale]["modelCost"])}</a></p>'
     )
     block = ('<!--it-tools:start-->' + planning_tools(locale) + model_cost + seo_content_optimizer_link(locale)
-             + '<!--it-tools:end-->')
+             + cloud_budget_review_link(locale) + '<!--it-tools:end-->')
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)

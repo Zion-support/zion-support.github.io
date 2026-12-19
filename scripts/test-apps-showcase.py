@@ -72,8 +72,8 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(m.connect_planning_tools(source, locale), source)
                 promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
                 links = Page(promo).find('a')
-                self.assertEqual(len(links), len(slugs) + 1)
-                for slug, link in zip(slugs, links[:-1], strict=True):
+                self.assertEqual(len(links), len(slugs) + 2)
+                for slug, link in zip(slugs, links[:-2], strict=True):
                     if slug == 'ai-model-cost-calculator':
                         suffix = {'en': '', 'pt': '?lang=pt-br', 'es': '?lang=es',
                                   'fr': '?lang=fr', 'de': '?lang=de'}[locale]
@@ -83,7 +83,7 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(link['href'], '/' + slug + '/' + suffix)
                     self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
 
-    def test_homepage_seo_optimizer_follows_model_cost_without_replacing_tools(self):
+    def test_homepage_seo_and_cloud_budget_follow_model_cost_without_replacing_tools(self):
         routes = {'en': '', 'pt': 'pt/', 'es': 'es/', 'fr': 'fr/', 'de': 'de/'}
         files = m.files()
         paths = {'public' + m.home(code) + 'index.html': code for code in routes}
@@ -94,9 +94,15 @@ class Showcase(unittest.TestCase):
             self.assertEqual(source.count('data-home-seo-optimizer'), 1)
             self.assertEqual(source.count('/seo-content-optimizer/'), 1)
             links = Page(promo).find('a')
-            self.assertTrue(links[-2]['href'].startswith('/ai-model-cost-calculator/'))
-            self.assertEqual(links[-1], {
+            self.assertEqual(source.count('data-home-cloud-budget-review'), 1)
+            self.assertEqual(source.count('/cloud-budget-guard/'), 1)
+            self.assertTrue(links[-3]['href'].startswith('/ai-model-cost-calculator/'))
+            self.assertEqual(links[-2], {
                 'href': '/seo-content-optimizer/' + routes[locale],
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(links[-1], {
+                'href': '/cloud-budget-guard/' + routes[locale],
                 'hreflang': m.COPY[locale]['lang'],
             })
             self.assertEqual(m.connect_planning_tools(source, locale), source)
