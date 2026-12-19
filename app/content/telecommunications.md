@@ -44,7 +44,7 @@ Our AI customer support automation provides comprehensive capabilities for moder
 
 ## Getting Started Today
 
-Ready to transform your telecommunications operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/consultation) with our AI experts and discover how our solutions can accelerate your success.
+Ready to transform your telecommunications operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1) with our AI experts and discover how our solutions can accelerate your success.
 
 ---
 

@@ -56,10 +56,11 @@ class Showcase(unittest.TestCase):
                 self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
                 self.assertEqual(m.connect_planning_tools(html, code), html)
 
-    def test_six_planning_tools_use_each_homepage_language(self):
+    def test_planning_tools_and_model_cost_link_use_each_homepage_language(self):
         files = m.files()
         slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
-                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner',
+                 'ai-model-cost-calculator')
         for locale in m.COPY:
             paths = ['public' + m.home(locale) + 'index.html']
             if locale == 'en':
@@ -71,12 +72,62 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(m.connect_planning_tools(source, locale), source)
                 promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
                 links = Page(promo).find('a')
-                self.assertEqual(len(links), len(slugs))
-                for slug, link in zip(slugs, links):
-                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
-                    suffix = '' if locale == default else locale + '/'
+                self.assertEqual(len(links), len(slugs) + 2)
+                for slug, link in zip(slugs, links[:-2], strict=True):
+                    if slug == 'ai-model-cost-calculator':
+                        suffix = {'en': '', 'pt': '?lang=pt-br', 'es': '?lang=es',
+                                  'fr': '?lang=fr', 'de': '?lang=de'}[locale]
+                    else:
+                        default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                        suffix = '' if locale == default else locale + '/'
                     self.assertEqual(link['href'], '/' + slug + '/' + suffix)
                     self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
+    def test_homepage_seo_and_cloud_budget_follow_model_cost_without_replacing_tools(self):
+        routes = {'en': '', 'pt': 'pt/', 'es': 'es/', 'fr': 'fr/', 'de': 'de/'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+            self.assertEqual(source.count('data-home-seo-optimizer'), 1)
+            self.assertEqual(source.count('/seo-content-optimizer/'), 1)
+            links = Page(promo).find('a')
+            self.assertEqual(source.count('data-home-cloud-budget-review'), 1)
+            self.assertEqual(source.count('/cloud-budget-guard/'), 1)
+            self.assertTrue(links[-3]['href'].startswith('/ai-model-cost-calculator/'))
+            self.assertEqual(links[-2], {
+                'href': '/seo-content-optimizer/' + routes[locale],
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(links[-1], {
+                'href': '/cloud-budget-guard/' + routes[locale],
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_planning_tools(source, locale), source)
+
+    def test_readiness_is_a_local_self_assessment_after_existing_pilot_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        for locale, suffix in routes.items():
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                start = source.index('data-home-guide="discovery-first-win-guide"')
+                end = source.index('</article>', start)
+                self.assertEqual(source.count('data-home-readiness'), 1)
+                self.assertIn('data-home-readiness', source[start:end])
+                self.assertEqual(source.count('/ai-readiness-assessment/'), 1)
+                self.assertEqual(
+                    Page(source[start:end]).find('a')[-1]['href'],
+                    '/ai-readiness-assessment/' + suffix,
+                )
+                self.assertEqual(Page(source[start:end]).find('a')[-1]['hreflang'], m.COPY[locale]['lang'])
+                self.assertEqual(m.connect_readiness_self_assessment(source, locale), source)
 
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
