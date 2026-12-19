@@ -36,6 +36,139 @@ class Page(HTMLParser):
         return [attrs for name, attrs in tags if name == tag]
 
 class Showcase(unittest.TestCase):
+    def test_field_report_case(self):
+        generated = m.files()
+        self.assertEqual(set(m.COPY), set(m.FIELD_CASE))
+        self.assertEqual(len({copy['title'] for copy in m.FIELD_CASE.values()}), 5)
+        for code, translation in m.COPY.items():
+            paths = ['public' + m.home(code) + 'index.html']
+            if code == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                html = generated[path]
+                self.assertEqual(html.count('id="field-report-case"'), 1)
+                self.assertEqual(html.count('/*report:start*/'), 1)
+                links = Page(html).find('a', section='field-report-case')
+                prefix = '/zion-app-network/'
+                expected = [f'{prefix}brief/{code}/ai-document-{key}.html#task-example'
+                            for key in ('classifier', 'search', 'summarizer')]
+                self.assertEqual([link['href'] for link in links], expected + [f'{prefix}cases-{code}.html'])
+                self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
+                self.assertEqual(m.connect_planning_tools(html, code), html)
+
+    def test_planning_tools_and_model_cost_link_use_each_homepage_language(self):
+        files = m.files()
+        slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner',
+                 'ai-model-cost-calculator')
+        for locale in m.COPY:
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                self.assertEqual(source.count('id="it-planning-tools"'), 1)
+                self.assertEqual(source.count('<div class="zhg-grid">'), 1)
+                self.assertEqual(m.connect_planning_tools(source, locale), source)
+                promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+                links = Page(promo).find('a')
+                self.assertEqual(len(links), len(slugs) + 2)
+                for slug, link in zip(slugs, links[:-2], strict=True):
+                    if slug == 'ai-model-cost-calculator':
+                        suffix = {'en': '', 'pt': '?lang=pt-br', 'es': '?lang=es',
+                                  'fr': '?lang=fr', 'de': '?lang=de'}[locale]
+                    else:
+                        default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                        suffix = '' if locale == default else locale + '/'
+                    self.assertEqual(link['href'], '/' + slug + '/' + suffix)
+                    self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
+
+    def test_homepage_seo_and_cloud_budget_follow_model_cost_without_replacing_tools(self):
+        routes = {'en': '', 'pt': 'pt/', 'es': 'es/', 'fr': 'fr/', 'de': 'de/'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            promo = source.split('<!--it-tools:start-->')[1].split('<!--it-tools:end-->')[0]
+            self.assertEqual(source.count('data-home-seo-optimizer'), 1)
+            self.assertEqual(source.count('/seo-content-optimizer/'), 1)
+            links = Page(promo).find('a')
+            self.assertEqual(source.count('data-home-cloud-budget-review'), 1)
+            self.assertEqual(source.count('/cloud-budget-guard/'), 1)
+            self.assertTrue(links[-3]['href'].startswith('/ai-model-cost-calculator/'))
+            self.assertEqual(links[-2], {
+                'href': '/seo-content-optimizer/' + routes[locale],
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(links[-1], {
+                'href': '/cloud-budget-guard/' + routes[locale],
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_planning_tools(source, locale), source)
+
+    def test_readiness_is_a_local_self_assessment_after_existing_pilot_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        for locale, suffix in routes.items():
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                start = source.index('data-home-guide="discovery-first-win-guide"')
+                end = source.index('</article>', start)
+                self.assertEqual(source.count('data-home-readiness'), 1)
+                self.assertIn('data-home-readiness', source[start:end])
+                self.assertEqual(source.count('/ai-readiness-assessment/'), 1)
+                self.assertEqual(
+                    Page(source[start:end]).find('a')[-1]['href'],
+                    '/ai-readiness-assessment/' + suffix,
+                )
+                self.assertEqual(Page(source[start:end]).find('a')[-1]['hreflang'], m.COPY[locale]['lang'])
+                self.assertEqual(m.connect_readiness_self_assessment(source, locale), source)
+
+    def test_homepage_smart_dispatch_fictional_example_follows_existing_field_ticket_link(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            start = source.index('data-home-guide="field-ticket-types"')
+            end = source.index('</article>', start)
+            self.assertEqual(source.count('data-home-smart-dispatch'), 1)
+            self.assertEqual(source.count('/smart-dispatch-optimizer/'), 1)
+            self.assertIn('data-home-smart-dispatch', source[start:end])
+            self.assertEqual(Page(source[start:end]).find('a')[-1], {
+                'href': '/smart-dispatch-optimizer/' + routes[locale] + '#dispatch-example',
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_smart_dispatch_example(source, locale), source)
+
+    def test_homepage_rma_example_after_existing_asset_return_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            start = source.index('data-home-guide="asset-return-verification"')
+            end = source.index('</article>', start)
+            self.assertEqual(source.count('data-home-rma-example'), 1)
+            self.assertEqual(source.count('#rma-example'), 1)
+            card = source[start:end]
+            self.assertIn('#rental-kit', card)
+            self.assertIn('data-home-rma-example', card)
+            self.assertEqual(Page(card).find('a')[-1], {
+                'href': '/zion-ai-rma-tracker/' + routes[locale] + '#rma-example',
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_rma_example(source, locale), source)
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
@@ -66,9 +199,14 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(
                         [a['href'] for a in p.find('a', section='aceite-storage')],
                         [
-                                '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
-                                '/cases/#falha-de-disco-em-servidor', '/pt/ai-form-builder/#visit-report', m.discovery('pt'),
-                            ],
+                            '/cases/#substituicao-bateria-storage',
+                            '/cases/#atendimento-presencial-storage',
+                            '/pt/apps/field-service-evidence-guide.html', '/pt/ai-form-builder/',
+                            '/cases/#falha-de-disco-em-servidor',
+                            '/pt/ai-form-builder/#visit-report',  # Disk replacement report
+                            '/pt/ai-form-builder/#visit-report',  # Field-to-workshop handoff
+                            m.discovery('pt'),
+                        ],
                     )
                     plans = 'planos-de-automacao'
                     self.assertEqual(len(p.find('h3', section=plans)), 3)
@@ -117,6 +255,37 @@ class Showcase(unittest.TestCase):
             s=(ROOT/path).read_text();self.assertEqual(s.count('id="zion-apps-showcase"'),1)
             self.assertEqual(s.count('id="zion-apps-showcase-title"'),1)
 
+    def test_home_discovery_preview_is_native_local_and_regenerated(self):
+        self.assertEqual(set(m.HOME_DISCOVERY_PREVIEW), set(m.COPY))
+        outputs = m.files()
+        for route, locale in [('/', 'en')] + [(m.home(loc), loc) for loc in m.COPY]:
+            with self.subTest(route=route):
+                path = 'public' + route + 'index.html'
+                current = (ROOT / path).read_text()
+                block = m.home_discovery_preview(locale)
+                self.assertEqual(current.count(block), 1)
+                self.assertEqual(outputs[path], current)
+                self.assertEqual(Page(current).find('html')[0]['lang'], m.COPY[locale]['lang'])
+                self.assertEqual([tag for tag, _ in Page(block).tags],
+                                 ['details', 'summary', 'p', 'p'])
+                self.assertTrue(any(a.get('href') == m.discovery(locale)
+                                    for a in Page(current).find('a')))
+                if locale == 'en':
+                    indentation = '        ' if route == '/' else ''
+                    without = current.replace(indentation + block + '\n', '')
+                    rebuilt = m.add_english_home_discovery_preview(without, root=route == '/')
+                    self.assertEqual(rebuilt, current)
+                    self.assertEqual(m.add_english_home_discovery_preview(rebuilt, root=route == '/'),
+                                     current)
+                    with self.assertRaises(AssertionError):
+                        m.add_english_home_discovery_preview(
+                            current.replace(block, block + block), root=route == '/')
+                else:
+                    self.assertEqual(m.compose_home(locale, current.replace(block, '')), current)
+        for locale in m.COPY:
+            self.assertNotIn('id="discovery-preview"', m.render(locale))
+            self.assertNotIn('id="discovery-preview"', m.render(locale, is_catalog=True))
+
     def test_all_selected_resources_have_matching_locale(self):
         for l in m.COPY:
             suffix='' if l=='en' else '-pt-br' if l=='pt' else '-'+l
@@ -147,7 +316,12 @@ class Showcase(unittest.TestCase):
             lang = labels['lang']
             page = Page(files['public' + route + 'index.html'])
             self.assertEqual(page.find('html')[0]['lang'], lang)
-            self.assertEqual(len(page.find('details')), 3)
+            scenarios = m.FORM_GUIDE[locale]['scenarios']
+            self.assertGreaterEqual(len(scenarios), 3)
+            self.assertEqual(len(page.find('details', section='examples')), len(scenarios))
+            for title, description in scenarios:
+                self.assertIn(f'<summary>{m.e(title)}</summary><p>{m.e(description)}</p>',
+                              files['public' + route + 'index.html'])
             self.assertIn('visit-report', [h.get('id') for h in page.find('h2')])
             self.assertEqual(len(page.find('h1')), 1)
             self.assertEqual(len(page.find('main')), 1)

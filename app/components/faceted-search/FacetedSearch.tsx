@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { ChevronDownIcon, XMarkIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { ChevronDown, Moon, Sun, X } from "lucide-react";
 import { useDarkMode } from "./useDarkMode";
 import FilterPanel from "./FilterPanel";
-import ServiceCard from "./ServiceCard";
 
 // Type definitions
 interface Service {
@@ -24,7 +23,7 @@ interface FilterState {
 }
 
 // Sample data - in production, this would come from an API or static file
-const SAMPLE_SERVICES: Service[] = Array.from({ length: 500 }, (_, i) => ({
+const SAMPLE_SERVICES: Service[] = Array.from({ length: 500 }, (unusedService, i) => ({
   id: `service-${i}`,
   title: `AI/ML Service #${i + 1}`,
   description: `Enterprise-grade AI solution for ${
@@ -41,7 +40,7 @@ interface FilterChipProps {
   onRemove: () => void;
 }
 
-const FilterChip = ({ label, onRemove }: FilterChipProps) => (
+const FILTER_CHIP = ({ label, onRemove }: FilterChipProps) => (
   <div className="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-slate-700/50 text-slate-200 rounded-full border border-slate-600/50 hover:bg-slate-700 transition-colors">
     {label}
     <button
@@ -49,13 +48,13 @@ const FilterChip = ({ label, onRemove }: FilterChipProps) => (
       className="hover:text-red-400 transition-colors"
       aria-label={`Remove ${label} filter`}
     >
-      <XMarkIcon className="w-3 h-3" />
+      <X className="w-3 h-3" />
     </button>
   </div>
 );
 
 // Main FacetedSearch Component
-export default function FacetedSearch() {
+const FACETED_SEARCH = () => {
   const [filters, setFilters] = useState<FilterState>({
     industry: [],
     category: [],
@@ -127,9 +126,9 @@ export default function FacetedSearch() {
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
           {isDark ? (
-            <SunIcon className="w-5 h-5 text-yellow-400" />
+            <Sun className="w-5 h-5 text-yellow-400" />
           ) : (
-            <MoonIcon className="w-5 h-5 text-slate-300" />
+            <Moon className="w-5 h-5 text-slate-300" />
           )}
         </button>
       </div>
@@ -157,7 +156,7 @@ export default function FacetedSearch() {
             onClick={() => setMobileOpen(true)}
             className="sm:hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800/50 border border-slate-700/50 rounded-lg hover:bg-slate-700 transition-colors"
           >
-            <ChevronDownIcon className="w-4 h-4" />
+            <ChevronDown className="w-4 h-4" />
             Filters {activeCount > 0 && `(${activeCount})`}
           </button>
         </div>
@@ -166,21 +165,21 @@ export default function FacetedSearch() {
         {activeCount > 0 && (
           <div className="flex flex-wrap gap-2 mb-6 p-4 bg-slate-800/30 rounded-lg">
             {filters.industry.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`industry-${f}`}
                 label={`Industry: ${f}`}
                 onRemove={() => setFilters({ ...filters, industry: filters.industry.filter((x) => x !== f) })}
               />
             ))}
             {filters.category.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`category-${f}`}
                 label={`Category: ${f}`}
                 onRemove={() => setFilters({ ...filters, category: filters.category.filter((x) => x !== f) })}
               />
             ))}
             {filters.useCase.map((f) => (
-              <FilterChip
+              <FILTER_CHIP
                 key={`useCase-${f}`}
                 label={`Use Case: ${f}`}
                 onRemove={() => setFilters({ ...filters, useCase: filters.useCase.filter((x) => x !== f) })}
@@ -225,7 +224,7 @@ export default function FacetedSearch() {
             {filteredServices.length === 0 ? (
               <div className="text-center py-12">
                 <div className="w-16 h-16 mx-auto rounded-full bg-slate-800 flex items-center justify-center mb-4">
-                  <XMarkIcon className="w-8 h-8 text-slate-400" />
+                  <X className="w-8 h-8 text-slate-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">No services found</h3>
                 <p className="text-slate-400 mb-4">
@@ -290,7 +289,7 @@ export default function FacetedSearch() {
                 className="p-2 rounded-full hover:bg-slate-800 transition-colors"
                 aria-label="Close"
               >
-                <XMarkIcon className="w-5 h-5 text-slate-300" />
+                <X className="w-5 h-5 text-slate-300" />
               </button>
             </div>
             <div className="p-6">
@@ -320,4 +319,6 @@ export default function FacetedSearch() {
       )}
     </div>
   );
-}
+};
+
+export default FACETED_SEARCH;

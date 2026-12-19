@@ -22,7 +22,8 @@ if [ -f "public/sitemap.xml" ]; then
   echo "  Checking sitemap URLs..."
   # Extract URLs from <loc> tags (works on macOS and Linux)
   while IFS= read -r url; do
-    HTTP_CODE=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 10 "$url" 2>/dev/null || echo "000")
+    # strip <loc> opening + </loc> closing tags so URLs parse
+    HTTP_CODE=$(echo "$url" | sed -e 's/^<loc>//' -e 's/<\/loc>//' | xargs curl -sL -o /dev/null -w "%{http_code}" --max-time 10 2>/dev/null || echo "000")
     TOTAL=$((TOTAL + 1))
     if [ "$HTTP_CODE" != "200" ] && [ "$HTTP_CODE" != "301" ] && [ "$HTTP_CODE" != "302" ]; then
       BROKEN=$((BROKEN + 1))
