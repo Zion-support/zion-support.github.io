@@ -148,6 +148,27 @@ class Showcase(unittest.TestCase):
             })
             self.assertEqual(m.connect_smart_dispatch_example(source, locale), source)
 
+    def test_homepage_rma_example_after_existing_asset_return_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            start = source.index('data-home-guide="asset-return-verification"')
+            end = source.index('</article>', start)
+            self.assertEqual(source.count('data-home-rma-example'), 1)
+            self.assertEqual(source.count('#rma-example'), 1)
+            card = source[start:end]
+            self.assertIn('#rental-kit', card)
+            self.assertIn('data-home-rma-example', card)
+            self.assertEqual(Page(card).find('a')[-1], {
+                'href': '/zion-ai-rma-tracker/' + routes[locale] + '#rma-example',
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_rma_example(source, locale), source)
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
