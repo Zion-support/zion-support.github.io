@@ -574,6 +574,34 @@ def connect_site_survey_checklist(source, locale):
     return result
 
 
+def connect_illustrative_workload(source, locale):
+    """Add the localized workload example after the established IT operations guide."""
+    copy = {
+        'en': ("Try the illustrative workload calculator", "Example: compare ticket-handling hours with available team hours."),
+        'pt': ("Testar a calculadora de carga de trabalho", "Exemplo: compare as horas de atendimento aos chamados com as horas disponíveis da equipe."),
+        'es': ("Probar la calculadora de carga de trabajo", "Ejemplo: compare las horas de atención de tickets con las horas disponibles del equipo."),
+        'fr': ("Essayer le calculateur de charge de travail", "Exemple : comparez les heures de traitement des tickets aux heures disponibles de l’équipe."),
+        'de': ("Den Rechner zur Arbeitslast ausprobieren", "Beispiel: Vergleichen Sie den Zeitaufwand für Tickets mit den verfügbaren Teamstunden."),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-illustrative-workload><a href="/sla-risk-forecaster/{suffix}#workload-calculator" '
+        f'hreflang="{language}">{e(label)}</a>. {e(note)}</p>'
+    )
+    marker = r'<p data-home-illustrative-workload>[^<]*<a\b[^>]*>[^<]*</a>[^<]*</p>'
+    base, removed = re.subn(marker, '', source)
+    assert removed <= 1 and 'data-home-illustrative-workload' not in base, f'Homepage workload ownership: {locale}'
+    pattern = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+    result, count = re.subn(pattern, lambda match: match[0] + addition, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage operations card: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -626,7 +654,7 @@ def connect_planning_tools(source, locale):
     assert count == 1 and protected_parts(result) == protected_parts(source)
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
     result = connect_rma_example(result, locale)
-    return connect_site_survey_checklist(result, locale)
+    return connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
 
 
 def scope_change_promotion(locale):
