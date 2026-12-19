@@ -47,7 +47,7 @@ Build registrado em 2200Z: sha256 `cbe955972d1ddac3e2206cfa24ef90763b381c9657f08
 
 ### Indicadores (conferidos no HTML bruto salvo em 2230Z)
 
-O sha256 é idêntico ao do build de 2200Z, logo as contagens do relatório de 2200Z valem byte a byte: `build failed` 0 · `failed to compile` 0 · `application error` 0 · `unable to render` 0 · `error:` 0 · `500 internal server error` 0 · `something went wrong` 0 · `under construction` 0. `maintenance` aparece 7 ocorrências, todas em contexto legítimo de produto/serviço (janela de manutenção, manutenção preditiva, Multi-Vendor Maintenance, Patch Window Planner), não em página de manutenção/downtime.
+O sha256 é idêntico ao do build de 2200Z, logo as contagens do relatório de 2200Z valem byte a byte: `build failed` 0 · `failed to compile` 0 · `application error` 0 · `unable to render` 0 · `error:` 0 · `500 internal server error` 0 · `something went wrong` 0 · `under construction` 0. `maintenance` aparece 8 ocorrências no HTML bruto (7 no texto visível; uma extra está no id `multi-vendor-maintenance`), todas em contexto legítimo de produto/serviço (janela de manutenção, manutenção preditiva, Multi-Vendor Maintenance, Patch Window Planner), não em página de manutenção/downtime.
 
 ## Seções de marketing presentes no texto (45.283 caracteres)
 
