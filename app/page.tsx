@@ -152,7 +152,7 @@ export default function HomePage() {
   // Stage health counts — deterministic from catalog
   const byStage = useMemo(() => {
     const acc: Record<string,number> = { published:0, beta:0, planned:0 };
-    services.forEach((s: any) => { if (s.stage in acc) { acc[s.stage]++; } });
+    services.forEach((s) => { if (s.stage in acc) { acc[s.stage]++; } });
     return acc;
   }, [services]);
 
@@ -197,10 +197,10 @@ export default function HomePage() {
 
   const filteredShowcase = useMemo(() => {
     let list = services;
-    if (catFilter) { list = list.filter((s: any) => s.category === catFilter); }
+    if (catFilter) { list = list.filter((s) => s.category === catFilter); }
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((s: any) =>
+      list = list.filter((s) =>
         s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
       );
     }
@@ -210,7 +210,7 @@ export default function HomePage() {
   // Dynamic popular services — changes automatically when catalog updates
   const popularServices = useMemo(() =>
     services
-      .filter((s: any) => s.popular == true)
+      .filter((s) => s.popular == true)
       .map(s => ({
         ...s,
         _score: (s.features?.length || 0) * 3
@@ -224,7 +224,7 @@ export default function HomePage() {
 
   const byCategory = useMemo(() => {
     const map: Record<string, Service[]> = {};
-    for (const c of CATEGORIES) { map[c.key] = services.filter((s: any) => s.category === c.key); }
+    for (const c of CATEGORIES) { map[c.key] = services.filter((s) => s.category === c.key); }
     return map;
   }, [services]);
 
@@ -232,7 +232,7 @@ export default function HomePage() {
   // Pulls featured services using data/release_notes.json scoring.
   // Falls back to freshFeatures if dataset not loaded or empty.
   const newsItems = useMemo(() => {
-    const toCard = (s: any) => ({
+    const toCard = (s: Service) => ({
       id: s.id,
       title: s.title,
       desc: s.description,
@@ -945,7 +945,7 @@ export default function HomePage() {
           </div>
           <div className="overflow-x-auto pb-4 -mb-4">
             <div className="flex gap-4" style={{ minWidth:'max-content', paddingBottom:'8px' }}>
-              {popularServices.map((service: any) => {
+              {popularServices.map((service) => {
                 const catMeta = CATEGORIES.find(c => c.key === service.category) || CATEGORIES[0];
                 return (
                   <Link
@@ -982,9 +982,9 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {CATEGORIES.map(cat => {
-              const catServices = services.filter((s: any) => s.category === cat.key);
+              const catServices = services.filter((s) => s.category === cat.key);
               const n = catServices.length;
-              const catCounts: number[] = CATEGORIES.map(c => services.filter((s: any) => s.category === c.key).length);
+              const catCounts: number[] = CATEGORIES.map(c => services.filter((s) => s.category === c.key).length);
               const maxN = Math.max(...(catCounts.length > 0 ? catCounts : [1]));
               const pct = maxN > 0 ? (n / maxN) * 100 : 0;
               return (
@@ -1033,7 +1033,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {catServices.map((service: any) => {
+                  {catServices.map((service) => {
                     const benefit = (service.benefits && service.benefits.length > 0)
                       ? service.benefits[0] : '';
                     return (
@@ -1193,7 +1193,7 @@ export default function HomePage() {
                 slug: '/blog/cyber-incident-response-retainer-ready-before-breach/',
                 emoji: '🛡️',
               },
-            ].map((post: any) => (
+            ].map((post) => (
               <Link key={post.slug} href={post.slug} className="glass-card flex flex-col gap-3 p-6 hover:border-purple-500/40 group">
                 <span className="text-3xl">{post.emoji}</span>
                 <div>
