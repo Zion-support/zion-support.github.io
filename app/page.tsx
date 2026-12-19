@@ -251,8 +251,8 @@ export default function HomePage() {
 
     if (!releaseNotes.length) {
       return allServices
-        .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-        .sort((a, b) => b._score - a._score)
+        .map((s) => ({ ...toCard(s), sortScore: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
+        .sort((a, b) => b.sortScore - a.sortScore)
         .slice(0, 6)
         .map(toCard);
     }
@@ -280,19 +280,19 @@ export default function HomePage() {
           desc: r.changelog,
           tag: ENTRY_TAG_MAP[(r.tags || [])[0]] || 'New',
           color: CATEGORIES.find((c) => c.key === svc.category)?.color || 'from-purple-500 to-indigo-500',
-          _score: SCORE_FEATURED * (r.featured ? 1 : 0)
+          sortScore: SCORE_FEATURED * (r.featured ? 1 : 0)
                    + SCORE_TAG       * tagCount
                    + SCORE_FEATURES  * (svc.features?.length || 0)
                    - SCORE_RECENCY   * daysAgo,
         };
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
-      .sort((a, b) => b._score - a._score)
+      .sort((a, b) => b.sortScore - a.sortScore)
       .slice(0, 6);
     if (merged.length) { return merged; }
     return allServices
-      .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-      .sort((a, b) => b._score - a._score)
+      .map((s) => ({ ...toCard(s), sortScore: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
+      .sort((a, b) => b.sortScore - a.sortScore)
       .slice(0, 6)
       .map(toCard);
   }, [allServices, releaseNotes]);
