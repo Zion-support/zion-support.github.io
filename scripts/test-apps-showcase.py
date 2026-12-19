@@ -169,6 +169,34 @@ class Showcase(unittest.TestCase):
             })
             self.assertEqual(m.connect_rma_example(source, locale), source)
 
+    def test_homepage_site_survey_checklist_is_a_secondary_local_field_evidence_link(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            with self.subTest(path=path):
+                source = files[path]
+                start = source.index('data-home-guide="field-service-evidence-guide"')
+                end = source.index('</article>', start)
+                self.assertEqual(source.count('data-home-site-survey-checklist'), 1)
+                self.assertEqual(source.count('/zion-ai-site-survey-planner/'), 1)
+                card = source[start:end]
+                self.assertIn('data-home-site-survey-checklist', card)
+                self.assertEqual(Page('<a ' + card).find('a'), [
+                    {'data-home-guide': 'field-service-evidence-guide',
+                     'href': m.catalog(locale) + 'field-service-evidence-guide.html',
+                     'hreflang': m.COPY[locale]['lang']},
+                    {'href': '/zion-ai-site-survey-planner/' + routes[locale] + '#visit-checklist',
+                     'hreflang': m.COPY[locale]['lang']},
+                ])
+                self.assertEqual(m.connect_site_survey_checklist(source, locale), source)
+                with self.assertRaises(AssertionError):
+                    m.connect_site_survey_checklist(
+                        source.replace('data-home-guide="field-service-evidence-guide"', ''), locale
+                    )
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
