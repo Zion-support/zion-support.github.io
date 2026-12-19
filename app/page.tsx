@@ -217,7 +217,7 @@ export default function HomePage() {
               + (s.benefits?.length || 0) * 2
               + (s.description || '').length * 0.3
       }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 50),
     [services]
   );
@@ -243,7 +243,7 @@ export default function HomePage() {
     if (!releaseNotes.length) {
       return allServices
         .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-        .sort((a: any, b: any) => b._score - a._score)
+        .sort((a, b) => b._score - a._score)
         .slice(0, 6)
         .map(toCard);
     }
@@ -283,7 +283,7 @@ export default function HomePage() {
     if (merged.length) return merged;
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 6)
       .map(toCard);
   }, [allServices, releaseNotes]);
