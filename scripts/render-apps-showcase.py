@@ -544,6 +544,36 @@ def connect_rma_example(source, locale):
     return result
 
 
+def connect_site_survey_checklist(source, locale):
+    """Link the fictional Site Survey Planner checklist from the field evidence card."""
+    labels = {
+        'en': 'See the fictional replacement-part visit checklist',
+        'pt': 'Veja o checklist fictício para uma visita de substituição de peça',
+        'es': 'Consulte la lista de verificación ficticia para una visita de sustitución de pieza',
+        'fr': 'Consultez la liste de contrôle fictive pour une visite de remplacement de pièce',
+        'de': 'Sehen Sie die fiktive Checkliste für den Austausch eines Ersatzteils',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-site-survey-checklist><a href="/zion-ai-site-survey-planner/{suffix}#visit-checklist" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    pattern = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-service-evidence-guide"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?</article>'
+    )
+
+    def append(match):
+        card = re.sub(r'<p data-home-site-survey-checklist>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and result.count('data-home-site-survey-checklist') == 1, f'Homepage field evidence card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage field evidence controls: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -595,7 +625,8 @@ def connect_planning_tools(source, locale):
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
-    return connect_rma_example(result, locale)
+    result = connect_rma_example(result, locale)
+    return connect_site_survey_checklist(result, locale)
 
 
 def scope_change_promotion(locale):
