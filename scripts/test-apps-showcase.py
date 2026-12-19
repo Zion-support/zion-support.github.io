@@ -56,10 +56,11 @@ class Showcase(unittest.TestCase):
                 self.assertTrue(all(link['hreflang'] == translation['lang'] for link in links))
                 self.assertEqual(m.connect_planning_tools(html, code), html)
 
-    def test_six_planning_tools_use_each_homepage_language(self):
+    def test_planning_tools_and_model_cost_link_use_each_homepage_language(self):
         files = m.files()
         slugs = ('ai-infrastructure-monitor', 'sla-forecast-guardian', 'ai-capacity-planner',
-                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner')
+                 'managed-it-health-check', 'website-carbon-estimator', 'zion-context-window-planner',
+                 'ai-model-cost-calculator')
         for locale in m.COPY:
             paths = ['public' + m.home(locale) + 'index.html']
             if locale == 'en':
@@ -73,8 +74,12 @@ class Showcase(unittest.TestCase):
                 links = Page(promo).find('a')
                 self.assertEqual(len(links), len(slugs))
                 for slug, link in zip(slugs, links):
-                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
-                    suffix = '' if locale == default else locale + '/'
+                    if slug == 'ai-model-cost-calculator':
+                        suffix = {'en': '', 'pt': '?lang=pt-br', 'es': '?lang=es',
+                                  'fr': '?lang=fr', 'de': '?lang=de'}[locale]
+                    else:
+                        default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                        suffix = '' if locale == default else locale + '/'
                     self.assertEqual(link['href'], '/' + slug + '/' + suffix)
                     self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
 

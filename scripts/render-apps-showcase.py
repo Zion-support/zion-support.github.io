@@ -392,7 +392,13 @@ def connect_planning_tools(source, locale):
     assert base.count(style) == 1 and 'id="it-planning-tools"' not in base
     base = base.replace(style, style + css, 1)
     anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
-    block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'?lang={language.lower()}'
+    model_cost = (
+        f'<p><a href="/ai-model-cost-calculator/{suffix}" hreflang="{language}">'
+        f'{e(IT_TOOLS[locale]["modelCost"])}</a></p>'
+    )
+    block = '<!--it-tools:start-->' + planning_tools(locale) + model_cost + '<!--it-tools:end-->'
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
