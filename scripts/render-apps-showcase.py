@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / 'content/apps-showcase.json').read_text(encoding='utf-8'))
+FIELD_CASE = json.loads((ROOT / 'content/field-report-case.json').read_text(encoding='utf-8'))
 IT_TOOLS = json.loads((ROOT / 'content/it-planning-tools.json').read_text(encoding='utf-8'))
 FORM_GUIDE = json.loads((ROOT / 'content/form-builder-guide.json').read_text(encoding='utf-8'))
 EXPENSE = json.loads((ROOT / 'content/expense-review.json').read_text(encoding='utf-8'))
@@ -15,6 +16,66 @@ PLANNING = json.loads((ROOT / 'content/catalog-pilot-planner.json').read_text(en
 ORIGIN = 'https://ziontechgroup.com'
 RELEASE = 'apps-showcase-2026-11-12-v1'
 e = html.escape
+
+HOME_DISCOVERY_PREVIEW = {
+    "en": [
+        "See a fictional example (no signup)",
+        "In this example, 3 of 12 field visit reports lacked a required photo. A practical first step is to add that photo to the checklist and count how many of the next 12 reports are complete on first review.",
+        "This is a sample, not a personalized result. You do not need an email address to view it."
+    ],
+    "pt": [
+        "Ver um exemplo fictício sem cadastro",
+        "Neste exemplo, 3 de 12 relatórios de visitas técnicas chegaram sem a foto exigida. Um primeiro passo é incluir essa foto no checklist e contar quantos dos próximos 12 relatórios chegam completos na primeira revisão.",
+        "Este é só um exemplo, não um resultado personalizado. Você não precisa informar seu e-mail para vê-lo."
+    ],
+    "es": [
+        "Ver un ejemplo ficticio sin registrarse",
+        "En este ejemplo, a 3 de 12 informes de visitas técnicas les faltaba una foto obligatoria. Un primer paso es añadir esa foto a la lista de verificación y contar cuántos de los próximos 12 informes están completos en la primera revisión.",
+        "Es un ejemplo, no un resultado personalizado. No hace falta indicar un correo electrónico para verlo."
+    ],
+    "fr": [
+        "Voir un exemple fictif sans inscription",
+        "Dans cet exemple, 3 rapports d’intervention sur 12 ne contenaient pas une photo obligatoire. Une première étape consiste à ajouter cette photo à la liste de contrôle et à compter combien des 12 prochains rapports sont complets dès la première vérification.",
+        "Il s’agit d’un exemple, pas d’un résultat personnalisé. Aucune adresse e-mail n’est nécessaire pour le consulter."
+    ],
+    "de": [
+        "Fiktives Beispiel ohne Anmeldung ansehen",
+        "In diesem Beispiel fehlt bei 3 von 12 Berichten zu Vor-Ort-Einsätzen ein erforderliches Foto. Ein erster Schritt: Ergänzen Sie das Foto in der Checkliste und zählen Sie, wie viele der nächsten 12 Berichte bei der ersten Prüfung vollständig sind.",
+        "Dies ist ein Beispiel, kein personalisiertes Ergebnis. Zum Ansehen ist keine E-Mail-Adresse nötig."
+    ]
+}
+
+
+def home_discovery_preview(locale):
+    title, example, note = HOME_DISCOVERY_PREVIEW[locale]
+    return (f'<details id="discovery-preview"><summary>{e(title)}</summary>'
+            f'<p>{e(example)}</p><p>{e(note)}</p></details>')
+
+
+def add_english_home_discovery_preview(content, *, root):
+    """Keep the sample owned by the renderer in the two legacy home layouts."""
+    owned = r'(?m)^[ \t]*<details id="discovery-preview">[\s\S]*?</details>\n'
+    assert content.count('id="discovery-preview"') <= 1, 'Duplicate homepage Discovery sample'
+    base = re.sub(owned, '', content)
+    assert 'id="discovery-preview"' not in base, 'Unexpected homepage Discovery sample markup'
+    if root:
+        start = r'<section\b[^>]*\bid="free-discovery"[^>]*>'
+        end = '</section>'
+        action = r'(?m)^        <div class="row"'
+        indent = '        '
+    else:
+        start = r'<article class="card">\s*<h3>Discovery</h3>'
+        end = '</article>'
+        action = r'(?m)^  <div class="payrow">'
+        indent = ''
+    scopes = list(re.finditer(start, base))
+    assert len(scopes) == 1, 'Unique English Discovery sample section'
+    boundary = base.index(end, scopes[0].end())
+    candidates = list(re.finditer(action, base[scopes[0].end():boundary]))
+    assert len(candidates) == 1, 'Unique Discovery CTA container'
+    index = scopes[0].end() + candidates[0].start()
+    return base[:index] + indent + home_discovery_preview('en') + '\n' + base[index:]
+
 
 def showcase(locale):
     return ('/' if locale == 'en' else f'/{locale}/') + 'apps-network-showcase/'
@@ -89,13 +150,19 @@ def form_guide_card(locale, location):
         element, attrs, heading = 'article', ' class="catalog-guide-card"', 'h3'
     else:
         element, attrs, heading = 'section', ' aria-labelledby="plan-request-form"', 'h2'
+    rolls_link = ''
+    repeat_link = ''
+    if location in ('home', 'catalog'):
+        rolls_link = f'<p><a href="{route}#label-rolls">{e(copy["labelRolls"]["link"])}</a></p>'
+        repeat_link = f'<p><a href="{route}#repeat-order">{e(copy["repeatOrder"]["link"])}</a></p>'
+        repeat_link += f'<p><a href="{route}#shipping-check">{e(copy["shippingCheck"]["link"])}</a></p>'
     receipt_link = ''
     if location == 'home' and (receipt := copy.get('partsReceipt')):
         receipt_link = f'<p><a href="{route}#{e(receipt["anchor"])}">{e(receipt["link"])}</a></p>'
     anchor = ' id="plan-request-form"' if location == 'paths' else ''
     return (f'<{element}{attrs}><{heading}{anchor}>{e(copy["heading"])}</{heading}>'
             f'<p>{e(copy["promotion"])}</p>'
-            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}'
+            f'<a data-form-builder="{location}" href="{route}" hreflang="{lang}">{e(copy["open"])}</a>{receipt_link}{rolls_link}{repeat_link}'
             f'<p>{handoff_link(locale)}</p></{element}>')
 
 
@@ -193,6 +260,9 @@ def render_form_guide(locale):
     )
     cases = '\n'.join(f'<details><summary>{e(title)}</summary><p>{e(description)}</p></details>'
                       for title, description in copy['scenarios'])
+    rolls = copy['labelRolls']
+    repeat = copy['repeatOrder']
+    shipping = copy['shippingCheck']
     receipt_section = ''
     if receipt := copy.get('partsReceipt'):
         receipt_section = f'''<section class="process" aria-labelledby="{e(receipt['anchor'])}">
@@ -234,6 +304,24 @@ def render_form_guide(locale):
 <section class="hero"><h1>{e(copy['title'])}</h1><p class="intro">{e(copy['intro'])}</p></section>
 <section class="process" aria-labelledby="examples"><h2 id="examples">{e(copy['examples'])}</h2>
 {cases}</section>
+<section class="process" aria-labelledby="shipping-check">
+<h2 id="shipping-check" style="scroll-margin-top:6rem">{e(shipping['title'])}</h2>
+<p>{e(shipping['case'])}</p>
+<details><summary>{e(shipping['question'])}</summary>
+<p>{e(shipping['answer'])}</p>
+<blockquote>{e(shipping['email'])}</blockquote></details>
+<a href="{discovery(locale)}">{e(shipping['next'])}</a></section>
+<section class="process" aria-labelledby="label-rolls">
+<h2 id="label-rolls" style="scroll-margin-top:6rem">{e(rolls['title'])}</h2>
+<p>{e(rolls['intro'])}</p>
+<details><summary>{e(rolls['known'])}</summary><p>{e(rolls['answer'])}</p></details>
+<details><summary>{e(rolls['unknown'])}</summary><p>{e(rolls['clarify'])}</p></details>
+<a href="{discovery(locale)}">{e(rolls['try'])}</a></section>
+<section class="process" aria-labelledby="repeat-order">
+<h2 id="repeat-order" style="scroll-margin-top:6rem">{e(repeat['title'])}</h2>
+<p>{e(repeat['example'])}</p>
+<ol><li>{e(repeat['question'])}</li><li>{e(repeat['approval'])}</li></ol>
+<a href="{discovery(locale)}">{e(repeat['try'])}</a></section>
 {receipt_section}<section class="process" aria-labelledby="visit-report"><h2 id="visit-report">{e(copy['reportTitle'])}</h2>
 <p>{e(copy['reportExample'])}</p></section>
 <section class="process" aria-labelledby="late-availability"><h2 id="late-availability">{e(copy['lateAvailabilityTitle'])}</h2>
@@ -309,6 +397,127 @@ def planning_tools(locale):
             f'<div class="it-options">{"".join(cards)}</div></section>')
 
 
+def field_report_case(locale):
+    copy = FIELD_CASE[locale]
+    lang = COPY[locale]['lang']
+    base = '/zion-app-network/'
+    steps = []
+    for slug, label in zip(('classifier', 'search', 'summarizer'), copy['steps'], strict=True):
+        href = f'{base}brief/{locale}/ai-document-{slug}.html#task-example'
+        steps.append(f'<li><a href="{href}" hreflang="{lang}">{e(label)}</a></li>')
+    return (f'<section id="field-report-case" aria-labelledby="field-report-title">'
+            f'<div><h3 id="field-report-title">{e(copy["title"])}</h3>'
+            f'<p>{e(copy["intro"])}</p></div>'
+            f'<ol>{"".join(steps)}</ol>'
+            f'<a href="{base}cases-{locale}.html" hreflang="{lang}">{e(copy["all"])} →</a>'
+            '</section>')
+
+
+def connect_readiness_self_assessment(source, locale):
+    """Append the local self-assessment to the existing pilot card, without replacing its links."""
+    copy = {
+        'en': ("Take the AI readiness self-assessment", "This does not start a Discovery or contact Zion."),
+        'pt': ("Fazer a autoavaliação de prontidão para IA", "A autoavaliação não inicia o Discovery nem contata a Zion."),
+        'es': ("Hacer la autoevaluación de preparación para la IA", "La autoevaluación no inicia un Discovery ni contacta con Zion."),
+        'fr': ("Faire l’autoévaluation de préparation à l’IA", "L’autoévaluation ne lance pas de Discovery et ne contacte pas Zion."),
+        'de': ("Selbsteinschätzung zur KI-Bereitschaft starten", "Die Selbsteinschätzung startet keine Discovery und nimmt keinen Kontakt zu Zion auf."),
+    }
+    language = COPY[locale]['lang']
+    target = '/ai-readiness-assessment/' + ('' if locale == 'en' else f'index-{language.lower()}.html')
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-readiness><a href="{target}" hreflang="{language}">{e(label)}</a>. '
+        f'{e(note)}</p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="discovery-first-win-guide"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-readiness>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage readiness card: {locale}'
+    return result
+
+
+def seo_content_optimizer_link(locale):
+    """Offer an optional basic on-page check without changing existing tools."""
+    copy = {
+        'en': (
+            "Check a draft for basic on-page SEO",
+            "See how often a target keyword appears and review a few basic page signals.",
+        ),
+        'pt': (
+            "Revisar o SEO básico de um rascunho",
+            "Veja quantas vezes a palavra-chave aparece e confira alguns sinais básicos da página.",
+        ),
+        'es': (
+            "Revisar el SEO básico de un borrador",
+            "Vea cuántas veces aparece una palabra clave y revise algunas señales básicas de la página.",
+        ),
+        'fr': (
+            "Vérifier les bases du SEO d’un brouillon",
+            "Comptez les occurrences d’un mot-clé et vérifiez quelques signaux de base de la page.",
+        ),
+        'de': (
+            "Einen Entwurf auf grundlegende SEO-Signale prüfen",
+            "Prüfen Sie, wie oft das Ziel-Keyword vorkommt, und sehen Sie sich einige grundlegende Seitensignale an.",
+        ),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    label, note = copy[locale]
+    return (
+        f'<p data-home-seo-optimizer><a href="/seo-content-optimizer/{suffix}" hreflang="{language}">'
+        f'{e(label)}</a>. {e(note)}</p>'
+    )
+
+
+def cloud_budget_review_link(locale):
+    """Link to a fixed fictional review, not a simulator or monitoring service."""
+    labels = {
+        'en': 'Review a fictional cloud budget (USD)',
+        'pt': 'Revisar um orçamento fictício de nuvem (USD)',
+        'es': 'Revisar un presupuesto ficticio de la nube (USD)',
+        'fr': 'Examiner un budget cloud fictif (USD)',
+        'de': 'Ein fiktives Cloud-Budget prüfen (USD)',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    return (
+        f'<p data-home-cloud-budget-review><a href="/cloud-budget-guard/{suffix}" hreflang="{language}">'
+        f'{e(labels[locale])}</a></p>'
+    )
+
+
+def connect_smart_dispatch_example(source, locale):
+    """Add a read-only example to the existing field-ticket guide card."""
+    copy = {
+        'en': ("Fictional example.", "See why the nearest technician may not qualify"),
+        'pt': ("Exemplo fictício.", "Veja por que o técnico mais próximo pode não ter a qualificação necessária"),
+        'es': ("Ejemplo ficticio.", "Vea por qué la persona técnica más cercana puede no cumplir los requisitos"),
+        'fr': ("Exemple fictif.", "Voyez pourquoi le technicien le plus proche peut ne pas avoir la qualification requise"),
+        'de': ("Fiktives Beispiel.", "Warum die nächstgelegene Fachkraft nicht immer qualifiziert ist"),
+    }
+    intro, label = copy[locale]
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    target = f'/smart-dispatch-optimizer/{suffix}#dispatch-example'
+    addition = (
+        f'<p data-home-smart-dispatch>{e(intro)} '
+        f'<a href="{target}" hreflang="{language}">{e(label)}</a></p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-ticket-types"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-smart-dispatch>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage field-ticket card: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -324,16 +533,42 @@ def connect_planning_tools(source, locale):
            '#it-planning-tools a{display:flex;align-items:center;line-height:1.4;'
            'min-height:44px;margin:0;padding:.45rem 0;color:#a5f3fc;font-weight:550}'
            '#it-planning-tools a+a{border-top:1px solid #334155}/*it-tools:end*/')
+    case = r'<!--field-report:start-->[\s\S]*?<!--field-report:end-->'
+    assert len(re.findall(case, source)) <= 1
+    source = re.sub(case, '', source)
+    css += ('/*report:start*/#field-report-case{scroll-margin-top:6rem;display:grid;'
+            'grid-template-columns:1.35fr 1fr;gap:.3rem 2rem;border:1px solid #435478;'
+            'border-radius:1rem;padding:clamp(1rem,3vw,1.6rem);margin:0 0 1.6rem;'
+            'background:linear-gradient(120deg,#122942,#201b39);color:#e5edf9;overflow-wrap:anywhere}'
+            '#field-report-case h3{font-size:clamp(1.25rem,2.4vw,1.65rem);line-height:1.24;'
+            'color:#fff;margin:0 0 .65rem}#field-report-case p{margin:0;line-height:1.6;color:#d1dcef}'
+            '#field-report-case ol{grid-area:1/2/3/3;margin:auto 0;padding-left:1.55rem;list-style:decimal}'
+            '#field-report-case li::marker{color:#c4b5fd;font-weight:700}'
+            '#field-report-case a{display:flex;align-items:center;min-height:44px;line-height:1.45;'
+            'color:#a5f3fc;font-size:1rem;text-underline-offset:.2em;padding:.45rem 0;font-weight:600}'
+            '#field-report-case a:focus-visible{outline:3px solid #fde68a;outline-offset:3px}'
+            '#field-report-case li+li{border-top:1px solid #465479}'
+            '@media(max-width:740px){#field-report-case{grid-template-columns:minmax(0,1fr)}'
+            '#field-report-case ol{grid-area:auto}}/*report:end*/')
+    source = re.sub(r'/\*report:start\*/[\s\S]*?/\*report:end\*/', '', source)
     assert len(re.findall(section, source)) <= 1 and len(re.findall(styles, source)) <= 1
     base = re.sub(styles, '', re.sub(section, '', source))
     style = '<style id="zion-home-guides-styles">'
     assert base.count(style) == 1 and 'id="it-planning-tools"' not in base
     base = base.replace(style, style + css, 1)
     anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
-    block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'?lang={language.lower()}'
+    model_cost = (
+        f'<p><a href="/ai-model-cost-calculator/{suffix}" hreflang="{language}">'
+        f'{e(IT_TOOLS[locale]["modelCost"])}</a></p>'
+    )
+    block = ('<!--it-tools:start-->' + planning_tools(locale) + model_cost + seo_content_optimizer_link(locale)
+             + cloud_budget_review_link(locale) + '<!--it-tools:end-->')
+    block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
-    return result
+    return connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
 
 
 def scope_change_promotion(locale):
@@ -451,6 +686,22 @@ def render(locale, is_home=False, *, is_catalog=False):
     catalog_style = CATALOG_STYLE if is_catalog else ''
     resources_class = 'resources catalog-selected' if is_catalog else 'resources'
     schema = json.dumps({'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':intro,'url':canonical,'inLanguage':c['lang']},ensure_ascii=False).replace('<','\\u003c')
+    pt_home = is_home and locale == 'pt'
+    default_directory_links = f'<a href="{showcase(locale)}">{e(c["network"])}</a><a href="{network(locale)}">{e(c["directory"])}</a>'
+    pt_catalog = '<a href="/pt/apps-network/" hreflang="pt-BR">Catálogo de apps</a>'
+    header_directory_links = pt_catalog if pt_home else default_directory_links
+    footer_directory_links = (
+        pt_catalog + '<a href="/pt/apps/" hreflang="pt-BR">Ferramentas e guias</a><a href="/pt/apps-network-showcase/" hreflang="pt-BR">Vitrine de soluções</a>'
+        '<a href="/zion-app-network/home-pt.html" hreflang="pt-BR">Diretório da rede de apps</a>'
+        if pt_home else default_directory_links
+    )
+    hero_actions = (
+        '<a class="button" href="/pt/discovery/#dq" hreflang="pt-BR">Começar o Discovery gratuito <span aria-hidden="true">→</span></a>'
+        '<a class="button secondary" href="/pt/apps-network/" hreflang="pt-BR">Ver o catálogo de apps</a>'
+        if pt_home else
+        f'<a class="button" href="#resources">{e(c["tools"])} <span aria-hidden="true">↓</span></a>'
+        f'<a href="{network(locale)}">{e(c["directory"])} <span aria-hidden="true">↗</span></a>'
+    )
     return f'''<!doctype html>
 <html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Zion Tech Group</title><meta name="description" content="{e(intro)}">
@@ -459,13 +710,13 @@ def render(locale, is_home=False, *, is_catalog=False):
 <link rel="stylesheet" href="/assets/css/apps-showcase.css"><script type="application/ld+json">{schema}</script>{catalog_style}</head>
 <body class="zion-showcase" data-apps-showcase="{RELEASE}">
 <a class="skip" href="#main">{e(c['skip'])}</a>
-<header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
-<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions"><a class="button" href="#resources">{e(c['tools'])} <span aria-hidden="true">↓</span></a><a href="{network(locale)}">{e(c['directory'])} <span aria-hidden="true">↗</span></a></div></section>
+<header class="wrap"><div class="top"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{home(locale)}">{e(c['home'])}</a>{header_directory_links}<a class="button secondary" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])}</a></nav></div><nav class="languages" aria-label="{e(c['languages'])}">{languages(locale,is_home,is_catalog=is_catalog)}</nav></header>
+<main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions">{hero_actions}</div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
+{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p>{home_discovery_preview(locale) if is_home else ''}</div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
-<footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}"><a href="{showcase(locale)}">{e(c['network'])}</a><a href="{network(locale)}">{e(c['directory'])}</a><a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
+<footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}">{footer_directory_links}<a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
 '''
 
@@ -618,6 +869,7 @@ def files():
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
             content = connect_planning_tools(content, "en")
+            content = add_english_home_discovery_preview(content, root=path == 'public/index.html')
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content

@@ -98,6 +98,7 @@ def travel_card(lang):
     return (f'<article class="zhg-card" id="visit-distance"><h3>{escape(copy["title"])}</h3>'
             f'<p>{escape(copy["intro"])}</p>'
             f'<a href="{route(lang, SUPPORT)}#task-example">{escape(copy["try"])}</a>'
+            f'<a href="{route(lang, TIME_STEPS[-1])}#task-example">{escape(copy["hours"])}</a>'
             f'<a href="{discovery}#dq">{escape(copy["discovery"])}</a>'
             f'<details><summary>{escape(copy["plan"])}</summary><p>{escape(copy["offer"])}</p>'
             f'<a href="{CONSULTING_BRL}">{escape(copy["pay"])}</a></details></article>')
@@ -357,6 +358,14 @@ def planner_link(lang, style=''):
     return f'<a{css} href="{url}" hreflang="{locale}">{escape(PLANNING[lang]["action"])}</a>'
 
 
+def pilot_cost_link(lang):
+    suffix = {'en': '', 'pt': '-pt-br'}.get(lang, f'-{lang}')
+    locale = 'pt-BR' if lang == 'pt' else lang
+    url = f'/zion-app-network/app-to-pilot-paths-2026{suffix}.html#pilot-unit-cost-example'
+    return (f'<a href="{url}" hreflang="{locale}" data-pilot-cost-example>'
+            f'{escape(PLANNING[lang]["costExample"])}</a>')
+
+
 def promote(root, lang):
     copy = PLANNING[lang]
     map_url = '/ai-opportunity-mapper/' if lang == 'pt' else f'/{lang}/ai-opportunity-mapper/'
@@ -391,7 +400,7 @@ def promote(root, lang):
             raise ValueError(f'Missing homepage planning section: {file}')
         if 'id="pilot-planner-start"' not in source:
             promo = (f'<article class="zhg-card" id="pilot-planner-start"><h3>{escape(copy["title"])}</h3>'
-                     f'<p>{escape(copy["intro"])}</p>{planner}</article>')
+                     f'<p>{escape(copy["intro"])}</p>{planner} {pilot_cost_link(lang)}</article>')
             if source.count(marker) != 1:
                 raise ValueError(f'Missing homepage planning grid: {file}')
             source = source.replace(marker, marker + '\n  ' + promo, 1)

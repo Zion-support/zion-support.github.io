@@ -6,7 +6,9 @@
   const result = byId('result');
   byId('inputs').addEventListener('input', () => { result.hidden = true; });
   byId('build').addEventListener('click', () => {
-    if (!inputs.every(input => input.reportValidity())) return;
+    if (!inputs.every(input => input.reportValidity())) {
+      return;
+    }
     const [count, before, target] = inputs.map(input => input.valueAsNumber);
     byId('current').textContent = hours.format(count * before / 60);
     byId('goal').textContent = hours.format(count * target / 60);
