@@ -35,7 +35,7 @@ console.log('');
 
 // Run each agent
 for (const agent of agents) {
-  if (!agent.enabled) continue;
+  if (!agent.enabled) {continue;}
   
   console.log(`▶️  Running ${agent.name}...`);
   const start = Date.now();
@@ -85,9 +85,9 @@ try {
 let totalIssues = 0;
 for (const key of Object.keys(findings)) {
   const data = findings[key];
-  if (data.issues) totalIssues += data.issues.length;
-  if (data.bugs) totalIssues += data.bugs.length;
-  if (data.typeErrors) totalIssues += data.typeErrors.length;
+  if (data.issues) {totalIssues += data.issues.length;}
+  if (data.bugs) {totalIssues += data.bugs.length;}
+  if (data.typeErrors) {totalIssues += data.typeErrors.length;}
 }
 
 log.totalIssuesFound = totalIssues;
