@@ -146,6 +146,15 @@ const INDUSTRIES = [
   { key: "healthcare-&-life-sciences", label: "Healthcare & Life Sciences", emoji: "🏥", color: "from-pink-500 to-rose-500",   count: 12,  sample: "AI Drug Discovery & Molecular Design" },
 ];
 
+type ReleaseNote = {
+  id: string;
+  released_at: string;
+  changelog: string;
+  changelog_summary?: string;
+  tags?: string[];
+  featured?: boolean;
+};
+
 export default function HomePage() {
   const services: Service[] = allServices as Service[];
 
@@ -158,7 +167,7 @@ export default function HomePage() {
 
   const serviceCount = allServices.length;
   const [quickView, setQuickView] = useState<Service | null>(null);
-  const [releaseNotes, setReleaseNotes] = useState<any[]>([]);
+  const [releaseNotes, setReleaseNotes] = useState<ReleaseNote[]>([]);
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const [time, setTime] = useState('');
@@ -190,7 +199,7 @@ export default function HomePage() {
     const t  = setTimeout(() => ac.abort(), 8_000);
     fetch('/data/release_notes.json', { signal: ac.signal })
       .then(r => r.ok ? r.json() : Promise.reject(r))
-      .then(d  => setReleaseNotes(d.entries || []))
+      .then((d: { entries?: ReleaseNote[] }) => setReleaseNotes(d.entries || []))
       .catch(() => {/* leave empty — freshFeatures fallback handles it */})
       .finally(() => clearTimeout(t));
   }, []);
@@ -210,14 +219,14 @@ export default function HomePage() {
   // Dynamic popular services — changes automatically when catalog updates
   const popularServices = useMemo(() =>
     services
-      .filter((s: any) => s.popular == true)
-      .map(s => ({
+      .filter((s) => s.popular == true)
+      .map<Service & { _score: number }>(s => ({
         ...s,
         _score: (s.features?.length || 0) * 3
               + (s.benefits?.length || 0) * 2
               + (s.description || '').length * 0.3
       }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 50),
     [services]
   );
@@ -232,7 +241,7 @@ export default function HomePage() {
   // Pulls featured services using data/release_notes.json scoring.
   // Falls back to freshFeatures if dataset not loaded or empty.
   const newsItems = useMemo(() => {
-    const toCard = (s: any) => ({
+    const toCard = (s: Service) => ({
       id: s.id,
       title: s.title,
       desc: s.description,
@@ -242,8 +251,8 @@ export default function HomePage() {
 
     if (!releaseNotes.length) {
       return allServices
-        .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-        .sort((a: any, b: any) => b._score - a._score)
+        .map((s) => ({ ...toCard(s), sortScore: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
+        .sort((a, b) => b.sortScore - a.sortScore)
         .slice(0, 6)
         .map(toCard);
     }
@@ -271,19 +280,19 @@ export default function HomePage() {
           desc: r.changelog,
           tag: ENTRY_TAG_MAP[(r.tags || [])[0]] || 'New',
           color: CATEGORIES.find((c) => c.key === svc.category)?.color || 'from-purple-500 to-indigo-500',
-          _score: SCORE_FEATURED * (r.featured ? 1 : 0)
+          sortScore: SCORE_FEATURED * (r.featured ? 1 : 0)
                    + SCORE_TAG       * tagCount
                    + SCORE_FEATURES  * (svc.features?.length || 0)
                    - SCORE_RECENCY   * daysAgo,
         };
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
-      .sort((a, b) => b._score - a._score)
+      .sort((a, b) => b.sortScore - a.sortScore)
       .slice(0, 6);
     if (merged.length) { return merged; }
     return allServices
-      .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .map((s) => ({ ...toCard(s), sortScore: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
+      .sort((a, b) => b.sortScore - a.sortScore)
       .slice(0, 6)
       .map(toCard);
   }, [allServices, releaseNotes]);
@@ -945,7 +954,7 @@ export default function HomePage() {
           </div>
           <div className="overflow-x-auto pb-4 -mb-4">
             <div className="flex gap-4" style={{ minWidth:'max-content', paddingBottom:'8px' }}>
-              {popularServices.map((service: any) => {
+              {popularServices.map((service) => {
                 const catMeta = CATEGORIES.find(c => c.key === service.category) || CATEGORIES[0];
                 return (
                   <Link
@@ -982,9 +991,9 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {CATEGORIES.map(cat => {
-              const catServices = services.filter((s: any) => s.category === cat.key);
+              const catServices = services.filter((s) => s.category === cat.key);
               const n = catServices.length;
-              const catCounts: number[] = CATEGORIES.map(c => services.filter((s: any) => s.category === c.key).length);
+              const catCounts: number[] = CATEGORIES.map(c => services.filter((s) => s.category === c.key).length);
               const maxN = Math.max(...(catCounts.length > 0 ? catCounts : [1]));
               const pct = maxN > 0 ? (n / maxN) * 100 : 0;
               return (
@@ -1033,7 +1042,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {catServices.map((service: any) => {
+                  {catServices.map((service) => {
                     const benefit = (service.benefits && service.benefits.length > 0)
                       ? service.benefits[0] : '';
                     return (
@@ -1193,7 +1202,7 @@ export default function HomePage() {
                 slug: '/blog/cyber-incident-response-retainer-ready-before-breach/',
                 emoji: '🛡️',
               },
-            ].map((post: any) => (
+            ].map((post) => (
               <Link key={post.slug} href={post.slug} className="glass-card flex flex-col gap-3 p-6 hover:border-purple-500/40 group">
                 <span className="text-3xl">{post.emoji}</span>
                 <div>
@@ -1395,7 +1404,7 @@ export default function HomePage() {
                 .sort((a, b) => new Date(b.released_at).getTime() - new Date(a.released_at).getTime())
                 .slice(0, 5)
                 .map(r => ({ r, svc: lookup.get(r.id) as Service | undefined }))
-                .filter((x): x is { r: any; svc: Service } => x.svc !== undefined)
+                .filter((x): x is { r: ReleaseNote; svc: Service } => x.svc !== undefined)
                 .map(({ r, svc }) => {
                   const daysAgo = Math.max(0, Math.round((Date.now() - new Date(r.released_at).getTime()) / 86_400_000));
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
