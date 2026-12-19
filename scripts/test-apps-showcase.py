@@ -83,6 +83,28 @@ class Showcase(unittest.TestCase):
                     self.assertEqual(link['href'], '/' + slug + '/' + suffix)
                     self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
 
+    def test_readiness_is_a_local_self_assessment_after_existing_pilot_links(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        for locale, suffix in routes.items():
+            paths = ['public' + m.home(locale) + 'index.html']
+            if locale == 'en':
+                paths.append('public/index.html')
+            for path in paths:
+                source = files[path]
+                start = source.index('data-home-guide="discovery-first-win-guide"')
+                end = source.index('</article>', start)
+                self.assertEqual(source.count('data-home-readiness'), 1)
+                self.assertIn('data-home-readiness', source[start:end])
+                self.assertEqual(source.count('/ai-readiness-assessment/'), 1)
+                self.assertEqual(
+                    Page(source[start:end]).find('a')[-1]['href'],
+                    '/ai-readiness-assessment/' + suffix,
+                )
+                self.assertEqual(Page(source[start:end]).find('a')[-1]['hreflang'], m.COPY[locale]['lang'])
+                self.assertEqual(m.connect_readiness_self_assessment(source, locale), source)
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():

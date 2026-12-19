@@ -353,6 +353,33 @@ def field_report_case(locale):
             '</section>')
 
 
+def connect_readiness_self_assessment(source, locale):
+    """Append the local self-assessment to the existing pilot card, without replacing its links."""
+    copy = {
+        'en': ("Take the AI readiness self-assessment", "This does not start a Discovery or contact Zion."),
+        'pt': ("Fazer a autoavaliação de prontidão para IA", "A autoavaliação não inicia o Discovery nem contata a Zion."),
+        'es': ("Hacer la autoevaluación de preparación para la IA", "La autoevaluación no inicia un Discovery ni contacta con Zion."),
+        'fr': ("Faire l’autoévaluation de préparation à l’IA", "L’autoévaluation ne lance pas de Discovery et ne contacte pas Zion."),
+        'de': ("Selbsteinschätzung zur KI-Bereitschaft starten", "Die Selbsteinschätzung startet keine Discovery und nimmt keinen Kontakt zu Zion auf."),
+    }
+    language = COPY[locale]['lang']
+    target = '/ai-readiness-assessment/' + ('' if locale == 'en' else f'index-{language.lower()}.html')
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-readiness><a href="{target}" hreflang="{language}">{e(label)}</a>. '
+        f'{e(note)}</p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="discovery-first-win-guide"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-readiness>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage readiness card: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -402,7 +429,7 @@ def connect_planning_tools(source, locale):
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
-    return result
+    return connect_readiness_self_assessment(result, locale)
 
 
 def scope_change_promotion(locale):
