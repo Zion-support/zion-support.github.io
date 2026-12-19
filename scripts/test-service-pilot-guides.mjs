@@ -38,7 +38,11 @@ test('JSON pointers handle root, arrays and escaped field names', () => {
 test('conversation prompts and conversion scenarios reflect changed inputs', () => {
   assert.match(nextReply('visit', 'partial'), /duration/)
   assert.match(nextReply('part', 'partial'), /quantity/)
-  assert.deepEqual(compareCompletions(200, 30, 36), { current: 60, proposed: 72, change: 12 })
-  assert.deepEqual(compareCompletions(200, 30, 0), { current: 60, proposed: 0, change: -60 })
-  assert.deepEqual(compareCompletions(0, 10, 50), { current: 0, proposed: 0, change: 0 })
+  const sampleVisits = 200
+  const baselineCompletionRate = 30
+  const improvedCompletionRate = 36
+  const zeroTrafficProposedRate = 50
+  assert.deepEqual(compareCompletions(sampleVisits, baselineCompletionRate, improvedCompletionRate), { current: 60, proposed: 72, change: 12 })
+  assert.deepEqual(compareCompletions(sampleVisits, baselineCompletionRate, 0), { current: 60, proposed: 0, change: -60 })
+  assert.deepEqual(compareCompletions(0, 10, zeroTrafficProposedRate), { current: 0, proposed: 0, change: 0 })
 })
