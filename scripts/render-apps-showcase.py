@@ -380,6 +380,39 @@ def connect_readiness_self_assessment(source, locale):
     return result
 
 
+def seo_content_optimizer_link(locale):
+    """Offer an optional basic on-page check without changing existing tools."""
+    copy = {
+        'en': (
+            "Check a draft for basic on-page SEO",
+            "See how often a target keyword appears and review a few basic page signals.",
+        ),
+        'pt': (
+            "Revisar o SEO básico de um rascunho",
+            "Veja quantas vezes a palavra-chave aparece e confira alguns sinais básicos da página.",
+        ),
+        'es': (
+            "Revisar el SEO básico de un borrador",
+            "Vea cuántas veces aparece una palabra clave y revise algunas señales básicas de la página.",
+        ),
+        'fr': (
+            "Vérifier les bases du SEO d’un brouillon",
+            "Comptez les occurrences d’un mot-clé et vérifiez quelques signaux de base de la page.",
+        ),
+        'de': (
+            "Einen Entwurf auf grundlegende SEO-Signale prüfen",
+            "Prüfen Sie, wie oft das Ziel-Keyword vorkommt, und sehen Sie sich einige grundlegende Seitensignale an.",
+        ),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    label, note = copy[locale]
+    return (
+        f'<p data-home-seo-optimizer><a href="/seo-content-optimizer/{suffix}" hreflang="{language}">'
+        f'{e(label)}</a>. {e(note)}</p>'
+    )
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -425,7 +458,8 @@ def connect_planning_tools(source, locale):
         f'<p><a href="/ai-model-cost-calculator/{suffix}" hreflang="{language}">'
         f'{e(IT_TOOLS[locale]["modelCost"])}</a></p>'
     )
-    block = '<!--it-tools:start-->' + planning_tools(locale) + model_cost + '<!--it-tools:end-->'
+    block = ('<!--it-tools:start-->' + planning_tools(locale) + model_cost + seo_content_optimizer_link(locale)
+             + '<!--it-tools:end-->')
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
