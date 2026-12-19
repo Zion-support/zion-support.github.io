@@ -246,6 +246,8 @@ function triggerNetlify() {
 
   const url = new URL(hook);
   const body = Buffer.from('{}');
+  const CONTENT_TYPE_HEADER = 'Content-Type';
+  const CONTENT_LENGTH_HEADER = 'Content-Length';
 
   const req = https.request(
     {
@@ -253,8 +255,8 @@ function triggerNetlify() {
       hostname: url.hostname,
       path: url.pathname + url.search,
       headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': body.length,
+        [CONTENT_TYPE_HEADER]: 'application/json',
+        [CONTENT_LENGTH_HEADER]: body.length,
       },
     },
     (res) => {
