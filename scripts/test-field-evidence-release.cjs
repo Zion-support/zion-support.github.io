@@ -21,7 +21,9 @@ function verify(html,l){
   const target=(l===home?'':'/'+l)+'/'+slug+'/';
   assert.deepEqual([...new Set(links.filter(link=>link.endsWith('/'+slug+'/')))], [target], 'localized '+slug+' '+l);
  }
- assert(html.includes('href="/apps/supplier-quote-evidence-workbench.html"'),'workbench link '+l);
+ const workbenchRoute=language=>'/apps/supplier-quote-evidence-workbench'+(language==='en'?'':'.'+(language==='pt'?'pt-br':language))+'.html';
+ const workbenchLinks=Array.from(html.matchAll(/href="(\/apps\/supplier-quote-evidence-workbench(?:\.[a-z-]+)?\.html)"/g),m=>m[1]);
+ assert.deepEqual([...new Set(workbenchLinks)],[workbenchRoute(l)],'localized workbench link '+l);
  assert(html.includes('href="'+roiRoute(l)+'"'),'localized ROI tool link '+l);
  for(const other of Object.keys(locales))if(other!==l)assert(!html.includes('href="'+roiRoute(other)+'"'),'wrong-language ROI tool link '+l+' → '+other);
 }
