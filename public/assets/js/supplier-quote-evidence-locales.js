@@ -1,6 +1,5 @@
 /* Localized display text only. Calculations and authorization checks remain in the shared workbench. */
-window.ZionQuoteEvidenceLocales = {
-  "pt-BR": {
+const ptBr = {
     "supplier": "Fornecedor",
     "title": "Comparador de propostas de fornecedores",
     "internal": "PLANEJAMENTO INTERNO — não é proposta, reserva, PO nem autorização.",
@@ -36,16 +35,19 @@ window.ZionQuoteEvidenceLocales = {
       "po": "PO aplicável ou pedido formal recebido",
       "zion": "Autorização escrita da Zion recebida separadamente"
     },
-    "errors": {
-      "Choose a supported currency.": "Selecione uma moeda disponível.",
-      "Markup must be between 40% and 500%.": "O markup deve ficar entre 40% e 500%.",
-      "Client tax rate must be between 0% and 100%.": "O tributo do cliente deve ficar entre 0% e 100%.",
-      "Complete every cost field; use 0 only when confirmed not applicable.": "Preencha todos os custos; use zero só se confirmado como não aplicável.",
-      "Costs must be finite, nonnegative and at most 1 billion.": "Use custos finitos, não negativos e de até 1 bilhão.",
-      "Use at most two decimal places for costs.": "Use até duas casas decimais nos custos.",
-      "Complete cost must be greater than zero.": "O custo integral deve ser maior que zero."
-    }
-  },
+    "errors": Object.fromEntries([
+      ["Choose a supported currency.","Selecione uma moeda disponível."],
+      ["Markup must be between 40% and 500%.","O markup deve ficar entre 40% e 500%."],
+      ["Client tax rate must be between 0% and 100%.","O tributo do cliente deve ficar entre 0% e 100%."],
+      ["Complete every cost field; use 0 only when confirmed not applicable.","Preencha todos os custos; use zero só se confirmado como não aplicável."],
+      ["Costs must be finite, nonnegative and at most 1 billion.","Use custos finitos, não negativos e de até 1 bilhão."],
+      ["Use at most two decimal places for costs.","Use até duas casas decimais nos custos."],
+      ["Complete cost must be greater than zero.","O custo integral deve ser maior que zero."]
+    ])
+};
+
+window.ZionQuoteEvidenceLocales = {
+  ...Object.fromEntries([["pt-BR", ptBr]]),
   "es": {
     "supplier": "Proveedor",
     "title": "Comparador de ofertas de proveedores",
@@ -82,15 +84,15 @@ window.ZionQuoteEvidenceLocales = {
       "po": "PO aplicable o pedido formal recibido",
       "zion": "Autorización escrita de Zion recibida por separado"
     },
-    "errors": {
-      "Choose a supported currency.": "Elija una moneda disponible.",
-      "Markup must be between 40% and 500%.": "El recargo debe estar entre el 40 % y el 500 %.",
-      "Client tax rate must be between 0% and 100%.": "El impuesto del cliente debe estar entre el 0 % y el 100 %.",
-      "Complete every cost field; use 0 only when confirmed not applicable.": "Complete todos los costes; use cero solo si se confirma que no corresponde.",
-      "Costs must be finite, nonnegative and at most 1 billion.": "Use costes finitos, no negativos y de hasta 1.000 millones.",
-      "Use at most two decimal places for costs.": "Use como máximo dos decimales en los costes.",
-      "Complete cost must be greater than zero.": "El coste completo debe ser superior a cero."
-    }
+    "errors": Object.fromEntries([
+      ["Choose a supported currency.","Elija una moneda disponible."],
+      ["Markup must be between 40% and 500%.","El recargo debe estar entre el 40 % y el 500 %."],
+      ["Client tax rate must be between 0% and 100%.","El impuesto del cliente debe estar entre el 0 % y el 100 %."],
+      ["Complete every cost field; use 0 only when confirmed not applicable.","Complete todos los costes; use cero solo si se confirma que no corresponde."],
+      ["Costs must be finite, nonnegative and at most 1 billion.","Use costes finitos, no negativos y de hasta 1.000 millones."],
+      ["Use at most two decimal places for costs.","Use como máximo dos decimales en los costes."],
+      ["Complete cost must be greater than zero.","El coste completo debe ser superior a cero."]
+    ])
   },
   "fr": {
     "supplier": "Fournisseur",
@@ -128,15 +130,15 @@ window.ZionQuoteEvidenceLocales = {
       "po": "Bon de commande applicable ou ordre formel reçu",
       "zion": "Autorisation écrite distincte de Zion reçue"
     },
-    "errors": {
-      "Choose a supported currency.": "Sélectionnez une devise proposée.",
-      "Markup must be between 40% and 500%.": "La majoration doit être comprise entre 40 % et 500 %.",
-      "Client tax rate must be between 0% and 100%.": "La taxe du client doit être comprise entre 0 % et 100 %.",
-      "Complete every cost field; use 0 only when confirmed not applicable.": "Renseignez tous les coûts ; utilisez zéro uniquement si le poste est confirmé sans objet.",
-      "Costs must be finite, nonnegative and at most 1 billion.": "Saisissez des coûts finis, positifs ou nuls, de 1 milliard maximum.",
-      "Use at most two decimal places for costs.": "Utilisez au maximum deux décimales pour les coûts.",
-      "Complete cost must be greater than zero.": "Le coût complet doit être supérieur à zéro."
-    }
+    "errors": Object.fromEntries([
+      ["Choose a supported currency.","Sélectionnez une devise proposée."],
+      ["Markup must be between 40% and 500%.","La majoration doit être comprise entre 40 % et 500 %."],
+      ["Client tax rate must be between 0% and 100%.","La taxe du client doit être comprise entre 0 % et 100 %."],
+      ["Complete every cost field; use 0 only when confirmed not applicable.","Renseignez tous les coûts ; utilisez zéro uniquement si le poste est confirmé sans objet."],
+      ["Costs must be finite, nonnegative and at most 1 billion.","Saisissez des coûts finis, positifs ou nuls, de 1 milliard maximum."],
+      ["Use at most two decimal places for costs.","Utilisez au maximum deux décimales pour les coûts."],
+      ["Complete cost must be greater than zero.","Le coût complet doit être supérieur à zéro."]
+    ])
   },
   "de": {
     "supplier": "Lieferant",
@@ -174,14 +176,14 @@ window.ZionQuoteEvidenceLocales = {
       "po": "Einschlägige Bestellung oder formaler Auftrag erhalten",
       "zion": "Separate schriftliche Zion-Freigabe erhalten"
     },
-    "errors": {
-      "Choose a supported currency.": "Wählen Sie eine unterstützte Währung.",
-      "Markup must be between 40% and 500%.": "Der Aufschlag muss zwischen 40 % und 500 % liegen.",
-      "Client tax rate must be between 0% and 100%.": "Die Kundensteuer muss zwischen 0 % und 100 % liegen.",
-      "Complete every cost field; use 0 only when confirmed not applicable.": "Füllen Sie alle Kostenfelder aus; null nur bei nachweislich nicht zutreffenden Posten.",
-      "Costs must be finite, nonnegative and at most 1 billion.": "Kosten müssen endlich, nicht negativ und höchstens 1 Milliarde sein.",
-      "Use at most two decimal places for costs.": "Verwenden Sie höchstens zwei Nachkommastellen.",
-      "Complete cost must be greater than zero.": "Die Gesamtkosten müssen größer als null sein."
-    }
+    "errors": Object.fromEntries([
+      ["Choose a supported currency.","Wählen Sie eine unterstützte Währung."],
+      ["Markup must be between 40% and 500%.","Der Aufschlag muss zwischen 40 % und 500 % liegen."],
+      ["Client tax rate must be between 0% and 100%.","Die Kundensteuer muss zwischen 0 % und 100 % liegen."],
+      ["Complete every cost field; use 0 only when confirmed not applicable.","Füllen Sie alle Kostenfelder aus; null nur bei nachweislich nicht zutreffenden Posten."],
+      ["Costs must be finite, nonnegative and at most 1 billion.","Kosten müssen endlich, nicht negativ und höchstens 1 Milliarde sein."],
+      ["Use at most two decimal places for costs.","Verwenden Sie höchstens zwei Nachkommastellen."],
+      ["Complete cost must be greater than zero.","Die Gesamtkosten müssen größer als null sein."]
+    ])
   }
 };
