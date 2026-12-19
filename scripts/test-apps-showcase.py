@@ -124,6 +124,47 @@ class Showcase(unittest.TestCase):
                     m.connect_illustrative_workload(original + (marker + block + closing) * 2 + following,
                                                     locale)
 
+    def test_procurement_scope_example_extends_only_the_smart_hands_card(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        homes = {'public' + m.home(code) + 'index.html': code for code in routes}
+        homes['public/index.html'] = 'en'
+        marker = '<p data-home-procurement-scope>'
+        for path, output in files.items():
+            if path not in homes:
+                self.assertNotIn(marker, output, path)
+        for path, locale in homes.items():
+            with self.subTest(path=path):
+                source = (ROOT / path).read_text()
+                self.assertEqual(files[path], source)
+                prefix, found, tail = source.partition(marker)
+                self.assertEqual(found, marker)
+                self.assertEqual(source.count(marker), 1)
+                block, closing, following = tail.partition('</p>')
+                self.assertTrue(closing)
+                self.assertTrue(following.startswith('</article>'))
+                card_start = prefix.rsplit('<article', 1)[1]
+                lang = m.COPY[locale]['lang']
+                self.assertIn('data-home-guide="field-services-smart-hands-playbook"', card_start)
+                if locale != 'en':
+                    guide_suffix = 'pt-br' if locale == 'pt' else locale
+                    self.assertEqual(Page(card_start).find('a')[-1]['href'],
+                                     f'/zion-app-network/field-quote-readiness-2026-{guide_suffix}.html')
+                anchor = {'href': '/ai-procurement-copilot/' + routes[locale] + '#scope-example',
+                          'hreflang': lang}
+                self.assertEqual(Page(block).find('a'), [anchor])
+                without = prefix + following
+                self.assertEqual(m.connect_procurement_scope_example(without, locale), source)
+                self.assertEqual(m.connect_procurement_scope_example(source, locale), source)
+                self.assertEqual(m.protected_parts(without), m.protected_parts(source))
+                self.assertEqual(Page(source).find('a'), [
+                    *Page(prefix).find('a'), anchor, *Page(following).find('a')
+                ])
+                with self.assertRaisesRegex(AssertionError, 'Homepage procurement ownership'):
+                    m.connect_procurement_scope_example(prefix + (marker + block + closing) * 2 + following,
+                                                        locale)
+
     def test_homepage_seo_and_cloud_budget_follow_model_cost_without_replacing_tools(self):
         routes = {'en': '', 'pt': 'pt/', 'es': 'es/', 'fr': 'fr/', 'de': 'de/'}
         files = m.files()
