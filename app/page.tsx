@@ -146,6 +146,15 @@ const INDUSTRIES = [
   { key: "healthcare-&-life-sciences", label: "Healthcare & Life Sciences", emoji: "🏥", color: "from-pink-500 to-rose-500",   count: 12,  sample: "AI Drug Discovery & Molecular Design" },
 ];
 
+type ReleaseNote = {
+  id: string;
+  released_at: string;
+  changelog: string;
+  changelog_summary?: string;
+  tags?: string[];
+  featured?: boolean;
+};
+
 export default function HomePage() {
   const services: Service[] = allServices as Service[];
 
@@ -158,7 +167,7 @@ export default function HomePage() {
 
   const serviceCount = allServices.length;
   const [quickView, setQuickView] = useState<Service | null>(null);
-  const [releaseNotes, setReleaseNotes] = useState<any[]>([]);
+  const [releaseNotes, setReleaseNotes] = useState<ReleaseNote[]>([]);
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const [time, setTime] = useState('');
@@ -190,7 +199,7 @@ export default function HomePage() {
     const t  = setTimeout(() => ac.abort(), 8_000);
     fetch('/data/release_notes.json', { signal: ac.signal })
       .then(r => r.ok ? r.json() : Promise.reject(r))
-      .then(d  => setReleaseNotes(d.entries || []))
+      .then((d: { entries?: ReleaseNote[] }) => setReleaseNotes(d.entries || []))
       .catch(() => {/* leave empty — freshFeatures fallback handles it */})
       .finally(() => clearTimeout(t));
   }, []);
@@ -1395,7 +1404,7 @@ export default function HomePage() {
                 .sort((a, b) => new Date(b.released_at).getTime() - new Date(a.released_at).getTime())
                 .slice(0, 5)
                 .map(r => ({ r, svc: lookup.get(r.id) as Service | undefined }))
-                .filter((x): x is { r: any; svc: Service } => x.svc !== undefined)
+                .filter((x): x is { r: ReleaseNote; svc: Service } => x.svc !== undefined)
                 .map(({ r, svc }) => {
                   const daysAgo = Math.max(0, Math.round((Date.now() - new Date(r.released_at).getTime()) / 86_400_000));
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
