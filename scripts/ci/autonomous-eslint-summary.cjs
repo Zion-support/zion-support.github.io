@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 
+const gitShaLength = 40;
 const events = new Set(['pull_request', 'push', 'schedule', 'workflow_dispatch']);
 
 function diagnostics(report) {
@@ -38,7 +39,7 @@ function diagnostics(report) {
 function renderSummary(env, readReport) {
   const runEvent = events.has(env.GITHUB_EVENT_NAME) ? env.GITHUB_EVENT_NAME : 'unknown';
   const sha = env.ESLINT_CHECKED_SHA;
-  const checked = typeof sha === 'string' && sha.length === 40 && /^[0-9a-f]+$/i.test(sha)
+  const checked = typeof sha === 'string' && sha.length === gitShaLength && /^[0-9a-f]+$/i.test(sha)
     ? sha.toLowerCase()
     : 'unavailable';
   const status = env.ESLINT_EXIT_CODE;
