@@ -430,6 +430,34 @@ def cloud_budget_review_link(locale):
     )
 
 
+def connect_smart_dispatch_example(source, locale):
+    """Add a read-only example to the existing field-ticket guide card."""
+    copy = {
+        'en': ("Fictional example.", "See why the nearest technician may not qualify"),
+        'pt': ("Exemplo fictício.", "Veja por que o técnico mais próximo pode não ter a qualificação necessária"),
+        'es': ("Ejemplo ficticio.", "Vea por qué la persona técnica más cercana puede no cumplir los requisitos"),
+        'fr': ("Exemple fictif.", "Voyez pourquoi le technicien le plus proche peut ne pas avoir la qualification requise"),
+        'de': ("Fiktives Beispiel.", "Warum die nächstgelegene Fachkraft nicht immer qualifiziert ist"),
+    }
+    intro, label = copy[locale]
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    target = f'/smart-dispatch-optimizer/{suffix}#dispatch-example'
+    addition = (
+        f'<p data-home-smart-dispatch>{e(intro)} '
+        f'<a href="{target}" hreflang="{language}">{e(label)}</a></p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-ticket-types"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-smart-dispatch>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage field-ticket card: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -480,7 +508,7 @@ def connect_planning_tools(source, locale):
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
-    return connect_readiness_self_assessment(result, locale)
+    return connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
 
 
 def scope_change_promotion(locale):

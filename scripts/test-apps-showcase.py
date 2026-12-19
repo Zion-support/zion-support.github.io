@@ -129,6 +129,25 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(Page(source[start:end]).find('a')[-1]['hreflang'], m.COPY[locale]['lang'])
                 self.assertEqual(m.connect_readiness_self_assessment(source, locale), source)
 
+    def test_homepage_smart_dispatch_fictional_example_follows_existing_field_ticket_link(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        for path, locale in paths.items():
+            source = files[path]
+            start = source.index('data-home-guide="field-ticket-types"')
+            end = source.index('</article>', start)
+            self.assertEqual(source.count('data-home-smart-dispatch'), 1)
+            self.assertEqual(source.count('/smart-dispatch-optimizer/'), 1)
+            self.assertIn('data-home-smart-dispatch', source[start:end])
+            self.assertEqual(Page(source[start:end]).find('a')[-1], {
+                'href': '/smart-dispatch-optimizer/' + routes[locale] + '#dispatch-example',
+                'hreflang': m.COPY[locale]['lang'],
+            })
+            self.assertEqual(m.connect_smart_dispatch_example(source, locale), source)
+
     def test_complete_copy_and_distinct_translations(self):
         self.assertEqual(set(m.COPY),{'en','pt','es','fr','de'})
         for locale,c in m.COPY.items():
