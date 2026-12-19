@@ -216,6 +216,30 @@
       if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/')) return 'Guia ou catálogo';
       return 'Serviço';
     }
+    // BEGIN PT resource overrides
+    MAP={
+      "field-service":[["Checklist para visita técnica em campo","/zion-app-network/field-visit-handoff-2026-pt-br.html","Guia"],["Guia de serviços de campo e Smart Hands","/pt/apps/field-services-smart-hands-playbook.html","Guia"]],
+      "healthcare":[["Suíte de automação de IA para saúde","/pt/healthcare-ai-suite/","Visão geral"]],
+      "finance":[["Guia de piloto FinOps mensurável","/pt/apps/finops-pilot-guide.html","Guia"],["Estimador de cenários FinOps","/pt/apps/finops-scenario-estimator.html","Ferramenta"]],
+      "energy":[["Calculadora de emissões de uma página","/zion-app-network/lab/pt/website-carbon-estimator.html","Ferramenta"]],
+      "retail":[["Suíte de automação de IA para varejo","/pt/retail-ai-suite/","Visão geral"]],
+      "other":[["Catálogo de ferramentas e guias Zion","/pt/apps-network/","Catálogo"]],
+      "support":[["Avaliação do suporte de TI","/managed-it-health-check/","Ferramenta"],["Serviços de suporte de TI","/pt/it-support-services/","Serviço"]],
+      "sla":[["Calculadora de indisponibilidade e créditos de SLA","/pt/sla-calculator/","Ferramenta"],["Guia da central de operações de IA e TI","/pt/apps/ai-it-ops-command-center.html","Guia"]],
+      "costs":[["Estimador de cenários FinOps","/pt/apps/finops-scenario-estimator.html","Ferramenta"],["Guia de piloto FinOps mensurável","/pt/apps/finops-pilot-guide.html","Guia"]],
+      "sales":[["Classificação de leads com IA","/pt/zion-ai-lead-scoring/","Visão geral"],["Orbitador de campanhas de vendas com IA","/pt/zion-ai-sales-campaign-orbiter/","Visão geral"]],
+      "data":[["Guia do primeiro resultado mensurável","/pt/apps/discovery-first-win-guide.html","Guia"],["Matriz de evidências para seleção de apps de IA","/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html","Ferramenta"]]
+    };
+    recommendedResources=function(industry, challenge){
+      const ranked=(MAP[challenge]||[]).concat(MAP[industry]||[]);
+      const picks=Array.from(new Map(ranked.map(resource=>[resource[1],resource])).values());
+      if(picks.length<3&&!picks.some(resource=>resource[1]===MAP.other[0][1]))picks.push(MAP.other[0]);
+      return picks.slice(0,4);
+    };
+    recommendationKind=function(path){
+      return Object.values(MAP).flat().find(function(resource){return resource[1]===path;})?.[2] || 'Guia';
+    };
+    // END PT resource overrides
     var form=document.getElementById('dq');
     if(!form)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
