@@ -74,8 +74,12 @@ class Showcase(unittest.TestCase):
                 links = Page(promo).find('a')
                 self.assertEqual(len(links), len(slugs))
                 for slug, link in zip(slugs, links):
-                    default = 'pt' if slug == 'managed-it-health-check' else 'en'
-                    suffix = '' if locale == default else locale + '/'
+                    if slug == 'ai-model-cost-calculator':
+                        suffix = {'en': '', 'pt': '?lang=pt-br', 'es': '?lang=es',
+                                  'fr': '?lang=fr', 'de': '?lang=de'}[locale]
+                    else:
+                        default = 'pt' if slug == 'managed-it-health-check' else 'en'
+                        suffix = '' if locale == default else locale + '/'
                     self.assertEqual(link['href'], '/' + slug + '/' + suffix)
                     self.assertEqual(link['hreflang'], m.COPY[locale]['lang'])
 
