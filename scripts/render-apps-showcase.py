@@ -17,6 +17,66 @@ ORIGIN = 'https://ziontechgroup.com'
 RELEASE = 'apps-showcase-2026-11-12-v1'
 e = html.escape
 
+HOME_DISCOVERY_PREVIEW = {
+    "en": [
+        "See a fictional example (no signup)",
+        "In this example, 3 of 12 field visit reports lacked a required photo. A practical first step is to add that photo to the checklist and count how many of the next 12 reports are complete on first review.",
+        "This is a sample, not a personalized result. You do not need an email address to view it."
+    ],
+    "pt": [
+        "Ver um exemplo fictício sem cadastro",
+        "Neste exemplo, 3 de 12 relatórios de visitas técnicas chegaram sem a foto exigida. Um primeiro passo é incluir essa foto no checklist e contar quantos dos próximos 12 relatórios chegam completos na primeira revisão.",
+        "Este é só um exemplo, não um resultado personalizado. Você não precisa informar seu e-mail para vê-lo."
+    ],
+    "es": [
+        "Ver un ejemplo ficticio sin registrarse",
+        "En este ejemplo, a 3 de 12 informes de visitas técnicas les faltaba una foto obligatoria. Un primer paso es añadir esa foto a la lista de verificación y contar cuántos de los próximos 12 informes están completos en la primera revisión.",
+        "Es un ejemplo, no un resultado personalizado. No hace falta indicar un correo electrónico para verlo."
+    ],
+    "fr": [
+        "Voir un exemple fictif sans inscription",
+        "Dans cet exemple, 3 rapports d’intervention sur 12 ne contenaient pas une photo obligatoire. Une première étape consiste à ajouter cette photo à la liste de contrôle et à compter combien des 12 prochains rapports sont complets dès la première vérification.",
+        "Il s’agit d’un exemple, pas d’un résultat personnalisé. Aucune adresse e-mail n’est nécessaire pour le consulter."
+    ],
+    "de": [
+        "Fiktives Beispiel ohne Anmeldung ansehen",
+        "In diesem Beispiel fehlt bei 3 von 12 Berichten zu Vor-Ort-Einsätzen ein erforderliches Foto. Ein erster Schritt: Ergänzen Sie das Foto in der Checkliste und zählen Sie, wie viele der nächsten 12 Berichte bei der ersten Prüfung vollständig sind.",
+        "Dies ist ein Beispiel, kein personalisiertes Ergebnis. Zum Ansehen ist keine E-Mail-Adresse nötig."
+    ]
+}
+
+
+def home_discovery_preview(locale):
+    title, example, note = HOME_DISCOVERY_PREVIEW[locale]
+    return (f'<details id="discovery-preview"><summary>{e(title)}</summary>'
+            f'<p>{e(example)}</p><p>{e(note)}</p></details>')
+
+
+def add_english_home_discovery_preview(content, *, root):
+    """Keep the sample owned by the renderer in the two legacy home layouts."""
+    owned = r'(?m)^[ \t]*<details id="discovery-preview">[\s\S]*?</details>\n'
+    assert content.count('id="discovery-preview"') <= 1, 'Duplicate homepage Discovery sample'
+    base = re.sub(owned, '', content)
+    assert 'id="discovery-preview"' not in base, 'Unexpected homepage Discovery sample markup'
+    if root:
+        start = r'<section\b[^>]*\bid="free-discovery"[^>]*>'
+        end = '</section>'
+        action = r'(?m)^        <div class="row"'
+        indent = '        '
+    else:
+        start = r'<article class="card">\s*<h3>Discovery</h3>'
+        end = '</article>'
+        action = r'(?m)^  <div class="payrow">'
+        indent = ''
+    scopes = list(re.finditer(start, base))
+    assert len(scopes) == 1, 'Unique English Discovery sample section'
+    boundary = base.index(end, scopes[0].end())
+    candidates = list(re.finditer(action, base[scopes[0].end():boundary]))
+    assert len(candidates) == 1, 'Unique Discovery CTA container'
+    index = scopes[0].end() + candidates[0].start()
+    return base[:index] + indent + home_discovery_preview('en') + '\n' + base[index:]
+
+
 def showcase(locale):
     return ('/' if locale == 'en' else f'/{locale}/') + 'apps-network-showcase/'
 
@@ -654,7 +714,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions">{hero_actions}</div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
+{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p>{home_discovery_preview(locale) if is_home else ''}</div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}">{footer_directory_links}<a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
@@ -809,6 +869,7 @@ def files():
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
             content = connect_planning_tools(content, "en")
+            content = add_english_home_discovery_preview(content, root=path == 'public/index.html')
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content
