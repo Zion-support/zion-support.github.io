@@ -602,6 +602,38 @@ def connect_illustrative_workload(source, locale):
     return result
 
 
+def connect_procurement_scope_example(source, locale):
+    """Append a fictional scope example to the established service request card."""
+    labels = {
+        'en': 'Fictional example: compare quotes for the same scope',
+        'pt': 'Exemplo fictício: compare propostas com o mesmo escopo',
+        'es': 'Ejemplo ficticio: compare ofertas con el mismo alcance',
+        'fr': 'Exemple fictif : comparez des devis à périmètre identique',
+        'de': 'Fiktives Beispiel: Angebote mit demselben Leistungsumfang vergleichen',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-procurement-scope><a href="/ai-procurement-copilot/{suffix}#scope-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-procurement-scope><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-services-smart-hands-playbook"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-procurement-scope' not in base, f'Homepage procurement ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-procurement-scope') == 1, f'Homepage procurement card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage procurement controls: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -654,7 +686,8 @@ def connect_planning_tools(source, locale):
     assert count == 1 and protected_parts(result) == protected_parts(source)
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
     result = connect_rma_example(result, locale)
-    return connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
+    result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
+    return connect_procurement_scope_example(result, locale)
 
 
 def scope_change_promotion(locale):
