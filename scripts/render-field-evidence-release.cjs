@@ -91,7 +91,8 @@ function checkGuide(html, locale) {
       assert(!html.includes('href="' + target + '"'), 'Wrong locale tool link: ' + url + ' → ' + target);
     }
   }
-  for (const tool of ['/apps/supplier-quote-evidence-workbench.html', sla(locale), planner(locale)]) {assert(html.includes('href="' + tool + '"'), 'Required field tool missing: ' + tool);}
+  const supplier = '/apps/supplier-quote-evidence-workbench' + (locale === 'en' ? '' : '.' + (locale === 'pt' ? 'pt-br' : locale)) + '.html';
+  for (const tool of [supplier, sla(locale), planner(locale)]) {assert(html.includes('href="' + tool + '"'), 'Required field tool missing: ' + tool);}
   const roi = (locale === 'en' ? '/' : '/' + locale + '/') + 'roi-calc/';
   assert(html.includes('href="' + roi + '"'), 'Wrong locale ROI link: ' + url);
   for (const other of LOCALES) {
