@@ -234,6 +234,37 @@ class Showcase(unittest.TestCase):
             s=(ROOT/path).read_text();self.assertEqual(s.count('id="zion-apps-showcase"'),1)
             self.assertEqual(s.count('id="zion-apps-showcase-title"'),1)
 
+    def test_home_discovery_preview_is_native_local_and_regenerated(self):
+        self.assertEqual(set(m.HOME_DISCOVERY_PREVIEW), set(m.COPY))
+        outputs = m.files()
+        for route, locale in [('/', 'en')] + [(m.home(loc), loc) for loc in m.COPY]:
+            with self.subTest(route=route):
+                path = 'public' + route + 'index.html'
+                current = (ROOT / path).read_text()
+                block = m.home_discovery_preview(locale)
+                self.assertEqual(current.count(block), 1)
+                self.assertEqual(outputs[path], current)
+                self.assertEqual(Page(current).find('html')[0]['lang'], m.COPY[locale]['lang'])
+                self.assertEqual([tag for tag, _ in Page(block).tags],
+                                 ['details', 'summary', 'p', 'p'])
+                self.assertTrue(any(a.get('href') == m.discovery(locale)
+                                    for a in Page(current).find('a')))
+                if locale == 'en':
+                    indentation = '        ' if route == '/' else ''
+                    without = current.replace(indentation + block + '\n', '')
+                    rebuilt = m.add_english_home_discovery_preview(without, root=route == '/')
+                    self.assertEqual(rebuilt, current)
+                    self.assertEqual(m.add_english_home_discovery_preview(rebuilt, root=route == '/'),
+                                     current)
+                    with self.assertRaises(AssertionError):
+                        m.add_english_home_discovery_preview(
+                            current.replace(block, block + block), root=route == '/')
+                else:
+                    self.assertEqual(m.compose_home(locale, current.replace(block, '')), current)
+        for locale in m.COPY:
+            self.assertNotIn('id="discovery-preview"', m.render(locale))
+            self.assertNotIn('id="discovery-preview"', m.render(locale, is_catalog=True))
+
     def test_all_selected_resources_have_matching_locale(self):
         for l in m.COPY:
             suffix='' if l=='en' else '-pt-br' if l=='pt' else '-'+l
