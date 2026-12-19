@@ -205,6 +205,11 @@ for lang, hub in hubs.items():
         assert (finder, 'case-3') in page.links and (hub.cards['cloud-cost-estimator'], 'task-example') in page.links, home
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
+        suffix = {'en': '', 'pt': '-pt-br'}.get(lang, f'-{lang}')
+        cost_example = f'/zion-app-network/app-to-pilot-paths-2026{suffix}.html#pilot-unit-cost-example'
+        pilot_card = page.source.split('id="pilot-planner-start"', 1)[1].split('</article>', 1)[0]
+        assert page.source.count('data-pilot-cost-example') == 1, home
+        assert f'<a href="{cost_example}" hreflang="{LANG[lang]}" data-pilot-cost-example>' in pilot_card, home
         assert (collection, '') in page.links, home
         assert page.ids['visit-distance'] == 1 and TRAVEL[lang]['title'] in unescape(page.source)
         assert (hub.cards[SUPPORT], 'task-example') in page.links
