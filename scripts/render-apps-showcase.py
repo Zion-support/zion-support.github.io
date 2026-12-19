@@ -518,6 +518,32 @@ def connect_smart_dispatch_example(source, locale):
     return result
 
 
+def connect_rma_example(source, locale):
+    """Link the fictional return checklist from the existing asset-return card."""
+    labels = {
+        'en': "Fictional example: delivery isn’t acceptance",
+        'pt': "Exemplo fictício: entrega não é aceite",
+        'es': "Ejemplo ficticio: entrega no significa aceptación",
+        'fr': "Exemple fictif : la livraison ne vaut pas acceptation",
+        'de': "Fiktives Beispiel: Zustellung ist keine Annahme",
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-rma-example><a href="/zion-ai-rma-tracker/{suffix}#rma-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="asset-return-verification"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-rma-example>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage asset-return card: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -568,7 +594,8 @@ def connect_planning_tools(source, locale):
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
-    return connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
+    result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
+    return connect_rma_example(result, locale)
 
 
 def scope_change_promotion(locale):
