@@ -253,6 +253,14 @@ def localize_detail(source, locale, hub, slug, entries, catalog):
     return source
 
 
+def mirror_english_catalog_alias(root):
+    """Keep the legacy English URL on the exact rendered canonical catalog."""
+    primary = root / 'apps-network' / 'index.html'
+    alias = root / 'en' / 'apps-network' / 'index.html'
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    alias.write_bytes(primary.read_bytes())
+
+
 def connect(root):
     # Build these profiles from the already filtered public export. The project
     # roots stay untouched and retain their own independent Pages deployments.
@@ -344,6 +352,9 @@ def connect(root):
         if SCRIPT not in source:
             source = source.replace('</body>', SCRIPT + '</body>', 1)
         hub_file.write_text(nav_ui.practice_links(nav_ui.local_metadata(source), locale))
+    # Mirror after navigation and fragments are generated; both paths serve HTML
+    # directly, so old query strings and fragment URLs need no redirect handling.
+    mirror_english_catalog_alias(root)
     sitemap = root / "apps-network-sitemap.xml"
     if sitemap.is_file():
         sitemap.write_text(secure_destinations(sitemap.read_text()))
