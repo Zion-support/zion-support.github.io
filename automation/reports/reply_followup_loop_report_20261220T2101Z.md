@@ -52,5 +52,5 @@ Classificação dos 767:
 
 - Relatório local: este arquivo.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: `<HASH>` (`chore(reply-followup): run report 20261220T2101Z — 3 signals, 0 sends (no-op)`).
-- Push: `<HASH>` → `origin/deliver-homepage-sanity-20261114`.
+- Commit de relatório: `4f5024389d` (`chore(reply-followup): run report 20261220T2101Z — 3 signals, 0 sends (no-op)`).
+- Push: `4f5024389d` → `origin/deliver-homepage-sanity-20261114` (sucesso). Este commit é a única correção posterior (apenas preenche os hashes acima; nenhuma mudança de conclusão).
