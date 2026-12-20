@@ -71,6 +71,7 @@ Detection misses in this run:
 
 ## Delivery / git state
 
-- Committed this report by explicit path on `deliver-homepage-sanity-20261114`
-  and pushed; local == origin == ls-remote == GitHub API verified after push.
+- Commit `77ad146474` ("chore(reply-followup): run report 20261220T0901Z — 3 signals, 0 sends (no-op)") on `deliver-homepage-sanity-20261114`.
+- First push was rejected: the branch had moved to `498a7aed94` ("chore(sanity): tracker sync 2026-12-20T0901Z") while the run was in flight. Rebased onto it (`git rebase --autostash`, no force), then pushed `498a7aed94..77ad146474`.
+- Verified local == origin == ls-remote == GitHub API = `77ad146474ea30ec607c18a536835ab9107497f6`.
 - `.cron_last_commit_tracker` unchanged (homepage-sanity tracker only).
