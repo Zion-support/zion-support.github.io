@@ -574,6 +574,102 @@ def connect_site_survey_checklist(source, locale):
     return result
 
 
+def connect_illustrative_workload(source, locale):
+    """Add the localized workload example after the established IT operations guide."""
+    copy = {
+        'en': ("Try the illustrative workload calculator", "Example: compare ticket-handling hours with available team hours."),
+        'pt': ("Testar a calculadora de carga de trabalho", "Exemplo: compare as horas de atendimento aos chamados com as horas disponíveis da equipe."),
+        'es': ("Probar la calculadora de carga de trabajo", "Ejemplo: compare las horas de atención de tickets con las horas disponibles del equipo."),
+        'fr': ("Essayer le calculateur de charge de travail", "Exemple : comparez les heures de traitement des tickets aux heures disponibles de l’équipe."),
+        'de': ("Den Rechner zur Arbeitslast ausprobieren", "Beispiel: Vergleichen Sie den Zeitaufwand für Tickets mit den verfügbaren Teamstunden."),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-illustrative-workload><a href="/sla-risk-forecaster/{suffix}#workload-calculator" '
+        f'hreflang="{language}">{e(label)}</a>. {e(note)}</p>'
+    )
+    marker = r'<p data-home-illustrative-workload>[^<]*<a\b[^>]*>[^<]*</a>[^<]*</p>'
+    base, removed = re.subn(marker, '', source)
+    assert removed <= 1 and 'data-home-illustrative-workload' not in base, f'Homepage workload ownership: {locale}'
+    pattern = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+    def append(match):
+        prefix, marker, following = match[0].partition('<p data-home-rollout-evidence>')
+        return prefix + addition + marker + following
+
+    result, count = re.subn(pattern, append, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage operations card: {locale}'
+    return result
+
+
+def connect_rollout_evidence_example(source, locale):
+    """Link the static, fictional release evidence example after the workload calculator."""
+    labels = {
+        'en': 'Fictional example: incomplete observation is not approval',
+        'pt': 'Exemplo fictício: observação incompleta não é aprovação',
+        'es': 'Ejemplo ficticio: una observación incompleta no es una aprobación',
+        'fr': 'Exemple fictif : une observation incomplète ne vaut pas approbation',
+        'de': 'Fiktives Beispiel: Eine unvollständige Beobachtung ist keine Freigabe',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-rollout-evidence><a href="/deployment-guardian-ai/{suffix}#rollout-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-rollout-evidence><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-rollout-evidence' not in base, f'Homepage rollout ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-rollout-evidence') == 1, f'Homepage rollout card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage rollout controls: {locale}'
+    return result
+
+
+def connect_procurement_scope_example(source, locale):
+    """Append a fictional scope example to the established service request card."""
+    labels = {
+        'en': 'Fictional example: compare quotes for the same scope',
+        'pt': 'Exemplo fictício: compare propostas com o mesmo escopo',
+        'es': 'Ejemplo ficticio: compare ofertas con el mismo alcance',
+        'fr': 'Exemple fictif : comparez des devis à périmètre identique',
+        'de': 'Fiktives Beispiel: Angebote mit demselben Leistungsumfang vergleichen',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-procurement-scope><a href="/ai-procurement-copilot/{suffix}#scope-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-procurement-scope><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-services-smart-hands-playbook"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-procurement-scope' not in base, f'Homepage procurement ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-procurement-scope') == 1, f'Homepage procurement card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage procurement controls: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -626,7 +722,9 @@ def connect_planning_tools(source, locale):
     assert count == 1 and protected_parts(result) == protected_parts(source)
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
     result = connect_rma_example(result, locale)
-    return connect_site_survey_checklist(result, locale)
+    result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
+    result = connect_rollout_evidence_example(result, locale)
+    return connect_procurement_scope_example(result, locale)
 
 
 def scope_change_promotion(locale):
