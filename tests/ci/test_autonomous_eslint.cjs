@@ -315,3 +315,104 @@ test('new lint configuration and regression suite obey their own enabled policy'
     }
   });
 });
+
+
+const { writeSummary } = require('../../scripts/ci/autonomous-eslint-summary.cjs');
+
+function summaryFrom(status, report, settings = {}) {
+  const env = {
+    GITHUB_EVENT_NAME: 'pull_request',
+    ESLINT_CHECKED_SHA: 'eb434a3734753f89c1b790f833d79ce155d47459',
+    ESLINT_EXIT_CODE: status,
+    GITHUB_STEP_SUMMARY: '/fixture/summary',
+    ...settings,
+  };
+  let reads = 0;
+  let output = '';
+  writeSummary(env, {
+    readFileSync(filename, encoding) {
+      assert.equal(filename, '/tmp/eslint-report.json');
+      assert.equal(encoding, 'utf8');
+      reads++;
+      if (report === undefined) {
+        throw new Error('DO_NOT_DISCLOSE error happened');
+      }
+      return report;
+    },
+    appendFileSync(filename, contents, encoding) {
+      assert.equal(filename, '/fixture/summary');
+      assert.equal(encoding, 'utf8');
+      output += contents;
+    },
+  });
+  return { output, reads };
+}
+
+test('autonomous lint summarizes a clean run, including the actual checkout SHA', () => {
+  const { output, reads } = summaryFrom('0', '[{"messages":[]}]');
+  assert.equal(reads, 1);
+  assert.match(output, /Trigger: pull_request/);
+  assert.match(output, /Checked commit: eb434a3734753f89c1b790f833d79ce155d47459/);
+  assert.match(output, /Lint exit: 0 \(command passed\)/);
+  assert.match(output, /Files checked: 1\n- Files with diagnostics: 0/);
+  assert.match(output, /Errors: 0 \(including 0 fatal\)\n- Warnings: 0/);
+});
+
+test('autonomous lint reports counts for findings on push and schedule without report text', () => {
+  const report = JSON.stringify([
+    { filePath: '@DO_NOT_DISCLOSE/file.ts', source: 'DO_NOT_DISCLOSE', messages: [
+      { severity: 2, message: 'DO_NOT_DISCLOSE', ruleId: 'DO_NOT_DISCLOSE', fatal: true },
+      { severity: 1, message: 'DO_NOT_DISCLOSE', ruleId: 'DO_NOT_DISCLOSE' },
+    ] },
+    { messages: [] },
+  ]);
+  for (const event of ['push', 'schedule', 'workflow_dispatch']) {
+    const { output, reads } = summaryFrom('1', report, { GITHUB_EVENT_NAME: event });
+    assert.equal(reads, 1);
+    assert.ok(output.includes('Trigger: ' + event));
+    assert.match(output, /Lint exit: 1 \(diagnostics reported\)/);
+    assert.match(output, /Files checked: 2\n- Files with diagnostics: 1/);
+    assert.match(output, /Errors: 1 \(including 1 fatal\)\n- Warnings: 1/);
+    assert.doesNotMatch(output, /DO_NOT_DISCLOSE/);
+  }
+});
+
+test('autonomous lint distinguishes execution failure and missing or unexpected status', () => {
+  const { output, reads } = summaryFrom('2');
+  assert.match(output, /did not complete normally \(exit 2\)/);
+  assert.equal(reads, 0);
+  assert.match(summaryFrom(undefined).output, /did not return a status/);
+  const malformed = summaryFrom('DO_NOT_DISCLOSE', undefined, {
+    GITHUB_EVENT_NAME: '@DO_NOT_DISCLOSE',
+    ESLINT_CHECKED_SHA: 'eb434a3734753f89c1b790f833d79ce155d47459\n',
+  });
+  assert.equal(malformed.reads, 0);
+  assert.match(malformed.output, /unexpected status/);
+  assert.match(malformed.output, /Trigger: unknown\n- Checked commit: unavailable/);
+  assert.doesNotMatch(malformed.output, /DO_NOT_DISCLOSE|Files checked|Errors:/);
+});
+
+test('autonomous lint never prints unverified counts for absent or inconsistent reports', () => {
+  for (const [status, report] of [
+    ['1', undefined],
+    ['1', 'DO_NOT_DISCLOSE'],
+    ['1', '[{"messages":[]}]'],
+    ['1', '[{"messages":[{"message":"DO_NOT_DISCLOSE"}]}]'],
+    ['0', '[{"messages":[{"severity":1}]}]'],
+    ['0', '[]'],
+  ]) {
+    const { output } = summaryFrom(status, report);
+    assert.match(output, /Report unavailable, invalid, or inconsistent/);
+    assert.doesNotMatch(output, /DO_NOT_DISCLOSE|Files checked|Errors:/);
+  }
+});
+
+test('autonomous lint summary is a no-op without a GitHub runner summary path', () => {
+  assert.deepEqual(summaryFrom('0', undefined, { GITHUB_STEP_SUMMARY: '' }), { output: '', reads: 0 });
+});
+
+test('autonomous lint reports warning-only failures without implying any errors', () => {
+  const { output } = summaryFrom('1', '[{"messages":[{"severity":1}]}]');
+  assert.match(output, /Warning limit: 0 \(unchanged\)/);
+  assert.match(output, /Errors: 0 \(including 0 fatal\)\n- Warnings: 1/);
+});
