@@ -1,6 +1,6 @@
 // Comprehensive audit of servicesData.ts
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
 function* walkDir(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
