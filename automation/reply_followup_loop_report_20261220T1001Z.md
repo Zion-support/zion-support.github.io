@@ -81,5 +81,9 @@ proof `message_id` before writing `followup_sent`.
   `git ls-remote` `f7dfc93c63`, 0 ahead / 0 behind.
 - Working tree pre-existing dirty: `M outreach-send-log.jsonl` (concurrent outreach
   sends) plus untracked probe/report files; this run touched none of them.
-- Commit/push: pending (this section is updated by the delivery-verification commit).
+- Commit `57a53571ce` ("chore(reply-followup): run report 20261220T1001Z — 3 signals, 0 sends (no-op)")
+  pushed `f7dfc93c63..57a53571ce` on `deliver-homepage-sanity-20261114`.
+- Verified local == origin == ls-remote == GitHub API = `57a53571ce76689a49e2f601c6235ed0c385f230`,
+  0 ahead / 0 behind after push.
+- `.cron_last_commit_tracker` unchanged (homepage-sanity tracker only).
 - Delivery: final cron response (Telegram destination 8435383377).
