@@ -68,6 +68,15 @@ jobs:
         name: eslint-autonomous-report
         path: /tmp/eslint-report.json
         retention-days: 7
+    - name: Summarize autonomous ESLint run
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      env:
+        ESLINT_EXIT_CODE: ${{ steps.eslint.outputs.exit_code }}
+      shell: bash
+      run: |
+        checked_sha="$(git rev-parse --verify HEAD 2>/dev/null || true)"
+        ESLINT_CHECKED_SHA="$checked_sha" node scripts/ci/autonomous-eslint-summary.cjs
     - name: Check for errors
       env:
         ESLINT_EXIT_CODE: ${{ steps.eslint.outputs.exit_code }}
