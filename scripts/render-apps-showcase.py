@@ -670,6 +670,47 @@ def connect_procurement_scope_example(source, locale):
     return result
 
 
+def connect_supplier_qualification_example(source, locale):
+    """Support the existing quote-scope link with the fictional evidence step."""
+    copy = {
+        'en': ('The supplier covers the site, but does the sample quote include testing?',
+               'Check the supplier evidence'),
+        'pt': ('O fornecedor atende à unidade, mas a proposta fictícia inclui testes?',
+               'Confira as evidências do fornecedor'),
+        'es': ('El proveedor cubre la zona, pero ¿la oferta ficticia incluye las pruebas?',
+               'Revisa las evidencias del proveedor'),
+        'fr': ('Le fournisseur couvre le site, mais le devis fictif inclut-il les essais ?',
+               'Vérifiez les justificatifs du fournisseur'),
+        'de': ('Der Anbieter deckt den Standort ab. Sind die Tests im fiktiven Angebot enthalten?',
+               'Prüfen Sie die Nachweise des Anbieters'),
+    }
+    question, label = copy[locale]
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-supplier-qualification>{e(question)} '
+        f'<a href="/vendor-onboarding-copilot/{suffix}#onboarding-example" '
+        f'hreflang="{language}">{e(label)}</a>.</p>'
+    )
+    marker = r'<p data-home-supplier-qualification>[^<]*<a\b[^>]*>[^<]*</a>\.</p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-services-smart-hands-playbook"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+    quote = '<p data-home-procurement-scope>'
+
+    def insert(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-supplier-qualification' not in base, f'Homepage supplier ownership: {locale}'
+        assert base.count(quote) == 1, f'Homepage supplier quote anchor: {locale}'
+        return base.replace(quote, addition + quote, 1)
+
+    result, count = re.subn(card, insert, source)
+    assert count == 1 and result.count('data-home-supplier-qualification') == 1, f'Homepage supplier card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage supplier controls: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -724,7 +765,8 @@ def connect_planning_tools(source, locale):
     result = connect_rma_example(result, locale)
     result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
     result = connect_rollout_evidence_example(result, locale)
-    return connect_procurement_scope_example(result, locale)
+    result = connect_procurement_scope_example(result, locale)
+    return connect_supplier_qualification_example(result, locale)
 
 
 def scope_change_promotion(locale):
