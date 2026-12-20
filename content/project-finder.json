@@ -4,7 +4,7 @@
     "intro":"At $0.40 per hour, a job that runs for 720 hours instead of 160 costs $224 more. Check the hours first, then review storage and data transfer. Find related apps by task and filter by the language they open in.",
     "example":"Compare 160 and 720 hours",
     "guide":"Review the bill in three steps",
-    "find":"Search all 478 projects",
+    "find":"Search projects by task",
     "back":"Find this app in the project directory"
   },
   "pt": {
@@ -12,7 +12,7 @@
     "intro":"A R$ 0,40 por hora, uma rotina que roda por 720 horas em vez de 160 custa R$ 224 a mais. Confira as horas e depois o armazenamento e a transferência de dados. Busque outros apps pela tarefa e filtre pelo idioma de destino.",
     "example":"Comparar 160 e 720 horas",
     "guide":"Revisar a conta em três etapas",
-    "find":"Buscar nos 478 projetos",
+    "find":"Buscar projetos por tarefa",
     "back":"Ver este app no índice de projetos"
   },
   "es": {
@@ -20,7 +20,7 @@
     "intro":"A 0,40 € por hora, un proceso que se ejecuta durante 720 horas en vez de 160 cuesta 224 € más. Revisa las horas, el almacenamiento y la transferencia de datos. Busca otras aplicaciones por tarea y filtra por idioma de destino.",
     "example":"Comparar 160 y 720 horas",
     "guide":"Revisar la factura en tres pasos",
-    "find":"Buscar entre los 478 proyectos",
+    "find":"Buscar proyectos por tarea",
     "back":"Ver esta aplicación en el índice de proyectos"
   },
   "fr": {
@@ -28,7 +28,7 @@
     "intro":"À 0,40 € par heure, un traitement qui dure 720 heures au lieu de 160 coûte 224 € de plus. Vérifiez les heures, puis le stockage et les transferts de données. Recherchez d’autres applications par tâche et filtrez les résultats par langue.",
     "example":"Comparer 160 et 720 heures",
     "guide":"Vérifier la facture en trois étapes",
-    "find":"Rechercher parmi les 478 projets",
+    "find":"Rechercher des projets par tâche",
     "back":"Voir cette application dans l’index des projets"
   },
   "de": {
@@ -36,7 +36,7 @@
     "intro":"Bei 0,40 € pro Stunde kostet ein Prozess mit 720 statt 160 Stunden Laufzeit 224 € mehr. Prüfen Sie zuerst die Laufzeit, dann Speicher und Datenübertragung. Suchen Sie weitere Apps nach Aufgabe und filtern Sie nach der Sprache der Zielseite.",
     "example":"160 und 720 Stunden vergleichen",
     "guide":"Rechnung in drei Schritten prüfen",
-    "find":"Alle 478 Projekte durchsuchen",
+    "find":"Projekte nach Aufgabe durchsuchen",
     "back":"Diese App im Projektverzeichnis anzeigen"
   }
 }
