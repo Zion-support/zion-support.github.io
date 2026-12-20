@@ -154,20 +154,20 @@ for (const [name, altered] of [
 
 
 test('successful scheduled fallback cannot replace exact canary proof',async()=>{
-  const r = await evaluate({jobs:[publication,proofJob]});
+  const r = await evaluate({jobs:[publication,proofJob]}).catch(assert.fail);
   assert.equal(r.canary,'MISSING'); assert.equal(r.gateFail,true);
 });
 test('canary rejects mismatched run, attempt, SHA, failed step and pre-publish starting time',async()=>{
-  for(const bad of [{...canaryJob,run_id:id-1},{...canaryJob,run_attempt:2},{...canaryJob,head_sha:'b'.repeat(SHA_HEX_LENGTH)},
+  for(const bad of [{...canaryJob,"run_id":id-1},{...canaryJob,"run_attempt":2},{...canaryJob,"head_sha":'b'.repeat(SHA_HEX_LENGTH)},
     {...canaryJob,steps:[step('Verify live routes and semantic markers',done,'failure')]},
-    {...canaryJob,started_at:new Date(Date.parse(old)-MILLISECONDS_PER_SECOND).toISOString()}]) {
-    const r=await evaluate({jobs:[publication,proofJob,bad]});
+    {...canaryJob,"started_at":new Date(Date.parse(old)-MILLISECONDS_PER_SECOND).toISOString()}]) {
+    const r=await evaluate({jobs:[publication,proofJob,bad]}).catch(assert.fail);
     assert.equal(r.canary,'FAIL'); assert.equal(r.gateFail,true);
   }
 });
 test('exact canary passes and duplicates fail closed',async()=>{
-  assert.equal((await evaluate()).canary,'PASS');
-  const r=await evaluate({jobs:[publication,proofJob,canaryJob,{...canaryJob,id:7}]});
+  assert.equal((await evaluate().catch(assert.fail)).canary,'PASS');
+  const r=await evaluate({jobs:[publication,proofJob,canaryJob,{...canaryJob,id:7}]}).catch(assert.fail);
   assert.equal(r.canary,'FAIL'); assert.equal(r.gateFail,true);
 });
 test('same-run canary preserves the full standalone probe contract',()=>{
