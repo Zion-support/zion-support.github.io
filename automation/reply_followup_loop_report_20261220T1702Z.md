@@ -49,9 +49,9 @@ Classificação dos 35:
 - Relatório local: este arquivo.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base do commit: `d718dced2b505ff47cea8ba10684c9f6e133411b` (`chore(homepage-sanity): tracker sync 20261220T1700Z`), que inclui o commit concorrente de 17:00Z. Não reescrito/force-pushado.
-- Commit de relatório: `<sha>` (`chore(reply-followup): run report 20261220T1702Z — 3 signals, 0 sends (no-op)`).
-- Push: `<sha>` → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<sha>`, 0/0.
+- Commit de relatório: `f9075e67b63e486137cc5ca32f0dd2ce05f91258` (`chore(reply-followup): run report 20261220T1702Z — 3 signals, 0 sends (no-op)`).
+- Push: `f9075e67b63e486137cc5ca32f0dd2ce05f91258` → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `f9075e67b63e486137cc5ca32f0dd2ce05f91258`, 0/0.
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
