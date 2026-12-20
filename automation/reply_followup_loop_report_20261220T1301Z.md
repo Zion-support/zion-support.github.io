@@ -40,8 +40,9 @@ Itens fora de escopo (do scan de 12:01Z) permanecem não-reply: Metainox OOO (re
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261220T1301Z.md`), commitado por caminho explícito.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório `<sha>`, push em `<sha>` (fast-forward após rebase sobre commits concorrentes do job de homepage sanidade).
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<sha>`, 0/0.
+- Commit de relatório `0e07f2731229183d59b0a2a7c57aa3ebb450f21d`, push em `ab7b7b5b14..0e07f27312` (fast-forward; inclui os commits concorrentes do job de homepage sanidade `0ef2e315b1`/`ab7b7b5b14`).
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `0e07f2731229183d59b0a2a7c57aa3ebb450f21d`, 0/0.
+- Este commit de verificação atualiza apenas esta seção de entrega.
 - `M outreach-send-log.jsonl` pré-existente de outro job (`crm_auto_outreach`) — não tocado. Untracked pré-existentes — não commitados (`git add -A` não usado).
 - Telegram 8435383377 — este resumo é a entrega configurada.
 
