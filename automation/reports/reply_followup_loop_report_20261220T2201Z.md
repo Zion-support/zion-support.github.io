@@ -75,7 +75,7 @@ Nenhum DSN novo sem mapeamento para um envio manual conhecido, exceto os três G
 
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261220T2201Z.md`, gitignored).
 - Job `deliver: "origin"` → Telegram 8435383377 (Kleber); este resumo é a entrega configurada.
-- Git origin: commit do relatório + commit de hash de verificação → push em `deliver-homepage-sanity-20261114`; SHA a registrar abaixo.
+- Git origin: commit do relatório `1cb58b3404b300f65938bdedd58794e1563774c9` → commit de hash de verificação → push em `deliver-homepage-sanity-20261114`.
 
 ## Post-mortem
 
