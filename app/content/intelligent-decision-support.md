@@ -38,7 +38,7 @@ Our recommendation engine provides comprehensive capabilities for modern busines
 
 ## Getting Started
 
-[Book a free consultation](https://calendly.com/kleber-ziontechgroup/consultation) to see how our Intelligent Decision Support System can address your specific business challenges.
+[Book a free consultation](https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1) to see how our Intelligent Decision Support System can address your specific business challenges.
 
 ---
 
