@@ -220,13 +220,13 @@ export default function HomePage() {
   const popularServices = useMemo(() =>
     services
       .filter((s) => s.popular == true)
-      .map<Service & { _score: number }>(s => ({
+      .map<Service & { computedPopularityScore: number }>(s => ({
         ...s,
-        _score: (s.features?.length || 0) * 3
+        computedPopularityScore: (s.features?.length || 0) * 3
               + (s.benefits?.length || 0) * 2
               + (s.description || '').length * 0.3
       }))
-      .sort((a, b) => b._score - a._score)
+      .sort((a, b) => b.computedPopularityScore - a.computedPopularityScore)
       .slice(0, 50),
     [services]
   );
