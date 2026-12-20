@@ -58,8 +58,9 @@ Dos 16 externos, 14 estão não lidos, mas nenhum é resposta a uma abordagem Zi
 - Base do commit: `9eeb642c04` (`chore(homepage-sanity): tracker sync 20261220T2001Z — report e411e90394`), que inclui commits concorrentes. Não reescrito/force-pushado.
 - Commit de relatório: `3c31fede317227ea1994b26481d11ea0140d0156` (`chore(reply-followup): run report 20261220T2001Z — 3 signals, 0 sends (no-op)`).
 - Push: `3c31fede317227ea1994b26481d11ea0140d0156` → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: `PENDING`
-- Este commit de verificação atualiza apenas esta seção de entrega.
+- Commit de verificação: `27d24a8cc192d4aaaaf1edd48d5226337a5a91e6` (`chore(reply-followup): delivery verification 20261220T2004Z — four-way 3c31fede31`).
+- Verificação four-way do commit de relatório: local == origin == ls-remote == GitHub API = `3c31fede317227ea1994b26481d11ea0140d0156`, 0/0.
+- HEAD final de entrega: `27d24a8cc192d4aaaaf1edd48d5226337a5a91e6` (0/0 com `origin`/ls-remote/API).
 
 ## Post-mortem
 
