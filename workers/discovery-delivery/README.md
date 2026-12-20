@@ -1,13 +1,13 @@
 # Discovery delivery service
 
-This isolated Worker sends the free Discovery report to the participant and
-`commercial@ziontechgroup.com`. It does not change the existing `ziontechgroup`
+This isolated Worker sends the free Discovery report to the participant, with copies to
+`commercial@ziontechgroup.com` and `sdm@ziontechgroup.com`. It does not change the existing `ziontechgroup`
 asset Worker, the main site's DNS, or the GitHub Pages publishing pipeline.
 
 The initial configuration is **`internal_qa`**. Only participants with a
 `@ziontechgroup.com` address can receive mail in this mode. Public frontend
 activation is a separate reviewed release. An API success means Resend accepted
-the request; it does not prove either recipient received it.
+the request; it does not prove that any intended recipient received it.
 
 ## Request and email contract
 
@@ -35,8 +35,8 @@ Supported locales: `pt`, `en`, `es`, `fr`, `de`. Extra fields are rejected,
 including `results`, `_cc`, `_subject`, HTML, attachments and arbitrary links.
 The server rebuilds the report from the approved catalog, fixes the sender to
 `Zion Tech Group <noreply@ziontechgroup.com>`, the reply address to Commercial,
-and CC to Commercial. If the participant is Commercial itself, its duplicate
-address is omitted. There is no mailing list enrollment or paid order.
+and CC to Commercial and SDM. If the participant is either internal mailbox,
+that address is omitted from CC so every intended address occurs only once. There is no mailing list enrollment or paid order.
 
 Responses:
 
@@ -120,7 +120,7 @@ Its local text download remains available before or after a send failure.
 2. Deploy in `internal_qa`; confirm health, restrictive CORS, request rejection
    and that the existing website/asset Worker remain untouched.
 3. Submit one uniquely identified synthetic QA from the real preview with a
-   real Turnstile token, an authorized Zion recipient, and Commercial CC.
+   real Turnstile token, an authorized Zion recipient, and Commercial/SDM CC.
 4. Correlate the API reference, provider message ID, provider events and actual
    recipient inbox evidence. Distinguish SMTP delivery from group visibility.
 5. Integrate the public site's structured payload and real widget through its
@@ -141,3 +141,13 @@ Primary API references: [Resend idempotency](https://resend.com/docs/dashboard/e
 [Resend restricted keys](https://resend.com/docs/api-reference/api-keys/create-api-key),
 [Turnstile server validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
 [Workers rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+
+
+## SDM copy policy candidate — local review only
+
+This proposed envelope change is not deployed. Coordinate public-form recipient
+disclosures, repository review, release baseline, and provider quota/cost approval
+before public activation. Reply-To remains Commercial. Do not replay pending or
+uncertain submissions, create new request IDs to force retries, or change the
+idempotency prefix around this release. Inbox delivery and distribution-group
+visibility still require separate authorized evidence.

@@ -2,6 +2,8 @@ import { QUESTIONS, LOCALES, buildSummary } from './report.mjs';
 import previewPage from './preview-page.mjs';
 
 const COMMERCIAL = 'commercial@ziontechgroup.com';
+const SDM = 'sdm@ziontechgroup.com';
+const INTERNAL_COPIES = [COMMERCIAL, SDM];
 const ORIGINS = new Set(['https://ziontechgroup.com', 'https://www.ziontechgroup.com', 'https://discovery-api.ziontechgroup.com']);
 const HOSTNAMES = new Set(['ziontechgroup.com', 'www.ziontechgroup.com', 'discovery-api.ziontechgroup.com']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -75,7 +77,7 @@ export function emailPayload(input) {
   return {
     from: 'Zion Tech Group <noreply@ziontechgroup.com>',
     to: [input.email],
-    ...(input.email === COMMERCIAL ? {} : { cc: [COMMERCIAL] }),
+    cc: INTERNAL_COPIES.filter((address) => address !== input.email),
     reply_to: COMMERCIAL,
     subject: copy.subject,
     text: buildSummary(input) + '\n\n' + (input.locale === 'pt' ? 'Referência: ' : 'Reference: ') + input.requestId + '\n\n' + copy.note + '\n\nZion Tech Group\nhttps://ziontechgroup.com/discovery/\n' + COMMERCIAL,
@@ -171,7 +173,7 @@ export function createHandler(upstreamFetch = fetch) {
       if (!provider.ok) return result(origin, 502, { success: null, status: 'unknown', code: 'delivery_unconfirmed', requestId: input.requestId });
       const accepted = await boundedJson(provider.body);
       if (!PROVIDER_ID.test(accepted?.id || '')) return result(origin, 502, { success: null, status: 'unknown', code: 'delivery_unconfirmed', requestId: input.requestId });
-      console.info(JSON.stringify({ event: 'discovery_accepted', requestId: input.requestId, providerMessageId: accepted.id, recipients: input.email === COMMERCIAL ? 1 : 2 }));
+      console.info(JSON.stringify({ event: 'discovery_accepted', requestId: input.requestId, providerMessageId: accepted.id, recipients: new Set([input.email, ...INTERNAL_COPIES]).size }));
       return result(origin, 202, { success: true, status: 'accepted', requestId: input.requestId });
     } catch (error) {
       if (readingInput && error instanceof RequestError) return reject(error.status, error.code);

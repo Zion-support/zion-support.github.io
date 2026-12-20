@@ -70,7 +70,7 @@ test('Portuguese message uses visible answer labels while preserving transport c
   ]);
   assert.match(message.text, new RegExp('(?:^|\\n)Referência: ' + requestId + '(?:\\n|$)'));
   assert.deepEqual(message.to, ['qa@example.test']);
-  assert.deepEqual(message.cc, ['commercial@ziontechgroup.com']);
+  assert.deepEqual(message.cc, ['commercial@ziontechgroup.com', 'sdm@ziontechgroup.com']);
   assert.equal(message.reply_to, 'commercial@ziontechgroup.com');
   assert.equal(message.from, 'Zion Tech Group <noreply@ziontechgroup.com>');
   assert.equal(message.subject, LOCALES.pt.subject);
@@ -83,14 +83,14 @@ test('normalizes ordinary contact details and fixes message recipients, sender, 
   assert.equal(parsed.email, 'qa@example.test');
   const message = emailPayload(parsed);
   assert.deepEqual(message.to, ['qa@example.test']);
-  assert.deepEqual(message.cc, ['commercial@ziontechgroup.com']);
+  assert.deepEqual(message.cc, ['commercial@ziontechgroup.com', 'sdm@ziontechgroup.com']);
   assert.equal(message.reply_to, 'commercial@ziontechgroup.com');
   assert.equal(message.from, 'Zion Tech Group <noreply@ziontechgroup.com>');
   assert.equal(message.subject, LOCALES.pt.subject);
   assert.ok(message.text.includes(buildSummary(parsed)));
   assert.ok(!JSON.stringify(message).includes('synthetic-token'));
   assert.deepEqual(emailPayload({ ...parsed, email: 'commercial@ziontechgroup.com' }).to, ['commercial@ziontechgroup.com']);
-  assert.equal(emailPayload({ ...parsed, email: 'commercial@ziontechgroup.com' }).cc, undefined);
+  assert.deepEqual(emailPayload({ ...parsed, email: 'commercial@ziontechgroup.com' }).cc, ['sdm@ziontechgroup.com']);
 });
 
 test('valid request verifies Turnstile before sending one fixed To+CC message', async (t) => {
@@ -112,12 +112,12 @@ test('valid request verifies Turnstile before sending one fixed To+CC message', 
   assert.match(f.limits.email[0], /^[0-9a-f]{64}$/);
   assert.equal(f.limits.global[0], 'discovery-email');
   assert.deepEqual(logs.map((line) => JSON.parse(line)), [
-    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 2 },
+    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 3 },
   ]);
   for (const secret of ['qa@example.test', 'Synthetic Visitor', '192.0.2.10', 'synthetic-resend-secret', 'synthetic-turnstile-secret', 'synthetic-token']) assert.ok(!logs.join('').includes(secret));
 });
 
-test('Commercial as participant produces one accepted provider recipient without a duplicate copy', async (t) => {
+test('Commercial as participant keeps the SDM copy without duplicating Commercial', async (t) => {
   const commercial = 'commercial@ziontechgroup.com';
   const logs = [];
   t.mock.method(console, 'info', (value) => logs.push(value));
@@ -128,9 +128,9 @@ test('Commercial as participant produces one accepted provider recipient without
   const sends = f.calls.filter((call) => call.url === 'https://api.resend.com/emails');
   assert.equal(sends.length, 1);
   assert.deepEqual(sends[0].body.to, [commercial]);
-  assert.equal(Object.hasOwn(sends[0].body, 'cc'), false);
+  assert.deepEqual(sends[0].body.cc, ['sdm@ziontechgroup.com']);
   assert.deepEqual(logs.map((line) => JSON.parse(line)), [
-    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 1 },
+    { event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 2 },
   ]);
 });
 
@@ -290,4 +290,33 @@ test('internal QA rejects external recipients and serves only a protected noinde
   assert.ok(!preview.text.includes('synthetic-resend-secret'));
   const publicOnly = fixture();
   assert.equal((await publicOnly.send(null, { method: 'GET', path: '/preview/discovery/' })).response.status, 404);
+});
+
+
+test('Commercial and SDM copies are unique for every locale and participant mailbox', () => {
+  for (const locale of Object.keys(LOCALES)) for (const email of ['qa@example.test', ' COMMERCIAL@ZIONTECHGROUP.COM ', ' SDM@ZIONTECHGROUP.COM ']) {
+    const parsed = validateInput({ ...input(), locale, email });
+    const payload = emailPayload(parsed);
+    const copies = ['commercial@ziontechgroup.com', 'sdm@ziontechgroup.com'].filter((address) => address !== parsed.email);
+    assert.deepEqual(payload.to, [parsed.email]);
+    assert.deepEqual(payload.cc, copies);
+    const recipients = [...payload.to, ...payload.cc];
+    assert.equal(new Set(recipients).size, recipients.length);
+    assert.equal(payload.reply_to, 'commercial@ziontechgroup.com');
+    assert.equal(Object.hasOwn(payload, 'bcc'), false);
+  }
+});
+
+test('SDM participant produces one mock provider request with Commercial CC and correct count', async (t) => {
+  const logs = [];
+  t.mock.method(console, 'info', (value) => logs.push(JSON.parse(value)));
+  const f = fixture();
+  const result = await f.send({ ...input(), email: ' SDM@ZIONTECHGROUP.COM ' });
+  assert.equal(result.response.status, 202);
+  const sends = f.calls.filter((call) => call.url === 'https://api.resend.com/emails');
+  assert.equal(sends.length, 1);
+  assert.deepEqual(sends[0].body.to, ['sdm@ziontechgroup.com']);
+  assert.deepEqual(sends[0].body.cc, ['commercial@ziontechgroup.com']);
+  assert.equal(sends[0].init.headers['Idempotency-Key'], 'zion-discovery/v1/' + requestId);
+  assert.deepEqual(logs, [{ event: 'discovery_accepted', requestId, providerMessageId: messageId, recipients: 2 }]);
 });

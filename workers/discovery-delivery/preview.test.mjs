@@ -98,7 +98,7 @@ test('preview sends the strict contract and renders/downloads the same server-ow
   assert.match(f.node('status').textContent, /Reenvio automático bloqueado/);
 });
 
-test('preview and Worker distinguish both intended recipients from provider acceptance and inbox delivery', async (t) => {
+test('preview and Worker distinguish all intended recipients from provider acceptance and inbox delivery', async (t) => {
   t.mock.method(console, 'info', () => {});
   t.mock.method(console, 'warn', () => {});
   const origin = 'https://discovery-api.ziontechgroup.com';
@@ -137,11 +137,11 @@ test('preview and Worker distinguish both intended recipients from provider acce
     }
     assert.equal(providerCalls.length, 1);
     assert.deepEqual(providerCalls[0].to, ['synthetic@ziontechgroup.com']);
-    assert.deepEqual(providerCalls[0].cc, ['commercial@ziontechgroup.com']);
+    assert.deepEqual(providerCalls[0].cc, ['commercial@ziontechgroup.com', 'sdm@ziontechgroup.com']);
     assert.ok(providerCalls[0].text.includes(f.node('summary').textContent));
     if (scenario === 'accepted') {
       assert.deepEqual(receipts, [{ http: 202, body: { success: true, status: 'accepted', requestId } }]);
-      assert.match(status, /entrega nas duas caixas ainda precisa ser confirmada/);
+      assert.match(status, /entrega em todas as caixas destinatárias ainda precisa ser confirmada/);
     } else {
       assert.deepEqual(receipts, [{ http: 502, body: { success: null, status: 'unknown', code: 'delivery_unconfirmed', requestId } }]);
       assert.match(status, /Não foi possível confirmar a aceitação/);
@@ -191,4 +191,11 @@ test('an explicit pre-send rejection permits a later user retry, and invalid for
   invalid.setValid(false);
   await invalid.submit();
   assert.equal(invalid.calls.length, 0);
+});
+
+
+test('preview discloses both Zion copy mailboxes and still avoids an inbox-delivery promise', () => {
+  assert.match(previewPage, /commercial@ziontechgroup.com e sdm@ziontechgroup.com em cópia/);
+  assert.match(previewPage, /a você, ao Commercial e ao SDM da Zion/);
+  assert.match(previewPage, /A entrega em todas as caixas destinatárias ainda precisa ser confirmada/);
 });
