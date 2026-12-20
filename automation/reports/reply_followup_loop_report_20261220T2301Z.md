@@ -54,7 +54,7 @@ Resultado da janela: **apenas notificações automáticas** — 8 e-mails de bot
 
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261220T2301Z.md`, gitignored).
 - Job `deliver: "origin"` → Telegram 8435383377 (Kleber); este resumo é a entrega configurada.
-- Git origin: commit do relatório `PENDING_REPORT_SHA` → commit de hash de verificação → push em `deliver-homepage-sanity-20261114`.
+- Git origin: commit do relatório `980cba0162d7dead8115d7007a299cba75739236` → commit de hash de verificação → push em `deliver-homepage-sanity-20261114`.
 
 ## Post-mortem
 
