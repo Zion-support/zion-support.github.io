@@ -55,9 +55,9 @@ Dos 16 externos, 14 estão não lidos, mas nenhum é resposta a uma abordagem Zi
 
 - Relatório local: este arquivo.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Base do commit: `4fe72eac41` (`chore(homepage-sanity): tracker sync 20261220T1930Z`), que inclui commits concorrentes. Não reescrito/force-pushado.
-- Commit de relatório: `PENDING`
-- Push: `PENDING`
+- Base do commit: `9eeb642c04` (`chore(homepage-sanity): tracker sync 20261220T2001Z — report e411e90394`), que inclui commits concorrentes. Não reescrito/force-pushado.
+- Commit de relatório: `3c31fede317227ea1994b26481d11ea0140d0156` (`chore(reply-followup): run report 20261220T2001Z — 3 signals, 0 sends (no-op)`).
+- Push: `3c31fede317227ea1994b26481d11ea0140d0156` → `origin/deliver-homepage-sanity-20261114`.
 - Verificação four-way após push: `PENDING`
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
