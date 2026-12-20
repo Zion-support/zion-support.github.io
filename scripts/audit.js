@@ -5,8 +5,11 @@ const path = require('path');
 function* walkDir(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, entry.name);
-    if (entry.isDirectory() && !entry.name.startsWith('.')) yield* walkDir(p);
-    else yield p;
+    if (entry.isDirectory() && !entry.name.startsWith('.')) {
+      yield* walkDir(p);
+    } else {
+      yield p;
+    }
   }
 }
 
@@ -16,7 +19,9 @@ const src = fs.readFileSync('app/data/servicesData.ts', 'utf8');
 function countArrayEntries(src, varName) {
   const startKey = `export const ${varName}: Service[] = [`;
   const i = src.indexOf(startKey);
-  if (i === -1) return null;
+  if (i === -1) {
+    return null;
+  }
   let depth = 0, started = false;
   for (let j = i + startKey.length - 1; j < src.length; j++) {
     if (src[j] === '[') { depth++; started = true; }
@@ -35,7 +40,9 @@ const counts = {};
 for (const cat of categories) {
   const n = countArrayEntries(src, cat);
   counts[cat] = n;
-  if (n) total += n;
+  if (n) {
+    total += n;
+  }
 }
 console.log('Category counts:', JSON.stringify(counts));
 console.log('Total services:  ', total);
@@ -43,7 +50,9 @@ console.log('Total services:  ', total);
 // 2. IDs + dupes
 const ids = [...src.matchAll(/\bid:\s*'([^']+)'/g)].map(m => m[1]);
 const s = {};
-for (const id of ids) s[id] = (s[id] || 0) + 1;
+for (const id of ids) {
+  s[id] = (s[id] || 0) + 1;
+}
 const dupes = Object.entries(s).filter(([k, v]) => v > 1);
 console.log('\nIDs found: ', ids.length);
 console.log('Unique IDs:', Object.keys(s).length);
