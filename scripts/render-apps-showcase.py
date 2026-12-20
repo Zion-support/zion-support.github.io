@@ -17,6 +17,66 @@ ORIGIN = 'https://ziontechgroup.com'
 RELEASE = 'apps-showcase-2026-11-12-v1'
 e = html.escape
 
+HOME_DISCOVERY_PREVIEW = {
+    "en": [
+        "See a fictional example (no signup)",
+        "In this example, 3 of 12 field visit reports lacked a required photo. A practical first step is to add that photo to the checklist and count how many of the next 12 reports are complete on first review.",
+        "This is a sample, not a personalized result. You do not need an email address to view it."
+    ],
+    "pt": [
+        "Ver um exemplo fictício sem cadastro",
+        "Neste exemplo, 3 de 12 relatórios de visitas técnicas chegaram sem a foto exigida. Um primeiro passo é incluir essa foto no checklist e contar quantos dos próximos 12 relatórios chegam completos na primeira revisão.",
+        "Este é só um exemplo, não um resultado personalizado. Você não precisa informar seu e-mail para vê-lo."
+    ],
+    "es": [
+        "Ver un ejemplo ficticio sin registrarse",
+        "En este ejemplo, a 3 de 12 informes de visitas técnicas les faltaba una foto obligatoria. Un primer paso es añadir esa foto a la lista de verificación y contar cuántos de los próximos 12 informes están completos en la primera revisión.",
+        "Es un ejemplo, no un resultado personalizado. No hace falta indicar un correo electrónico para verlo."
+    ],
+    "fr": [
+        "Voir un exemple fictif sans inscription",
+        "Dans cet exemple, 3 rapports d’intervention sur 12 ne contenaient pas une photo obligatoire. Une première étape consiste à ajouter cette photo à la liste de contrôle et à compter combien des 12 prochains rapports sont complets dès la première vérification.",
+        "Il s’agit d’un exemple, pas d’un résultat personnalisé. Aucune adresse e-mail n’est nécessaire pour le consulter."
+    ],
+    "de": [
+        "Fiktives Beispiel ohne Anmeldung ansehen",
+        "In diesem Beispiel fehlt bei 3 von 12 Berichten zu Vor-Ort-Einsätzen ein erforderliches Foto. Ein erster Schritt: Ergänzen Sie das Foto in der Checkliste und zählen Sie, wie viele der nächsten 12 Berichte bei der ersten Prüfung vollständig sind.",
+        "Dies ist ein Beispiel, kein personalisiertes Ergebnis. Zum Ansehen ist keine E-Mail-Adresse nötig."
+    ]
+}
+
+
+def home_discovery_preview(locale):
+    title, example, note = HOME_DISCOVERY_PREVIEW[locale]
+    return (f'<details id="discovery-preview"><summary>{e(title)}</summary>'
+            f'<p>{e(example)}</p><p>{e(note)}</p></details>')
+
+
+def add_english_home_discovery_preview(content, *, root):
+    """Keep the sample owned by the renderer in the two legacy home layouts."""
+    owned = r'(?m)^[ \t]*<details id="discovery-preview">[\s\S]*?</details>\n'
+    assert content.count('id="discovery-preview"') <= 1, 'Duplicate homepage Discovery sample'
+    base = re.sub(owned, '', content)
+    assert 'id="discovery-preview"' not in base, 'Unexpected homepage Discovery sample markup'
+    if root:
+        start = r'<section\b[^>]*\bid="free-discovery"[^>]*>'
+        end = '</section>'
+        action = r'(?m)^        <div class="row"'
+        indent = '        '
+    else:
+        start = r'<article class="card">\s*<h3>Discovery</h3>'
+        end = '</article>'
+        action = r'(?m)^  <div class="payrow">'
+        indent = ''
+    scopes = list(re.finditer(start, base))
+    assert len(scopes) == 1, 'Unique English Discovery sample section'
+    boundary = base.index(end, scopes[0].end())
+    candidates = list(re.finditer(action, base[scopes[0].end():boundary]))
+    assert len(candidates) == 1, 'Unique Discovery CTA container'
+    index = scopes[0].end() + candidates[0].start()
+    return base[:index] + indent + home_discovery_preview('en') + '\n' + base[index:]
+
+
 def showcase(locale):
     return ('/' if locale == 'en' else f'/{locale}/') + 'apps-network-showcase/'
 
@@ -353,6 +413,263 @@ def field_report_case(locale):
             '</section>')
 
 
+def connect_readiness_self_assessment(source, locale):
+    """Append the local self-assessment to the existing pilot card, without replacing its links."""
+    copy = {
+        'en': ("Take the AI readiness self-assessment", "This does not start a Discovery or contact Zion."),
+        'pt': ("Fazer a autoavaliação de prontidão para IA", "A autoavaliação não inicia o Discovery nem contata a Zion."),
+        'es': ("Hacer la autoevaluación de preparación para la IA", "La autoevaluación no inicia un Discovery ni contacta con Zion."),
+        'fr': ("Faire l’autoévaluation de préparation à l’IA", "L’autoévaluation ne lance pas de Discovery et ne contacte pas Zion."),
+        'de': ("Selbsteinschätzung zur KI-Bereitschaft starten", "Die Selbsteinschätzung startet keine Discovery und nimmt keinen Kontakt zu Zion auf."),
+    }
+    language = COPY[locale]['lang']
+    target = '/ai-readiness-assessment/' + ('' if locale == 'en' else f'index-{language.lower()}.html')
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-readiness><a href="{target}" hreflang="{language}">{e(label)}</a>. '
+        f'{e(note)}</p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="discovery-first-win-guide"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-readiness>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage readiness card: {locale}'
+    return result
+
+
+def seo_content_optimizer_link(locale):
+    """Offer an optional basic on-page check without changing existing tools."""
+    copy = {
+        'en': (
+            "Check a draft for basic on-page SEO",
+            "See how often a target keyword appears and review a few basic page signals.",
+        ),
+        'pt': (
+            "Revisar o SEO básico de um rascunho",
+            "Veja quantas vezes a palavra-chave aparece e confira alguns sinais básicos da página.",
+        ),
+        'es': (
+            "Revisar el SEO básico de un borrador",
+            "Vea cuántas veces aparece una palabra clave y revise algunas señales básicas de la página.",
+        ),
+        'fr': (
+            "Vérifier les bases du SEO d’un brouillon",
+            "Comptez les occurrences d’un mot-clé et vérifiez quelques signaux de base de la page.",
+        ),
+        'de': (
+            "Einen Entwurf auf grundlegende SEO-Signale prüfen",
+            "Prüfen Sie, wie oft das Ziel-Keyword vorkommt, und sehen Sie sich einige grundlegende Seitensignale an.",
+        ),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    label, note = copy[locale]
+    return (
+        f'<p data-home-seo-optimizer><a href="/seo-content-optimizer/{suffix}" hreflang="{language}">'
+        f'{e(label)}</a>. {e(note)}</p>'
+    )
+
+
+def cloud_budget_review_link(locale):
+    """Link to a fixed fictional review, not a simulator or monitoring service."""
+    labels = {
+        'en': 'Review a fictional cloud budget (USD)',
+        'pt': 'Revisar um orçamento fictício de nuvem (USD)',
+        'es': 'Revisar un presupuesto ficticio de la nube (USD)',
+        'fr': 'Examiner un budget cloud fictif (USD)',
+        'de': 'Ein fiktives Cloud-Budget prüfen (USD)',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else locale + '/'
+    return (
+        f'<p data-home-cloud-budget-review><a href="/cloud-budget-guard/{suffix}" hreflang="{language}">'
+        f'{e(labels[locale])}</a></p>'
+    )
+
+
+def connect_smart_dispatch_example(source, locale):
+    """Add a read-only example to the existing field-ticket guide card."""
+    copy = {
+        'en': ("Fictional example.", "See why the nearest technician may not qualify"),
+        'pt': ("Exemplo fictício.", "Veja por que o técnico mais próximo pode não ter a qualificação necessária"),
+        'es': ("Ejemplo ficticio.", "Vea por qué la persona técnica más cercana puede no cumplir los requisitos"),
+        'fr': ("Exemple fictif.", "Voyez pourquoi le technicien le plus proche peut ne pas avoir la qualification requise"),
+        'de': ("Fiktives Beispiel.", "Warum die nächstgelegene Fachkraft nicht immer qualifiziert ist"),
+    }
+    intro, label = copy[locale]
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    target = f'/smart-dispatch-optimizer/{suffix}#dispatch-example'
+    addition = (
+        f'<p data-home-smart-dispatch>{e(intro)} '
+        f'<a href="{target}" hreflang="{language}">{e(label)}</a></p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-ticket-types"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-smart-dispatch>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage field-ticket card: {locale}'
+    return result
+
+
+def connect_rma_example(source, locale):
+    """Link the fictional return checklist from the existing asset-return card."""
+    labels = {
+        'en': "Fictional example: delivery isn’t acceptance",
+        'pt': "Exemplo fictício: entrega não é aceite",
+        'es': "Ejemplo ficticio: entrega no significa aceptación",
+        'fr': "Exemple fictif : la livraison ne vaut pas acceptation",
+        'de': "Fiktives Beispiel: Zustellung ist keine Annahme",
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-rma-example><a href="/zion-ai-rma-tracker/{suffix}#rma-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    pattern = r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="asset-return-verification"[^>]*>(?:(?!</article>)[\s\S])*?</article>'
+
+    def append(match):
+        card = re.sub(r'<p data-home-rma-example>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage asset-return card: {locale}'
+    return result
+
+
+def connect_site_survey_checklist(source, locale):
+    """Link the fictional Site Survey Planner checklist from the field evidence card."""
+    labels = {
+        'en': 'See the fictional replacement-part visit checklist',
+        'pt': 'Veja o checklist fictício para uma visita de substituição de peça',
+        'es': 'Consulte la lista de verificación ficticia para una visita de sustitución de pieza',
+        'fr': 'Consultez la liste de contrôle fictive pour une visite de remplacement de pièce',
+        'de': 'Sehen Sie die fiktive Checkliste für den Austausch eines Ersatzteils',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-site-survey-checklist><a href="/zion-ai-site-survey-planner/{suffix}#visit-checklist" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    pattern = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-service-evidence-guide"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?</article>'
+    )
+
+    def append(match):
+        card = re.sub(r'<p data-home-site-survey-checklist>[\s\S]*?</p>', '', match[0])
+        return card[:-len('</article>')] + addition + '</article>'
+
+    result, count = re.subn(pattern, append, source)
+    assert count == 1 and result.count('data-home-site-survey-checklist') == 1, f'Homepage field evidence card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage field evidence controls: {locale}'
+    return result
+
+
+def connect_illustrative_workload(source, locale):
+    """Add the localized workload example after the established IT operations guide."""
+    copy = {
+        'en': ("Try the illustrative workload calculator", "Example: compare ticket-handling hours with available team hours."),
+        'pt': ("Testar a calculadora de carga de trabalho", "Exemplo: compare as horas de atendimento aos chamados com as horas disponíveis da equipe."),
+        'es': ("Probar la calculadora de carga de trabajo", "Ejemplo: compare las horas de atención de tickets con las horas disponibles del equipo."),
+        'fr': ("Essayer le calculateur de charge de travail", "Exemple : comparez les heures de traitement des tickets aux heures disponibles de l’équipe."),
+        'de': ("Den Rechner zur Arbeitslast ausprobieren", "Beispiel: Vergleichen Sie den Zeitaufwand für Tickets mit den verfügbaren Teamstunden."),
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    label, note = copy[locale]
+    addition = (
+        f'<p data-home-illustrative-workload><a href="/sla-risk-forecaster/{suffix}#workload-calculator" '
+        f'hreflang="{language}">{e(label)}</a>. {e(note)}</p>'
+    )
+    marker = r'<p data-home-illustrative-workload>[^<]*<a\b[^>]*>[^<]*</a>[^<]*</p>'
+    base, removed = re.subn(marker, '', source)
+    assert removed <= 1 and 'data-home-illustrative-workload' not in base, f'Homepage workload ownership: {locale}'
+    pattern = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+    def append(match):
+        prefix, marker, following = match[0].partition('<p data-home-rollout-evidence>')
+        return prefix + addition + marker + following
+
+    result, count = re.subn(pattern, append, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage operations card: {locale}'
+    return result
+
+
+def connect_rollout_evidence_example(source, locale):
+    """Link the static, fictional release evidence example after the workload calculator."""
+    labels = {
+        'en': 'Fictional example: incomplete observation is not approval',
+        'pt': 'Exemplo fictício: observação incompleta não é aprovação',
+        'es': 'Ejemplo ficticio: una observación incompleta no es una aprobación',
+        'fr': 'Exemple fictif : une observation incomplète ne vaut pas approbation',
+        'de': 'Fiktives Beispiel: Eine unvollständige Beobachtung ist keine Freigabe',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-rollout-evidence><a href="/deployment-guardian-ai/{suffix}#rollout-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-rollout-evidence><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="ai-it-ops-command-center"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-rollout-evidence' not in base, f'Homepage rollout ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-rollout-evidence') == 1, f'Homepage rollout card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage rollout controls: {locale}'
+    return result
+
+
+def connect_procurement_scope_example(source, locale):
+    """Append a fictional scope example to the established service request card."""
+    labels = {
+        'en': 'Fictional example: compare quotes for the same scope',
+        'pt': 'Exemplo fictício: compare propostas com o mesmo escopo',
+        'es': 'Ejemplo ficticio: compare ofertas con el mismo alcance',
+        'fr': 'Exemple fictif : comparez des devis à périmètre identique',
+        'de': 'Fiktives Beispiel: Angebote mit demselben Leistungsumfang vergleichen',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'index-{language.lower()}.html'
+    addition = (
+        f'<p data-home-procurement-scope><a href="/ai-procurement-copilot/{suffix}#scope-example" '
+        f'hreflang="{language}">{e(labels[locale])}</a></p>'
+    )
+    marker = r'<p data-home-procurement-scope><a\b[^>]*>[^<]*</a></p>'
+    card = (
+        r'<article\b[^>]*>(?:(?!</article>)[\s\S])*?data-home-guide="field-services-smart-hands-playbook"[^>]*>'
+        r'(?:(?!</article>)[\s\S])*?(?=</article>)'
+    )
+
+    def append(match):
+        base, removed = re.subn(marker, '', match[0])
+        assert removed <= 1 and 'data-home-procurement-scope' not in base, f'Homepage procurement ownership: {locale}'
+        return base + addition
+
+    result, count = re.subn(card, append, source)
+    assert count == 1 and result.count('data-home-procurement-scope') == 1, f'Homepage procurement card: {locale}'
+    assert protected_parts(result) == protected_parts(source), f'Homepage procurement controls: {locale}'
+    return result
+
+
 def connect_planning_tools(source, locale):
     # Own only this section inside the shared home promotion. Leave separately
     # maintained shortcuts, cards, scripts and forms intact when regenerating.
@@ -392,11 +709,22 @@ def connect_planning_tools(source, locale):
     assert base.count(style) == 1 and 'id="it-planning-tools"' not in base
     base = base.replace(style, style + css, 1)
     anchor = r'(<!--zion-network-home:start-->[\s\S]*?<nav class="zhg-actions"[^>]*>[\s\S]*?</nav>)'
-    block = '<!--it-tools:start-->' + planning_tools(locale) + '<!--it-tools:end-->'
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'?lang={language.lower()}'
+    model_cost = (
+        f'<p><a href="/ai-model-cost-calculator/{suffix}" hreflang="{language}">'
+        f'{e(IT_TOOLS[locale]["modelCost"])}</a></p>'
+    )
+    block = ('<!--it-tools:start-->' + planning_tools(locale) + model_cost + seo_content_optimizer_link(locale)
+             + cloud_budget_review_link(locale) + '<!--it-tools:end-->')
     block += '<!--field-report:start-->' + field_report_case(locale) + '<!--field-report:end-->'
     result, count = re.subn(anchor, lambda match: match[0] + block, base)
     assert count == 1 and protected_parts(result) == protected_parts(source)
-    return result
+    result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
+    result = connect_rma_example(result, locale)
+    result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
+    result = connect_rollout_evidence_example(result, locale)
+    return connect_procurement_scope_example(result, locale)
 
 
 def scope_change_promotion(locale):
@@ -542,7 +870,7 @@ def render(locale, is_home=False, *, is_catalog=False):
 <main id="main" class="wrap" tabindex="-1"><section class="hero"><p class="eyebrow">{e(c['eyebrow'])}</p><h1>{e(title)}</h1><p class="intro">{e(intro)}</p><div class="actions">{hero_actions}</div></section>
 <section id="resources" class="{resources_class}" aria-labelledby="resources-title"><p class="eyebrow">{e(c['network'])}</p><h2 id="resources-title">{e(c['featured'])}</h2>{cards}</section>
 {scope_change_example}{logistics_handoff_example}{next_step}<section class="process" aria-labelledby="process-title"><h2 id="process-title">{e(c['stepsTitle'])}</h2><ol>{steps}</ol>{backlog_guide}<p class="scope">{e(c['scope'])}</p></section>
-{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p></div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
+{expense_review_example}{logistics_example}{storage_case}<section class="discovery" aria-labelledby="discovery-title"><div><p class="eyebrow">Zion Tech Group</p><h2 id="discovery-title">{e(c['discovery'])}</h2><p>{e(discovery_body)}</p><p class="note">{e(discovery_note)}</p>{home_discovery_preview(locale) if is_home else ''}</div><div class="actions"><a class="button" href="{discovery_url}" hreflang="{discovery_lang}">{e(c['discovery'])} <span aria-hidden="true">↗</span></a><a href="mailto:commercial@ziontechgroup.com">{e(c['contact'])}</a></div></section>{service_plans}
 {planner_link}<p class="field-note">{e(c['fieldNote'])}</p></main>
 <footer class="wrap"><a class="brand" href="{home(locale)}">ZION<span>TECH GROUP</span></a><nav aria-label="{e(c['network'])}">{footer_directory_links}<a href="https://github.com/Zion-support/zion-app-network">{e(c['source'])}</a></nav><span>© 2026 Zion Tech Group</span></footer>
 </body></html>
@@ -697,6 +1025,7 @@ def files():
                 card = (ROOT / 'content/industrial-quote-intake.html').read_text(encoding='utf-8').strip()
             content = insert_multi_site(add_form_guide_to_home(content, 'en', card=card), 'en')
             content = connect_planning_tools(content, "en")
+            content = add_english_home_discovery_preview(content, root=path == 'public/index.html')
         if path == 'public/en/index.html' and 'id="expense-review-title"' not in content:
             content = content.replace('</main>', expense_promotion('en') + '\n</main>', 1)
         result[path]=content

@@ -36,7 +36,7 @@ Our patient data management provides comprehensive capabilities for modern busin
 
 ## Getting Started Today
 
-Ready to transform your healthcare & life sciences operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/consultation) with our AI experts and discover how our solutions can accelerate your success.
+Ready to transform your healthcare & life sciences operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1) with our AI experts and discover how our solutions can accelerate your success.
 
 ---
 

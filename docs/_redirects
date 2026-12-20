@@ -884,3 +884,8 @@
 /global-fe-dispatch /apps/field-service-evidence-guide.html 301
 /apps/discovery-report-workbench.html /apps/discovery-to-action-en.html 301
 /apps/discovery-report-workbench /apps/discovery-to-action-en.html 301
+# 2026-12-19: legacy aliases → live stubs (Pages serves HTML fallbacks)
+/free-ai-itools/ /free-ai-it-tools/ 302
+/free-ai-itools /free-ai-it-tools/ 302
+/direitos/ /direitos-globais/ 302
+/direitos /direitos-globais/ 302
