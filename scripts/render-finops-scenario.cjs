@@ -8,7 +8,11 @@ const htmlEntities = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"'
 const esc = s => String(s).replace(/[&<>"']/g, x => htmlEntities.get(x));
 const names={en:'English',pt:'Português',es:'Español',fr:'Français',de:'Deutsch'};
 const css='.finops-shell{max-width:1100px;margin:auto;padding:24px;box-sizing:border-box;overflow-wrap:anywhere}.finops-shell *, .finops-promotion *{box-sizing:border-box;min-width:0}.finops-shell nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.finops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.finops-shell .card,.finops-promotion{padding:20px;border:1px solid #64748b;border-radius:12px;margin:16px 0}.finops-shell input{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0 14px}.finops-shell button{padding:12px;margin:12px 0}.finops-shell a:focus-visible,.finops-shell input:focus-visible,.finops-shell button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.finops-shell dt{font-weight:bold}.finops-shell dd{margin:0 0 12px}.finops-promotion{overflow-wrap:anywhere}';
-const defaultScenarioValues = [10_000, 15, 200, 3_000, 12];
+const defaultBaselineCost = 10_000;
+const defaultReductionPercent = 15;
+const defaultRecurringCost = 200;
+const defaultImplementationCost = 3_000;
+const defaultScenarioValues = [defaultBaselineCost, defaultReductionPercent, defaultRecurringCost, defaultImplementationCost, 12];
 const maxReductionPercent = 100;
 const maxProjectionMonths = 120;
 const maxMonetaryAmount = 1e9;
