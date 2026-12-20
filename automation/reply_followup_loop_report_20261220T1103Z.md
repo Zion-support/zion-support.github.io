@@ -55,7 +55,9 @@ Nenhuma dessas caixas é resposta a um dos 3 candidatos do ledger; nenhum envio 
 ## Entrega
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261220T1103Z.md`), commitado por caminho explícito.
-- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`. Verificação de commit/push e SHA final no commit seguinte (esta seção é atualizada após o push).
+- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
+- Commit de relatório `6deea2640c` ("chore(reply-followup): run report 20261220T1103Z — 3 signals, 0 sends (no-op)"), push `f7f85d7e72..6deea2640c` (fast-forward, sem rebase).
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `6deea2640c7704672967d903694fc34946264a27`, 0/0. Este commit atualiza apenas esta seção de entrega.
 - `M outreach-send-log.jsonl` pré-existente de outro job (`crm_auto_outreach`) — não tocado. ~205 untracked pré-existentes — não commitados (`git add -A` não usado).
 - `.cron_last_commit_tracker` intacto (tracker do job de homepage sanidade).
 - Telegram 8435383377 — este resumo é a entrega configurada.
