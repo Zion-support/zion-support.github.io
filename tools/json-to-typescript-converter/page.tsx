@@ -1,77 +1,43 @@
-import { useState } from 'react';
+'use client';
 
-export default function JsonToTypescriptConverterPage() {
+import { useState } from 'react';
+import { jsonToTypeScript } from './infer';
+
+export default function jsonToTypescriptConverterPage() {
   const [jsonInput, setJsonInput] = useState('');
   const [tsOutput, setTsOutput] = useState('');
   const [isConverting, setIsConverting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const convertJsonToTs = (json: string): string => {
-    try {
-      const parsed = JSON.parse(json);
-      return jsonToTs(parsed, '');
-    } catch (e) {
-      throw new Error('Invalid JSON input', { cause: e });
-    }
-  };
-
-  const jsonToTs = (obj: any, indent: string): string => {
-    if (obj === null) {
-      return 'null';
-    }
-    if (typeof obj === 'string') {
-      return 'string';
-    }
-    if (typeof obj === 'number') {
-      return 'number';
-    }
-    if (typeof obj === 'boolean') {
-      return 'boolean';
-    }
-    if (Array.isArray(obj)) {
-      if (obj.length === 0) {
-        return 'any[]';
-      }
-      const itemType = jsonToTs(obj[0], indent);
-      // Check if all items are the same type (simplistic)
-      const allSame = obj.every((item: any) => {
-        try {
-          return jsonToTs(item, indent) === itemType;
-        } catch {
-          return false;
-        }
-      });
-      return allSame ? `${itemType}[]` : 'any[]';
-    }
-    if (typeof obj === 'object') {
-      const properties = Object.keys(obj).map(key => {
-        const propType = jsonToTs(obj[key], indent + '  ');
-        // Optional if value can be undefined/null? We'll keep required for simplicity
-        return `${indent}  ${key}: ${propType};`;
-      });
-      return `{\n${properties.join('\n')}\n${indent}}`;
-    }
-    return 'any';
-  };
+  const [copyStatus, setCopyStatus] = useState('');
 
   const handleConvert = () => {
     setError(null);
+    setCopyStatus('');
     setIsConverting(true);
     try {
-      const output = convertJsonToTs(jsonInput);
+      const output = jsonToTypeScript(jsonInput);
       setTsOutput(output);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to convert JSON input');
       setTsOutput('');
     } finally {
       setIsConverting(false);
     }
   };
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(tsOutput);
+      setCopyStatus('Copied to clipboard.');
+    } catch {
+      setCopyStatus('Unable to copy. Select and copy the output manually.');
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold text-slate-900 mb-6">JSON to TypeScript Converter</h1>
-      <p className="mb-4">Convert JSON data to TypeScript interfaces instantly with AI-powered type inference.</p>
+      <p className="mb-4">Infer TypeScript types from a JSON sample in your browser. All fields stay required; review the result before use.</p>
       <div className="border rounded-lg p-6 mb-6">
         <div className="mb-4">
           <label htmlFor="json-input" className="block text-sm font-medium text-slate-700 mb-2">
@@ -80,7 +46,12 @@ export default function JsonToTypescriptConverterPage() {
           <textarea
             id="json-input"
             value={jsonInput}
-            onChange={(e) => setJsonInput(e.target.value)}
+            onChange={(event) => {
+              setJsonInput(event.target.value);
+              setTsOutput('');
+              setError(null);
+              setCopyStatus('');
+            }}
             className="w-full p-3 border border-slate-300 rounded-lg bg-slate-50 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-48 resize-y"
             placeholder='Paste your JSON here...'
           />
@@ -103,20 +74,18 @@ export default function JsonToTypescriptConverterPage() {
           <div className="mb-3 flex justify-between items-start">
             <h2 className="text-lg font-semibold text-slate-900">TypeScript Output</h2>
             <button
-              onClick={() => {
-                navigator.clipboard.writeText(tsOutput);
-                alert('Copied to clipboard!');
-              }}
+              onClick={handleCopy}
               className="px-3 py-1 bg-slate-200 text-slate-800 rounded hover:bg-slate-300 text-xs"
             >
               Copy
             </button>
           </div>
+          <p role="status" className="mb-2 text-sm text-slate-700">{copyStatus}</p>
           <pre className="bg-slate-50 p-4 rounded overflow-auto text-slate-900">{tsOutput}</pre>
         </div>
       )}
       {!tsOutput && !error && !jsonInput && (
-        <p className="text-slate-500">Tool implementation coming soon.</p>
+        <p className="text-slate-500">Paste a JSON sample to generate a type. Empty arrays use unknown[]; mixed arrays preserve the observed types.</p>
       )}
     </div>
   );

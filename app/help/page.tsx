@@ -49,7 +49,7 @@ export default function HelpPage() {
   const [q, setQ] = useState('');
 
   const filtered = FAQ_ITEMS.filter((item) => {
-    if (!q.trim()) return true;
+    if (!q.trim()) {return true;}
     const s = q.toLowerCase();
     return item.q.toLowerCase().includes(s) || item.a.toLowerCase().includes(s);
   });

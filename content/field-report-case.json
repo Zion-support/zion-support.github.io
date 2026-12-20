@@ -1,0 +1,32 @@
+{
+  "pt": {
+    "title": "O leitor foi trocado ou só passou por limpeza?",
+    "intro": "A minuta e o laudo assinado do leitor S7 divergem. Veja como usar três apps para conferir o que foi feito e decidir se o chamado pode ser encerrado.",
+    "steps": ["Separar a minuta do laudo", "Localizar a versão assinada", "Resumir o teste pendente"],
+    "all": "Ver os 22 roteiros com exemplos"
+  },
+  "en": {
+    "title": "Was the scanner replaced or just cleaned?",
+    "intro": "The draft and the signed report for scanner S7 disagree. Explore three apps to check the work performed and decide whether to close the ticket.",
+    "steps": ["Sort drafts and reports", "Find the signed version", "Summarize the pending test"],
+    "all": "Explore all 22 worked cases"
+  },
+  "es": {
+    "title": "¿Cambiaron el lector o solo lo limpiaron?",
+    "intro": "El borrador y el informe firmado del lector S7 se contradicen. Descubre cómo usar tres aplicaciones para comprobar el trabajo realizado y decidir si se puede cerrar el caso.",
+    "steps": ["Separar el borrador del informe", "Buscar la versión firmada", "Resumir la prueba pendiente"],
+    "all": "Ver los 22 casos resueltos"
+  },
+  "fr": {
+    "title": "Le lecteur a-t-il été remplacé ou simplement nettoyé ?",
+    "intro": "Le brouillon et le rapport signé du lecteur S7 se contredisent. Découvrez trois applications pour vérifier le travail effectué et décider si le ticket peut être clôturé.",
+    "steps": ["Distinguer brouillon et rapport", "Retrouver la version signée", "Résumer le test en attente"],
+    "all": "Voir les 22 cas pratiques"
+  },
+  "de": {
+    "title": "Wurde der Scanner ersetzt oder nur gereinigt?",
+    "intro": "Entwurf und unterschriebener Bericht zu Scanner S7 widersprechen sich. Prüfen Sie mit drei Apps, was erledigt wurde und ob sich das Ticket schließen lässt.",
+    "steps": ["Entwurf und Bericht trennen", "Unterschriebene Fassung finden", "Offenen Test zusammenfassen"],
+    "all": "Alle 22 Praxisfälle ansehen"
+  }
+}

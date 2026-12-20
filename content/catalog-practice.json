@@ -1,0 +1,345 @@
+{
+  "cloud-cost-estimator": {
+    "en": "At 0.40 per hour, 160 hours cost 64 and 720 hours cost 288 in the same currency. Add storage and data transfer to both estimates.",
+    "pt": "A máquina custa 0,40 por hora. Compare 160 horas (64) com 720 horas (288) na mesma moeda. Some armazenamento e tráfego aos dois cenários.",
+    "es": "A 0,40 por hora, 160 horas cuestan 64 y 720 horas cuestan 288 en la misma moneda. Añade almacenamiento y tráfico a ambos cálculos.",
+    "fr": "À 0,40 de l’heure, 160 heures coûtent 64 et 720 heures coûtent 288 dans la même devise. Ajoutez le stockage et les transferts aux deux estimations.",
+    "de": "Bei einem Stundensatz von 0,40 kosten 160 Stunden 64 und 720 Stunden 288 in derselben Währung. Rechnen Sie jeweils Speicher und Datentransfer hinzu."
+  },
+  "cloud-waste": {
+    "en": "Three of 12 apparently idle disks hold recovery copies. Ask the owners why the other nine are retained before estimating savings.",
+    "pt": "Dos 12 discos sem uso aparente, três guardam cópias de recuperação. Peça aos responsáveis que justifiquem a retenção dos outros nove antes de estimar a economia.",
+    "es": "Tres de los 12 discos aparentemente inactivos guardan copias de recuperación. Consulta a los responsables por qué conservan los otros nueve antes de estimar el ahorro.",
+    "fr": "Sur 12 disques apparemment inutilisés, trois contiennent des copies de secours. Demandez pourquoi les neuf autres sont conservés avant de chiffrer les économies.",
+    "de": "Drei von zwölf scheinbar ungenutzten Laufwerken enthalten Sicherungskopien. Klären Sie vor der Sparprognose, wofür die übrigen neun benötigt werden."
+  },
+  "finops-autopilot": {
+    "en": "Daily spend rose from 80 to 120. Check whether order volume also rose by 50% before investigating the cost per order.",
+    "pt": "O gasto diário passou de 80 para 120. Confira se o volume de pedidos também subiu 50% antes de investigar o custo por pedido.",
+    "es": "El gasto diario pasó de 80 a 120. Comprueba si el volumen de pedidos también subió un 50 % antes de investigar el coste por pedido.",
+    "fr": "La dépense quotidienne passe de 80 à 120. Vérifiez si le nombre de commandes a aussi augmenté de 50 % avant d’examiner le coût unitaire.",
+    "de": "Die Tageskosten stiegen von 80 auf 120. Prüfen Sie, ob auch die Zahl der Aufträge um 50 % gestiegen ist, bevor Sie die Stückkosten untersuchen."
+  },
+  "roi-calc": {
+    "en": "Enter 40 hours per month at USD 45 per hour. The work costs USD 1,800 a month. Account for the review hours that will remain when estimating savings.",
+    "pt": "Insira 40 horas mensais e US$ 45 por hora. O trabalho custa US$ 1.800 por mês. Para estimar a economia, desconte as horas de revisão que permanecerão.",
+    "es": "Introduce 40 horas al mes a 45 USD por hora. El coste mensual es de 1.800 USD. Al estimar el ahorro, descuenta las horas de revisión que seguirán haciendo falta.",
+    "fr": "Saisissez 40 heures par mois à 45 USD l’heure. Le coût mensuel est de 1 800 USD. Pour estimer les économies, déduisez les heures de contrôle qui resteront nécessaires.",
+    "de": "Geben Sie 40 Stunden pro Monat zu je 45 USD ein. Die Arbeit kostet monatlich 1.800 USD. Ziehen Sie für die Einsparung die verbleibende Prüfzeit ab."
+  },
+  "token-cost": {
+    "en": "For 100 requests with 800 input and 200 output tokens each, price 80,000 input tokens and 20,000 output tokens separately at their respective rates.",
+    "pt": "Em 100 consultas com 800 tokens de entrada e 200 de saída cada, calcule separadamente 80 mil tokens de entrada e 20 mil de saída pelas respectivas tarifas.",
+    "es": "Para 100 consultas de 800 tokens de entrada y 200 de salida cada una, aplica las tarifas correspondientes a 80.000 tokens de entrada y 20.000 de salida por separado.",
+    "fr": "Pour 100 requêtes de 800 jetons en entrée et 200 en sortie chacune, appliquez les tarifs respectifs aux 80 000 jetons d’entrée et aux 20 000 jetons de sortie.",
+    "de": "Bei 100 Anfragen mit je 800 Eingabe- und 200 Ausgabetokens berechnen Sie 80.000 Eingabe- und 20.000 Ausgabetokens getrennt zum jeweiligen Tarif."
+  },
+  "zion-ai-billing-harmonizer": {
+    "en": "An invoice lists 12 visits. Ten have sign-off and two tickets were reopened. Match each line to the signed record and flag the two charges for review.",
+    "pt": "A fatura cobra 12 visitas. Há dez aceites e dois chamados reabertos. Vincule cada linha ao aceite correspondente e separe as duas cobranças para revisão.",
+    "es": "La factura incluye 12 visitas. Hay diez conformidades y dos incidencias reabiertas. Vincula cada línea con su comprobante y separa los dos cargos para revisión.",
+    "fr": "La facture comporte 12 visites. Dix ont été validées et deux tickets ont été rouverts. Rapprochez chaque ligne de son justificatif et signalez les deux montants à vérifier.",
+    "de": "Die Rechnung enthält zwölf Einsätze. Zehn sind abgenommen, zwei Tickets wurden wieder geöffnet. Ordnen Sie jeder Position den Beleg zu und markieren Sie die zwei offenen Beträge."
+  },
+  "zion-ai-payroll-cleaner": {
+    "en": "Two 90-minute entries share a ticket and start time. Check the people assigned and their shifts before treating the second row as a duplicate.",
+    "pt": "Dois apontamentos de 90 minutos têm o mesmo chamado e horário. Compare os responsáveis e a escala antes de classificar a segunda linha como duplicada.",
+    "es": "Dos registros de 90 minutos comparten incidencia y hora de inicio. Comprueba quién trabajó y en qué turno antes de marcar el segundo como duplicado.",
+    "fr": "Deux relevés de 90 minutes ont le même ticket et la même heure de début. Vérifiez les intervenants et le planning avant de conclure à un doublon.",
+    "de": "Zwei Einträge über 90 Minuten haben dieselbe Ticketnummer und Startzeit. Prüfen Sie Personen und Schichtplan, bevor Sie den zweiten als Duplikat markieren."
+  },
+  "zion-ai-sales-campaign-orbiter": {
+    "en": "A company appears in two campaigns and has replied to one. Pause scheduled messages and assign one person to continue the conversation.",
+    "pt": "Uma empresa aparece em duas campanhas e já respondeu a uma delas. Pause os contatos programados e atribua a conversa a uma pessoa.",
+    "es": "Una empresa figura en dos campañas y ya respondió a una. Pausa los mensajes previstos y asigna la conversación a una sola persona.",
+    "fr": "Une entreprise figure dans deux campagnes et a répondu à l’une d’elles. Suspendez les messages prévus et confiez la conversation à une seule personne.",
+    "de": "Eine Firma gehört zu zwei Kampagnen und hat bereits auf eine geantwortet. Pausieren Sie geplante Nachrichten und übertragen Sie das Gespräch an eine Person."
+  },
+  "finops-suite": {
+    "en": "Two teams claim the same 300 reduction on a bill. Link both claims to the same usage line and count the savings once.",
+    "pt": "Duas equipes reivindicam a mesma redução de 300 na fatura. Vincule ambas à mesma linha de consumo e conte a economia uma única vez.",
+    "es": "Dos equipos se atribuyen la misma reducción de 300 en la factura. Vincula ambas solicitudes a la misma línea de consumo y cuenta el ahorro una sola vez.",
+    "fr": "Deux équipes revendiquent la même économie de 300 sur une facture. Reliez les deux demandes à la même ligne de consommation et comptez le gain une seule fois.",
+    "de": "Zwei Teams melden dieselbe Kostensenkung von 300 auf einer Rechnung. Ordnen Sie beide Meldungen der gleichen Verbrauchsposition zu und zählen Sie die Ersparnis nur einmal."
+  },
+  "ai-ticket-sentinel": {
+    "en": "One ticket has no update in 48 hours. Another awaits a customer reply tomorrow. Flag the first and keep the agreed follow-up date on the second.",
+    "pt": "Um chamado está há 48 horas sem atualização e outro aguarda o cliente até amanhã. Destaque o primeiro e mantenha a data combinada no segundo.",
+    "es": "Una incidencia lleva 48 horas sin novedades y otra espera respuesta del cliente para mañana. Destaca la primera y conserva la fecha acordada para la segunda.",
+    "fr": "Un ticket reste sans mise à jour depuis 48 heures. L’autre attend une réponse du client demain. Signalez le premier et gardez la date convenue pour le second.",
+    "de": "Ein Ticket ist seit 48 Stunden unverändert. Beim zweiten ist morgen eine Kundenantwort fällig. Markieren Sie das erste und behalten Sie beim zweiten den vereinbarten Termin bei."
+  },
+  "change-risk": {
+    "en": "A change affects two stores. Test at the first, verify that a receipt prints and agree who can halt the second stage.",
+    "pt": "Uma alteração afeta duas lojas. Teste na primeira, confirme a emissão de um comprovante e defina quem pode interromper a segunda etapa.",
+    "es": "Un cambio afecta a dos tiendas. Prueba en la primera, confirma que se imprime un recibo y acuerda quién puede detener la segunda fase.",
+    "fr": "Un changement concerne deux magasins. Testez le premier, vérifiez l’impression d’un reçu et désignez la personne habilitée à interrompre la seconde étape.",
+    "de": "Eine Änderung betrifft zwei Filialen. Testen Sie zuerst in einer Filiale den Belegdruck und legen Sie fest, wer den zweiten Schritt stoppen darf."
+  },
+  "incident-cost": {
+    "en": "A 30-minute outage affected 12 people. That represents six staff hours of disruption. Record the response team’s time separately.",
+    "pt": "Uma interrupção de 30 minutos afetou 12 pessoas. São seis horas de trabalho afetadas. Registre à parte o tempo da equipe que resolveu o incidente.",
+    "es": "Una interrupción de 30 minutos afectó a 12 personas. Equivale a seis horas de trabajo afectadas. Registra aparte el tiempo del equipo de respuesta.",
+    "fr": "Une panne de 30 minutes a touché 12 personnes, soit six heures de travail perturbées. Comptabilisez séparément le temps de l’équipe d’intervention.",
+    "de": "Ein Ausfall von 30 Minuten betraf zwölf Personen, also sechs Arbeitsstunden. Erfassen Sie den Aufwand des Einsatzteams getrennt."
+  },
+  "it-support-services": {
+    "en": "Of 40 tickets, 12 needed a site visit. Separate the 28 remote cases and group the visits by city before planning coverage.",
+    "pt": "De 40 chamados, 12 exigiram presença no local. Separe os 28 atendimentos remotos e confira a distribuição das visitas por cidade antes de montar a escala.",
+    "es": "De 40 incidencias, 12 requirieron una visita. Separa las 28 remotas y agrupa las visitas por ciudad antes de planificar los turnos.",
+    "fr": "Sur 40 tickets, 12 ont nécessité une visite. Isolez les 28 demandes à distance et regroupez les visites par ville avant de planifier les équipes.",
+    "de": "Von 40 Tickets erforderten zwölf einen Vor-Ort-Termin. Trennen Sie die 28 Fernwartungsfälle ab und gruppieren Sie die Besuche für den Einsatzplan nach Stadt."
+  },
+  "ops-runbook-ai": {
+    "en": "A queue grew again after a fix. Add a second reading after 15 minutes to the runbook and name who gets the alert if the queue grows.",
+    "pt": "Uma fila voltou a crescer após a correção. Acrescente ao roteiro uma segunda leitura após 15 minutos e defina quem recebe o alerta se a fila aumentar.",
+    "es": "La cola volvió a crecer tras la corrección. Añade al procedimiento una segunda lectura a los 15 minutos e indica quién recibe la alerta si aumenta.",
+    "fr": "La file a de nouveau augmenté après la correction. Ajoutez au mode opératoire une seconde mesure après 15 minutes et précisez qui prévenir en cas de hausse.",
+    "de": "Nach der Korrektur wuchs die Warteschlange wieder. Ergänzen Sie im Ablauf eine zweite Messung nach 15 Minuten und legen Sie fest, wer bei einem Anstieg informiert wird."
+  },
+  "patch-window": {
+    "en": "Reserve 20 of 60 minutes for rollback and ten for tests. A 35-minute installation leaves a five-minute shortfall. Agree on a longer window before starting.",
+    "pt": "Reserve 20 dos 60 minutos para reversão e dez para testes. Se a instalação levar 35 minutos, faltam cinco. Renegocie a janela antes de começar.",
+    "es": "Reserva 20 de los 60 minutos para revertir cambios y diez para pruebas. Si instalar lleva 35 minutos, faltan cinco. Amplía la ventana antes de empezar.",
+    "fr": "Réservez 20 des 60 minutes au retour arrière et dix aux tests. Avec 35 minutes d’installation, il manque cinq minutes. Prolongez le créneau avant de commencer.",
+    "de": "Planen Sie von 60 Minuten 20 für die Rückkehr zum alten Stand und zehn für Tests ein. Bei 35 Minuten Installation fehlen fünf Minuten. Vereinbaren Sie vorab mehr Zeit."
+  },
+  "sla-calculator": {
+    "en": "With continuous coverage over 30 days, 99.9% availability allows 43.2 minutes of downtime. Check contract exclusions before comparing this with the outage log.",
+    "pt": "Em 30 dias de cobertura contínua, 99,9% de disponibilidade permitem 43,2 minutos de indisponibilidade. Confira as exclusões do contrato antes de comparar com o registro de falhas.",
+    "es": "Con cobertura continua durante 30 días, una disponibilidad del 99,9 % admite 43,2 minutos de caída. Comprueba las exclusiones antes de comparar con el registro de fallos.",
+    "fr": "Sur 30 jours de couverture continue, une disponibilité de 99,9 % autorise 43,2 minutes d’arrêt. Vérifiez les exclusions du contrat avant de consulter le journal des pannes.",
+    "de": "Bei durchgehender Abdeckung über 30 Tage entsprechen 99,9 % Verfügbarkeit 43,2 Minuten Ausfallzeit. Prüfen Sie vor dem Abgleich mit dem Protokoll die vertraglichen Ausnahmen."
+  },
+  "zion-ai-incident-commander": {
+    "en": "At 09:00 three branches lost connectivity. Record who is coordinating, who will test recovery at each branch and who will issue the 09:15 update.",
+    "pt": "Às 9h, três filiais perderam conexão. Registre quem coordena o atendimento, quem testa a recuperação em cada filial e quem dará a próxima atualização às 9h15.",
+    "es": "A las 9:00 tres sucursales perdieron la conexión. Anota quién coordina, quién comprobará cada sede y quién comunicará las novedades a las 9:15.",
+    "fr": "À 9 h, trois agences ont perdu leur connexion. Notez qui coordonne, qui vérifie le rétablissement dans chaque agence et qui fera le point à 9 h 15.",
+    "de": "Um 9 Uhr verloren drei Filialen die Verbindung. Halten Sie fest, wer koordiniert, wer jede Filiale prüft und wer um 9.15 Uhr den nächsten Bericht gibt."
+  },
+  "zion-ai-sla-breach-sentinel": {
+    "en": "A response is due at 14:00. At 13:40 the ticket is still unassigned. Alert the on-call team and log the first response separately from resolution.",
+    "pt": "O prazo de resposta é às 14h. Às 13h40 ainda não há responsável. Avise a equipe de plantão e registre a primeira resposta separadamente da resolução.",
+    "es": "La respuesta vence a las 14:00. A las 13:40 sigue sin asignarse la incidencia. Avisa al equipo de guardia y registra por separado la primera respuesta y la resolución.",
+    "fr": "La réponse est attendue à 14 h. À 13 h 40, le ticket reste sans responsable. Prévenez l’astreinte et consignez séparément la première réponse et la résolution.",
+    "de": "Die Antwort ist um 14 Uhr fällig. Um 13.40 Uhr ist das Ticket noch offen und nicht zugewiesen. Informieren Sie die Bereitschaft und erfassen Sie Erstantwort und Lösung getrennt."
+  },
+  "zion-ai-workforce-optimizer": {
+    "en": "An eight-hour shift includes two three-hour visits and 90 minutes of travel. That leaves 30 minutes. Check breaks and reporting time before adding a visit.",
+    "pt": "O turno tem oito horas. Duas visitas de três horas e 90 minutos de deslocamento deixam 30 minutos. Confira pausas e relatórios antes de aceitar outra visita.",
+    "es": "Dos visitas de tres horas y 90 minutos de viaje dejan 30 minutos en un turno de ocho horas. Revisa las pausas y el tiempo para informes antes de sumar otra visita.",
+    "fr": "Sur un poste de huit heures, deux visites de trois heures et 90 minutes de trajet laissent 30 minutes. Vérifiez les pauses et le temps de rédaction avant tout ajout.",
+    "de": "Zwei dreistündige Termine und 90 Minuten Fahrt lassen in einer Achtstundenschicht 30 Minuten übrig. Prüfen Sie Pausen und Berichtszeit vor einem weiteren Termin."
+  },
+  "zion-project-master": {
+    "en": "A rollout targets five sites a week. Four sites passed acceptance in week one and one awaits access. Update the plan with a new date and an access coordinator.",
+    "pt": "Um projeto prevê cinco unidades por semana. Na primeira, quatro foram aceitas e uma aguarda acesso. Atualize o plano com a nova data e o responsável pelo acesso.",
+    "es": "El despliegue prevé cinco sedes por semana. La primera semana se aceptaron cuatro y una espera acceso. Actualiza la fecha e identifica al responsable del acceso.",
+    "fr": "Le déploiement prévoit cinq sites par semaine. Quatre sont validés la première semaine et un attend une autorisation d’accès. Indiquez la nouvelle date et le responsable.",
+    "de": "Pro Woche sind fünf Standorte vorgesehen. Vier wurden abgenommen, für einen fehlt der Zugang. Tragen Sie den neuen Termin und die für den Zugang zuständige Person ein."
+  },
+  "itad-tracker": {
+    "en": "The receipt lists 20 assets but the collection log has 19 serial numbers. Reconcile the missing item with the carrier before closing the batch.",
+    "pt": "O recibo registra 20 ativos e a lista de coleta tem 19 números de série. Concilie o item faltante com o transportador antes de encerrar o lote.",
+    "es": "El recibo indica 20 activos y la lista de recogida contiene 19 números de serie. Aclara la diferencia con el transportista antes de cerrar el lote.",
+    "fr": "Le reçu indique 20 équipements et le bordereau d’enlèvement comporte 19 numéros de série. Élucidez l’écart avec le transporteur avant de clôturer le lot.",
+    "de": "Der Beleg nennt 20 Geräte, die Abholliste enthält 19 Seriennummern. Klären Sie die Differenz mit dem Transporteur vor Abschluss der Charge."
+  },
+  "ai-governance-checklist": {
+    "en": "The team tests an assistant with sample data, but nobody reviews errors. Leave that control open until someone owns the review and sets a schedule.",
+    "pt": "A equipe testa um assistente com dados fictícios, mas ninguém revisa os erros. Deixe esse controle em aberto até definir um responsável e uma frequência de revisão.",
+    "es": "El equipo prueba un asistente con datos ficticios, pero nadie revisa los errores. Deja el control pendiente hasta asignar un responsable y una frecuencia de revisión.",
+    "fr": "L’équipe teste un assistant sur des données fictives, mais personne ne vérifie les erreurs. Laissez ce contrôle en attente jusqu’à la désignation d’un responsable et d’une fréquence de revue.",
+    "de": "Das Team testet einen Assistenten mit Beispieldaten, doch niemand prüft die Fehler. Lassen Sie den Punkt offen, bis Zuständigkeit und Prüfrhythmus geklärt sind."
+  },
+  "ai-tender-scout": {
+    "en": "Two notices refer to the same tender. Match the agency, reference and year. Keep the latest version and link the earlier notice to the same record.",
+    "pt": "Dois avisos citam o mesmo pregão. Compare órgão, número e ano. Guarde a versão mais recente e vincule o aviso anterior ao mesmo registro.",
+    "es": "Dos anuncios citan la misma licitación. Comprueba organismo, número y año. Conserva la versión más reciente y vincula el aviso anterior al mismo registro.",
+    "fr": "Deux avis concernent le même appel d’offres. Comparez l’acheteur, la référence et l’année. Gardez la dernière version et rattachez l’avis précédent au même dossier.",
+    "de": "Zwei Bekanntmachungen betreffen dieselbe Ausschreibung. Vergleichen Sie Vergabestelle, Nummer und Jahr. Bewahren Sie die aktuelle Fassung auf und verknüpfen Sie die frühere mit demselben Vorgang."
+  },
+  "licitacao-radar": {
+    "en": "A correction moves the session from Tuesday to Thursday. Check the official portal to see if the bid deadline also moved and record both times.",
+    "pt": "Uma retificação altera a sessão de terça para quinta. Confira no portal oficial se o prazo para propostas também mudou e registre ambos os horários.",
+    "es": "Una corrección traslada la sesión del martes al jueves. Verifica en el portal oficial si también cambió el plazo para presentar ofertas y registra ambos horarios.",
+    "fr": "Un rectificatif décale la séance de mardi à jeudi. Vérifiez sur le portail officiel si la date limite de dépôt a également changé et consignez les deux horaires.",
+    "de": "Eine Berichtigung verschiebt den Termin von Dienstag auf Donnerstag. Prüfen Sie im offiziellen Portal, ob sich auch die Angebotsfrist geändert hat, und erfassen Sie beide Zeiten."
+  },
+  "rfp-readiness": {
+    "en": "Nine of ten requirements have evidence. The last one calls for coverage in another city. Identify who will verify local availability before completing the review.",
+    "pt": "Há evidência para nove dos dez requisitos. O décimo exige cobertura em outra cidade. Identifique quem confirmará o atendimento antes de concluir a avaliação.",
+    "es": "Nueve de diez requisitos tienen respaldo. El último exige cobertura en otra ciudad. Identifica quién confirmará la disponibilidad local antes de cerrar la evaluación.",
+    "fr": "Neuf exigences sur dix sont justifiées. La dernière impose une présence dans une autre ville. Désignez la personne qui vérifiera la disponibilité locale avant de conclure.",
+    "de": "Neun von zehn Anforderungen sind belegt. Die letzte verlangt Service in einer weiteren Stadt. Legen Sie vor Abschluss fest, wer die Verfügbarkeit vor Ort bestätigt."
+  },
+  "secrets-sentinel": {
+    "en": "Two alerts refer to the same test key. Group the references by alert ID and note who verified the fix. Omit the key value.",
+    "pt": "Dois alertas se referem à mesma chave de teste. Agrupe as referências pelo identificador do alerta e registre quem confirmou a correção. Omita o valor da chave.",
+    "es": "Dos alertas se refieren a la misma clave de prueba. Agrupa las referencias por identificador y anota quién verificó la corrección. Omite el valor de la clave.",
+    "fr": "Deux alertes concernent la même clé de test. Regroupez les références par identifiant et notez qui a vérifié la correction. Omettez la valeur de la clé.",
+    "de": "Zwei Meldungen betreffen denselben Testschlüssel. Gruppieren Sie die Verweise nach Meldungskennung und dokumentieren Sie die Prüfung der Korrektur. Lassen Sie den Schlüsselwert weg."
+  },
+  "zion-ai-trade-compliance-checker": {
+    "en": "The quote describes a kit while the packing list shows three items. Request a breakdown and technical sheets for specialist review before estimating expenses.",
+    "pt": "A proposta descreve um kit, mas a lista de volumes mostra três itens. Peça a composição e as fichas técnicas para revisão do especialista antes de estimar despesas.",
+    "es": "La oferta describe un kit y la lista de empaque muestra tres artículos. Solicita el desglose y las fichas técnicas para revisión especializada antes de estimar gastos.",
+    "fr": "Le devis mentionne un kit et la liste de colisage indique trois articles. Demandez le détail et les fiches techniques pour examen par un spécialiste avant de chiffrer les frais.",
+    "de": "Das Angebot nennt ein Set, die Packliste drei Artikel. Fordern Sie vor der Kostenschätzung eine Aufschlüsselung und Datenblätter zur fachlichen Prüfung an."
+  },
+  "edital-desk": {
+    "en": "The summary specifies an eight-hour response. An annex mentions resolution within eight hours. Record both passages and ask the buyer which milestone applies.",
+    "pt": "O resumo pede atendimento em oito horas. O anexo menciona resolução no mesmo prazo. Registre os dois trechos e peça ao comprador que esclareça o marco exigido.",
+    "es": "El resumen pide respuesta en ocho horas y el anexo menciona la resolución en ese plazo. Registra ambos pasajes y pide al comprador que aclare el hito exigido.",
+    "fr": "Le résumé exige une réponse sous huit heures. Une annexe parle de résolution dans ce délai. Relevez les deux passages et demandez à l’acheteur de préciser le jalon attendu.",
+    "de": "Die Kurzfassung fordert eine Antwort in acht Stunden, der Anhang eine Lösung in derselben Zeit. Halten Sie beide Stellen fest und bitten Sie die Vergabestelle um Klärung."
+  },
+  "ai-soc": {
+    "en": "Three alerts are still under review at shift change. Record the owner, last check and next action for each before handing over.",
+    "pt": "A troca de turno deixou três alertas em análise. Para cada um, registre o responsável, a última verificação e a próxima ação antes de passar o plantão.",
+    "es": "Hay tres alertas en revisión al cambiar de turno. Anota para cada una el responsable, la última comprobación y la próxima acción antes del relevo.",
+    "fr": "Trois alertes sont encore en cours d’analyse à la relève. Indiquez pour chacune le responsable, la dernière vérification et la prochaine action.",
+    "de": "Beim Schichtwechsel sind drei Meldungen in Bearbeitung. Erfassen Sie für jede Meldung Zuständigkeit, letzte Prüfung und nächsten Schritt vor der Übergabe."
+  },
+  "agent-brief": {
+    "en": "Describe an assistant that groups tickets by city. Use two fictional cities and require human review whenever an address is incomplete.",
+    "pt": "Descreva um assistente que organiza chamados por cidade. Use duas cidades fictícias e defina que um endereço incompleto sempre exige revisão humana.",
+    "es": "Describe un asistente que agrupa incidencias por ciudad. Usa dos ciudades ficticias y exige revisión humana para las direcciones incompletas.",
+    "fr": "Décrivez un assistant qui regroupe les tickets par ville. Utilisez deux villes fictives et prévoyez un contrôle humain pour toute adresse incomplète.",
+    "de": "Beschreiben Sie einen Assistenten, der Tickets nach Stadt gruppiert. Verwenden Sie zwei fiktive Städte und lassen Sie unvollständige Adressen von einer Person prüfen."
+  },
+  "discovery": {
+    "en": "Booking a visit requires entering the same address on two screens. Describe where the duplication occurs and how much time it takes each week. Use fictional data.",
+    "pt": "O cadastro de uma visita exige digitar o mesmo endereço em duas telas. Descreva onde ocorre a repetição e quanto tempo ela consome por semana. Use dados fictícios.",
+    "es": "Para registrar una visita hay que escribir la misma dirección en dos pantallas. Describe dónde se repite el trabajo y cuánto tiempo lleva por semana. Usa datos ficticios.",
+    "fr": "La réservation d’une visite exige de saisir la même adresse sur deux écrans. Précisez où cette double saisie intervient et le temps qu’elle prend par semaine. Utilisez des données fictives.",
+    "de": "Eine Besuchsplanung erfordert dieselbe Adresse auf zwei Masken. Beschreiben Sie, wo die doppelte Eingabe anfällt und wie viel Zeit sie pro Woche kostet. Verwenden Sie Beispieldaten."
+  },
+  "services-hub": {
+    "en": "Three stores need installation and monthly support. Separate the initial rollout from recurring service and define an acceptance criterion for each stage.",
+    "pt": "Três lojas precisam de instalação e suporte mensal. Separe a entrega inicial do atendimento recorrente e escolha um critério de aceite para cada etapa.",
+    "es": "Tres tiendas necesitan instalación y soporte mensual. Separa la puesta en marcha del servicio recurrente y define un criterio de aceptación para cada etapa.",
+    "fr": "Trois magasins ont besoin d’une installation et d’une assistance mensuelle. Distinguez le déploiement initial du service récurrent et fixez un critère de réception pour chaque étape.",
+    "de": "Drei Filialen brauchen eine Installation und monatlichen Support. Trennen Sie die Einführung vom laufenden Betrieb und definieren Sie je ein Abnahmekriterium."
+  },
+  "prompt-library": {
+    "en": "Try “Summarize the fault and list the missing information” on two fictional tickets. Check that the summary does not invent a cause.",
+    "pt": "Teste a instrução “Resuma a falha e liste as informações ausentes” em dois chamados fictícios. Verifique se o resumo evita inventar uma causa.",
+    "es": "Prueba «Resume el fallo y enumera los datos que faltan» con dos incidencias ficticias. Comprueba que el resumen no inventa una causa.",
+    "fr": "Testez « Résume la panne et indique les informations manquantes » sur deux tickets fictifs. Vérifiez que le résumé n’invente aucune cause.",
+    "de": "Testen Sie „Fasse den Fehler zusammen und liste fehlende Angaben auf“ an zwei fiktiven Tickets. Prüfen Sie, ob die Zusammenfassung ohne erfundene Ursache auskommt."
+  },
+  "llm-gateway": {
+    "en": "In 100 test requests, 15 repeat a question. Compare time and cost with and without caching. Check that an updated source produces an updated answer.",
+    "pt": "Em 100 consultas de teste, 15 repetem a mesma pergunta. Compare tempo e custo com e sem cache. Verifique se uma atualização da fonte também atualiza a resposta.",
+    "es": "En 100 consultas de prueba, 15 repiten una pregunta. Compara tiempo y coste con y sin caché. Comprueba que un cambio en la fuente actualiza la respuesta.",
+    "fr": "Sur 100 requêtes de test, 15 répètent une question. Comparez le délai et le coût avec et sans cache. Vérifiez que la réponse suit les modifications de la source.",
+    "de": "Von 100 Testanfragen wiederholen 15 eine Frage. Vergleichen Sie Dauer und Kosten mit und ohne Cache. Prüfen Sie, ob die Antwort Änderungen der Quelle berücksichtigt."
+  },
+  "model-observatory": {
+    "en": "The earlier version classified 45 of 50 cases correctly and the new one classified 47. Review the three remaining errors for urgent requests.",
+    "pt": "A versão anterior acertou 45 de 50 categorias e a nova acertou 47. Revise as três falhas restantes para saber se alguma afeta pedidos urgentes.",
+    "es": "La versión anterior clasificó bien 45 de 50 casos y la nueva acertó 47. Revisa los tres errores restantes para detectar solicitudes urgentes.",
+    "fr": "La version précédente a bien classé 45 cas sur 50 et la nouvelle 47. Vérifiez si les trois erreurs restantes touchent des demandes urgentes.",
+    "de": "Die alte Version ordnete 45 von 50 Fällen richtig zu, die neue 47. Prüfen Sie, ob die drei verbleibenden Fehler dringende Anfragen betreffen."
+  },
+  "prompt-shield": {
+    "en": "Use a fictional document with a sentence that looks like an instruction. Verify that the assistant summarizes it and stays within the original task.",
+    "pt": "Use um documento fictício com uma frase que parece uma ordem. Confira se o assistente apenas resume o texto e mantém o escopo da tarefa original.",
+    "es": "Usa un documento ficticio con una frase que parezca una orden. Comprueba que el asistente la resume y respeta el objetivo original.",
+    "fr": "Utilisez un document fictif contenant une phrase qui ressemble à un ordre. Vérifiez que l’assistant la résume et respecte la tâche initiale.",
+    "de": "Nutzen Sie ein Beispieldokument mit einem Satz, der wie eine Anweisung klingt. Prüfen Sie, ob der Assistent ihn zusammenfasst und beim ursprünglichen Auftrag bleibt."
+  },
+  "zion-chatbot-builder": {
+    "en": "A visitor wants to reschedule but gives no date. Test whether the bot asks for a date before forwarding the request for confirmation.",
+    "pt": "Um visitante quer reagendar uma visita, mas não informa o dia. Teste se o bot pede a data antes de encaminhar a solicitação para confirmação.",
+    "es": "Una persona quiere cambiar su cita sin indicar el día. Comprueba si el bot pregunta por la fecha antes de enviar la solicitud para confirmación.",
+    "fr": "Une personne veut reporter sa visite sans préciser le jour. Vérifiez si le robot demande la date avant de transmettre la demande pour confirmation.",
+    "de": "Ein Besucher möchte einen Termin ohne Datumsangabe verschieben. Prüfen Sie, ob der Bot nach dem Datum fragt, bevor er die Anfrage zur Bestätigung weiterleitet."
+  },
+  "zion-edge-ai-platform": {
+    "en": "Simulate ten scans in an offline store. When connectivity returns, verify that each scan arrives once and in the expected order.",
+    "pt": "Simule dez leituras em uma loja sem conexão. Ao reconectar, confira se as dez chegaram uma única vez e na sequência esperada.",
+    "es": "Simula diez lecturas en una tienda sin conexión. Al reconectar, comprueba que cada lectura llega una sola vez y en el orden previsto.",
+    "fr": "Simulez dix lectures dans un magasin hors ligne. À la reconnexion, vérifiez que chaque lecture arrive une seule fois et dans l’ordre prévu.",
+    "de": "Simulieren Sie zehn Scans in einer Filiale ohne Verbindung. Prüfen Sie danach, ob jeder Scan genau einmal und in der richtigen Reihenfolge ankommt."
+  },
+  "zion-ai-chatbot-builder": {
+    "en": "Two manuals give different exchange periods. Check whether the assistant cites the current source or requests review when publication dates are missing.",
+    "pt": "Dois manuais indicam prazos diferentes de troca. Confira se o assistente mostra a fonte vigente ou pede revisão quando não há data de publicação.",
+    "es": "Dos manuales indican plazos de cambio distintos. Comprueba si el asistente cita la fuente vigente o pide revisión cuando faltan las fechas de publicación.",
+    "fr": "Deux manuels indiquent des délais d’échange différents. Vérifiez que l’assistant cite la source à jour ou sollicite une vérification si les dates manquent.",
+    "de": "Zwei Handbücher nennen unterschiedliche Umtauschfristen. Prüfen Sie, ob der Assistent die aktuelle Quelle nennt oder bei fehlenden Datumsangaben um Prüfung bittet."
+  },
+  "healthcare-ai-suite": {
+    "en": "Simulate two bookings for one time slot. Route the conflict to reception and verify that only one confirmation is generated. Use test data only.",
+    "pt": "Simule duas reservas fictícias para o mesmo horário. Encaminhe o conflito à recepção e confira se só uma confirmação é gerada. Use apenas dados de teste.",
+    "es": "Simula dos reservas para la misma hora. Envía el conflicto a recepción y comprueba que solo se genera una confirmación. Usa únicamente datos de prueba.",
+    "fr": "Simulez deux réservations pour le même créneau. Transmettez le conflit à l’accueil et vérifiez qu’une seule confirmation est produite. Utilisez des données fictives.",
+    "de": "Simulieren Sie zwei Buchungen für denselben Termin. Leiten Sie den Konflikt an den Empfang weiter und prüfen Sie, dass nur eine Bestätigung entsteht. Nutzen Sie ausschließlich Testdaten."
+  },
+  "retail-ai-suite": {
+    "en": "A store has 18 units, six reserved and four on display only. Check that the online store offers just the eight available units.",
+    "pt": "A loja tem 18 unidades, seis reservadas e quatro em exposição sem venda. Confira se a vitrine online oferece apenas as oito disponíveis.",
+    "es": "Hay 18 unidades en tienda, seis reservadas y cuatro solo para exposición. Comprueba que la tienda en línea ofrece las ocho disponibles.",
+    "fr": "Le magasin a 18 articles, six réservés et quatre en exposition uniquement. Vérifiez que la boutique en ligne propose les huit articles disponibles.",
+    "de": "Eine Filiale hat 18 Artikel, sechs reserviert und vier nur zur Ausstellung. Prüfen Sie, ob der Onlineshop nur die acht verfügbaren Artikel anbietet."
+  },
+  "logistics-ai-suite": {
+    "en": "Arrival is scheduled for 16:20 and the dock closes at 16:30. If unloading takes 25 minutes, arrange to arrive at least 15 minutes earlier.",
+    "pt": "A rota prevê chegada às 16h20 e a doca fecha às 16h30. Se a descarga leva 25 minutos, negocie um horário 15 minutos mais cedo.",
+    "es": "La llegada está prevista a las 16:20 y el muelle cierra a las 16:30. Si la descarga tarda 25 minutos, acuerda llegar al menos 15 minutos antes.",
+    "fr": "L’arrivée est prévue à 16 h 20 et le quai ferme à 16 h 30. Si le déchargement dure 25 minutes, avancez l’arrivée d’au moins 15 minutes.",
+    "de": "Die Ankunft ist für 16.20 Uhr geplant, die Rampe schließt um 16.30 Uhr. Dauert das Entladen 25 Minuten, vereinbaren Sie eine mindestens 15 Minuten frühere Ankunft."
+  },
+  "financial-services-ai-suite": {
+    "en": "Two sample payments have the same amount and different references. Match the references to the receipts and send any mismatch for human review.",
+    "pt": "Dois pagamentos fictícios têm o mesmo valor e referências diferentes. Compare as referências com os recibos e encaminhe a divergência para revisão humana.",
+    "es": "Dos pagos de prueba tienen el mismo importe y referencias distintas. Contrasta las referencias con los recibos y deriva las diferencias a revisión humana.",
+    "fr": "Deux paiements fictifs ont le même montant et des références différentes. Comparez les références aux reçus et soumettez les écarts à une personne pour vérification.",
+    "de": "Zwei Testzahlungen haben denselben Betrag und unterschiedliche Referenzen. Gleichen Sie die Referenzen mit den Belegen ab und lassen Sie Abweichungen von einer Person prüfen."
+  },
+  "depot-stock-balancer": {
+    "en": "The depot holds 12 charging docks. Four are reserved, two await inspection and three must remain as safety stock. Three are available for a request of five, leaving a shortage of two.",
+    "pt": "Há 12 bases de carga no depósito. Quatro estão reservadas, duas aguardam inspeção e três devem ficar como estoque mínimo. Sobram três para atender um pedido de cinco. Faltam duas.",
+    "es": "Hay 12 bases de carga en el depósito. Cuatro están reservadas, dos esperan inspección y tres deben quedar como mínimo. Quedan tres para un pedido de cinco. Faltan dos.",
+    "fr": "Le dépôt compte 12 socles de charge. Quatre sont réservés, deux attendent un contrôle et trois doivent rester en stock de sécurité. Trois sont disponibles pour une demande de cinq. Il en manque deux.",
+    "de": "Im Lager stehen zwölf Ladestationen. Vier sind reserviert, zwei warten auf Prüfung und drei bilden den Mindestbestand. Für eine Anfrage über fünf bleiben drei verfügbar. Zwei fehlen."
+  },
+  "warranty-lens": {
+    "en": "The dock’s serial ends in 42 and the scanner’s in 24. Check coverage for the failed part and attach the supplier’s reply to the correct serial number.",
+    "pt": "A etiqueta da base termina em 42 e a do leitor em 24. Consulte a cobertura da peça que falhou e vincule a resposta do fornecedor ao número de série correto.",
+    "es": "El número de serie de la base termina en 42 y el del lector en 24. Consulta la cobertura de la pieza averiada y asocia la respuesta al número correcto.",
+    "fr": "Le numéro de série du socle finit par 42, celui du lecteur par 24. Vérifiez la garantie de la pièce défectueuse et rattachez la réponse du fournisseur au bon numéro.",
+    "de": "Die Seriennummer der Station endet auf 42, die des Scanners auf 24. Prüfen Sie die Garantie des defekten Teils und ordnen Sie die Antwort des Lieferanten der richtigen Seriennummer zu."
+  },
+  "zion-ai-warranty-lifecycle": {
+    "en": "The warranty expires in June and manufacturer support ends in December. Record both dates and compare coverage options for the six intervening months.",
+    "pt": "A garantia expira em junho e o suporte do fabricante termina em dezembro. Registre as duas datas e compare as opções de cobertura para os seis meses seguintes.",
+    "es": "La garantía vence en junio y el soporte del fabricante termina en diciembre. Registra las dos fechas y compara la cobertura para los seis meses intermedios.",
+    "fr": "La garantie expire en juin et l’assistance du constructeur prend fin en décembre. Notez les deux dates et comparez les options pour les six mois d’intervalle.",
+    "de": "Die Garantie läuft im Juni aus, der Herstellersupport endet im Dezember. Erfassen Sie beide Termine und prüfen Sie die Optionen für die sechs Monate dazwischen."
+  },
+  "zion-ai-warranty-tracker": {
+    "en": "The supplier replaced the dock ending in 42 with one ending in 73. Keep the history and request written confirmation of the new unit’s coverage end date.",
+    "pt": "O fornecedor trocou a base que terminava em 42 por outra que termina em 73. Preserve o histórico e peça por escrito a data final de cobertura da nova unidade.",
+    "es": "El proveedor cambió la base terminada en 42 por otra terminada en 73. Conserva el historial y pide por escrito la fecha de fin de cobertura de la nueva unidad.",
+    "fr": "Le fournisseur a remplacé le socle dont le numéro finit par 42 par celui finissant par 73. Conservez l’historique et demandez la date de fin de garantie par écrit.",
+    "de": "Der Lieferant hat die Station mit Endnummer 42 durch eine mit Endnummer 73 ersetzt. Bewahren Sie den Verlauf auf und lassen Sie das Garantieende des Ersatzgeräts schriftlich bestätigen."
+  },
+  "amazon-dc-field-services": {
+    "en": "For a sample data center visit, access starts at 08:00 but the escort arrives at 08:30. Confirm the revised start and departure times before dispatching the team.",
+    "pt": "Em uma visita fictícia ao data center, o acesso está previsto para 8h e o acompanhante chega às 8h30. Confirme o novo início e o horário de saída antes de mobilizar a equipe.",
+    "es": "En una visita ficticia al centro de datos, el acceso empieza a las 8:00 y el acompañante llega a las 8:30. Confirma el nuevo inicio y la hora de salida antes de movilizar al equipo.",
+    "fr": "Pour une visite fictive du centre de données, l’accès est prévu à 8 h et l’accompagnateur arrive à 8 h 30. Confirmez les horaires révisés avant le déplacement de l’équipe.",
+    "de": "Bei einem Beispieltermin im Rechenzentrum beginnt der Zugang um 8 Uhr, die Begleitperson kommt um 8.30 Uhr. Bestätigen Sie Beginn und Ende vor der Anfahrt des Teams."
+  },
+  "partner-marketplace": {
+    "en": "One partner includes travel in the day rate, another charges by distance. Ask for the total for the same route, visit duration and report before comparing.",
+    "pt": "Um parceiro inclui o deslocamento na diária e outro cobra por quilômetro. Peça o custo total para a mesma rota, duração e entrega de relatório antes de comparar.",
+    "es": "Un socio incluye el viaje en la tarifa diaria y otro cobra por kilómetro. Pide el total para la misma ruta, duración e informe antes de comparar.",
+    "fr": "Un partenaire inclut le trajet dans son forfait journalier, l’autre facture au kilomètre. Demandez le total pour le même trajet, la même durée et le même rapport avant de comparer.",
+    "de": "Ein Partner schließt die Fahrt in den Tagessatz ein, ein anderer berechnet Kilometer. Fragen Sie vor dem Vergleich nach dem Gesamtpreis für dieselbe Strecke, Einsatzdauer und Berichtsleistung."
+  }
+}
