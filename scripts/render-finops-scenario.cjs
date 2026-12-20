@@ -4,7 +4,8 @@ const out=process.argv[2]||'out',version='2026-10-09-finops-scenario-v1',base='h
 const copy=JSON.parse(fs.readFileSync('content/finops-scenario.json','utf8')),common=JSON.parse(fs.readFileSync('content/operational-tools.json','utf8')),L=['en','pt','es','fr','de'];
 const prefix=l=>l==='en'?'/':'/'+l+'/',home=l=>'/'+l+'/',route=(l,guide=false)=>prefix(l)+'apps/finops-'+(guide?'pilot-guide':'scenario-estimator')+'.html';
 const file=u=>path.join(out,u.slice(1)+(u.endsWith('/')?'index.html':'')),exists=u=>fs.existsSync(file(u)),write=(u,s)=>{fs.mkdirSync(path.dirname(file(u)),{recursive:true});fs.writeFileSync(file(u),s);};
-const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const htmlEntities = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
+const esc = s => String(s).replace(/[&<>"']/g, x => htmlEntities.get(x));
 const names={en:'English',pt:'Português',es:'Español',fr:'Français',de:'Deutsch'};
 const css='.finops-shell{max-width:1100px;margin:auto;padding:24px;box-sizing:border-box;overflow-wrap:anywhere}.finops-shell *, .finops-promotion *{box-sizing:border-box;min-width:0}.finops-shell nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.finops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.finops-shell .card,.finops-promotion{padding:20px;border:1px solid #64748b;border-radius:12px;margin:16px 0}.finops-shell input{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0 14px}.finops-shell button{padding:12px;margin:12px 0}.finops-shell a:focus-visible,.finops-shell input:focus-visible,.finops-shell button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.finops-shell dt{font-weight:bold}.finops-shell dd{margin:0 0 12px}.finops-promotion{overflow-wrap:anywhere}';
 const peers=['roi-calc','sla-calculator','ai-governance-checklist'];
