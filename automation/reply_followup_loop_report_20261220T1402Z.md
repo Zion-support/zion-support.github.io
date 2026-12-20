@@ -49,9 +49,9 @@ O loop **não lê Gmail**; a conclusão de 0 envios vem dos ledgers. O scan é i
 
 - Relatório local: este arquivo.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: `<sha>` (a preencher após o commit).
-- Push: `<antes>` → `<sha>` (fast-forward; inclui commits concorrentes, se houver).
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<sha>`, 0/0.
+- Commit de relatório: `fbaa23c0a4ed1611840a7945e6702832a4c8fcab` (run 20261220T1402Z).
+- Push: `7416cce785` → `fbaa23c0a4ed1611840a7945e6702832a4c8fcab` (fast-forward; inclui commits concorrentes, se houver).
+- Verificação four-way após push do run: local == origin == ls-remote == GitHub API = `fbaa23c0a4ed1611840a7945e6702832a4c8fcab`, 0/0.
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
