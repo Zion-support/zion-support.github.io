@@ -51,8 +51,8 @@ Nenhuma mensagem humana inbound de lead rastreado após **2026-12-20T09:02Z** (t
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261220T1202Z.md`), commitado por caminho explícito.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório `<sha>`, push em `<sha>` (fast-forward após rebase sobre commits concorrentes do job de homepage sanidade).
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<sha>`, 0/0.
+- Commit de relatório `c388d533634202700d2a1999fb6abe1f06d35d1e`, push em `c388d533634202700d2a1999fb6abe1f06d35d1e` (fast-forward após rebase sobre commits concorrentes do job de homepage sanidade).
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `c388d533634202700d2a1999fb6abe1f06d35d1e`, 0/0.
 - `M outreach-send-log.jsonl` pré-existente de outro job (`crm_auto_outreach`) — não tocado. Untracked pré-existentes — não commitados (`git add -A` não usado).
 - Telegram 8435383377 — este resumo é a entrega configurada.
 
