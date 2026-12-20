@@ -20,7 +20,7 @@ In the rapidly evolving landscape of manufacturing, artificial intelligence is r
 
 Ready to transform your manufacturing operations? Contact our team for a personalized consultation.
 
-**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/consultation
+**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1
 
 ## Related Services
 

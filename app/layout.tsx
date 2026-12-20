@@ -26,7 +26,7 @@ import './globals.css';
 
 export const siteUrl = 'https://ziontechgroup.com';
 
-export const metadata = {
+export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
@@ -43,8 +43,8 @@ export const metadata = {
   alternates: {
     canonical: '/',
     languages: {
-      en: ['/', '/pt/'],
-      pt: ['/pt/', '/'],
+      en: '/',
+      pt: '/pt/',
     },
   },
   openGraph: { type: 'website', locale: 'en_US', url: siteConfig.url, title: siteConfig.name, description: siteConfig.description, siteName: siteConfig.name },
