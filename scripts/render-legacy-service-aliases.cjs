@@ -6,9 +6,13 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 
 function render(output) {
   const root = path.resolve(output);
-  if (!fs.existsSync(path.join(root, 'services/index.html'))) throw new Error('Missing destination catalog');
+  if (!fs.existsSync(path.join(root, 'services/index.html'))) {
+    throw new Error('Missing destination catalog');
+  }
   for (const {slug, title} of aliases) {
-    if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Invalid legacy service slug');
+    if (!/^[a-z0-9-]+$/.test(slug)) {
+      throw new Error('Invalid legacy service slug');
+    }
     const dir = path.join(root, 'services', slug);
     fs.mkdirSync(dir, {recursive: true});
     fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html>
@@ -31,7 +35,9 @@ function render(output) {
     const original = fs.readFileSync(file, 'utf8');
     const updated = original.replace(/<url\b[^>]*>[\s\S]*?<\/url>/g, block => {
       const match = block.match(/<loc>\s*([^<]+)\s*<\/loc>/);
-      if (!match) return block;
+      if (!match) {
+        return block;
+      }
       const url = new URL(match[1].trim());
       if (url.hostname === 'ziontechgroup.com' && oldPaths.has(url.pathname.replace(/\/$/, ''))) {
         removed++;
@@ -39,9 +45,13 @@ function render(output) {
       }
       return block;
     });
-    if (updated !== original) fs.writeFileSync(file, updated);
+    if (updated !== original) {
+      fs.writeFileSync(file, updated);
+    }
   }
   return {aliases: aliases.length, removedSitemapEntries: removed};
 }
-if (require.main === module) console.log(JSON.stringify(render(process.argv[2] || 'out')));
+if (require.main === module) {
+  console.log(JSON.stringify(render(process.argv[2] || 'out')));
+}
 module.exports = {render};
