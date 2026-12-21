@@ -52,9 +52,10 @@ Thread fora da janela (confirmada por busca direta): `Cheyanne Boyce <cheyanne.b
 
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261221T1002Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: a registrar após push (este arquivo é atualizado no commit de verificação).
-- Push: a registrar após push.
-- Verificação four-way após push: a registrar.
+- Commit de relatório: `afb927caeb` (`chore(reply-followup): run report 20261221T1002Z — 3 sinais, 0 envios (no-op)`).
+- Push: `6c9c71577c..afb927caeb` (fast-forward) → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `afb927caebfb2950cc02b9ae267f94d7ccd0963c`, 0/0.
+- Base: `6c9c71577c` (tracker sync 1001Z, que inclui o commit concorrente de sanidade `9efec0807e`); não houve reescrita nem rebase.
 
 ## Post-mortem
 
