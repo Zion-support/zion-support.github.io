@@ -50,6 +50,16 @@ Fora da janela, pendências conhecidas inalteradas (conforme 20:01Z): Timberlake
 - Nenhum `body-*.txt` em `automation/reports/` (0). `followup_sent` = 0 e nenhuma linha nova nos três ledgers.
 - `M outreach-send-log.jsonl` pré-existente de outro job (`crm_auto_outreach`) — não tocado. Untracked pré-existentes — não commitados (`git add` por caminho explícito).
 
+## Entrega
+
+- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
+- Base da janela: `53d5b05c7c` (tracker sync homepage sanity 2101Z), igual a `origin/deliver-homepage-sanity-20261114` antes do push.
+- Commit do relatório: `cfac19b13e` (`chore(report): reply-followup loop 20261221T2101Z — 3 sinais, 0 envios (no-op)`).
+- Sync do tracker: `fe7b6d52e6` (`chore(sync): tracker sync for reply-followup 20261221T2101Z`), push `53d5b05c7c..fe7b6d52e6` → `origin` (exit 0).
+- Sem amend/force-push; `git add` por caminho explícito (relatório + tracker).
+- Verificação four-way em `fe7b6d52e6bf09ec02883624343ded0aa436b90e`: local == origin == ls-remote == GitHub API, 0/0.
+- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
+
 ## Post-mortem
 
 - O que funcionou: comando exato com exit 0; JSON do run re-lido; hashes/linhas dos três ledgers idênticos ao pré-run; `followup_sent`=0 e 0 `body-*.txt`; script intacto; Gmail 2h com 36 threads e os 4 itens novos classificados (1 talento, 2 PR internos, 1 task update interno).
