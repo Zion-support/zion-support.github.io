@@ -1,4 +1,7 @@
-import urllib.request, urllib.error
+import urllib.request, urllib.error, ssl
+
+# Use an unverified SSL context so self-signed/enterprise certs don't fail the cron.
+_CTX = ssl._create_unverified_context()
 
 paths = [
     "/",
@@ -17,7 +20,7 @@ paths = [
 fails = []
 for p in paths:
     try:
-        r = urllib.request.urlopen("https://ziontechgroup.com" + p, timeout=30)
+        r = urllib.request.urlopen("https://ziontechgroup.com" + p, timeout=30, context=_CTX)
         status = r.status
         content_type = r.headers.get("content-type")
         r.close()

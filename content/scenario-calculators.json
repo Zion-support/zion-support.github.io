@@ -1,0 +1,47 @@
+{
+  "en": {
+    "title": "CPU jumped from 45% to 92%. What changed?",
+    "intro": "That’s a rise of 47 percentage points. Compare the reading with normal variation before investigating a cause. Then estimate how much server capacity you might need next year.",
+    "cpu": "Check a CPU reading",
+    "capacity": "Project server demand",
+    "carbon": "Estimate page emissions",
+    "risk": "Review vendor risk",
+    "all": "Explore 24 scenario calculators"
+  },
+  "pt": {
+    "title": "A CPU passou de 45% para 92%. O que mudou?",
+    "intro": "O uso subiu 47 pontos percentuais. Compare a leitura com a variação habitual antes de investigar a causa. Depois, estime quantos servidores serão necessários no próximo ano.",
+    "cpu": "Conferir uma leitura de CPU",
+    "capacity": "Projetar a demanda de servidores",
+    "carbon": "Estimar as emissões da página",
+    "risk": "Avaliar o risco de um fornecedor",
+    "all": "Explorar 24 simuladores"
+  },
+  "es": {
+    "title": "La CPU pasó del 45% al 92%. ¿Qué cambió?",
+    "intro": "El uso subió 47 puntos porcentuales. Compara la lectura con la variación habitual antes de investigar la causa. Después, estima cuántos servidores necesitarás el próximo año.",
+    "cpu": "Comprobar una lectura de CPU",
+    "capacity": "Proyectar la demanda de servidores",
+    "carbon": "Estimar las emisiones de la página",
+    "risk": "Evaluar el riesgo de un proveedor",
+    "all": "Explorar 24 simuladores"
+  },
+  "fr": {
+    "title": "La charge CPU passe de 45 % à 92 %. Que se passe-t-il ?",
+    "intro": "La hausse atteint 47 points de pourcentage. Comparez la mesure aux variations habituelles avant d’en rechercher la cause. Estimez ensuite le nombre de serveurs nécessaires l’an prochain.",
+    "cpu": "Vérifier une mesure CPU",
+    "capacity": "Estimer les besoins en serveurs",
+    "carbon": "Estimer les émissions de la page",
+    "risk": "Évaluer le risque fournisseur",
+    "all": "Explorer les 24 simulateurs"
+  },
+  "de": {
+    "title": "Die CPU-Last steigt von 45 % auf 92 %. Was hat sich geändert?",
+    "intro": "Das sind 47 Prozentpunkte mehr. Vergleichen Sie den Messwert mit den üblichen Schwankungen, bevor Sie nach der Ursache suchen. Schätzen Sie dann den Serverbedarf für das nächste Jahr.",
+    "cpu": "CPU-Messwert prüfen",
+    "capacity": "Serverbedarf schätzen",
+    "carbon": "Emissionen der Webseite schätzen",
+    "risk": "Lieferantenrisiko einschätzen",
+    "all": "24 Szenariorechner ansehen"
+  }
+}
