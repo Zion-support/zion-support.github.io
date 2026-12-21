@@ -66,10 +66,11 @@ Classificação dos 25:
 
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261221T1305Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: `<sha do commit de relatório>` (`chore(reply-followup): run report 20261221T1305Z — 3 sinais, 0 envios (no-op)`).
-- Push: `<base>..<sha do commit de relatório>` (fast-forward) → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<sha final>`, 0/0.
-- Base: `<base>` (HEAD antes da execução); não houve reescrita nem rebase.
+- Commit de relatório: `d024e31159` (`chore(reply-followup): run report 20261221T1305Z — 3 sinais, 0 envios (no-op)`).
+- Push do run: `20763fa410..d024e31159` (fast-forward) → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push do run: local == origin == ls-remote == GitHub API = `d024e31159`, 0/0.
+- Commit de verificação: este commit (`chore(reply-followup): verify delivery of report 20261221T1305Z`) substitui os placeholders acima; o SHA final é o do push seguinte.
+- Base: `20763fa410` (HEAD antes da execução); não houve reescrita nem rebase.
 
 ## Post-mortem
 
