@@ -46,6 +46,8 @@ test('request and SMTP acceptance never stand in for mailbox confirmation', () =
   assert.deepEqual(lane(result).evidence, {
     requestAccepted: true,
     smtpAccepted: true,
+    smtpDelayed: false,
+    smtpBounced: false,
     mailboxConfirmed: false,
     confirmedNotSent: false,
     unknown: false,
@@ -191,4 +193,65 @@ test('approval does not leak across submissions that share synthetic aliases', (
   assert.equal(result.retryPlan.length, 1);
   assert.equal(result.retryPlan[0].submissionId, ID);
   assert.equal(result.status[1].roles.participant.attempts[0].status, 'confirmed-not-sent');
+});
+
+test('one provider-accepted request can produce both SMTP acceptance and a bounce', () => {
+  const request = 'provider-request';
+  const participantAccepted = observation(request, 'request-accepted');
+  const commercialAccepted = observation(request, 'request-accepted', C);
+  const delivered = observation('smtp-delivered', 'smtp-accepted');
+  const delayed = observation('smtp-delay', 'smtp-delayed', C);
+  const bounced = observation('smtp-bounce', 'smtp-bounced', C);
+  const approvals = [approval(), approval(C)];
+  const expected = reconcile([participantAccepted, commercialAccepted, delayed, delivered, bounced], approvals);
+  const reordered = reconcile([bounced, delivered, bounced, commercialAccepted,
+    delayed, participantAccepted, delayed], approvals);
+  assert.deepEqual(reordered, expected);
+  assert.equal(lane(expected).status, 'smtp-accepted');
+  assert.equal(lane(expected).evidence.mailboxConfirmed, false);
+  assert.equal(lane(expected, 'commercial').status, 'smtp-bounced');
+  assert.equal(lane(expected, 'commercial').evidence.requestAccepted, true);
+  assert.equal(lane(expected, 'commercial').evidence.smtpDelayed, true);
+  assert.deepEqual(expected.retryPlan, []);
+});
+
+test('a stale delay does not downgrade a terminal delivery or prove a preflight failure', () => {
+  const delay = observation('delay', 'smtp-delayed', C);
+  const smtp = observation('smtp', 'smtp-accepted', C);
+  const mailbox = observation('inbox', 'mailbox-confirmed', C);
+  assert.equal(lane(reconcile([delay], [approval(C)]), 'commercial').status, 'smtp-delayed');
+  assert.deepEqual(reconcile([delay], [approval(C)]).retryPlan, []);
+  assert.equal(lane(reconcile([smtp, delay]), 'commercial').status, 'smtp-accepted');
+  assert.equal(lane(reconcile([mailbox, delay]), 'commercial').status, 'mailbox-confirmed');
+  const notSent = observation('preflight', 'confirmed-not-sent', C, 1, 'transient-preflight');
+  const conflict = reconcile([delay, notSent], [approval(C)]);
+  assert.equal(lane(conflict, 'commercial').status, 'conflict');
+  assert.deepEqual(conflict.retryPlan, []);
+});
+
+test('a bounce conflicts with mailbox proof and never qualifies as not-sent', () => {
+  const bounce = observation('bounce', 'smtp-bounced', C);
+  for (const other of [
+    observation('inbox', 'mailbox-confirmed', C),
+    observation('preflight', 'confirmed-not-sent', C, 1, 'transient-preflight'),
+  ]) {
+    const result = reconcile([bounce, other, bounce], [approval(C)]);
+    assert.equal(lane(result, 'commercial').status, 'conflict');
+    assert.deepEqual(result.retryPlan, []);
+  }
+});
+
+test('an unresolved participant timeout cannot be replayed after the synthetic day boundary', () => {
+  const timeout = observation('timeout', 'unknown');
+  const inbox = observation('commercial-inbox', 'mailbox-confirmed', C);
+  const approvals = [approval(), approval(C)];
+  const initial = reconcile([timeout], approvals);
+  assert.deepEqual(initial.retryPlan, []);
+
+  // A delayed independent inbox observation at the next-day review does not
+  // change the unresolved participant lane or authorize another attempt.
+  const nextDayReview = reconcile([inbox, timeout, timeout], approvals);
+  assert.equal(lane(nextDayReview, 'commercial').status, 'mailbox-confirmed');
+  assert.deepEqual(lane(nextDayReview), lane(initial));
+  assert.deepEqual(nextDayReview.retryPlan, []);
 });

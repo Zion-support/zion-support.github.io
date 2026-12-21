@@ -12,6 +12,8 @@ const REASONS = new Set([RETRY_REASON, 'permanent-preflight']);
 const KINDS = new Set([
   'request-accepted',
   'smtp-accepted',
+  'smtp-delayed',
+  'smtp-bounced',
   'mailbox-confirmed',
   'confirmed-not-sent',
   'unknown',
@@ -96,17 +98,23 @@ function readState(lane) {
   const evidence = {
     requestAccepted: facts.has('request-accepted'),
     smtpAccepted: facts.has('smtp-accepted'),
+    smtpDelayed: facts.has('smtp-delayed'),
+    smtpBounced: facts.has('smtp-bounced'),
     mailboxConfirmed: facts.has('mailbox-confirmed'),
     confirmedNotSent: facts.has('confirmed-not-sent'),
     unknown: facts.has('unknown'),
   };
   const conflict = idConflict || reasons.size > 1 ||
-    (evidence.confirmedNotSent && (evidence.smtpAccepted || evidence.mailboxConfirmed));
+    (evidence.confirmedNotSent && (evidence.smtpAccepted || evidence.smtpDelayed ||
+      evidence.smtpBounced || evidence.mailboxConfirmed)) ||
+    (evidence.mailboxConfirmed && evidence.smtpBounced);
   let status = 'awaiting-evidence';
   if (conflict) status = 'conflict';
   else if (evidence.mailboxConfirmed) status = 'mailbox-confirmed';
+  else if (evidence.smtpBounced) status = 'smtp-bounced';
   else if (evidence.unknown) status = 'unknown';
   else if (evidence.smtpAccepted) status = 'smtp-accepted';
+  else if (evidence.smtpDelayed) status = 'smtp-delayed';
   else if (evidence.confirmedNotSent) status = 'confirmed-not-sent';
   else if (evidence.requestAccepted) status = 'request-accepted';
   return { status, evidence, confirmedNotSentReasons: [...reasons].sort() };
@@ -124,6 +132,12 @@ function readState(lane) {
  * not a timeout, absent callback, rejection after SMTP acceptance, or missing receipt.
  * Approvals apply only to the given recipient attempt and never change its evidence.
  * An SMTP acceptance is not evidence that the user's mailbox received the result.
+ * In synthetic fixtures, map email.delivered to smtp-accepted, email.delivery_delayed
+ * to smtp-delayed and email.bounced to smtp-bounced. None is preflight proof.
+ * Delay does not supersede a later terminal outcome when callbacks arrive out of
+ * order. Bounce plus mailbox confirmation on the same lane requires review.
+ * Time since a send, including expiry of a provider idempotency key, is never
+ * evidence that a send did not happen and cannot authorize replay.
  * The same webhook ID is idempotent within a recipient attempt; conflicting payloads
  * for that ID require review. Old observations stay on their declared attempt.
  * Declared attempts represent external history; this function never creates one.
