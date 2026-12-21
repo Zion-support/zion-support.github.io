@@ -61,9 +61,11 @@ Nenhuma outra resposta inbound nova e não tratada. Fora da janela, pendências 
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base da janela: `04950246c7` (homepage sanity 1900Z), igual a `origin/deliver-homepage-sanity-20261114` (`git ls-remote`).
-- Commit do relatório: preencher após commit (SHA conhecido só após push).
-- Push + verificação four-way: preencher após push.
+- Commit do relatório: `2eee7ee67c09f6e4eec2575f91c5b9e05a9f02b4` (`chore(reply-followup): run report 20261221T1902Z — 3 sinais, 0 envios (no-op)`).
+- Push: `04950246c7..2eee7ee67c` → `origin/deliver-homepage-sanity-20261114` (exit 0).
+- Verificação four-way em `2eee7ee67c09f6e4eec2575f91c5b9e05a9f02b4`: local == origin == ls-remote == GitHub API, 0/0.
 - Sem amend/force-push; `git add` por caminho explícito (relatório apenas).
+- Esta seção de verificação é adicionada em commit próprio (`fill delivery verification`), seguida de novo push + four-way.
 
 ## Post-mortem
 
