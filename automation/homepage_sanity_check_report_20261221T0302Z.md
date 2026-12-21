@@ -1,6 +1,6 @@
 # Homepage Sanity Check — 2026-12-21T0302Z
 
-- **Execução:** comando executado às 2026-12-21T0302Z (2026-12-20T23:02 -03); re-fetch ao vivo com cache-busting em ~0302Z para comparação de sha.
+- **Execução:** comando executado às 2026-12-21T0302Z (2026-12-21T00:02 -03); re-fetch ao vivo com cache-busting em ~0302Z para comparação de sha.
 - **Cron job:** `homepage sanity check` (a cada 30 min).
 - **Repo:** `/Users/miami2/zion.app` (git dir na raiz; remote `https://github.com/Zion-support/zion-support.github.io.git`)
 - **Branch de entrega:** `deliver-homepage-sanity-20261114`
