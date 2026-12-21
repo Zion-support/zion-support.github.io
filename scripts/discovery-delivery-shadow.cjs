@@ -111,10 +111,10 @@ function readState(lane) {
   let status = 'awaiting-evidence';
   if (conflict) status = 'conflict';
   else if (evidence.mailboxConfirmed) status = 'mailbox-confirmed';
-  else if (evidence.smtpBounced) status = 'smtp-bounced';
+  else if (evidence.smtpBounced) { status = 'smtp-bounced'; }
   else if (evidence.unknown) status = 'unknown';
   else if (evidence.smtpAccepted) status = 'smtp-accepted';
-  else if (evidence.smtpDelayed) status = 'smtp-delayed';
+  else if (evidence.smtpDelayed) { status = 'smtp-delayed'; }
   else if (evidence.confirmedNotSent) status = 'confirmed-not-sent';
   else if (evidence.requestAccepted) status = 'request-accepted';
   return { status, evidence, confirmedNotSentReasons: [...reasons].sort() };
