@@ -51,9 +51,9 @@ Nota: nenhuma chamada 429/404 nesta execução; sem retry por regra.
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261221T0601Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: (a preencher)
-- Push: (a preencher)
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = (a preencher), 0/0.
+- Commit de relatório: `835dcc82c4db3ae67f42761022d461161457d4d3` (`chore(reply-followup): run report 20261221T0601Z — 3 sinais, 0 envios (no-op)`)
+- Push: `c1779d7df9..835dcc82c4` → `origin/deliver-homepage-sanity-20261114`
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `835dcc82c4db3ae67f42761022d461161457d4d3`, 0/0. (`git fetch` bateu timeout de 20s, mas `origin` já apontava para o commit, `ls-remote` e a API GitHub coincidiram; sem divergência de conteúdo.)
 
 ## Post-mortem
 
