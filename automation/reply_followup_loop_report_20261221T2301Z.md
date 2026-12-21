@@ -54,9 +54,9 @@ Fora da janela: a última resposta do NB Tech (Murilo Domingues, 2026-12-21 09:0
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Base do trabalho: `7eb87987e8`; origin avançou para `f904f71318` (job de homepage sanity 2302Z) antes do push → merge/rebase preservando o commit do outro job, sem amend/force-push.
-- Commits de entrega: relatório, sync do tracker (`.cron_last_commit_tracker`, append do hash do relatório) e verificação final.
-- Verificação four-way em HEAD final: local == origin == ls-remote == GitHub API, 0/0.
+- Push fast-forward `f904f71318..aa2cb4090e` (o checkout já estava em `f904f71318`, head do origin 2302Z, ao commitar; sem amend/force-push).
+- Commits: relatório `7b749d4525` (`chore(report): reply-followup loop 20261221T2301Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `aa2cb4090e` (`chore(sync): tracker sync for reply-followup 20261221T2301Z`, append de `7b749d4525`).
+- Verificação four-way em HEAD `aa2cb4090e`: local == origin == ls-remote == GitHub API, 0/0.
 
 ## Post-mortem
 
