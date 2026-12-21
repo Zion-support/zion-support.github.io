@@ -57,9 +57,9 @@ Thread fora da janela (confirmada por query direta):
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261221T0303Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base do commit: `ecf52df2a7` (`tracker sync: report 20261221T0302Z`, commit concorrente do job de homepage-sanity, já em `origin`). Não reescrito/force-pushado.
-- Commit de relatório: PENDING_REPORT_SHA (`chore(reply-followup): run report 20261221T0303Z — 3 sinais, 0 envios (no-op)`).
-- Push: PENDING_REPORT_SHA → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = PENDING_REPORT_SHA, 0/0.
+- Commit de relatório: c747219bbb (`chore(reply-followup): run report 20261221T0303Z — 3 sinais, 0 envios (no-op)`).
+- Push: c747219bbb → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = c747219bbb, 0/0.
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
