@@ -60,9 +60,9 @@ Os 3 inbound:
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261221T1802Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit: `<sha>` (`chore(reply-followup): run report 20261221T1802Z — 3 sinais, 0 envios (no-op)`).
-- Push: `<range>` → `origin/deliver-homepage-sanity-20261114` (exit 0).
-- Verificação four-way em `<sha>`: local == origin == ls-remote == GitHub API, 0/0.
+- Commit: `b26fa9237a2ea363ae64fcdd4bce8a4164219131` (`chore(reply-followup): run report 20261221T1802Z — 3 sinais, 0 envios (no-op)`).
+- Push: `bc15964302..b26fa9237a` → `origin/deliver-homepage-sanity-20261114` (exit 0).
+- Verificação four-way em `b26fa9237a2ea363ae64fcdd4bce8a4164219131`: local == origin == ls-remote == GitHub API, 0/0.
 
 ## Post-mortem
 
