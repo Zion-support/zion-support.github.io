@@ -27,8 +27,7 @@ function TestimonialSchema({ t }: { t: Testimonial }) {
     <script
       type="application/ld+json"
       suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewSchema) }}
-    />
+      >{JSON.stringify(reviewSchema).replace(/</g, '\\u003c')}</script>
   );
 }
 
@@ -188,7 +187,6 @@ function AggregateRatingSchema({ testimonials }: { testimonials: Testimonial[] }
     <script
       type="application/ld+json"
       suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
+      >{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
   );
 }
