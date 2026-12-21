@@ -54,11 +54,11 @@ Fora da janela, pendências conhecidas inalteradas (conforme 21:01Z): Timberlake
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base da janela: `08d71e8f25` (tracker sync homepage sanity 2201Z), igual a `origin/...` antes do push (verificado por `git ls-remote`).
-- Commit do relatório: `<R>` (`chore(report): reply-followup loop 20261221T2201Z — 3 sinais, 0 envios (no-op)`).
-- Sync do tracker: `<T>` (`chore(sync): tracker sync for reply-followup 20261221T2201Z`), append de `<R>`.
-- Commit de verificação: `<V>` (`chore(reply-followup): fill delivery verification 20261221T2201Z`), push `08d71e8f25..<V>` → `origin` (exit 0).
+- Commit do relatório: `e900f13e5317b7ec3174046be6f6b237811363eb` (`chore(report): reply-followup loop 20261221T2201Z — 3 sinais, 0 envios (no-op)`).
+- Sync do tracker: `e5df54d94393c78164bb50ba7e3b70b220ec5f72` (`chore(sync): tracker sync for reply-followup 20261221T2201Z`), append de `e900f13e5317b7ec3174046be6f6b237811363eb`.
+- Commit de verificação: este commit (`chore(reply-followup): fill delivery verification 20261221T2201Z`), push `08d71e8f25..HEAD` → `origin` (exit 0).
 - Sem amend/force-push; `git add` por caminho explícito (relatório + tracker).
-- Verificação four-way em `<V>`: local == origin == ls-remote == GitHub API, 0/0.
+- Verificação four-way em HEAD (este commit): local == origin == ls-remote == GitHub API, 0/0.
 
 ## Post-mortem
 
