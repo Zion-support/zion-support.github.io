@@ -32,7 +32,7 @@ Linhas não contadas, por defeito latente (não alteradas):
 
 Classificação dos 27:
 
-- **GitHub/bot = 15** — 11 notificações `kilo-code-bot[bot]` (PRs #858, #3, #9, #4 contract, #4 warranty, #5 rto, #5 green-cloud, #3 llm-cost, #72003 com 49 msgs, #857, e 2 de `zion-support.github.io`: #73218 com 8 msgs e #73217 com 8 msgs) e 2 `bolt-new-by-stackblitz[bot]` (#73218, #73217) = ruído de PR/CI.
+- **GitHub/bot = 15** — 11 notificações `kilo-code-bot[bot]` (PRs #858, #3, #9, #4 contract, #4 warranty, #5 rto, #5 green-cloud, #3 llm-cost, #72003 com 49 msgs, #857 e quote-builder #3) + 2 `bolt-new-by-stackblitz[bot]` (`zion-support.github.io` #73218 e #73217, 8 msgs cada) + 2 notificações GitHub de Kleber (falhas de PR no `zion-support.github.io`) = ruído de PR/CI.
 - **SENT = 2** — Kleber: cotação Intelbras IL5CMPR (08:46Z) e Dispensa 015/2026 (08:19Z) = envios próprios, não inbound.
 - **Interno = 2** — `carlos@ziontechgroup.com` (conector Santana 062-0045, 2 msgs) e atualização de tarefas da ChatGPT (61 msgs) = ruído interno/automação.
 - **Contabilidade = 3** — `CONTÁBIL VIEIRA <obrigacoes@nibo.com.br>` (agenda 21/12; docs não visualizados até 20/12 para ZION COMERCIO e para ZIONTECH) = cobrança/lembrete financeiro, não lead rastreado.
