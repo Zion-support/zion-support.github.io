@@ -49,9 +49,9 @@ Classificação:
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261221T0201Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base do commit: `075404c739` (`tracker sync: report 2026-12-21T0201Z`, commit concorrente do job de homepage-sanity, já em `origin`). Não reescrito/force-pushado.
-- Commit de relatório: PENDING_REPORT_SHA (`chore(reply-followup): run report 20261221T0201Z — 3 sinais, 0 envios (no-op)`).
-- Push: PENDING_REPORT_SHA → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = PENDING_REPORT_SHA, 0/0.
+- Commit de relatório: 50d805314e9031343fe89d86f47bc681629d2ff6 (`chore(reply-followup): run report 20261221T0201Z — 3 sinais, 0 envios (no-op)`).
+- Push: 50d805314e9031343fe89d86f47bc681629d2ff6 → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = 50d805314e9031343fe89d86f47bc681629d2ff6, 0/0.
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
