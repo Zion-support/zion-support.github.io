@@ -54,9 +54,10 @@ Thread fora da janela (confirmada por busca direta):
 
 - Relatório local: este arquivo (`automation/reports/reply_followup_loop_report_20261221T0802Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: `<hash>` (`chore(reply-followup): run report 20261221T0802Z — 3 sinais, 0 envios (no-op)`).
-- Push: `<hash>..<hash>` (fast-forward) → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `<hash>`, 0/0.
+- Commit de relatório: `ac6b9b0b65` (`chore(reply-followup): run report 20261221T0802Z — 3 sinais, 0 envios (no-op)`).
+- Push: `3ebdd8a228..ac6b9b0b65` (fast-forward) → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `ac6b9b0b65fd8290e6c69d36dffde010a06bf828`, 0/0.
+- Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
 
