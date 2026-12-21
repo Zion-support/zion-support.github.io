@@ -65,9 +65,9 @@ Nota: nenhuma chamada 429/404 nesta execução; sem retry por regra.
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261221T1701Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit: `<SHA>` (`chore(reply-followup): run report 20261221T1701Z — 3 sinais, 0 envios (no-op)`), sobre `<base>`.
-- Push: `<base>..<SHA>` → `origin/deliver-homepage-sanity-20261114` (exit 0).
-- Verificação four-way em `<SHA>`: local == origin == ls-remote == GitHub API = `<SHA>`, 0/0.
+- Commit: `af101851fc` (`chore(reply-followup): run report 20261221T1701Z — 3 sinais, 0 envios (no-op)`), sobre `22598f9fb9`.
+- Push: `22598f9fb9..af101851fc` → `origin/deliver-homepage-sanity-20261114` (exit 0).
+- Verificação four-way em `af101851fc`: local == origin == ls-remote == GitHub API = `af101851fc1f5167e72a71328afd6cbde6d5419e`, 0/0.
 
 ## Post-mortem
 
