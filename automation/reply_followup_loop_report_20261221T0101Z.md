@@ -53,9 +53,9 @@ Nota: o scan de 7d (`in:inbox newer_than:7d`) falhou com **403 rateLimitExceeded
 - Relatório local: este arquivo.
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
 - Base do commit: `124d82adee` (`chore(homepage-sanity): tracker sync 20261221T0100Z`), commit concorrente do job de homepage-sanity, já em `origin`. Não reescrito/force-pushado.
-- Commit de relatório: `__REPORT_SHA__` (`chore(reply-followup): run report 20261221T0101Z — 3 sinais, 0 envios (no-op)`).
-- Push: `__REPORT_SHA__` → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `__REPORT_SHA__`, 0/0.
+- Commit de relatório: `f1dc453b2839d41cc2ef7b81172909eb16608324` (`chore(reply-followup): run report 20261221T0101Z — 3 sinais, 0 envios (no-op)`).
+- Push: `f1dc453b2839d41cc2ef7b81172909eb16608324` → `origin/deliver-homepage-sanity-20261114`.
+- Verificação four-way após push: local == origin == ls-remote == GitHub API = `f1dc453b2839d41cc2ef7b81172909eb16608324`, 0/0.
 - Este commit de verificação atualiza apenas esta seção de entrega.
 
 ## Post-mortem
