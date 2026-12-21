@@ -52,9 +52,9 @@ Nota: nenhuma chamada 429/404 nesta execução; sem retry por regra.
 
 - Relatório local: este arquivo (`automation/reply_followup_loop_report_20261221T1401Z.md`).
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
-- Commit de relatório: `aa68e31a97f7c251b6b6ec99998773f3cc1f9c89`.
-- Push: `de55e8a66e..aa68e31a97` → `origin/deliver-homepage-sanity-20261114`.
-- Verificação four-way após push: local == origin == ls-remote == GitHub API = `aa68e31a97f7c251b6b6ec99998773f3cc1f9c89`, 0/0. (`git push` devolveu rejeição transitória de ref — conflito de concorrência; após `git fetch`, `ls-remote` e a API confirmaram `aa68e31a97` como ponta e o commit presente no histórico; sem reescrita nem force-push.)
+- Commits: `aa68e31a97` (relatório) → `c87a7314b3` (preenchimento da verificação de entrega) → este commit (nota final de entrega).
+- Push: `de55e8a66e..c87a7314b3` → `origin/deliver-homepage-sanity-20261114` (este commit avança a ponta).
+- Verificação four-way em `c87a7314b3`: local == origin == ls-remote == GitHub API = `c87a7314b3e5deafa03afce68304342335dd81e5`, 0/0. (`git push` inicial devolveu rejeição transitória de ref — concorrência; após `git fetch`, `ls-remote` e a API confirmaram `aa68e31a97` como ponta e o commit no histórico; sem reescrita nem force-push.)
 
 ## Post-mortem
 
