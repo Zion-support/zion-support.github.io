@@ -59,7 +59,13 @@ Nenhuma outra resposta inbound nova e não tratada. Fora da janela, pendências 
 
 ## Entrega
 
-(a preencher na verificação)
+- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`.
+- Base da janela: `6f38056fae` (homepage tracker sync 2001Z), igual a `origin/deliver-homepage-sanity-20261114` (`git ls-remote`).
+- Commit do relatório: `9e267ffd24` (`chore(report): reply-followup loop 20261221T2001Z — 3 sinais, 0 envios (no-op)`).
+- Sync do tracker: `fad8cf51ae` (`chore(sync): tracker sync for reply-followup 20261221T2001Z`), push `6f38056fae..fad8cf51ae` → `origin` (exit 0).
+- Verificação four-way em `fad8cf51ae166e28c9763fe3104b1e7c64231f4b`: local == origin == ls-remote == GitHub API, 0/0.
+- Sem amend/force-push; `git add` por caminho explícito (relatório + tracker).
+- Esta seção de verificação é adicionada em commit próprio (`fill delivery verification`), seguida de novo push + four-way.
 
 ## Post-mortem
 
