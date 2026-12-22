@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI-ethernet switching and network deployment readiness for IT teams in 2026, including validation, staging, cabling checks, and deployment automation.',
 }
 
-export default function AiEthernetSwitchingAndNetworkDeploymentReadinessForITTeamsIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-Ethernet Switching and Network Deployment Readiness for IT Teams in 2026</h1>

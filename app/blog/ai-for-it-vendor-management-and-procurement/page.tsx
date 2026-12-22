@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiVendorProcurementPage() {
+export default function Page() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>AI for IT Vendor Management and Procurement</h1>

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical enterprise document processing OCR automation guide covering capture, extraction, validation, routing, and measurable efficiency.',
 }
 
-export default function EnterpriseDocumentProcessingOcrAutomationGuidePage() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">Enterprise Document Processing OCR Automation Guide</h1>

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI-first indoor mapping and location intelligence for enterprises in 2026, including positioning, asset tracking, wayfinding, and operational value.',
 }
 
-export default function AiFirstIndoorMappingAndLocationIntelligenceForEnterprisesIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-First Indoor Mapping and Location Intelligence for Enterprises in 2026</h1>
