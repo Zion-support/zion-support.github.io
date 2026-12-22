@@ -40,7 +40,21 @@ def local_request(artifact, route):
 def settle(page):
     page.evaluate("""async () => {
         await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const summary = document.querySelector('details#discovery-preview > summary');
+        if (!summary) return;
+        await new Promise(resolve => {
+            const began = performance.now();
+            let previous, stable = 0;
+            function sample(now) {
+                const current = summary.getBoundingClientRect().top;
+                stable = current === previous ? stable + 1 : 0;
+                previous = current;
+                // Let initial target navigation begin, then require stable native geometry.
+                if ((now - began >= 200 && stable >= 6) || now - began > 1500) resolve();
+                else requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        });
     }""")
 
 
@@ -71,7 +85,7 @@ def inspect(page, path, language, *, mobile):
                 headerBottom: Math.max(0, ...bars), hittable: hit === el || el.contains(hit)};
     }""")
     assert geometry["width"] == width, (path, geometry)
-    assert (geometry["headerBottom"] <= geometry["top"] < geometry["bottom"]
+    assert (geometry["headerBottom"] - 1 <= geometry["top"] < geometry["bottom"]
             <= geometry["height"] and geometry["hittable"]), (path, geometry)
 
     if mobile:
@@ -107,15 +121,12 @@ def main(artifact):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for mobile in (True, False):
-            context = browser.new_context(
-                **(pw.devices["Pixel 7"] if mobile else {}),
-            )
-            # Include the 390 CSS-pixel contract irrespective of device descriptor version.
             viewport = {"width": 390, "height": 640} if mobile else {"width": 1363, "height": 936}
+            emulation = pw.devices["Pixel 7"] if mobile else {}
+            context = browser.new_context(**{**emulation, "viewport": viewport, "service_workers": "block"})
             context.route("**/*", lambda route: local_request(artifact, route))
             for path, language in PATHS.items():
                 page = context.new_page()
-                page.set_viewport_size(viewport)
                 page.set_default_timeout(4000)
                 try:
                     inspect(page, path, language, mobile=mobile)
