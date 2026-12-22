@@ -87,7 +87,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `64c243e468dd981932bf0ff50b9c744eb7ed4364` == `ls-remote` antes de commitar.
-- Commits: relatório `25ce2833cc2374c361611499930f4cee73d44b99` (`chore(report): reply-followup loop 20261222T0601Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `70459452515688dc83eba2ea025964f681ef0ab3` (`chore(sync): tracker sync for reply-followup 20261222T0601Z`).
-- Push fast-forward `64c243e468dd981932bf0ff50b9c744eb7ed4364..70459452515688dc83eba2ea025964f681ef0ab3`.
-- Verificação four-way em HEAD `70459452515688dc83eba2ea025964f681ef0ab3`: local == origin == ls-remote == GitHub API = `70459452515688dc83eba2ea025964f681ef0ab3`; `git show HEAD:.cron_last_commit_tracker` termina em `25ce2833cc2374c361611499930f4cee73d44b99`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
-- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
+- Commits: relatório `25ce2833cc2374c361611499930f4cee73d44b99` (`chore(report): reply-followup loop 20261222T0601Z — 3 sinais, 0 envios (no-op)`), sync do tracker `70459452515688dc83eba2ea025964f681ef0ab3` (`chore(sync): tracker sync for reply-followup 20261222T0601Z`) e verificação `daec9bf1af03d249ef53cbf396a3012c8856dcf8` (`chore(reply-followup): fill delivery verification 20261222T0601Z`).
+- Push fast-forward `64c243e468dd981932bf0ff50b9c744eb7ed4364..daec9bf1af03d249ef53cbf396a3012c8856dcf8`.
+- Verificação four-way em HEAD `daec9bf1af03d249ef53cbf396a3012c8856dcf8`: local == origin == ls-remote == GitHub API = `daec9bf1af03d249ef53cbf396a3012c8856dcf8`; `git show HEAD:.cron_last_commit_tracker` termina em `25ce2833cc2374c361611499930f4cee73d44b99`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação está em F (`daec9bf1af03d249ef53cbf396a3012c8856dcf8`); o commit que a atualiza é este (G), seguido de novo push + four-way.
