@@ -80,7 +80,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `04b790e93fd074ffd6d0ba9ab272f878f151d7fd` == `ls-remote` antes de commitar (inclui os commits concorrentes do homepage sanity 1102Z: `f3274eb75a`, `04b790e93f`).
-- Commits: relatório `<SHA_RELATORIO>`, sync do tracker `<SHA_SYNC>`, preenchimento da verificação `<SHA_FILL>` e verificação final `<SHA_FINAL>`.
+- Commits: relatório `3266b26d822727e162b2d78717e6272b1d22f6b6`, sync do tracker `6138688e1d9b379eb02f5a5f2930f45ae57add2d`, preenchimento da verificação `<SHA_FILL>` e verificação final `<SHA_FINAL>`.
 - Push fast-forward `04b790e93fd074ffd6d0ba9ab272f878f151d7fd..<SHA_FINAL>`.
-- Verificação four-way em HEAD `<SHA_FINAL>`: local == origin == ls-remote == GitHub API = `<SHA_FINAL>`; `git show HEAD:.cron_last_commit_tracker` termina em `<SHA_SYNC>`; nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage sanity 1102Z (`f3274eb75a`, `04b790e93f`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
-- Esta seção de verificação está em `<SHA_FILL>` (`<SHA_FINAL>`); o commit que a atualiza é este (G), seguido de novo push + four-way.
+- Verificação four-way em HEAD `<SHA_FINAL>`: local == origin == ls-remote == GitHub API = `<SHA_FINAL>`; `git show HEAD:.cron_last_commit_tracker` termina em `6138688e1d9b379eb02f5a5f2930f45ae57add2d`; nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage sanity 1102Z (`f3274eb75a`, `04b790e93f`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação está em `<SHA_FILL>` (`<SHA_FINAL>`); o commit que a atualiza é este, seguido de novo push + four-way.
