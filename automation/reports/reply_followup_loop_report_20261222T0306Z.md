@@ -83,7 +83,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `9eccf4080c742b2711f9159279826fd0905a3a03` == `ls-remote` antes de commitar.
-- Commits: relatório e sync do tracker a seguir.
-- Push fast-forward a seguir.
-- Verificação four-way a seguir; `git show HEAD:.cron_last_commit_tracker` termina no hash do relatório; nenhum commit estrangeiro no tip. Sem amend/force; `git add` por caminho explícito (`-f` no relatório por causa do `.gitignore`). `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Commits: relatório `313d85b974707d51b23ec48c671882ee37f69bc7` (`chore(report): reply-followup loop 20261222T0306Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `50921746bd57e2ee20608c037a0b5cc8dbc75580` (`chore(sync): tracker sync for reply-followup 20261222T0306Z`).
+- Push fast-forward `9eccf4080c742b2711f9159279826fd0905a3a03..50921746bd57e2ee20608c037a0b5cc8dbc75580`.
+- Verificação four-way em HEAD `50921746bd57e2ee20608c037a0b5cc8dbc75580`: local == origin == ls-remote == GitHub API = `50921746bd57e2ee20608c037a0b5cc8dbc75580`; `git show HEAD:.cron_last_commit_tracker` termina em `313d85b974707d51b23ec48c671882ee37f69bc7`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito (`-f` no relatório por causa do `.gitignore`). `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
 - Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
