@@ -70,3 +70,11 @@ Gap check:
 - [GAP: ledgers stop 2026-09-20 / manual and campaign sends unlogged]
 - [GAP: relatórios por disparo acumulam sem poda/rotção; working tree com ~225 dirty/untracked]
 - [GAP: `M outreach-send-log.jsonl` pré-existente de outro job — fora do escopo deste run]
+
+## Entrega
+
+- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `36abdf1e77` == `ls-remote` antes de commitar (commit concorrente do job de homepage sanity em `36abdf1e77`, já em `origin`).
+- Commits: relatório `608562604e795ab6f2de16346c2a476c0509bb6e` (`chore(report): reply-followup loop 20261222T0202Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `5c62af157634500e4583e51f3b3afb9ddf811392` (`chore(sync): tracker sync for reply-followup 20261222T0202Z`).
+- Push fast-forward `36abdf1e778d49feb18003d015b0f01d9026c958..5c62af157634500e4583e51f3b3afb9ddf811392`.
+- Verificação four-way em HEAD `5c62af157634500e4583e51f3b3afb9ddf811392`: local == origin == ls-remote == GitHub API = `5c62af157634500e4583e51f3b3afb9ddf811392`; `git show HEAD:.cron_last_commit_tracker` termina em `608562604e795ab6f2de16346c2a476c0509bb6e`; nenhum commit estrangeiro no tip. Sem amend/force; `git add` por caminho explícito (`-f` no relatório por causa do `.gitignore`). `M outreach-send-log.jsonl` e ~225 untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
