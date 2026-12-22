@@ -75,3 +75,13 @@ test('report schema, strict status, path and aggregate count are checked', () =>
   const m = evidence(a, a);
   assert.throws(() => compareTrustedReports({ ...m, head: { ...m.head, exitCode: 0 } }, a, a));
 });
+
+test('one added error is reported even when total strict status was already red', () => {
+  const before = raw([lint('existing finding')]);
+  const after = raw([lint('existing finding', 41), lint('new finding in the same file', 42)]);
+  const r = compareTrustedReports(evidence(before, after), before, after);
+  assert.equal(r.comparisonAvailable, true);
+  assert.equal(r.strictHeadClean, false);
+  assert.deepEqual([r.baseDiagnostics, r.headDiagnostics, r.added, r.removed], [1, 2, 1, 0]);
+  assert.equal(r.addedFiles, 0);
+});
