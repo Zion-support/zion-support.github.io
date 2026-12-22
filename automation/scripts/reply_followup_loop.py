@@ -59,8 +59,18 @@ def _load_jsonl_sent_emails() -> dict:
     return sent
 
 
-_TRUE_REPLY_RE = re.compile(r'\b(replied|reply|re)\b', re.IGNORECASE)
+_TRUE_REPLY_RE = re.compile(r'\b(replied|reply)\b', re.IGNORECASE)
 _HOT_LABEL_HINT_RE = re.compile(r'hot[- ]follow[- ]?up|reply|re:', re.IGNORECASE)
+
+# Statuses that mean "we already answered / no reply / thread artefact" — never an inbound reply.
+_NOT_REPLY_STATUS = {
+    'sent', 'sent_found', 'avoid_duplicate', 'already_sent_ceo_reply',
+    'already_replied_in_thread', 'no_reply', 'bounce', 'bounce_thread_already_present',
+    'error', 'analysis_only', 'send_blocked_analysis',
+}
+# Statuses that do mean the counterparty wrote back.
+_REPLY_STATUS = {'replied', 'reply', 'inbound_reply', 'replied_inbound', 'inbound'}
+SELF_ADDRESS = 'kleber@ziontechgroup.com'
 
 def _looks_real_reply(text: str) -> bool:
     if not text:
@@ -73,6 +83,19 @@ def _looks_real_reply(text: str) -> bool:
     if '>>>' in t or 'wrote:' in t.lower() or 'on ' in t.lower():
         return True
     return False
+
+def _is_valid_recipient(to: str) -> bool:
+    """Only plausible human mailboxes: single @, dotted domain, no list/alias artefacts."""
+    t = (to or '').strip().lower()
+    if not t or ' ' in t or '[' in t or ']' in t or t == SELF_ADDRESS:
+        return False
+    if t.count('@') != 1:
+        return False
+    local, _, domain = t.partition('@')
+    if not local or '.' not in domain or domain.startswith('.') or domain.endswith('.'):
+        return False
+    return True
+
 
 def _extract_reply_state_from_ledger(path: Path) -> dict:
     """Best-effort: infer whether inbound replies exist in ledger labels/fields."""
@@ -89,12 +112,14 @@ def _extract_reply_state_from_ledger(path: Path) -> dict:
             except Exception:
                 continue
             to = str(obj.get('to') or obj.get('email') or '').strip().lower()
-            if not to:
+            if not _is_valid_recipient(to):
                 continue
             status = str(obj.get('status') or obj.get('label') or obj.get('provider_status') or '').lower()
             subject = str(obj.get('subject') or '')
             body_snip = str(obj.get('body_snippet') or obj.get('text') or obj.get('body') or '')
-            if _TRUE_REPLY_RE.search(status) or 'reply' in status:
+            if status in _NOT_REPLY_STATUS:
+                continue
+            if status in _REPLY_STATUS or 'reply' in status:
                 replies[to] = {'source': str(path), 'status': status, 'subject': subject}
                 continue
             if _looks_real_reply(body_snip) and 'sent' != status:
