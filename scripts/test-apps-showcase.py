@@ -422,9 +422,13 @@ class Showcase(unittest.TestCase):
                                  ['details', 'summary', 'p', 'p'])
                 self.assertTrue(any(a.get('href') == m.discovery(locale)
                                     for a in Page(current).find('a')))
+                anchor_style = m.ENGLISH_HOME_DISCOVERY_ANCHOR_STYLE
+                self.assertEqual(current.count(anchor_style), int(locale == 'en'))
                 if locale == 'en':
+                    self.assertLess(current.index(anchor_style), current.index('</head>'))
                     indentation = '        ' if route == '/' else ''
                     without = current.replace(indentation + block + '\n', '')
+                    without = without.replace(anchor_style + '\n', '')
                     rebuilt = m.add_english_home_discovery_preview(without, root=route == '/')
                     self.assertEqual(rebuilt, current)
                     self.assertEqual(m.add_english_home_discovery_preview(rebuilt, root=route == '/'),
@@ -432,6 +436,9 @@ class Showcase(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         m.add_english_home_discovery_preview(
                             current.replace(block, block + block), root=route == '/')
+                    with self.assertRaises(AssertionError):
+                        m.add_english_home_discovery_preview(
+                            current.replace(anchor_style, anchor_style * 2), root=route == '/')
                 else:
                     self.assertEqual(m.compose_home(locale, current.replace(block, '')), current)
         for locale in m.COPY:
