@@ -42,12 +42,12 @@ function mapSubmissions(input) {
   const submissions = new Map();
   for (const { id, recipients, currentAttempts = {} } of input) {
     fixtureId(id, 'Submission ID');
-    if (submissions.has(id)) throw new Error('Duplicate fixture submission');
+    if (submissions.has(id)) {throw new Error('Duplicate fixture submission');}
     if (!isRecord(recipients) || Object.keys(recipients).length !== ROLES.length ||
       ROLES.some(role => !Object.hasOwn(recipients, role))) {
       throw new TypeError('Supply exactly one synthetic alias for each role');
     }
-    if (!isRecord(currentAttempts)) throw new TypeError('currentAttempts must be an alias map');
+    if (!isRecord(currentAttempts)) {throw new TypeError('currentAttempts must be an alias map');}
     const targets = new Map();
     for (const role of ROLES) {
       const alias = fixtureId(recipients[role], 'Recipient alias');
@@ -66,7 +66,7 @@ function mapSubmissions(input) {
       targets.set(alias, target);
     }
     for (const alias of Object.keys(currentAttempts)) {
-      if (!targets.has(alias)) throw new Error('Attempt declaration has no matching recipient');
+      if (!targets.has(alias)) {throw new Error('Attempt declaration has no matching recipient');}
     }
     submissions.set(id, { targets, recipients: { ...recipients } });
   }
@@ -78,7 +78,7 @@ function locateAttempt(submissions, observation) {
   fixtureId(submissionId, 'Submission ID');
   fixtureId(recipient, 'Recipient alias');
   const target = submissions.get(submissionId)?.targets.get(recipient);
-  if (!target) throw new Error('Observation has no matching fixture recipient');
+  if (!target) {throw new Error('Observation has no matching fixture recipient');}
   return target.attempts[checkAttempt(attempt, target.current) - 1];
 }
 
@@ -93,7 +93,7 @@ function readState(lane) {
     }
     const { kind, reason } = versions.values().next().value;
     facts.add(kind);
-    if (reason) reasons.add(reason);
+    if (reason) {reasons.add(reason);}
   }
   const evidence = {
     requestAccepted: facts.has('request-accepted'),
@@ -109,14 +109,14 @@ function readState(lane) {
       evidence.smtpBounced || evidence.mailboxConfirmed)) ||
     (evidence.mailboxConfirmed && evidence.smtpBounced);
   let status = 'awaiting-evidence';
-  if (conflict) status = 'conflict';
-  else if (evidence.mailboxConfirmed) status = 'mailbox-confirmed';
+  if (conflict) {status = 'conflict';}
+  else if (evidence.mailboxConfirmed) {status = 'mailbox-confirmed';}
   else if (evidence.smtpBounced) { status = 'smtp-bounced'; }
-  else if (evidence.unknown) status = 'unknown';
-  else if (evidence.smtpAccepted) status = 'smtp-accepted';
+  else if (evidence.unknown) {status = 'unknown';}
+  else if (evidence.smtpAccepted) {status = 'smtp-accepted';}
   else if (evidence.smtpDelayed) { status = 'smtp-delayed'; }
-  else if (evidence.confirmedNotSent) status = 'confirmed-not-sent';
-  else if (evidence.requestAccepted) status = 'request-accepted';
+  else if (evidence.confirmedNotSent) {status = 'confirmed-not-sent';}
+  else if (evidence.requestAccepted) {status = 'request-accepted';}
   return { status, evidence, confirmedNotSentReasons: [...reasons].sort() };
 }
 
@@ -154,7 +154,7 @@ function reconcileDeliveryShadow({
   for (const observation of observations) {
     const { id, kind, reason } = observation;
     fixtureId(id, 'Observation ID');
-    if (!KINDS.has(kind)) throw new TypeError('Unknown kind; use unknown for ambiguous evidence');
+    if (!KINDS.has(kind)) {throw new TypeError('Unknown kind; use unknown for ambiguous evidence');}
     if (kind === 'confirmed-not-sent' ? !REASONS.has(reason) : reason !== undefined) {
       throw new TypeError('Only confirmed-not-sent accepts a recognized preflight reason');
     }
@@ -164,7 +164,7 @@ function reconcileDeliveryShadow({
     lane.observations.set(id, versions);
   }
   for (const approval of retryApprovals) {
-    if (approval.reason !== RETRY_REASON) throw new TypeError('Approval must name the allowed preflight reason');
+    if (approval.reason !== RETRY_REASON) {throw new TypeError('Approval must name the allowed preflight reason');}
     locateAttempt(submissions, approval).retryApproved = true;
   }
   const retryPlan = [];
