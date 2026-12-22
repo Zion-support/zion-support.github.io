@@ -57,9 +57,10 @@ Fora da janela, pendências conhecidas inalteradas: AJA (agora aguardando o clie
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `c3c15c2883` == `ls-remote` antes de commitar (há commit concorrente do job de homepage sanity em `c3c15c2883`).
-- Commits: relatório `<HASH_REPORT>` (`chore(report): reply-followup loop 20261222T0101Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `<HASH_SYNC>` (`chore(sync): tracker sync for reply-followup 20261222T0101Z`).
-- Push fast-forward `<BASE>..<SYNC>`.
-- Verificação four-way em `<SYNC>`: local == origin == ls-remote == GitHub API; `git show HEAD:.cron_last_commit_tracker` termina em `<HASH_REPORT>`; nenhum commit estrangeiro no tip. Sem amend/force; `git add` por caminho explícito (relatório + tracker). `M outreach-send-log.jsonl` e ~225 untracked pré-existentes intactos/não commitados.
+- Commits: relatório `e2db9943699618b061891c9deb226e38af75db6e` (`chore(report): reply-followup loop 20261222T0101Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `33f6e179e5296d92f858970355edb22289b3aa68` (`chore(sync): tracker sync for reply-followup 20261222T0101Z`).
+- Push fast-forward `c3c15c288376c0179aff92c05b68b2d3954afaa8..33f6e179e5296d92f858970355edb22289b3aa68`.
+- Verificação four-way em HEAD `33f6e179e5296d92f858970355edb22289b3aa68`: local == origin == ls-remote == GitHub API = `33f6e179e5296d92f858970355edb22289b3aa68`; `git show HEAD:.cron_last_commit_tracker` termina em `e2db9943699618b061891c9deb226e38af75db6e`; nenhum commit estrangeiro no tip. Sem amend/force; `git add` por caminho explícito (relatório + tracker). `M outreach-send-log.jsonl` e ~225 untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
 
 ## Post-mortem
 
