@@ -55,7 +55,7 @@ Fora de escopo: notificações GitHub/TikTok/Canary/yoast/Correios, LinkedIn Job
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `f992432c6a3e56dcb5ef5132055b35e319fda1dd` == `ls-remote` antes de commitar (inclui o commit concorrente do homepage 1400Z `3c5f673203`).
-- Commits: relatório `<SHA_REPORT>` (A), sync do tracker `<SHA_TRACKER>` (B), preenchimento da verificação `<SHA_FINAL>` (C).
+- Commits: relatório `335a1bba576c740d9d1c45f40270ea923b42c49c` (A), sync do tracker `f15cf1fe9119004927d4fc4ccec8637ac7902c2d` (B), preenchimento da verificação `C` (este commit).
 - Push fast-forward `f992432c6a..C` (após C).
-- Verificação four-way em `C` (este commit): local == origin == ls-remote == GitHub API = `<SHA_FINAL>`; `git show HEAD:.cron_last_commit_tracker` termina em `<SHA_REPORT>` (commit do relatório); a sincronização do tracker é `<SHA_TRACKER>`; nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1400Z (`3c5f673203`, `f992432c6a`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Verificação four-way em `C` (este commit): local == origin == ls-remote == GitHub API = `C` (este commit); `git show HEAD:.cron_last_commit_tracker` termina em `335a1bba57` (commit do relatório A); a sincronização do tracker é `f15cf1fe91` (commit B); nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1400Z (`3c5f673203`, `f992432c6a`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
 - Esta seção de verificação está em `C` (este commit); o commit que a atualiza é este (C), seguido de novo push + four-way em C.
