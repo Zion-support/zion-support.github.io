@@ -16,6 +16,51 @@ const PAGES = [
 ];
 const ALTERNATES = Object.fromEntries(PAGES.map(([, lang, canonical]) => [lang, ORIGIN + canonical]));
 ALTERNATES['x-default'] = ORIGIN + '/en/discovery/';
+const QUESTIONS = ['aiuse', 'challenge', 'deploy', 'industry', 'outcome', 'size', 'speed'];
+const LOCAL_RESULTS = new Map([
+  ['pt-br', /^ver recomendações$/iu], ['en', /^see recommendations$/iu],
+  ['es', /^ver recomendaciones$/iu], ['fr', /^voir les recommandations$/iu],
+  ['de', /^empfehlungen anzeigen$/iu],
+]);
+const OPTIONAL_COPY = new Map([
+  ['pt-br', /\(opcional\)$/iu], ['en', /\(optional\)$/iu], ['es', /\(opcional\)$/iu],
+  ['fr', /\(facultatif\)$/iu], ['de', /\(optional\)$/iu],
+]);
+
+function inspectSplit(parsed, questionnaire, copy, page) {
+  const [route, lang, , , requestsEmail] = page;
+  const [details] = parsed.copyDetails;
+  assert.equal(parsed.copyDetails.length, 1, route + ': one optional email-copy disclosure');
+  assert.ok(details.hidden && !details.open, route + ': optional email copy starts hidden and closed');
+  assert.equal(details.summaries.length, 1, route + ': one optional email-copy opener');
+  assert.match(details.summaries[0], requestsEmail, route + ': localized email-copy opener');
+  assert.match(details.summaries[0], OPTIONAL_COPY.get(lang), route + ': email-copy opener says optional');
+  assert.ok(!questionnaire.copy_details && copy.copy_details, route + ': separate questionnaire and copy disclosure');
+  assert.deepEqual(parsed.explicitOwners, [], route + ': no explicit form ownership overrides');
+
+  for (const form of [questionnaire, copy]) {
+    assert.ok(!form.nested && !form.action_override, route + ': no nested forms or native action overrides');
+    assert.equal(form.method, 'post', route + ': form markup');
+    assert.equal(form.actions.length, 1, route + ': one action per form');
+    const [action] = form.actions;
+    assert.ok(action.disabled && action.explicit_submit && !action.override, route + ': form action starts disabled without override');
+  }
+  assert.match(questionnaire.actions[0].label, LOCAL_RESULTS.get(lang), route + ': questionnaire action shows local results only');
+  const questions = questionnaire.controls;
+  assert.ok(questions.every((control) => control.tag === 'input' && control.type === 'radio' && !control.disabled),
+    route + ': anonymous questionnaire contains only enabled radio choices');
+  assert.deepEqual([...new Set(questions.map((control) => control.name))].sort(), QUESTIONS,
+    route + ': seven anonymous question groups only');
+  assert.deepEqual([...new Set(questions.filter((control) => control.required).map((control) => control.name))].sort(),
+    QUESTIONS, route + ': seven required question groups');
+
+  assert.match(copy.actions[0].label, requestsEmail, route + ': separate email copy request');
+  assert.ok(copy.controls.every((control) => control.tag === 'input' && control.required && !control.disabled),
+    route + ': email copy fields must be enabled and required');
+  assert.deepEqual(copy.controls.map((control) => control.name + ':' + control.type).sort(), ['email:email', 'name:text'],
+    route + ': email-copy form owns the name and email fields');
+  assert.ok(copy.commercial, route + ': Commercial mailbox disclosure in the email-copy form');
+}
 
 function inspectHtml(raw, page) {
   const [route, lang, canonical, free, requestsEmail] = page;
@@ -34,11 +79,19 @@ function inspectHtml(raw, page) {
   assert.deepEqual(Object.fromEntries(alternates.map(({ hreflang, href }) => [hreflang.toLowerCase(), href])),
     ALTERNATES, route + ': reciprocal locale destinations');
 
-  assert.equal(parsed.forms.length, 1, route + ': one Discovery questionnaire');
-  const [form] = parsed.forms;
-  assert.equal(form.method, 'post', route + ': questionnaire markup');
-  assert.equal(form.actions.length, 1, route + ': one questionnaire action');
-  assert.match(form.actions[0], requestsEmail, route + ': questionnaire offers an email copy request');
+  const questionnaires = parsed.forms.filter(({ id }) => id === 'dq');
+  const copies = parsed.forms.filter(({ id }) => id === 'dq-copy');
+  assert.equal(questionnaires.length, 1, route + ': one Discovery questionnaire');
+  const [form] = questionnaires;
+  if (copies.length > 0 || parsed.copyDetails.length > 0) {
+    assert.equal(copies.length, 1, route + ': one separate email-copy form');
+    inspectSplit(parsed, form, copies[0], page);
+  } else {
+    assert.equal(form.method, 'post', route + ': questionnaire markup');
+    assert.equal(form.actions.length, 1, route + ': one questionnaire action');
+    assert.ok(form.actions[0].explicit_submit, route + ': one questionnaire action');
+    assert.match(form.actions[0].label, requestsEmail, route + ': questionnaire offers an email copy request');
+  }
   assert.ok(parsed.commercial, route + ': Commercial mailbox disclosure');
 }
 

@@ -95,3 +95,54 @@ for (const [name, change, expected] of invalidPages) {
 
 test('rejects redirect of any of the actual five canonical pages', () =>
   assert.rejects(smoke(fake(() => response('', http.HTTP_STATUS_FOUND, 'text/plain', { location: '/en/discovery/' })).get), /same-origin/));
+
+const questionGroups = ['aiuse', 'challenge', 'deploy', 'industry', 'outcome', 'size', 'speed'];
+const splitText = {
+  [portuguese]: ['Ver recomendações', 'Solicitar cópia por e-mail', 'opcional'],
+  en: ['See recommendations', 'Request an email copy', 'optional'],
+  es: ['Ver recomendaciones', 'Solicitar una copia por correo', 'opcional'],
+  fr: ['Voir les recommandations', 'Demander une copie par courriel', 'facultatif'],
+  de: ['Empfehlungen anzeigen', 'Kopie per E-Mail anfordern', 'optional'],
+};
+
+function splitPage(route) {
+  const lang = /^(?:\/discovery|\/pt)\//.test(route) ? portuguese : route.split('/')[1];
+  const [results, copy, optional] = splitText[lang];
+  const questions = questionGroups.map((question) => `<input type=radio name=${question} required>`).join('');
+  const quiz = `<form method=post id=dq>${questions}<button type=submit disabled>${results}</button></form>`;
+  const email = `<details id=dq-copy-options hidden><summary>${copy} (${optional})</summary>` +
+    `<form id=dq-copy method=post><input type=text name=name required><input type=email name=email required>` +
+    `<p>commercial@ziontechgroup.com</p><button type=submit disabled>${copy}</button></form></details>`;
+  return page(route).replace(/<form.*?<\/form>/, quiz + email);
+}
+
+test('accepts split anonymous results and deferred email copy across all six routes using only GET', () => {
+  const fixture = fake((route) => response(splitPage(route)));
+  return smoke(fixture.get).then((routes) => assert.deepEqual(fixture.paths, routes));
+});
+
+const contactControl = '<input type=email name=email required>';
+const badSplit = [
+  ['copy form missing', (html) => html.replace('id=dq-copy method', 'id=missing method'), /one separate email-copy form/],
+  ['contact in the anonymous form', (html) => html.replace('<form method=post id=dq>', '<form method=post id=dq>' + contactControl), /only enabled radio/],
+  ['contact owned from elsewhere', (html) => html.replace('</body>', '<input type=email name=extra form=dq></body>'), /ownership overrides/],
+  ['required question removed', (html) => html.replace('<input type=radio name=industry required>', ''), /seven anonymous question groups/],
+  ['required name changed to optional', (html) => html.replace('name=name required', 'name=name'), /enabled and required/],
+  ['copy disclosure visible before results', (html) => html.replace('id=dq-copy-options hidden', 'id=dq-copy-options'), /starts hidden and closed/],
+  ['copy disclosure starts open', (html) => html.replace('id=dq-copy-options hidden', 'id=dq-copy-options hidden open'), /starts hidden and closed/],
+  ['copy opener absent', (html) => html.replace(/<summary>.*?<\/summary>/, ''), /one optional email-copy opener/],
+  ['opener does not say optional', (html) => html.replace(' (opcional)', ''), /opener says optional/],
+  ['copy form outside disclosure', (html) => html.replace('</summary>', '</summary></details>'), /separate questionnaire and copy disclosure/],
+  ['primary button starts enabled', (html) => html.replace('<button type=submit disabled>', '<button type=submit>'), /starts disabled/],
+  ['copy button starts enabled', (html) => html.replace('disabled>Solicitar', '>Solicitar'), /starts disabled/],
+  ['native form action added', (html) => html.replace('id=dq-copy method=post', 'id=dq-copy method=post action=/send'), /native action overrides/],
+  ['Commercial appears outside copy form only', (html) => html.replace('commercial@ziontechgroup.com', 'other@example.invalid'), /in the email-copy form/],
+  ['copy button fake placeholder text', (html) => html.replace('>Solicitar cópia por e-mail</button>', '>Continuar</button>'), /separate email copy request/],
+  ['questionnaire action also requests a copy', (html) => html.replace('>Ver recomendações</button>', '>Ver recomendações e solicitar cópia por e-mail</button>'), /local results only/],
+];
+for (const [name, change, expected] of badSplit) {
+  test('rejects split Discovery when ' + name, () => {
+    const fixture = fake((route) => response(change(splitPage(route))));
+    return assert.rejects(smoke(fixture.get), expected).then(() => assert.deepEqual(fixture.paths, ['/discovery/']));
+  });
+}
