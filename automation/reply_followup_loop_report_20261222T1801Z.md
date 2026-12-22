@@ -55,7 +55,7 @@ Fora de escopo: notificações GitHub, LinkedIn Job Alerts, mailer-daemon (DSN),
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `e4e33e906ebaf123a374a7501cb4d8870189a003` == `origin/<branch>` antes de commitar.
-- Commits: A = este commit (relatório), B = sync do tracker, C = verificação final.
+- Commits: A = `50ce04f28df4e115338abd3337731b9b8e05bc41` (relatório), B = `2787b35115acb9f95bd6d539694f2f934409ce17` (sync do tracker), C = esta verificação final.
 - Push fast-forward `e4e33e906e..C` (após C).
-- Verificação four-way em `C` (este commit): local == origin == ls-remote == GitHub API = `C` (este commit); `git show HEAD:.cron_last_commit_tracker` termina em `A` (commit do relatório); a sincronização do tracker é `B` (commit do tracker); nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1800Z. Sem amend/force; `git add` por caminho explícito. `M automation/scripts/__pycache__/...pyc` (py_compile) e `M outreach-send-log.jsonl` (pré-existente) intactos/não commitados; untracked pré-existentes intactos/não commitados.
+- Verificação four-way em `C` (este commit): local == origin == ls-remote == GitHub API = `C` (este commit); `git show HEAD:.cron_last_commit_tracker` termina em `50ce04f28df4e115338abd3337731b9b8e05bc41` (commit do relatório A); a sincronização do tracker é `2787b35115acb9f95bd6d539694f2f934409ce17` (B); nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1800Z. Sem amend/force; `git add` por caminho explícito. `M automation/scripts/__pycache__/...pyc` (py_compile) e `M outreach-send-log.jsonl` (pré-existente) intactos/não commitados; untracked pré-existentes intactos/não commitados.
 - Esta seção de verificação está em `C` (este commit); o commit que a atualiza é este (C), seguido de novo push + four-way em C.
