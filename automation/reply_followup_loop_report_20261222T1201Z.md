@@ -73,7 +73,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `34e71d1407f9be715b9a948df610c3382c50129e` == `ls-remote` antes de commitar (inclui o sync homepage 1200Z `34e71d1407`).
-- Commits: relatório `<A>`, sync do tracker `<B>`, preenchimento da verificação `<C>` (este commit).
-- Push fast-forward `34e71d1407..<C>` (após C).
-- Verificação four-way em `<C>`: local == origin == ls-remote == GitHub API; `git show HEAD:.cron_last_commit_tracker` termina em `<A>` (commit do relatório); a sincronização do tracker é `<B>`; nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1200Z (`85d15e9711`, `34e71d1407`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
-- Esta seção de verificação está em `<C>`; o commit que a atualiza é este (C), seguido de novo push + four-way em C.
+- Commits: relatório `ea78cf5aed7d424bf8cf567b9547710c83844c12` (A), sync do tracker `016f401a17ead99836944613b5bf6d852498422c` (B), preenchimento da verificação `C` (este commit).
+- Push fast-forward `34e71d1407..C` (após C).
+- Verificação four-way em `C` (este commit): local == origin == ls-remote == GitHub API; `git show HEAD:.cron_last_commit_tracker` termina em `ea78cf5aed7d424bf8cf567b9547710c83844c12` (commit do relatório); a sincronização do tracker é `016f401a17ead99836944613b5bf6d852498422c`; nenhum commit estrangeiro no tip (só commits deste run), preservados os commits concorrentes do homepage 1200Z (`85d15e9711`, `34e71d1407`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação está em `C` (este commit); o commit que a atualiza é este (C), seguido de novo push + four-way em C.
