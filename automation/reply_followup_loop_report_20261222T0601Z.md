@@ -87,7 +87,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `64c243e468dd981932bf0ff50b9c744eb7ed4364` == `ls-remote` antes de commitar.
-- Commits: relatório `<sha_relatorio>` (`chore(report): reply-followup loop 20261222T0601Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `<sha_sync>` (`chore(sync): tracker sync for reply-followup 20261222T0601Z`).
-- Push fast-forward `64c243e468dd981932bf0ff50b9c744eb7ed4364..<sha_sync>`.
-- Verificação four-way em HEAD `<sha_sync>`: local == origin == ls-remote == GitHub API = `<sha_sync>`; `git show HEAD:.cron_last_commit_tracker` termina em `<sha_relatorio>`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Commits: relatório `25ce2833cc2374c361611499930f4cee73d44b99` (`chore(report): reply-followup loop 20261222T0601Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `70459452515688dc83eba2ea025964f681ef0ab3` (`chore(sync): tracker sync for reply-followup 20261222T0601Z`).
+- Push fast-forward `64c243e468dd981932bf0ff50b9c744eb7ed4364..70459452515688dc83eba2ea025964f681ef0ab3`.
+- Verificação four-way em HEAD `70459452515688dc83eba2ea025964f681ef0ab3`: local == origin == ls-remote == GitHub API = `70459452515688dc83eba2ea025964f681ef0ab3`; `git show HEAD:.cron_last_commit_tracker` termina em `25ce2833cc2374c361611499930f4cee73d44b99`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
 - Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
