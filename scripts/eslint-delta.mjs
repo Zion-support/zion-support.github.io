@@ -3,7 +3,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Advisory only. A report is not proof that strict ESLint passed.
-function readDiagnostics(input) {
+function validateReport(input) {
   if (!input || typeof input !== 'object' ||
       !/^[a-f0-9]{40}$/.test(input.commit ?? '') ||
       !/^[a-f0-9]{64}$/.test(input.toolchain ?? '') ||
@@ -12,6 +12,10 @@ function readDiagnostics(input) {
       input.files.length !== input.expectedFileCount) {
     throw new Error('Missing or invalid lint evidence');
   }
+}
+
+function readDiagnostics(input) {
+  validateReport(input);
   const paths = new Set();
   const counts = new Map();
   let issueCount = 0;
@@ -51,7 +55,9 @@ export function compare(base, head, expectedBase, expectedHead) {
   const grouped = new Map();
   for (const key of new Set([...before.counts.keys(), ...after.counts.keys()])) {
     const delta = (after.counts.get(key) ?? 0) - (before.counts.get(key) ?? 0);
-    if (delta === 0) continue;
+    if (delta === 0) {
+      continue;
+    }
     const [path, rule, severity] = JSON.parse(key);
     const groupKey = JSON.stringify([path, rule, severity]);
     const group = grouped.get(groupKey) ?? { path, rule, severity, added: 0, removed: 0 };
