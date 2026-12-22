@@ -2,9 +2,12 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { compare } from '../scripts/eslint-delta.mjs';
 
-const base = 'a'.repeat(40);
-const head = 'b'.repeat(40);
-const toolchain = 'c'.repeat(64);
+const shaLength = 40;
+const fingerprintLength = 64;
+const shiftedLine = 42;
+const base = 'a'.repeat(shaLength);
+const head = 'b'.repeat(shaLength);
+const toolchain = 'c'.repeat(fingerprintLength);
 const diagnostic = (message = 'one', line = 1, severity = 2) => ({ ruleId: 'sample-rule', message, line, severity });
 const report = (commit, messages, overrides = {}) => ({
   commit, toolchain, expectedFileCount: 1, exitCode: messages.length ? 1 : 0,
@@ -13,7 +16,7 @@ const report = (commit, messages, overrides = {}) => ({
 const delta = (before, after) => compare(before, after, base, head);
 
 test('line shifts do not become new findings', () => {
-  const result = delta(report(base, [diagnostic()]), report(head, [diagnostic('one', 42)]));
+  const result = delta(report(base, [diagnostic()]), report(head, [diagnostic('one', shiftedLine)]));
   assert.equal(result.added, 0);
   assert.equal(result.removed, 0);
   assert.equal(result.strictHeadClean, false);
@@ -34,7 +37,7 @@ test('warnings count and a clean head remains distinguishable', () => {
 
 test('invalid, partial, fatal or mismatched inputs do not produce a report', () => {
   const cases = [
-    report(base, []), report(head, [], { toolchain: 'f'.repeat(64) }),
+    report(base, []), report(head, [], { toolchain: 'f'.repeat(fingerprintLength) }),
     report(head, [], { exitCode: 2 }), report(head, [], { expectedFileCount: 2 }),
     report(head, [], { exitCode: 1 }), report(head, [{ ...diagnostic(), fatal: true }]),
     report(head, [], { files: [{ filePath: '../example.js', messages: [] }] }),
