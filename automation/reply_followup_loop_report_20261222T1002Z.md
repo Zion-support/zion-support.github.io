@@ -64,7 +64,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `a5b04d26a0664b8875e6b89b701d0ce705d3320a` == `ls-remote` antes de commitar (inclui os commits concorrentes do homepage sanity 1001Z: `9c9eb5f63c`, `a5b04d26a0`).
-- Commits: relatório `<REPORT_SHA>` (`chore(report): reply-followup loop 20261222T1002Z — 3 sinais, 0 envios (no-op)`), sync do tracker `<SYNC_SHA>` (`chore(sync): tracker sync for reply-followup 20261222T1002Z`) e verificação `<VERIFY_SHA>` (`chore(reply-followup): fill delivery verification 20261222T1002Z`).
-- Push fast-forward `a5b04d26a0664b8875e6b89b701d0ce705d3320a..<VERIFY_SHA>`.
-- Verificação four-way em HEAD `<VERIFY_SHA>`: local == origin == ls-remote == GitHub API = `<VERIFY_SHA>`; `git show HEAD:.cron_last_commit_tracker` termina em `<REPORT_SHA>`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync, fill e esta verificação), preservados os commits concorrentes do homepage sanity 1001Z (`9c9eb5f63c`, `a5b04d26a0`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
-- Esta seção de verificação está em F (`<VERIFY_SHA>`); o commit que a atualiza é este (G), seguido de novo push + four-way.
+- Commits: relatório `604b9c9e950e29b40de0aa7c0e7e8bc89411ffcf` (`chore(report): reply-followup loop 20261222T1002Z — 3 sinais, 0 envios (no-op)`), sync do tracker `778d3bd3f05e7487d9fd8367248e6a0123484525` (`chore(sync): tracker sync for reply-followup 20261222T1002Z`) e verificação `V` (`chore(reply-followup): fill delivery verification 20261222T1002Z`).
+- Push fast-forward `a5b04d26a0664b8875e6b89b701d0ce705d3320a..V`.
+- Verificação four-way em HEAD `V`: local == origin == ls-remote == GitHub API = `V`; `git show HEAD:.cron_last_commit_tracker` termina em `604b9c9e950e29b40de0aa7c0e7e8bc89411ffcf`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync, fill e esta verificação), preservados os commits concorrentes do homepage sanity 1001Z (`9c9eb5f63c`, `a5b04d26a0`). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação está em F (`V`); o commit que a atualiza é este (G), seguido de novo push + four-way.
