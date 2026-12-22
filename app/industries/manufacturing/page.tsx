@@ -55,7 +55,7 @@ const benefits = [
   'Minimize waste through precision automation',
 ];
 
-export default function ManufacturingPage() {
+export default function Page() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">

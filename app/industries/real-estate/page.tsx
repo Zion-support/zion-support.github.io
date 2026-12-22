@@ -115,7 +115,7 @@ const SEO_BENEFITS = [
   'Maximize ROI with data-driven investment recommendations',
 ];
 
-export default function RealEstateIndustryPage() {
+export default function Page() {
   return (
     <>
       <JsonLd
