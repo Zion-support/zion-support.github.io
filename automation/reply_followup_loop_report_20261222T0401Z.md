@@ -71,4 +71,7 @@ Gap check:
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `9e836c951881a04eac8f390b98ba323a1423d162` == `ls-remote` antes de commitar.
-- Commits/push e verificação four-way (local == origin == ls-remote == GitHub API) registrados após a execução; sem amend/force-push.
+- Commits: relatório `e4015dd40dfb750ebdad60d7824259574077c6d7` (`chore(report): reply-followup loop 20261222T0401Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `8e5216852614bd2c952f98547e70b2b527d50020` (`chore(sync): tracker sync for reply-followup 20261222T0401Z`).
+- Push fast-forward `9e836c951881a04eac8f390b98ba323a1423d162..8e5216852614bd2c952f98547e70b2b527d50020`.
+- Verificação four-way em HEAD `8e5216852614bd2c952f98547e70b2b527d50020`: local == origin == ls-remote == GitHub API = `8e5216852614bd2c952f98547e70b2b527d50020`; `git show HEAD:.cron_last_commit_tracker` termina em `e4015dd40dfb750ebdad60d7824259574077c6d7`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
