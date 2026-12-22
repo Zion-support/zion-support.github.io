@@ -70,7 +70,7 @@ async function check(l,file){
   uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
-  let calls=0,lastPayload;const handlers=new Map(),nodes=new Map(),button={disabled:false},storage=new Map();
+  const requests=[],handlers=new Map(),nodes=new Map(),button={disabled:false},storage=new Map();
   const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,open:false,attrs:{},focus(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handlers.set(id+':'+t,f);},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
   const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
    .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
@@ -82,29 +82,37 @@ async function check(l,file){
    navigator:{locks:{async request(key,options,callback){return callback({name:key});}}},
    localStorage:{getItem(k){return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}},
    fetch:async(url,options)=>{
-    calls++;assert.equal(url,'https://discovery-api.ziontechgroup.com/v1/discovery');assert.equal(options.method,'POST');
-    assert.equal(options.headers['Content-Type'],'application/json');assert.equal(options.headers.Accept,'application/json');
-    const body=JSON.parse(options.body);lastPayload=body;
-    assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
-    assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
-    assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    if(mode==='uncertain')throw Error('offline fixture');
-    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId:body.requestId})};
+    requests.push({url,options});
+    if(mode==='uncertain'){throw Error('offline fixture');}
+    const {requestId}=JSON.parse(options.body);
+    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId})};
    }
   });
+  // The client catches provider failures, so assertions must stay outside its fetch.
+  const validateRequest=({url,options})=>{
+   assert.equal(url,'https://discovery-api.ziontechgroup.com/v1/discovery');
+   assert.equal(options.method,'POST');
+   assert.equal(options.headers['Content-Type'],'application/json');
+   assert.equal(options.headers.Accept,'application/json');
+   const body=JSON.parse(options.body);
+   assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
+   assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
+   assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+   return body;
+  };
   const event={preventDefault(){}};
-  handlers.get('dq:submit')(event);assert.equal(calls,0);assert.equal(get('dq-copy-options').hidden,false);assert.equal(get('dq-copy-options').open,false);
-  get('dq-copy-options').open=true;await handlers.get('dq-copy:submit')(event);assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq-copy').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
+  handlers.get('dq:submit')(event);assert.equal(requests.length,0);assert.equal(get('dq-copy-options').hidden,false);assert.equal(get('dq-copy-options').open,false);
+  get('dq-copy-options').open=true;await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,1);assert.equal(button.disabled,false);assert.equal(get('dq-copy').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
   const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
   assert(download,'Local report download remains available: '+l+'/'+mode);
   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
   if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
-  const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
+  const originalId=validateRequest(requests[0]).requestId;
+  const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+originalId;
   assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
   if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
-  const originalId=lastPayload.requestId;
-  await handlers.get('dq-copy:submit')(event);assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
-  assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+  assert.equal(validateRequest(requests.at(-1)).requestId,originalId,'Never rotate a logical submission ID on retry');
  }
 
 }
