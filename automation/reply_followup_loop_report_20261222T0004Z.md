@@ -53,7 +53,9 @@ Fora desses, os demais fios de contato já foram respondidos por Kleber hoje (Co
 ## Entrega
 
 - Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `ba7153c8b6bd1f02ad38c434a11e83eb20026a36` == `ls-remote` antes de commitar.
-- Commits/push e verificação four-way (local == origin == ls-remote == GitHub API) registrados após a execução; sem amend/force-push.
+- Commits: relatório `f32079ea75c7e56f812d6691708ffb3f4080e326` (`chore(report): reply-followup loop 20261222T0004Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `92cb00c5adc528c08b8a86b7f2e22cbf36f49ee0` (`chore(sync): tracker sync for reply-followup 20261222T0004Z`).
+- Push fast-forward `ba7153c8b6..92cb00c5ad`.
+- Verificação four-way em HEAD `92cb00c5adc528c08b8a86b7f2e22cbf36f49ee0`: local == origin == ls-remote == GitHub API = `92cb00c5adc528c08b8a86b7f2e22cbf36f49ee0`; `git show HEAD:.cron_last_commit_tracker` termina em `f32079ea75c7e56f812d6691708ffb3f4080e326`; nenhum commit estrangeiro no tip. Sem amend/force; `git add` por caminho explícito (relatório + tracker). `M outreach-send-log.jsonl` e ~225 untracked pré-existentes intactos/não commitados.
 
 ## Post-mortem
 
