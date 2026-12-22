@@ -90,7 +90,9 @@ export default function AutonomousImprovementDashboard() {
 
   const startNewWave = (waveId: string) => {
     const wave = waves.find(w => w.id === waveId);
-    if (!wave || wave.status === 'completed') return;
+    if (!wave || wave.status === 'completed') {
+      return;
+    }
 
     setCurrentWave(wave);
     setIsAnalyzing(true);
