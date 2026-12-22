@@ -69,3 +69,11 @@ Gap check:
 - [GAP: gate canônico de envio / dedupe auto-referente / não-leitura de Gmail]
 - [GAP: ledgers stop 2026-09-20 / manual and campaign sends unlogged]
 - [GAP: relatórios por disparo acumulam sem poda/rotção; working tree com ~228 dirty/untracked pré-existentes]
+
+## Entrega
+
+- Job `deliver: "origin"` → branch `deliver-homepage-sanity-20261114`; base `ac23e1e2d2c7e8807a4e2022df75e80fdae35e2c` == `ls-remote` antes de commitar.
+- Commits: relatório `9a891126965d985216ab52832c68788a97428d9f` (`chore(report): reply-followup loop 20261222T0501Z — 3 sinais, 0 envios (no-op)`) e sync do tracker `e9b29d067c803a25800e9e78bb3405df6bb0e96a` (`chore(sync): tracker sync for reply-followup 20261222T0501Z`).
+- Push fast-forward `ac23e1e2d2c7e8807a4e2022df75e80fdae35e2c..e9b29d067c803a25800e9e78bb3405df6bb0e96a`.
+- Verificação four-way em HEAD `e9b29d067c803a25800e9e78bb3405df6bb0e96a`: local == origin == ls-remote == GitHub API = `e9b29d067c803a25800e9e78bb3405df6bb0e96a`; `git show HEAD:.cron_last_commit_tracker` termina em `9a891126965d985216ab52832c68788a97428d9f`; nenhum commit estrangeiro no tip (só commits deste run: relatório, sync e esta verificação). Sem amend/force; `git add` por caminho explícito. `M outreach-send-log.jsonl` e untracked pré-existentes intactos/não commitados.
+- Esta seção de verificação é adicionada em commit próprio, seguido de novo push + four-way.
