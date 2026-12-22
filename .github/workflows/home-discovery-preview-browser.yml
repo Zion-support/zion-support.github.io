@@ -1,0 +1,40 @@
+name: Homepage Discovery preview browser regression
+
+"on":
+  pull_request:
+    paths:
+      - public/index.html
+      - public/en/index.html
+      - public/pt/index.html
+      - public/es/index.html
+      - public/fr/index.html
+      - public/de/index.html
+      - public/assets/css/site.css
+      - public/assets/js/zion-shell.js
+      - scripts/test-home-discovery-preview-browser.py
+      - .github/workflows/home-discovery-preview-browser.yml
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Verify the six homepage Discovery samples in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: .nvmrc
+      - name: Assemble canonical Pages artifact (no upload)
+        run: bash scripts/prepare-pages-out.sh
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/discovery-browser"
+          "$RUNNER_TEMP/discovery-browser/bin/python" -m pip install 'playwright==1.62.0'
+          "$RUNNER_TEMP/discovery-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Exercise direct fragment, tap, click and keyboard offline
+        run: '"$RUNNER_TEMP/discovery-browser/bin/python" scripts/test-home-discovery-preview-browser.py out'
