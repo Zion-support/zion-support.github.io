@@ -1,5 +1,10 @@
 import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { compare } from '../scripts/eslint-delta.mjs';
 
 const shaLength = 40;
@@ -53,4 +58,29 @@ test('coverage changes are reported even with no findings', () => {
   }));
   assert.deepEqual(result.addedFiles, ['src/replacement.js']);
   assert.deepEqual(result.removedFiles, ['src/example.js']);
+});
+
+test('malformed JSON fails without printing source text', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'eslint-delta-test-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const good = join(directory, 'base.json');
+  const bad = join(directory, 'head.json');
+  writeFileSync(good, JSON.stringify(report(base, [])));
+  writeFileSync(bad, '{"files":[{"messages":[{"message":SYNTHETIC_MARKER}]}]}');
+  const cliPath = fileURLToPath(new URL('../scripts/eslint-delta.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [cliPath, good, bad, base, head], { encoding: 'utf8' });
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, 'ESLint delta unavailable: Invalid JSON in lint evidence\n');
+});
+
+test('import through Node stdin exposes compare without running the CLI', () => {
+  const moduleUrl = new URL('../scripts/eslint-delta.mjs', import.meta.url).href;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    input: 'import { compare } from ' + JSON.stringify(moduleUrl) + ';\nprocess.stdout.write(typeof compare);',
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout, 'function');
 });

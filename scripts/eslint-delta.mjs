@@ -74,17 +74,35 @@ export function compare(base, head, expectedBase, expectedHead) {
     removedFiles: [...before.paths].filter(path => !after.paths.has(path)).sort(), groups };
 }
 
-const invokedDirectly = process.argv[1] &&
-  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+function readReport(path) {
+  const text = readFileSync(path, 'utf8');
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Native parser errors can quote the offending source text.
+    throw new Error('Invalid JSON in lint evidence');
+  }
+}
 
-if (invokedDirectly) {
+function isDirectInvocation(path) {
+  if (!path || path === '-') {
+    return false;
+  }
+  try {
+    return realpathSync(path) === fileURLToPath(import.meta.url);
+  } catch {
+    // Loading this module from an embedded caller must not run the CLI.
+    return false;
+  }
+}
+
+if (isDirectInvocation(process.argv[1])) {
   try {
     if (process.argv.length !== 6) {
       throw new Error('Usage: node scripts/eslint-delta.mjs BASE.json HEAD.json BASE_SHA HEAD_SHA');
     }
     const [, , basePath, headPath, baseSha, headSha] = process.argv;
-    const result = compare(JSON.parse(readFileSync(basePath, 'utf8')),
-      JSON.parse(readFileSync(headPath, 'utf8')), baseSha, headSha);
+    const result = compare(readReport(basePath), readReport(headPath), baseSha, headSha);
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   } catch (error) {
     process.stderr.write('ESLint delta unavailable: ' + error.message + '\n');
