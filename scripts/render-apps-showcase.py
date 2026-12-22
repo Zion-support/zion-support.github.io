@@ -490,6 +490,28 @@ def cloud_budget_review_link(locale):
     )
 
 
+def connect_quote_deadline_example(source, locale):
+    """Link the worked quotation deadline from the Smart Hands request guide."""
+    labels = {
+        'en': 'Fictional example: confirm which quote deadline applies',
+        'pt': 'Exemplo fictício: confirme qual prazo vale para a cotação',
+        'es': 'Ejemplo ficticio: confirme qué plazo rige la cotización',
+        'fr': 'Exemple fictif : confirmez l’échéance applicable au devis',
+        'de': 'Fiktives Beispiel: Die maßgebliche Angebotsfrist klären',
+    }
+    language = COPY[locale]['lang']
+    suffix = '' if locale == 'en' else f'-{language.lower()}'
+    target = f'/zion-app-network/field-quote-readiness-2026{suffix}.html#quote-deadline-conflict-title'
+    addition = f'<p data-home-quote-deadline><a href="{target}" hreflang="{language}">{e(labels[locale])}</a></p>'
+    marker = r'<p data-home-quote-deadline><a\b[^>]*>[^<]*</a></p>'
+    guide = r'<a\b(?=[^>]*\bdata-home-guide="field-services-smart-hands-playbook")[^>]*>[^<]*</a>'
+    base, removed = re.subn(marker, '', source)
+    assert removed <= 1 and 'data-home-quote-deadline' not in base, f'Homepage quote deadline ownership: {locale}'
+    result, count = re.subn(guide, lambda match: match[0] + addition, base)
+    assert count == 1 and protected_parts(result) == protected_parts(source), f'Homepage quote deadline guide: {locale}'
+    return result
+
+
 def connect_smart_dispatch_example(source, locale):
     """Add a read-only example to the existing field-ticket guide card."""
     copy = {
@@ -722,6 +744,7 @@ def connect_planning_tools(source, locale):
     assert count == 1 and protected_parts(result) == protected_parts(source)
     result = connect_smart_dispatch_example(connect_readiness_self_assessment(result, locale), locale)
     result = connect_rma_example(result, locale)
+    result = connect_quote_deadline_example(result, locale)
     result = connect_illustrative_workload(connect_site_survey_checklist(result, locale), locale)
     result = connect_rollout_evidence_example(result, locale)
     return connect_procurement_scope_example(result, locale)
