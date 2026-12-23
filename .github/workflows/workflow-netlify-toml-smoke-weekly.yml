@@ -47,6 +47,10 @@ jobs:
             grep -Fq 'uses: actions/deploy-pages@' .github/workflows/canonical-pages.yml
             grep -Fq 'pages: write' .github/workflows/static-deploy.yml
             grep -Fq 'id-token: write' .github/workflows/static-deploy.yml
+            grep -Eq '^[[:space:]]*uses: actions/upload-pages-artifact@[^[:space:]]+' .github/workflows/canonical-pages.yml
+            grep -Eq '^[[:space:]]*path: out[[:space:]]*$' .github/workflows/canonical-pages.yml
+            grep -Fq 'name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}' .github/workflows/canonical-pages.yml
+            grep -Fq 'artifact_name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}' .github/workflows/canonical-pages.yml
             grep -Fq 'run: bash scripts/prepare-pages-out.sh' .github/workflows/canonical-pages.yml
             echo 'ok: no Netlify config; GitHub Pages publishing contract present'
           fi
