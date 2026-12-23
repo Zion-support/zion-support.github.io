@@ -1,1 +1,1 @@
-export default function BackToTop() { return null; }
+export default function backToTop() { return null; }
