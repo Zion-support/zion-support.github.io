@@ -124,14 +124,14 @@ export default function IntegrationHubShowcase() {
           {/* Tab Buttons */}
           <div className="flex flex-wrap justify-center gap-3 mb-8">
             {[
-              { id: 'crm', label: '📇 CRM Systems', count: 3 },
-              { id: 'calendar', label: '📅 Calendar', count: 3 },
-              { id: 'tasks', label: '✅ Project Management', count: 3 },
-              { id: 'communication', label: '💬 Communication', count: 3 },
+              { id: 'crm' as const, label: '📇 CRM Systems', count: 3 },
+              { id: 'calendar' as const, label: '📅 Calendar', count: 3 },
+              { id: 'tasks' as const, label: '✅ Project Management', count: 3 },
+              { id: 'communication' as const, label: '💬 Communication', count: 3 },
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                   activeTab === tab.id
                     ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
