@@ -110,8 +110,8 @@ function inspectHtml(raw, page, expectedMode) {
   return mode;
 }
 
-async function readPage(route, fetchPage) {
-  let url = new URL(route, ORIGIN);
+async function readPage(route, fetchPage, origin) {
+  let url = new URL(route, origin);
   for (let redirects = 0; redirects <= 2; redirects += 1) {
     const response = await fetchPage(url, {
       method: 'GET',
@@ -124,7 +124,7 @@ async function readPage(route, fetchPage) {
       assert.ok(location && redirects < 2, route + ': valid bounded redirect');
       const next = new URL(location, url);
       const allowed = route === '/pt/discovery/' && next.pathname === '/discovery/';
-      assert.ok(allowed && next.origin === ORIGIN && !next.search && !next.hash && !next.username && !next.password,
+      assert.ok(allowed && next.origin === origin && !next.search && !next.hash && !next.username && !next.password,
         route + ': expected same-origin canonical redirect');
       url = next;
     } else {
@@ -136,35 +136,61 @@ async function readPage(route, fetchPage) {
   throw new Error(route + ': redirect limit reached');
 }
 
-async function smokeReport(fetchPage = globalThis.fetch, expectedMode = 'detect') {
+async function smokeReport(fetchPage = globalThis.fetch, expectedMode = 'detect', baseUrl = ORIGIN) {
   assert.ok(MODES.includes(expectedMode), 'Unknown Discovery mode: ' + expectedMode);
+  const origin = baseUrl === ORIGIN ? ORIGIN : loopbackOrigin(baseUrl);
   const report = [];
   for (const page of PAGES) {
     const [route] = page;
-    const mode = inspectHtml(await readPage(route, fetchPage), page, expectedMode);
+    const mode = inspectHtml(await readPage(route, fetchPage, origin), page, expectedMode);
     report.push({ route, mode });
   }
   return report;
 }
 
-function smoke(fetchPage = globalThis.fetch, expectedMode = 'detect') {
-  return smokeReport(fetchPage, expectedMode).then((report) => report.map(({ route }) => route));
+function smoke(fetchPage = globalThis.fetch, expectedMode = 'detect', baseUrl = ORIGIN) {
+  return smokeReport(fetchPage, expectedMode, baseUrl).then((report) => report.map(({ route }) => route));
+}
+
+function loopbackOrigin(input) {
+  const message = 'Discovery --base-url must be a bare HTTP(S) loopback origin (127.0.0.1 or [::1]).';
+  let url;
+  try {
+    url = new URL(input);
+  } catch {
+    throw new Error(message);
+  }
+  assert.ok(['http:', 'https:'].includes(url.protocol) && ['127.0.0.1', '[::1]'].includes(url.hostname)
+    && (input === url.origin || input === url.origin + '/'), message);
+  return url.origin;
+}
+
+function parseArgs(args) {
+  const modeFlags = args.filter((arg) => arg.startsWith('--expect='));
+  const baseFlags = args.filter((arg) => arg.startsWith('--base-url='));
+  const usage = 'Usage: node scripts/test-discovery-live.cjs [--expect=legacy|--expect=split] [--base-url=http://127.0.0.1:PORT]';
+  assert.ok(modeFlags.length + baseFlags.length === args.length && modeFlags.length <= 1 && baseFlags.length <= 1, usage);
+  const [modeFlag] = modeFlags;
+  assert.ok(!modeFlag || ['--expect=legacy', '--expect=split'].includes(modeFlag), usage);
+  const [baseFlag] = baseFlags;
+  return {
+    expectedMode: modeFlag ? modeFlag.slice('--expect='.length) : 'detect',
+    baseUrl: baseFlag ? loopbackOrigin(baseFlag.slice('--base-url='.length)) : ORIGIN,
+  };
 }
 
 function parseMode(args) {
-  if (args.length === 0) {return 'detect';}
-  assert.ok(args.length === 1 && ['--expect=legacy', '--expect=split'].includes(args[0]),
-    'Usage: node scripts/test-discovery-live.cjs [--expect=legacy|--expect=split]');
-  return args[0].slice('--expect='.length);
+  return parseArgs(args).expectedMode;
 }
 
 function runCli(args = process.argv.slice(2)) {
-  return Promise.resolve().then(() => parseMode(args)).then((expectedMode) => smokeReport(globalThis.fetch, expectedMode).then((report) => {
-    const summary = 'PASS: ' + report.length + ' public Discovery routes in five languages; GET-only; expected=' + expectedMode + '.';
-    const modes = report.map(({ route, mode }) => route + ' ' + mode);
-    const scope = 'No form submission, delivery-provider request or inbox validation was performed.';
-    process.stdout.write([summary, ...modes, scope, ''].join('\n'));
-  }));
+  return Promise.resolve().then(() => parseArgs(args)).then(({ expectedMode, baseUrl }) =>
+    smokeReport(globalThis.fetch, expectedMode, baseUrl).then((report) => {
+      const summary = 'PASS: ' + report.length + ' Discovery routes in five languages; GET-only; expected=' + expectedMode + '; origin=' + baseUrl + '.';
+      const modes = report.map(({ route, mode }) => route + ' ' + mode);
+      const scope = 'No form submission, delivery-provider request or inbox validation was performed.';
+      process.stdout.write([summary, ...modes, scope, ''].join('\n'));
+    }));
 }
 
 if (require.main === module) {
@@ -174,4 +200,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { smoke, smokeReport, parseMode };
+module.exports = { smoke, smokeReport, parseMode, parseArgs };

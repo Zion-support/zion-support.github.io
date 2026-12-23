@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { smoke, smokeReport, parseMode } = require('./test-discovery-live.cjs');
+const { smoke, smokeReport, parseMode, parseArgs } = require('./test-discovery-live.cjs');
 
 const { constants: http } = require('node:http2');
 const portuguese = 'pt-br';
@@ -32,12 +32,12 @@ function response(content, status = http.HTTP_STATUS_OK, type = 'text/html; char
   return new Response(content, { status, headers: responseHeaders });
 }
 
-function fake(override = () => null) {
+function fake(override = () => null, origin = root) {
   const paths = [];
   return {
     paths,
     get(url, init) {
-      assert.equal(url.origin, root);
+      assert.equal(url.origin, origin);
       assert.equal(init.method, 'GET');
       assert.equal(init.redirect, 'manual');
       assert.ok(init.signal instanceof AbortSignal);
@@ -197,3 +197,41 @@ for (const [name, change, expected] of badSplit) {
     return assert.rejects(smoke(fixture.get), expected).then(() => assert.deepEqual(fixture.paths, ['/discovery/']));
   });
 }
+
+const loopback = 'http://127.0.0.1:8765';
+
+test('loopback transport preserves the public canonical and language markers in strict split mode', () => {
+  const fixture = fake((route) => response(splitPage(route)), loopback);
+  return smokeReport(fixture.get, 'split', loopback).then((report) => {
+    assert.equal(report.length, 6);
+    assert.deepEqual(report, fixture.paths.map((route) => ({ route, mode: 'split' })));
+  });
+});
+
+test('loopback permits only the Portuguese same-origin canonical redirect', () => {
+  const same = fake((route) => route === '/pt/discovery/'
+    ? response('', http.HTTP_STATUS_FOUND, 'text/plain', { location: '/discovery/' })
+    : response(splitPage(route)), loopback);
+  const other = fake((route) => route === '/pt/discovery/'
+    ? response('', http.HTTP_STATUS_FOUND, 'text/plain', { location: root + '/discovery/' })
+    : response(splitPage(route)), loopback);
+  return smokeReport(same.get, 'split', loopback)
+    .then(() => assert.equal(same.paths.filter((route) => route === '/discovery/').length, 2))
+    .then(() => assert.rejects(smokeReport(other.get, 'split', loopback), /same-origin/))
+    .then(() => assert.deepEqual(other.paths, ['/discovery/', '/pt/discovery/']));
+});
+
+test('base-url rejects non-loopback origins and non-origin inputs before network access', () => {
+  const fixture = fake();
+  const invalid = [root, 'https://example.invalid', 'http://localhost:8765', loopback + '/path',
+    loopback + '?query=1', loopback + '#fragment', 'http://label@127.0.0.1:8765', 'file:///'];
+  for (const candidate of invalid) {
+    assert.throws(() => parseArgs(['--expect=split', '--base-url=' + candidate]), /bare HTTP\(S\) loopback origin/);
+  }
+  assert.throws(() => parseArgs(['--base-url=' + loopback, '--base-url=' + loopback]), /Usage/);
+  assert.throws(() => parseArgs(['--expect=split', '--expect=legacy']), /Usage/);
+  assert.deepEqual(parseArgs(['--base-url=' + loopback + '/', '--expect=split']), { expectedMode: 'split', baseUrl: loopback });
+  assert.deepEqual(parseArgs(['--base-url=http://[::1]:8765']), { expectedMode: 'detect', baseUrl: 'http://[::1]:8765' });
+  return assert.rejects(smokeReport(fixture.get, 'split', 'https://example.invalid'), /loopback origin/)
+    .then(() => assert.deepEqual(fixture.paths, []));
+});
