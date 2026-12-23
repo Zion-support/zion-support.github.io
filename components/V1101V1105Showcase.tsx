@@ -53,14 +53,14 @@ const engines = [
 export default function V1101V1105Showcase() {
   const [activeEngine, setActiveEngine] = useState(0);
   const [demoInput, setDemoInput] = useState('');
-  const [demoResult, setDemoResult] = useState<any>(null);
+  const [demoResult, setDemoResult] = useState<Record<string, unknown> | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const runDemo = () => {
     setIsProcessing(true);
     setTimeout(() => {
       const engine = engines[activeEngine];
-      const results: Record<string, any> = {
+      const results: Record<string, Record<string, unknown>> = {
         v1101: {
           "context_brief": {
             "relationship_stage": demoInput.length > 100 ? 'established' : 'developing',
