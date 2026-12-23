@@ -1,7 +1,17 @@
 import Link from 'next/link';
 
+interface SmartServiceCardService {
+  id?: string | number;
+  category?: string;
+  icon?: string;
+  title?: string;
+  description?: string;
+  features?: string[];
+  pricing?: unknown;
+}
+
 export interface SmartServiceCardProps {
-  service: any;
+  service: SmartServiceCardService;
   relationship?: 'related' | 'featured' | 'recommended';
   relevance?: number;
   showPricing?: boolean;
