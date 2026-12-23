@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function DashboardAlias() {
+export default function dashboardAlias() {
   redirect('/contact');
 }
