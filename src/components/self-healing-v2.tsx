@@ -25,7 +25,9 @@ export default function SelfHealingV2() {
   };
 
   const startHealing = () => {
-    if (healingInProgress) return;
+    if (healingInProgress) {
+      return;
+    }
     setHealingInProgress(true);
     setActiveIssues([
       { id: 'issue-001', description: 'High memory usage in background workers', severity: 'warning', resolved: false },
