@@ -36,7 +36,7 @@ const resultRows = [
   { effect: 'Agent capacity', value: 'Coverage without headcount growth' },
 ];
 
-export default function TransformationRoadmapPage() {
+export default function transformationRoadmapPage() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       <section className="pt-20 pb-10">

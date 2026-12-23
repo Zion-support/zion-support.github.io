@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export default function ServicesExplorer() {
+export default function servicesExplorer() {
   return (
     <main className="min-h-screen bg-slate-950 text-white py-12 px-4">
       <div className="max-w-7xl mx-auto">

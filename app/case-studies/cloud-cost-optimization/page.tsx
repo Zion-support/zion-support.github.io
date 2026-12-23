@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/case-studies/cloud-cost-optimization/' },
 };
 
-export default function CaseStudyCloudCost() {
+export default function caseStudyCloudCost() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page">

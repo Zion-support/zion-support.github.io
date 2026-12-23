@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiCommercialOperationsAutomationAndRevenueIntelligencePage() {
+export default function aiCommercialOperationsAutomationAndRevenueIntelligencePage() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>AI Commercial Operations Automation and Revenue Intelligence</h1>

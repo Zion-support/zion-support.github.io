@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/case-studies/soc-and-incident-response/' },
 };
 
-export default function CaseStudySOC() {
+export default function caseStudySOC() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page">

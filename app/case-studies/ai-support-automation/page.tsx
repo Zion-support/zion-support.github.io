@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/case-studies/ai-support-automation/' },
 };
 
-export default function CaseStudyAISupport() {
+export default function caseStudyAISupport() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page">
