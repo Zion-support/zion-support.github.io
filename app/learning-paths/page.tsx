@@ -5,7 +5,7 @@ export const metadata = {
   description: 'Curated learning paths for AI, cloud, security, and operations roles.',
 };
 
-export default function LearningPaths() {
+export default function learningPaths() {
   const paths = [
     { id: 'ai-engineer', title: 'AI/ML Engineer', focus: 'Models, inference, MLOps, evaluation' },
     { id: 'devops', title: 'DevOps/Platform Engineer', focus: 'CI/CD, infra, observability, SRE' },

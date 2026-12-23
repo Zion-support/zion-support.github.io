@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function StatusAlias() {
+export default function statusAlias() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page">

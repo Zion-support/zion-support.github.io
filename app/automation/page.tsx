@@ -4,7 +4,7 @@ export const metadata = {
   description: 'Intelligent process automation services from Zion Tech Group. RPA, workflow automation, AI-powered business processes.',
 };
 
-export default function AutomationPage() {
+export default function automationPage() {
   const services = [
     { icon: '🤖', name: 'Robotic Process Automation', href: '/robotic-process-automation', desc: 'Automate repetitive tasks with intelligent bots that learn and adapt.' },
     { icon: '⚡', name: 'Workflow Automation', href: '/workflow-automation', desc: 'Design and deploy automated workflows across your organization.' },
