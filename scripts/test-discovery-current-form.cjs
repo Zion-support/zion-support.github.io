@@ -289,14 +289,21 @@ async function run() {
     assert.equal(f.get('dq-copy').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
     const status=f.get('dq-mail-status').textContent;
-    const expectedPhase = {
-      accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
-      'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
-      null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response'
-    };
+    const expectedPhase = new Map([
+      ['accepted', 'accepted'],
+      ['string-true', 'unrecognized-response'],
+      ['rejected', 'rejected'],
+      ['string-false', 'unrecognized-response'],
+      ['http-error', 'unrecognized-response'],
+      ['invalid-json', 'body'],
+      ['missing', 'unrecognized-response'],
+      ['null', 'unrecognized-response'],
+      ['network', 'request'],
+      ['mismatched-id', 'unrecognized-response'],
+    ]);
     const diagnostic = f.get('dq-mail-status').attrs;
     assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
-    assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
+    assert.equal(diagnostic['data-request-phase'], expectedPhase.get(mode));
     assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode==='rejected'?'4xx':'2xx');
     assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
     if(mode==='accepted'){
