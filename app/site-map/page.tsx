@@ -3,7 +3,7 @@ export const metadata = { title: 'Site Map', description: 'Complete site map of 
 
 import Link from 'next/link';
 
-export default function SiteMapPage() {
+export default function siteMapPage() {
   const sections = [
     {
       title: 'Main Pages',

@@ -5,7 +5,7 @@ export const metadata = {
   description: 'Comprehensive API documentation for Zion Tech Group services including AI, DevOps, and Data APIs.',
 };
 
-export default function ApiDocsPage() {
+export default function apiDocsPage() {
   const categories = [
     {
       id: 'ai-services',

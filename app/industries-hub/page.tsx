@@ -214,7 +214,7 @@ const CROSS_INDUSTRY_CAPABILITIES = [
   },
 ];
 
-export default function IndustriesHubPage() {
+export default function industriesHubPage() {
   return (
     <main className="min-h-screen bg-slate-950">
       {/* JSON-LD Structured Data */}
