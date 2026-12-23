@@ -42,7 +42,7 @@ Os três ledgers ficaram **byte-idênticos** ao estado antes desta execução:
 
 - Janela: `newer_than:24h --all` (paginação completa, `nextPageToken` vazio ao final) → **1088 mensagens / 747 threads** (2026-12-22T15:02Z → 2026-12-23T15:02Z).
 - Filtro por remetente externo; por thread, a última mensagem foi determinada pelo header `Date` no offset próprio, convertido para UTC, não pela ordem de lista.
-- **178 threads com última mensagem externa** em todas as categorias (incluindo automáticos, promoções e listas).
+- **178 threads com última mensagem externa** após excluir spam/trash/chat/promo (inclui automáticos e listas).
 - Depois do filtro de automatizados/promoções/listas: **5 threads com última mensagem externa não automática após 2026-12-23T14:00Z**; 11 após 13:00Z, incluindo 4 marketing/promo que não estavam no relatório anterior e a thread `1a2a235b62d8e91f` (2M Digital/Elvis), já encerrada por Carlos em 13:04Z.
 
 Classificação das 5 após 14:00Z:
