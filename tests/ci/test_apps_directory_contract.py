@@ -1,6 +1,7 @@
 """Read-only contracts for the current catalog, showcase and sitemap sources."""
 import importlib.util
 import json
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -137,6 +138,24 @@ class CurrentDirectoryContract(unittest.TestCase):
         index = (PUBLIC / 'sitemap.xml').read_text()
         children = sitemap_locations(index, 'sitemapindex')
         return index, {url: (PUBLIC / urlsplit(url).path.lstrip('/')).read_text() for url in children}
+
+    def test_operations_pages_keep_localized_intro_headings_in_both_mirrors(self):
+        headings = {
+            'en': ('What it does', 'Key capabilities'),
+            'pt': ('O que faz', 'Principais capacidades'),
+            'es': ('Qué hace', 'Capacidades clave'),
+            'fr': ("Ce qu'il fait", 'Capacités clés'),
+            'de': ('Was es tut', 'Kernfunktionen'),
+        }
+        for locale, language in LANGUAGES.items():
+            with self.subTest(locale=locale):
+                suffix = '' if locale == 'en' else '-' + locale
+                relative = f'apps/operations-reliability-ai-2026{suffix}.html'
+                source = (ROOT / relative).read_text(encoding='utf-8')
+                published = (PUBLIC / relative).read_text(encoding='utf-8')
+                self.assertEqual(source, published)
+                self.assertEqual([tag.get('lang') for tag in Page(published).find('html')], [language])
+                self.assertEqual(tuple(re.findall(r'<h2>([^<]+)</h2>', published)[:2]), headings[locale])
 
     def test_current_fifteen_pages_have_matching_metadata_and_navigation(self):
         for locale in LANGUAGES:
