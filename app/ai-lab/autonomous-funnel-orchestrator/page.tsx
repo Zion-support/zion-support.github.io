@@ -3,31 +3,50 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 
-export default function AutonomousFunnelOrchestratorPage() {
+const CTA_SCORE_CAP = 35;
+const SOCIAL_PROOF_SCORE_CAP = 30;
+const URGENCY_SCORE_WEIGHT = 0.35;
+const MIN_RECOMMENDED_URGENCY = 50;
+const CONFIDENCE_SCORE_CAP = 92;
+const BASE_CONFIDENCE_SCORE = 65;
+
+export default function Page() {
   const [ctaCount, setCtaCount] = useState(3);
   const [socialProofItems, setSocialProofItems] = useState(2);
   const [urgencyLevel, setUrgencyLevel] = useState(60);
   const [pageType, setPageType] = useState<'landing' | 'pricing' | 'checkout'>('landing');
 
   const funnelScore = useMemo(() => {
-    const ctaScore = Math.min(ctaCount * 12, 35);
-    const proofScore = Math.min(socialProofItems * 10, 30);
-    const urgencyScore = urgencyLevel * 0.35;
+    const ctaScore = Math.min(ctaCount * 12, CTA_SCORE_CAP);
+    const proofScore = Math.min(socialProofItems * 10, SOCIAL_PROOF_SCORE_CAP);
+    const urgencyScore = urgencyLevel * URGENCY_SCORE_WEIGHT;
     return Math.round(ctaScore + proofScore + urgencyScore);
   }, [ctaCount, socialProofItems, urgencyLevel]);
 
   const recommendations = useMemo(() => {
     const recs: string[] = [];
-    if (ctaCount < 3) recs.push('Add at least 3 CTAs above the fold for optimal conversion.');
-    if (socialProofItems < 3) recs.push('Include 3+ social proof elements (testimonials, logos, ratings).');
-    if (urgencyLevel < 50) recs.push('Increase urgency signals (limited-time offers, countdown timers).');
-    if (pageType === 'pricing') recs.push('Highlight recommended plan and add money-back guarantee.');
-    if (pageType === 'checkout') recs.push('Simplify form fields and add trust badges near payment.');
-    if (recs.length === 0) recs.push('Funnel is well-optimized. Consider A/B testing minor variations.');
+    if (ctaCount < 3) {
+      recs.push('Add at least 3 CTAs above the fold for optimal conversion.');
+    }
+    if (socialProofItems < 3) {
+      recs.push('Include 3+ social proof elements (testimonials, logos, ratings).');
+    }
+    if (urgencyLevel < MIN_RECOMMENDED_URGENCY) {
+      recs.push('Increase urgency signals (limited-time offers, countdown timers).');
+    }
+    if (pageType === 'pricing') {
+      recs.push('Highlight recommended plan and add money-back guarantee.');
+    }
+    if (pageType === 'checkout') {
+      recs.push('Simplify form fields and add trust badges near payment.');
+    }
+    if (recs.length === 0) {
+      recs.push('Funnel is well-optimized. Consider A/B testing minor variations.');
+    }
     return recs;
   }, [ctaCount, socialProofItems, urgencyLevel, pageType]);
 
-  const confidence = Math.min(92, 65 + ctaCount * 3 + socialProofItems * 2);
+  const confidence = Math.min(CONFIDENCE_SCORE_CAP, BASE_CONFIDENCE_SCORE + ctaCount * 3 + socialProofItems * 2);
 
   return (
     <div className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900">

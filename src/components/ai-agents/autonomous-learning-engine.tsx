@@ -71,7 +71,9 @@ export default function AutonomousLearningEngine() {
   }, []);
 
   const startLearningCycle = async () => {
-    if (isLearning) return;
+    if (isLearning) {
+      return;
+    }
     
     setIsLearning(true);
     
