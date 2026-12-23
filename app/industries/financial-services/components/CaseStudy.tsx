@@ -1,7 +1,7 @@
 // app/industries/financial-services/components/CaseStudy.tsx
 import { Quote } from 'lucide-react';
 
-export default function FinancialServicesCaseStudy() {
+export default function financialServicesCaseStudy() {
   return (
     <section className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-950">
       <div className="container-page">

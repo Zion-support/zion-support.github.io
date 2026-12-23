@@ -1,7 +1,7 @@
 // app/industries/financial-services/components/Hero.tsx
 import { MessageSquare, Shield, TrendingUp, Calculator } from 'lucide-react';
 
-export default function FinancialServicesHero() {
+export default function financialServicesHero() {
   return (
     <section className="relative py-20 px-4 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-900/20" />
