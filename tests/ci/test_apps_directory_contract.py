@@ -141,7 +141,7 @@ class CurrentDirectoryContract(unittest.TestCase):
 
     def test_operations_pages_keep_localized_intro_headings_in_both_mirrors(self):
         headings = {
-            'en': ('What it does', 'Key capabilities'),
+            'en': ('What the app does', 'Key capabilities'),
             'pt': ('O que faz', 'Principais capacidades'),
             'es': ('Qué hace', 'Capacidades clave'),
             'fr': ("Ce qu'il fait", 'Capacités clés'),
