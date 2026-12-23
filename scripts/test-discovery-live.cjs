@@ -6,6 +6,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const ORIGIN = 'https://ziontechgroup.com';
+const MODES = ['detect', 'legacy', 'split'];
 const PAGES = [
   ['/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
   ['/pt/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
@@ -29,6 +30,8 @@ const OPTIONAL_COPY = new Map([
 
 function inspectSplit(parsed, questionnaire, copy, page) {
   const [route, lang, , , requestsEmail] = page;
+  assert.deepEqual(parsed.resultsMarkers, [{ tag: 'div', hidden: true, tabindex: '-1', outsideForm: true }],
+    route + ': exactly one initially hidden, focusable anonymous results marker outside both forms');
   const [details] = parsed.copyDetails;
   assert.equal(parsed.copyDetails.length, 1, route + ': one optional email-copy disclosure');
   assert.ok(details.hidden && !details.open, route + ': optional email copy starts hidden and closed');
@@ -62,7 +65,7 @@ function inspectSplit(parsed, questionnaire, copy, page) {
   assert.ok(copy.commercial, route + ': Commercial mailbox disclosure in the email-copy form');
 }
 
-function inspectHtml(raw, page) {
+function inspectHtml(raw, page, expectedMode) {
   const [route, lang, canonical, free, requestsEmail] = page;
   const parsed = JSON.parse(execFileSync('python3', [path.join(__dirname, 'discovery-page-structure.py')], {
     input: raw, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
@@ -83,7 +86,11 @@ function inspectHtml(raw, page) {
   const copies = parsed.forms.filter(({ id }) => id === 'dq-copy');
   assert.equal(questionnaires.length, 1, route + ': one Discovery questionnaire');
   const [form] = questionnaires;
-  if (copies.length > 0 || parsed.copyDetails.length > 0) {
+  const mode = copies.length > 0 || parsed.copyDetails.length > 0 ? 'split' : 'legacy';
+  if (expectedMode !== 'detect') {
+    assert.equal(mode, expectedMode, route + ': expected ' + expectedMode + ' Discovery markup, received ' + mode);
+  }
+  if (mode === 'split') {
     assert.equal(copies.length, 1, route + ': one separate email-copy form');
     inspectSplit(parsed, form, copies[0], page);
   } else {
@@ -91,8 +98,16 @@ function inspectHtml(raw, page) {
     assert.equal(form.actions.length, 1, route + ': one questionnaire action');
     assert.ok(form.actions[0].explicit_submit, route + ': one questionnaire action');
     assert.match(form.actions[0].label, requestsEmail, route + ': questionnaire offers an email copy request');
+    if (expectedMode === 'legacy') {
+      const contact = form.controls.filter((control) => ['name', 'email'].includes(control.name));
+      assert.deepEqual(contact.map((control) => control.name + ':' + control.type).sort(), ['email:email', 'name:text'],
+        route + ': combined legacy questionnaire owns the name and email markers');
+      assert.ok(contact.every((control) => control.tag === 'input' && control.required && !control.disabled),
+        route + ': combined legacy questionnaire contact inputs are enabled and required');
+    }
   }
   assert.ok(parsed.commercial, route + ': Commercial mailbox disclosure');
+  return mode;
 }
 
 async function readPage(route, fetchPage) {
@@ -121,21 +136,42 @@ async function readPage(route, fetchPage) {
   throw new Error(route + ': redirect limit reached');
 }
 
-async function smoke(fetchPage = globalThis.fetch) {
+async function smokeReport(fetchPage = globalThis.fetch, expectedMode = 'detect') {
+  assert.ok(MODES.includes(expectedMode), 'Unknown Discovery mode: ' + expectedMode);
+  const report = [];
   for (const page of PAGES) {
-    inspectHtml(await readPage(page[0], fetchPage), page);
+    const [route] = page;
+    const mode = inspectHtml(await readPage(route, fetchPage), page, expectedMode);
+    report.push({ route, mode });
   }
-  return PAGES.map(([route]) => route);
+  return report;
+}
+
+function smoke(fetchPage = globalThis.fetch, expectedMode = 'detect') {
+  return smokeReport(fetchPage, expectedMode).then((report) => report.map(({ route }) => route));
+}
+
+function parseMode(args) {
+  if (args.length === 0) {return 'detect';}
+  assert.ok(args.length === 1 && ['--expect=legacy', '--expect=split'].includes(args[0]),
+    'Usage: node scripts/test-discovery-live.cjs [--expect=legacy|--expect=split]');
+  return args[0].slice('--expect='.length);
+}
+
+function runCli(args = process.argv.slice(2)) {
+  return Promise.resolve().then(() => parseMode(args)).then((expectedMode) => smokeReport(globalThis.fetch, expectedMode).then((report) => {
+    const summary = 'PASS: ' + report.length + ' public Discovery routes in five languages; GET-only; expected=' + expectedMode + '.';
+    const modes = report.map(({ route, mode }) => route + ' ' + mode);
+    const scope = 'No form submission, delivery-provider request or inbox validation was performed.';
+    process.stdout.write([summary, ...modes, scope, ''].join('\n'));
+  }));
 }
 
 if (require.main === module) {
-  smoke().then((paths) => {
-    console.log('PASS: ' + paths.length + ' public Discovery routes in five languages; GET-only.');
-    console.log('No form submission, delivery-provider request or inbox validation was performed.');
-  }).catch((error) => {
+  runCli().catch((error) => {
     console.error('Discovery publication smoke failed: ' + error.message);
     process.exitCode = 1;
   });
 }
 
-module.exports = { smoke };
+module.exports = { smoke, smokeReport, parseMode };

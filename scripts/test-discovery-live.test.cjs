@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { smoke } = require('./test-discovery-live.cjs');
+const { smoke, smokeReport, parseMode } = require('./test-discovery-live.cjs');
 
 const { constants: http } = require('node:http2');
 const portuguese = 'pt-br';
@@ -109,7 +109,8 @@ function splitPage(route) {
   const lang = /^(?:\/discovery|\/pt)\//.test(route) ? portuguese : route.split('/')[1];
   const [results, copy, optional] = splitText[lang];
   const questions = questionGroups.map((question) => `<input type=radio name=${question} required>`).join('');
-  const quiz = `<form method=post id=dq>${questions}<button type=submit disabled>${results}</button></form>`;
+  const quiz = `<form method=post id=dq>${questions}<button type=submit disabled>${results}</button></form>` +
+    '<div id=dq-results tabindex=-1 hidden></div>';
   const email = `<details id=dq-copy-options hidden><summary>${copy} (${optional})</summary>` +
     `<form id=dq-copy method=post><input type=text name=name required><input type=email name=email required>` +
     `<p>commercial@ziontechgroup.com</p><button type=submit disabled>${copy}</button></form></details>`;
@@ -121,8 +122,58 @@ test('accepts split anonymous results and deferred email copy across all six rou
   return smoke(fixture.get).then((routes) => assert.deepEqual(fixture.paths, routes));
 });
 
+test('strict split verifies and reports the expected mode for all six entry routes', () => {
+  const fixture = fake((route) => response(splitPage(route)));
+  return smokeReport(fixture.get, 'split').then((report) => {
+    assert.deepEqual(report, fixture.paths.map((route) => ({ route, mode: 'split' })));
+    assert.equal(report.length, 6);
+  });
+});
+
+test('strict split never accepts the legacy combined-contact questionnaire', () => {
+  const fixture = fake();
+  return assert.rejects(smoke(fixture.get, 'split'), /expected split Discovery markup, received legacy/)
+    .then(() => assert.deepEqual(fixture.paths, ['/discovery/']));
+});
+
+test('strict split rejects a single stale locale even when earlier entries are split', () => {
+  const fixture = fake((route) => response(route === '/de/discovery/' ? page(route) : splitPage(route)));
+  return assert.rejects(smoke(fixture.get, 'split'), /\/de\/discovery\/: expected split/)
+    .then(() => assert.equal(fixture.paths.length, 6));
+});
+
+test('detect explicitly reports mixed modes instead of implying split publication', () => {
+  const fixture = fake((route) => response(route === '/en/discovery/' ? page(route) : splitPage(route)));
+  return smokeReport(fixture.get).then((report) => {
+    assert.equal(report.find(({ route }) => route === '/en/discovery/').mode, 'legacy');
+    assert.equal(report.filter(({ mode }) => mode === 'split').length, 5);
+  });
+});
+
+test('strict legacy requires the combined contact markers and rejects split HTML', () => {
+  const legacy = fake((route) => response(page(route).replace('<button', '<input type=text name=name required><input type=email name=email required><button')));
+  return smokeReport(legacy.get, 'legacy')
+    .then((report) => assert.deepEqual(report, legacy.paths.map((route) => ({ route, mode: 'legacy' }))))
+    .then(() => assert.rejects(smoke(fake().get, 'legacy'), /owns the name and email markers/))
+    .then(() => assert.rejects(smoke(fake((route) => response(splitPage(route))).get, 'legacy'), /expected legacy Discovery markup, received split/));
+});
+
+test('strict modes must be explicit and invalid choices fail before any fetch', () => {
+  assert.equal(parseMode([]), 'detect');
+  assert.equal(parseMode(['--expect=split']), 'split');
+  assert.equal(parseMode(['--expect=legacy']), 'legacy');
+  assert.throws(() => parseMode(['--expect=unknown']), /Usage/);
+  const fixture = fake();
+  return assert.rejects(smoke(fixture.get, 'typo'), /Unknown Discovery mode/)
+    .then(() => assert.deepEqual(fixture.paths, []));
+});
+
 const contactControl = '<input type=email name=email required>';
 const badSplit = [
+  ['anonymous results marker missing', (html) => html.replace('id=dq-results', 'id=wrong-marker'), /anonymous results marker/],
+  ['anonymous results marker starts visible', (html) => html.replace('id=dq-results tabindex=-1 hidden', 'id=dq-results tabindex=-1'), /anonymous results marker/],
+  ['anonymous results marker cannot receive focus', (html) => html.replace('id=dq-results tabindex=-1 hidden', 'id=dq-results hidden'), /anonymous results marker/],
+  ['anonymous results marker is duplicated', (html) => html.replace('</body>', '<div id=dq-results tabindex=-1 hidden></div></body>'), /anonymous results marker/],
   ['copy form missing', (html) => html.replace('id=dq-copy method', 'id=missing method'), /one separate email-copy form/],
   ['contact in the anonymous form', (html) => html.replace('<form method=post id=dq>', '<form method=post id=dq>' + contactControl), /only enabled radio/],
   ['contact owned from elsewhere', (html) => html.replace('</body>', '<input type=email name=extra form=dq></body>'), /ownership overrides/],

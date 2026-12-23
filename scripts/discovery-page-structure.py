@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 
 FORM_IDS = ("dq", "dq-copy")
 COPY_DETAILS_ID = "dq-copy-options"
+RESULTS_ID = "dq-results"
 CONTROL_TAGS = ("input", "select", "textarea", "button", "fieldset", "object", "output")
 MAILBOX = "commercial@ziontechgroup.com"
 
@@ -30,6 +31,7 @@ class DiscoveryPage(HTMLParser):
         self.form_depth = 0
         self.details = []
         self.copy_details = []
+        self.results_markers = []
         self.summary = None
         self.explicit_owners = []
 
@@ -39,6 +41,11 @@ class DiscoveryPage(HTMLParser):
         if self.ignored:
             return
         values = dict(attrs)
+        if values.get("id") == RESULTS_ID:
+            self.results_markers.append({
+                "tag": tag, "hidden": "hidden" in values, "tabindex": values.get("tabindex"),
+                "outsideForm": self.form_depth == 0,
+            })
         if tag == "html":
             self.languages.append((values.get("lang") or "").lower())
         elif tag == "link":
@@ -132,5 +139,6 @@ json.dump({
     "forms": page.forms,
     "commercial": MAILBOX in "".join(page.visible).lower(),
     "copyDetails": page.copy_details,
+    "resultsMarkers": page.results_markers,
     "explicitOwners": page.explicit_owners,
 }, sys.stdout)
