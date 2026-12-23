@@ -2,7 +2,7 @@
 'use client';
 
 interface Step { id: string; label: string; }
-export default function StepsIndicator({ steps, current }: { steps: Step[]; current: string }) {
+export default function stepsIndicator({ steps, current }: { steps: Step[]; current: string }) {
   return (
     <div className="flex items-center justify-center gap-2 mb-8">
       {steps.map((s, i) => {

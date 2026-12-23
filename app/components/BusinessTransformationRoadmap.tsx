@@ -1,5 +1,5 @@
 'use client';
-export default function BusinessTransformationRoadmap() {
+export default function businessTransformationRoadmap() {
   return (
     <section className="py-16 bg-slate-950">
       <div className="container-page text-center">
