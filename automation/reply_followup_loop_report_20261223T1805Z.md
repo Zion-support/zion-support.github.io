@@ -88,7 +88,7 @@ As respostas anteriores do ciclo (SYSTEMSI e Átomo, 11:06 -03) permanecem envia
 - `1a292e164c698427` — Edna / Controle Net: Kleber respondeu em 09:53; thread encerrada. Sem ação.
 - `1a281404f5120205` — Polyana / SND: saída de Carlos em 09:53; thread encerrada. Sem ação.
 - `1a2a2ca1e0fca795` — Restaurante Jangada: promoção de Natal. Última 09:04.
-- `1a2a235b62d8e91f` — 2M Digital / Elvis: saída de Carlos em 10:07; thread encerrada. Sem ação.
+- `1a2a235b62d8e91f` — 2M Digital / Elvis: Carlos encerrou a consulta em 10:04 local (13:04Z) e Elvis enviou cumprimento em 10:07 local; thread encerrada. Sem ação.
 - `1a2a31d7813914c8` — Semrush: atualização de position tracking. Última 10:35.
 - `1a2a3d41da710f39` — Carlos Calriz / xFusion: Carlos Coelho respondeu todas as perguntas (04/01, entrega ~60 dias/abril 2027, SAS–IBICT, CEP 70070-914, racks/trilhos do cliente, firmware, testes básicos, acesso/horário a confirmar). Carlos respondeu em 14:05 e vai dimensionar custos. Próximo passo: cotação comercial; sem reserva/PO. Fio dono: Carlos.
 - `1a267699c4065787` — Nadya / Sensitive: aguardando dados mínimos (dimensões, pesos, valor declarado, condições fiscais, continuidade/janela) para encaminhar a proposta. Última 12:45. Próximo passo: Kleber/Carlos enviar dados; depois Nadya envia a proposta. Sem autorização de coleta/reserva.
