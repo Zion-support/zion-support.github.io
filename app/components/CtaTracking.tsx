@@ -1,1 +1,1 @@
-export default function CtaTracking() { return null; }
+export default function ctaTracking() { return null; }
