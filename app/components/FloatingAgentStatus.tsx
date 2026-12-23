@@ -3,7 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-export default function FloatingAgentStatus() {
+const CLOCK_REFRESH_MS = 1000;
+const PULSE_INTERVAL_MS = 2000;
+
+export default function floatingAgentStatus() {
   const [expanded, setExpanded] = useState(false);
   const [time, setTime] = useState('');
   const [pulse, setPulse] = useState(true);
@@ -13,8 +16,8 @@ export default function FloatingAgentStatus() {
       setTime(new Date().toLocaleTimeString('en-US', { timeZone: 'America/Sao_Paulo', hour12: true, hour: '2-digit', minute: '2-digit' }));
     };
     update();
-    const interval = setInterval(update, 1000);
-    const pulseInterval = setInterval(() => setPulse(p => !p), 2000);
+    const interval = setInterval(update, CLOCK_REFRESH_MS);
+    const pulseInterval = setInterval(() => setPulse(p => !p), PULSE_INTERVAL_MS);
     return () => { clearInterval(interval); clearInterval(pulseInterval); };
   }, []);
 

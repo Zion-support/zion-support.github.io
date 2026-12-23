@@ -56,7 +56,7 @@ const DOCK_ITEMS = [
   },
 ];
 
-export default function FloatingActionDock() {
+export default function floatingActionDock() {
   const [expanded, setExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
