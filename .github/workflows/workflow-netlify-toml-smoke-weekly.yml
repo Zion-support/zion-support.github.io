@@ -49,8 +49,16 @@ jobs:
             grep -Fq 'id-token: write' .github/workflows/static-deploy.yml
             grep -Eq '^[[:space:]]*uses: actions/upload-pages-artifact@[^[:space:]]+' .github/workflows/canonical-pages.yml
             grep -Eq '^[[:space:]]*path: out[[:space:]]*$' .github/workflows/canonical-pages.yml
-            grep -Fq 'name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}' .github/workflows/canonical-pages.yml
-            grep -Fq 'artifact_name: canonical-pages-${{ github.run_id }}-${{ github.run_attempt }}' .github/workflows/canonical-pages.yml
+            # Build the literal raw-YAML name without triggering Actions expression expansion.
+            artifact='canonical-pages-$'
+            artifact+='{{ github.run_id }}-$'
+            artifact+='{{ github.run_attempt }}'
+            awk -v expected="$artifact" '
+              { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
+              $0 == "name: " expected { upload = 1 }
+              $0 == "artifact_name: " expected { deploy = 1 }
+              END { exit !(upload && deploy) }
+            ' .github/workflows/canonical-pages.yml
             grep -Fq 'run: bash scripts/prepare-pages-out.sh' .github/workflows/canonical-pages.yml
             echo 'ok: no Netlify config; GitHub Pages publishing contract present'
           fi
