@@ -4,8 +4,14 @@ const assert = require('node:assert/strict');
 
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+const { constants: http } = require('node:http2');
 
 const ORIGIN = 'https://ziontechgroup.com';
+const REQUEST_TIMEOUT_MS = 15_000;
+const REDIRECT_STATUSES = [
+  http.HTTP_STATUS_MOVED_PERMANENTLY, http.HTTP_STATUS_FOUND, http.HTTP_STATUS_SEE_OTHER,
+  http.HTTP_STATUS_TEMPORARY_REDIRECT, http.HTTP_STATUS_PERMANENT_REDIRECT,
+];
 const MODES = ['detect', 'legacy', 'split'];
 const PAGES = [
   ['/discovery/', 'pt-br', '/discovery/', /gratuit[oa]/i, /solicitar.*e-mail/i],
@@ -113,13 +119,19 @@ function inspectHtml(raw, page, expectedMode) {
 async function readPage(route, fetchPage, origin) {
   let url = new URL(route, origin);
   for (let redirects = 0; redirects <= 2; redirects += 1) {
-    const response = await fetchPage(url, {
-      method: 'GET',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
-      headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' },
-    });
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
+    let response;
+    try {
+      response = await fetchPage(url, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        headers: { [http.HTTP2_HEADER_ACCEPT]: 'text/html', [http.HTTP2_HEADER_CACHE_CONTROL]: 'no-cache' },
+      });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(route + ': request failed: ' + detail, { cause: error });
+    }
+    if (REDIRECT_STATUSES.includes(response.status)) {
       const location = response.headers.get('location');
       assert.ok(location && redirects < 2, route + ': valid bounded redirect');
       const next = new URL(location, url);
@@ -128,7 +140,7 @@ async function readPage(route, fetchPage, origin) {
         route + ': expected same-origin canonical redirect');
       url = next;
     } else {
-      assert.equal(response.status, 200, route + ': HTTP status');
+      assert.equal(response.status, http.HTTP_STATUS_OK, route + ': HTTP status');
       assert.match(response.headers.get('content-type') ?? '', /^text\/html(?:;|$)/i, route + ': HTML response');
       return response.text();
     }
@@ -142,7 +154,11 @@ async function smokeReport(fetchPage = globalThis.fetch, expectedMode = 'detect'
   const report = [];
   for (const page of PAGES) {
     const [route] = page;
-    const mode = inspectHtml(await readPage(route, fetchPage, origin), page, expectedMode);
+    const html = await readPage(route, fetchPage, origin).catch((error) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error('Discovery smoke failed: ' + detail, { cause: error });
+    });
+    const mode = inspectHtml(html, page, expectedMode);
     report.push({ route, mode });
   }
   return report;
