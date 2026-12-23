@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function AnalyticsAlias() {
+export default function analyticsAlias() {
   redirect('/tools/analytics/');
 }
