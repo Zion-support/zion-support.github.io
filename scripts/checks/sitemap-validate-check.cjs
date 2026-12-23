@@ -17,7 +17,7 @@ const candidates = [
 const existing = candidates.filter((filePath) => fs.existsSync(filePath));
 
 if (existing.length === 0) {
-  console.log('sitemap validate pending_run=none');
+  process.stdout.write('sitemap validate pending_run=none\n');
   process.exit(0);
 }
 
@@ -34,4 +34,4 @@ if (!/<urlset[\s>]/.test(sitemapContent) && !/<sitemapindex[\s>]/.test(sitemapCo
   process.exit(1);
 }
 
-console.log(`sitemap validate ok files=${existing.length}`);
+process.stdout.write(`sitemap validate ok files=${existing.length}\n`);
