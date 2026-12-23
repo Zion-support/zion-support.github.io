@@ -5,6 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const {createHash,randomUUID}=require('node:crypto');
+const acceptedStatus = 202;
+const badRequestStatus = 400;
+const serviceUnavailableStatus = 503;
+const reviewedResourceCount = 15;
+const millisecondsPerSecond = 1000;
+const millisecondsPerDay = 24 * 60 * 60 * millisecondsPerSecond;
+const oldUncertaintyDays = 30;
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../public/discovery/index.html'), 'utf8');
 assert.equal((html.match(/<form\b[^>]*\bid=["']dq["']/gi) || []).length, 1,
   'Exactly one current questionnaire is required');
@@ -79,8 +86,8 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);},
     fetch:async(url,init)=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
-      const status=mode==='rejected'?400:mode==='http-error'?503:202;
-      const response={ok:status<400,status,json:async()=>{
+      const status=mode==='rejected'?badRequestStatus:mode==='http-error'?serviceUnavailableStatus:acceptedStatus;
+      const response={ok:status<badRequestStatus,status,json:async()=>{
         if(mode==='invalid-json'){ throw new SyntaxError('Synthetic invalid JSON'); }
         if(mode==='json-pending'){ return new Promise(r=>{release=r;}); }
         if(mode==='missing'||mode==='http-error'){ return {}; }
@@ -183,7 +190,7 @@ async function testRecommendationMatrix(markup, locale) {
       scenarios++;
     }
   }
-  assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+  assert.equal(represented.size, reviewedResourceCount, 'All reviewed resource destinations must remain reachable');
 }
 async function testNameValidation(markup, locale) {
   try {
@@ -389,7 +396,7 @@ async function run() {
     const storage=new Map(),first=fixture('accepted',source,{storage});await first.submit();
     const [key,value]=[...storage][0],old=JSON.parse(value);
     assert.ok(Number.isFinite(old.acceptedAt));
-    old.acceptedAt=Date.now()-24*60*60*1000-1;storage.set(key,JSON.stringify(old));
+    old.acceptedAt=Date.now()-millisecondsPerDay-1;storage.set(key,JSON.stringify(old));
     const again=fixture('accepted',source,{storage});
     assert.equal(again.calls.length,0,'An expired acceptance never starts a send by itself');
     await again.submit();assert.equal(again.calls.length,1);
@@ -398,7 +405,7 @@ async function run() {
   {
     const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
     const [key,value]=[...storage][0],old=JSON.parse(value);
-    old.acceptedAt=Date.now()-30*24*60*60*1000;storage.set(key,JSON.stringify(old));
+    old.acceptedAt=Date.now()-oldUncertaintyDays*millisecondsPerDay;storage.set(key,JSON.stringify(old));
     const again=fixture('accepted',source,{storage});await again.submit();assert.equal(again.calls.length,0,'Old uncertainty never expires into another automatic request');
     assert.ok(again.get('dq-mail-status').textContent.includes(old.requestId));scenarios++;
   }
@@ -427,7 +434,7 @@ async function run() {
       throw new Error(`Localized Discovery name validation failed for ${locale}`, {cause:error});
     }
   }
-  console.log('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.');
+  process.stdout.write('Current Discovery: '+scenarios+' synthetic runtime scenarios passed; all fetches mocked.\n');
 }
 let completed=false;
 process.on('beforeExit',()=>{if(!completed){console.error('Test suite did not complete');process.exitCode=1;}});
