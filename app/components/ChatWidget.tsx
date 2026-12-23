@@ -1,1 +1,1 @@
-export default function ChatWidget() { return null; }
+export default function chatWidget() { return null; }

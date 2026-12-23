@@ -1,1 +1,1 @@
-export default function StickyDonateBanner() { return null; }
+export default function stickyDonateBanner() { return null; }

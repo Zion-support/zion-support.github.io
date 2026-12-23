@@ -1,1 +1,1 @@
-export default function AiSolutionsArchitectWidget() { return null; }
+export default function aiSolutionsArchitectWidget() { return null; }
