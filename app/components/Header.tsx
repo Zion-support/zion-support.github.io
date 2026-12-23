@@ -2,6 +2,6 @@
 
 import Navigation from './Navigation';
 
-export default function Header() {
+export default function header() {
   return <Navigation />;
 }
