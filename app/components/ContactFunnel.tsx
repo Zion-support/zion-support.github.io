@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 const SITE_URL   = 'https://ziontechgroup.com';
@@ -11,7 +11,7 @@ const MAPS_URL   = 'https://maps.google.com/?q=364+E+Main+St+STE+1008+Middletown
 const CALENDLY_URL = 'https://calendly.com/kleber-ziontechgroup';
 
 /* ── Schema.org ContactPoint + Place JSON-LD ─────────── */
-function ContactSchema() {
+function contactSchema() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -53,7 +53,7 @@ function ContactSchema() {
 }
 
 /* ── Animated CTA Button ───────────────────────────────── */
-function PulsingCTA({ href, children }: { href: string; children: React.ReactNode }) {
+function pulsingCTA({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
@@ -75,7 +75,7 @@ function PulsingCTA({ href, children }: { href: string; children: React.ReactNod
 }
 
 /* ── Click-to-call / email / maps button ───────────────── */
-function DirectAction({
+function directAction({
   href, icon, label, sub,
 }: { href: string; icon: React.ReactNode; label: string; sub: string }) {
   return (
@@ -95,7 +95,7 @@ function DirectAction({
 }
 
 /* ── Main component ────────────────────────────────────── */
-export default function ContactFunnel() {
+export default function contactFunnel() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -118,7 +118,7 @@ export default function ContactFunnel() {
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       }`}
     >
-      <ContactSchema />
+      {createElement(contactSchema)}
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
 
@@ -134,42 +134,40 @@ export default function ContactFunnel() {
 
         {/* ── Primary CTA ─────────────────────────── */}
         <div className="text-center mb-10">
-          <PulsingCTA href="/contact/">
-            🚀 Book a Free 30-Min Consultation
-          </PulsingCTA>
+          {createElement(pulsingCTA, { href: '/contact/', children: '🚀 Book a Free 30-Min Consultation' })}
           <p className="mt-3 text-slate-600 text-xs">No commitment required — we&apos;ll map your roadmap together.</p>
         </div>
 
         {/* ── Direct action buttons (4-column grid) ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
 
-          <DirectAction
-            href={`tel:${PHONE.replace(/\s+/g, '')}`}
-            icon={<span>📞</span>}
-            label={PHONE}
-            sub="Click to call"
-          />
+          {createElement(directAction, {
+            href: `tel:${PHONE.replace(/\s+/g, '')}`,
+            icon: <span>📞</span>,
+            label: PHONE,
+            sub: 'Click to call',
+          })}
 
-          <DirectAction
-            href={`mailto:${EMAIL}?subject=Zion%20Tech%20Group%20Inquiry&body=Hi%20Kleber,%0A%0AI%27m%20interested%20in%20learning%20more%20about%20your%20services.%0A%0A`}
-            icon={<span>✉️</span>}
-            label={EMAIL}
-            sub="Pre-filled email"
-          />
+          {createElement(directAction, {
+            href: `mailto:${EMAIL}?subject=Zion%20Tech%20Group%20Inquiry&body=Hi%20Kleber,%0A%0AI%27m%20interested%20in%20learning%20more%20about%20your%20services.%0A%0A`,
+            icon: <span>✉️</span>,
+            label: EMAIL,
+            sub: 'Pre-filled email',
+          })}
 
-          <DirectAction
-            href={MAPS_URL}
-            icon={<span>📍</span>}
-            label="Office Location"
-            sub="Middletown, DE 19709"
-          />
+          {createElement(directAction, {
+            href: MAPS_URL,
+            icon: <span>📍</span>,
+            label: 'Office Location',
+            sub: 'Middletown, DE 19709',
+          })}
 
-          <DirectAction
-            href={CALENDLY_URL}
-            icon={<span>📅</span>}
-            label="Book a Consultation"
-            sub="30-minute intro call"
-          />
+          {createElement(directAction, {
+            href: CALENDLY_URL,
+            icon: <span>📅</span>,
+            label: 'Book a Consultation',
+            sub: '30-minute intro call',
+          })}
         </div>
 
         {/* ── Office address + hours ───────────────── */}
