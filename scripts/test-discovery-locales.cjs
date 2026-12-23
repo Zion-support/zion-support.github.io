@@ -7,6 +7,7 @@ const renderer=require('./render-discovery-locales.cjs');
 const sourceParity=process.argv.includes('--source-parity');
 const copyAcceptedStatus=202;
 const copyRejectedStatus=400;
+const turnstileResponseField='cf-turnstile-response';
 const canonicalHtml=fs.readFileSync(path.join(root,'discovery/index.html'),'utf8');
 assert.match(canonicalHtml,/<html\b[^>]*\slang="pt-BR"/,'Canonical Discovery remains Portuguese');
 const inlineApplications=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.includes('var MAP='));
@@ -16,8 +17,7 @@ const canonicalScript=inlineApplications(canonicalHtml)[0];
 const groups={industry:['field-service','healthcare','finance','energy','retail','other'],challenge:['support','sla','costs','sales','data'],size:['1-10','11-100','101-1000','1000+'],speed:['days','weeks','quarter'],aiuse:['none','some','many'],outcome:['save-time','cut-costs','grow-revenue','reduce-risk'],deploy:['saas','cloud','onprem']};
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1],m[3]]));
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
-async function check(l,file){
- const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
+function verifyQuestionnaireSource(l,file,html,expected){
  if(sourceParity) { assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file); }
  assert.match(html,new RegExp('<html lang="'+expected+'"'));
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
@@ -66,56 +66,88 @@ async function check(l,file){
  assert.equal(inlineApplications(html).length,1,'One reviewed locale application: '+l);
  assert.equal(script,l==='pt'?canonicalScript:renderer.runtime(canonicalScript,l),'Locale runtime must preserve canonical delivery logic: '+l);
  assert(!/(^|[^\w])_autoresponse\s*:/m.test(script),'No unsupported AJAX autoresponse: '+l);
+ return script;
+}
+function mockPromise(operation){
+ // Like the platform API, stubs run now but expose errors as promise rejections.
+ return new Promise(resolve=>resolve(operation()));
+}
+async function check(l,file){
+ const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
+ const script=verifyQuestionnaireSource(l,file,html,expected);
  const statuses=l==='pt'?{
   accepted:'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.',
   rejected:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.',
   uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
-  const requests=[],handlers=new Map(),nodes=new Map(),button={disabled:false},storage=new Map();
-  const get=id=>{if(!nodes.has(id)) { nodes.set(id,{innerHTML:'',textContent:'',hidden:true,open:false,attrs:{},focus(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handlers.set(id+':'+t,f);},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}}); } return nodes.get(id);};
-  const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
-   .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
-  const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
-  vm.runInNewContext(script,{
-   document:{getElementById:get,documentElement:{lang:expected}},FormData:class{constructor(form){this.form=form;}entries(){const {name,email,'cf-turnstile-response':token,...questions}=answers;return this.form===get('dq')?Object.entries(questions):[['name',name],['email',email],['cf-turnstile-response',token]];}},
-   AbortController,TextEncoder,setTimeout,clearTimeout,console,
-   crypto:{randomUUID,subtle:{async digest(algorithm,data){return Uint8Array.from(createHash('sha256').update(data).digest()).buffer;}}},
-   navigator:{locks:{async request(key,options,callback){return callback({name:key});}}},
-   localStorage:{getItem(k){return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}},
-   fetch:async(url,options)=>{
-    requests.push({url,options});
-    if(mode==='uncertain'){throw Error('offline fixture');}
-    const {requestId}=JSON.parse(options.body);
-    return{status:mode==='accepted'?copyAcceptedStatus:copyRejectedStatus,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId})};
-   }
-  });
-  // The client catches provider failures, so assertions must stay outside its fetch.
-  const validateRequest=({url,options})=>{
-   assert.equal(url,'https://discovery-api.ziontechgroup.com/v1/discovery');
-   assert.equal(options.method,'POST');
-   assert.equal(options.headers['Content-Type'],'application/json');
-   assert.equal(options.headers.Accept,'application/json');
-   const body=JSON.parse(options.body);
-   assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
-   assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
-   assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-   return body;
-  };
-  const event={preventDefault(){}};
-  handlers.get('dq:submit')(event);assert.equal(requests.length,0);assert.equal(get('dq-copy-options').hidden,false);assert.equal(get('dq-copy-options').open,false);
-  get('dq-copy-options').open=true;await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,1);assert.equal(button.disabled,false);assert.equal(get('dq-copy').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
-  const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
-  assert(download,'Local report download remains available: '+l+'/'+mode);
-  assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
-  if(l!=='pt') { assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l); }
-  const originalId=validateRequest(requests[0]).requestId;
-  const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+originalId;
-  assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted') { assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/); }
-  await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
-  assert.equal(validateRequest(requests.at(-1)).requestId,originalId,'Never rotate a logical submission ID on retry');
+  try {
+   const requests=[],handlers=new Map(),nodes=new Map(),button={disabled:false},storage=new Map();
+   const get=id=>{if(!nodes.has(id)) { nodes.set(id,{innerHTML:'',textContent:'',hidden:true,open:false,attrs:{},focus(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handlers.set(id+':'+t,f);},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}}); } return nodes.get(id);};
+   const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
+    .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
+   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test',[turnstileResponseField]:'synthetic-token'};
+   const simulatedFormData=class{
+    constructor(form){this.form=form;}
+    entries(){
+     const {name,email,[turnstileResponseField]:token,...questions}=answers;
+     return this.form===get('dq')?Object.entries(questions):[['name',name],['email',email],[turnstileResponseField,token]];
+    }
+   };
+   // These keys are the names the questionnaire looks up in the browser.
+   const platformGlobals=Object.fromEntries([
+    ['FormData',simulatedFormData],['AbortController',AbortController],['TextEncoder',TextEncoder]
+   ]);
+   vm.runInNewContext(script,{
+    document:{getElementById:get,documentElement:{lang:expected}},...platformGlobals,
+    setTimeout,clearTimeout,console,
+    crypto:{randomUUID,subtle:{digest(algorithm,data){return mockPromise(()=>Uint8Array.from(createHash('sha256').update(data).digest()).buffer);}}},
+    navigator:{locks:{request(key,options,callback){return mockPromise(()=>callback({name:key}));}}},
+    localStorage:{getItem(k){return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}},
+    fetch:(url,options)=>mockPromise(()=>{
+     requests.push({url,options});
+     if(mode==='uncertain'){throw Error('offline fixture');}
+     const {requestId}=JSON.parse(options.body);
+     return{status:mode==='accepted'?copyAcceptedStatus:copyRejectedStatus,json:()=>mockPromise(()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId}))};
+    })
+   });
+   // The client catches provider failures, so assertions must stay outside its fetch.
+   const validateRequest=({url,options})=>{
+    assert.equal(url,'https://discovery-api.ziontechgroup.com/v1/discovery');
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers['Content-Type'],'application/json');
+    assert.equal(options.headers.Accept,'application/json');
+    const body=JSON.parse(options.body);
+    assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
+    assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
+    assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    return body;
+   };
+   const event={preventDefault(){}};
+   handlers.get('dq:submit')(event);assert.equal(requests.length,0);assert.equal(get('dq-copy-options').hidden,false);assert.equal(get('dq-copy-options').open,false);
+   get('dq-copy-options').open=true;await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,1);assert.equal(button.disabled,false);assert.equal(get('dq-copy').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
+   const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
+   assert(download,'Local report download remains available: '+l+'/'+mode);
+   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
+   if(l!=='pt') { assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l); }
+   const originalId=validateRequest(requests[0]).requestId;
+   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+originalId;
+   assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
+   if(mode!=='accepted') { assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/); }
+   await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
+   assert.equal(validateRequest(requests.at(-1)).requestId,originalId,'Never rotate a logical submission ID on retry');
+  } catch (error) {
+   throw new Error('Discovery runtime checks failed for '+l+'/'+mode+': '+file,{cause:error});
+  }
  }
-
 }
-(async()=>{for(const [l,file]of files) { await check(l,file); }console.log('PASS five Discovery languages: local recommendations without name/email and optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+async function main(){
+ for(const [l,file]of files) {
+  await check(l,file).catch(error=>{throw new Error('Discovery locale QA failed for '+l+': '+file,{cause:error});});
+ }
+ process.stdout.write('PASS five Discovery languages: local recommendations without name/email and optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':'')+'\n');
+}
+main().catch(error=>{
+ console.error(error);
+ process.exitCode=1;
+});
