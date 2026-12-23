@@ -5,6 +5,8 @@ const {createHash,randomUUID}=require('node:crypto');
 const root=process.argv[2]||'public',locales=['en','pt','es','fr','de'];
 const renderer=require('./render-discovery-locales.cjs');
 const sourceParity=process.argv.includes('--source-parity');
+const copyAcceptedStatus=202;
+const copyRejectedStatus=400;
 const canonicalHtml=fs.readFileSync(path.join(root,'discovery/index.html'),'utf8');
 assert.match(canonicalHtml,/<html\b[^>]*\slang="pt-BR"/,'Canonical Discovery remains Portuguese');
 const inlineApplications=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.includes('var MAP='));
@@ -16,7 +18,7 @@ const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
 async function check(l,file){
  const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
- if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
+ if(sourceParity) { assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file); }
  assert.match(html,new RegExp('<html lang="'+expected+'"'));
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
  assert.equal((html.match(/<form\b/gi)||[]).length,2,'Local questionnaire plus a separately scoped copy form: '+l);
@@ -39,7 +41,7 @@ async function check(l,file){
  assert.match(html,/<form\b[^>]*\bmethod="post"/,'Never use GET for participant details');
  assert.match(html,/<button\b[^>]*\btype="submit"[^>]*\bdisabled/,'Require installed JavaScript handler');
  assert.match(html,/<noscript>[\s\S]*?mailto:commercial@ziontechgroup\.com[\s\S]*?<\/noscript>/,'Explicit manual fallback');
- for(const name of ['industry','challenge','size','speed','aiuse','outcome','deploy','name','email'])assert(html.includes('name="'+name+'"'),'Missing field '+l+':'+name);
+ for(const name of ['industry','challenge','size','speed','aiuse','outcome','deploy','name','email']) { assert(html.includes('name="'+name+'"'),'Missing field '+l+':'+name); }
  const inputs=[...html.matchAll(/<input\b[^>]*>/gi)].map(m=>({tag:m[0],...attributes(m[0])}));
  const radios=inputs.filter(input=>input.type==='radio');
  assert.deepEqual([...new Set(radios.map(input=>input.name))].sort(),Object.keys(groups).sort(),'Exactly seven question groups: '+l);
@@ -59,7 +61,7 @@ async function check(l,file){
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(schema.url,canonical);assert.equal(String(schema.offers.price),'0');assert.equal(schema.inLanguage,expected);
  assert.equal(schema.offers.url,canonical,'Free offer targets its questionnaire: '+l);
- for(const k of locales)assert(html.includes('hreflang="'+(k==='pt'?'pt-BR':k)+'" href="https://ziontechgroup.com'+(k==='pt'?'/discovery/':'/'+k+'/discovery/')+'"'));
+ for(const k of locales) { assert(html.includes('hreflang="'+(k==='pt'?'pt-BR':k)+'" href="https://ziontechgroup.com'+(k==='pt'?'/discovery/':'/'+k+'/discovery/')+'"')); }
  const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(s=>s.includes('var MAP='));assert(script);
  assert.equal(inlineApplications(html).length,1,'One reviewed locale application: '+l);
  assert.equal(script,l==='pt'?canonicalScript:renderer.runtime(canonicalScript,l),'Locale runtime must preserve canonical delivery logic: '+l);
@@ -71,7 +73,7 @@ async function check(l,file){
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
  for(const mode of ['accepted','rejected','uncertain']){
   const requests=[],handlers=new Map(),nodes=new Map(),button={disabled:false},storage=new Map();
-  const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,open:false,attrs:{},focus(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handlers.set(id+':'+t,f);},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
+  const get=id=>{if(!nodes.has(id)) { nodes.set(id,{innerHTML:'',textContent:'',hidden:true,open:false,attrs:{},focus(){},querySelector(){return button;},reportValidity(){return true;},addEventListener(t,f){handlers.set(id+':'+t,f);},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},setAttribute(k,v){this.attrs[k]=v;}}); } return nodes.get(id);};
   const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
    .filter(([,name,value])=>answers[name]===value).map(([,name,,label])=>({name,labels:[{textContent:label}]}));
   const answers={industry:'finance',challenge:'costs',size:'1-10',speed:'weeks',aiuse:'none',outcome:'save-time',deploy:'saas',name:'Synthetic Visitor',email:'visitor@example.test','cf-turnstile-response':'synthetic-token'};
@@ -85,7 +87,7 @@ async function check(l,file){
     requests.push({url,options});
     if(mode==='uncertain'){throw Error('offline fixture');}
     const {requestId}=JSON.parse(options.body);
-    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId})};
+    return{status:mode==='accepted'?copyAcceptedStatus:copyRejectedStatus,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId})};
    }
   });
   // The client catches provider failures, so assertions must stay outside its fetch.
@@ -106,14 +108,14 @@ async function check(l,file){
   const download=get('dq-results').innerHTML.match(/<a\b[^>]*id="dq-download"[^>]*download="zion-discovery-summary\.txt"[^>]*>([^<]+)<\/a>/);
   assert(download,'Local report download remains available: '+l+'/'+mode);
   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
-  if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
+  if(l!=='pt') { assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l); }
   const originalId=validateRequest(requests[0]).requestId;
   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+originalId;
   assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  if(mode!=='accepted') { assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/); }
   await handlers.get('dq-copy:submit')(event);assert.equal(requests.length,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
   assert.equal(validateRequest(requests.at(-1)).requestId,originalId,'Never rotate a logical submission ID on retry');
  }
 
 }
-(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: local recommendations without name/email and optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{for(const [l,file]of files) { await check(l,file); }console.log('PASS five Discovery languages: local recommendations without name/email and optional copy, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
