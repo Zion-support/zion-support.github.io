@@ -170,9 +170,9 @@ export default function ServiceDiscoveryHubPage() {
   
   // Get industry-specific services
   const industryServices = useMemo(() => {
-    if (!selectedIndustry) return [];
+    if (!selectedIndustry) { return []; }
     const rec = INDUSTRY_RECOMMENDATIONS[selectedIndustry];
-    if (!rec) return [];
+    if (!rec) { return []; }
     
     const serviceMap = new Map(services.map((s: any) => [s.id, s]));
     return rec.services
@@ -189,7 +189,7 @@ export default function ServiceDiscoveryHubPage() {
 
   // Filtered services based on search
   const filteredServices = useMemo(() => {
-    if (!searchQuery.trim()) return industryServices;
+    if (!searchQuery.trim()) { return industryServices; }
     const q = searchQuery.toLowerCase();
     return industryServices.filter((s: any) => 
       s.title.toLowerCase().includes(q) || 
