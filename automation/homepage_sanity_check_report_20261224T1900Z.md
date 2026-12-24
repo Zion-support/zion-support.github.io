@@ -6,7 +6,7 @@
 - **Branch de entrega:** `deliver-homepage-sanity-20261114`
 - **Script:** `automation/scripts/homepage_sanity_check.py` — 92 linhas / 2519 bytes, sha256 `d0395566f0e6f5b866e22b91f05b6bbf6fc6b21af01f9ae7201505ded2494c5d`, mtime 2026-11-18 08:00:34, conteúdo **intacto** (disco == `git show HEAD:<path>`; sha igual aos dois).
 - **Comando exato:** `cd /Users/miami2/zion.app/automation && python3 scripts/homepage_sanity_check.py`
-- **Base:** HEAD atual antes deste commit (`2318c567db`, tracker sync 1830Z de outra sessão, já incluindo os ciclos anteriores), que já incluía os ciclos anteriores; este ciclo commita em cima com fast-forward, sem force-push sobre commits estrangeiros.
+- **Base:** HEAD atual antes deste commit (tracker sync 1830Z de outra sessão, já incluindo os ciclos anteriores), que já incluía os ciclos anteriores; este ciclo commita em cima com fast-forward, sem force-push sobre commits estrangeiros.
 
 ## Resultado: script executado com exit 0 — site saudável
 
@@ -71,4 +71,4 @@ Nuance: "A component was reporting an error." (1 ocorrência, copy legítima de 
 - Commit deste relatório em `deliver-homepage-sanity-20261114`, seguido do commit de sync que o registra em `.cron_last_commit_tracker` (raiz do repo). Os SHAs de commit ficam no tracker, não neste corpo.
 - Push feito e verificação `local == origin == ls-remote == GitHub API` confirmada após o último push (reavaliado após commits concorrentes de outra sessão, se houver; sem force-push sobre commits estrangeiros).
 - Arquivos não relacionados em trabalho pendente **não** foram commitados — apenas o relatório e o tracker, por caminho explícito (`git add <arquivo específico>`, nunca `git add -A`). O estado modificado/untracked pré-existente permaneceu intacto.
-- Ciclos concorrentes: a base desta execução era o HEAD atual antes deste commit (`2318c567db`, tracker sync 1830Z de outra sessão, já incluindo a sanity 1801Z); este ciclo commita em cima com fast-forward, sem force-push sobre commits estrangeiros.
+- Ciclos concorrentes: a base desta execução era o HEAD atual antes deste commit (tracker sync 1830Z de outra sessão, já incluindo a sanity 1801Z); este ciclo commita em cima com fast-forward, sem force-push sobre commits estrangeiros.
