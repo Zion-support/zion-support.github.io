@@ -108,8 +108,8 @@ export default function SSLCheckerPage() {
                   </div>
                   <div>
                     <p className="text-slate-400 text-xs uppercase tracking-wide mb-1">TLS 1.3</p>
-                    <p className={ep.tlsProtocols?.some((p:any)=>p.name==='TLS 1.3') ? 'text-green-400' : 'text-red-400'}>
-                      {ep.tlsProtocols?.some((p:any)=>p.name==='TLS 1.3') ? '✓ Supported' : '✗ Not supported'}
+                    <p className={ep.tlsProtocols?.some((p:{ name?: unknown })=>p.name==='TLS 1.3') ? 'text-green-400' : 'text-red-400'}>
+                      {ep.tlsProtocols?.some((p:{ name?: unknown })=>p.name==='TLS 1.3') ? '✓ Supported' : '✗ Not supported'}
                     </p>
                   </div>
                 </div>
