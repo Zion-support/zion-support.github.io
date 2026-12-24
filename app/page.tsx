@@ -210,7 +210,7 @@ export default function HomePage() {
   // Dynamic popular services — changes automatically when catalog updates
   const popularServices = useMemo(() =>
     services
-      .filter((s: any) => s.popular == true)
+      .filter((s: { popular?: unknown }) => s.popular == true)
       .map(s => ({
         ...s,
         _score: (s.features?.length || 0) * 3
@@ -982,9 +982,9 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {CATEGORIES.map(cat => {
-              const catServices = services.filter((s: any) => s.category === cat.key);
+              const catServices = services.filter((s: { category?: unknown }) => s.category === cat.key);
               const n = catServices.length;
-              const catCounts: number[] = CATEGORIES.map(c => services.filter((s: any) => s.category === c.key).length);
+              const catCounts: number[] = CATEGORIES.map(c => services.filter((s: { category?: unknown }) => s.category === c.key).length);
               const maxN = Math.max(...(catCounts.length > 0 ? catCounts : [1]));
               const pct = maxN > 0 ? (n / maxN) * 100 : 0;
               return (
