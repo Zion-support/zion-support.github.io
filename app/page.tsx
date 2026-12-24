@@ -217,7 +217,7 @@ export default function HomePage() {
               + (s.benefits?.length || 0) * 2
               + (s.description || '').length * 0.3
       }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 50),
     [services]
   );
@@ -243,7 +243,7 @@ export default function HomePage() {
     if (!releaseNotes.length) {
       return allServices
         .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-        .sort((a: any, b: any) => b._score - a._score)
+        .sort((a, b) => b._score - a._score)
         .slice(0, 6)
         .map(toCard);
     }
@@ -283,7 +283,7 @@ export default function HomePage() {
     if (merged.length) { return merged; }
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 6)
       .map(toCard);
   }, [allServices, releaseNotes]);
@@ -1193,7 +1193,7 @@ export default function HomePage() {
                 slug: '/blog/cyber-incident-response-retainer-ready-before-breach/',
                 emoji: '🛡️',
               },
-            ].map((post: any) => (
+            ].map((post) => (
               <Link key={post.slug} href={post.slug} className="glass-card flex flex-col gap-3 p-6 hover:border-purple-500/40 group">
                 <span className="text-3xl">{post.emoji}</span>
                 <div>
