@@ -17,7 +17,7 @@ interface Prediction {
 interface HistoricalData {
   timestamp: Date;
   value: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export default function PredictiveAnalyticsEngine() {
