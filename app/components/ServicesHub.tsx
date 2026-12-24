@@ -220,7 +220,7 @@ export default function ServicesHub() {
     // Apply search query
     if (filters.searchQuery.trim()) {
       const q = filters.searchQuery.toLowerCase();
-      services = services.filter((s: any) =>
+      services = services.filter((s) =>
         s.title.toLowerCase().includes(q) ||
         s.description.toLowerCase().includes(q) ||
         s.id.toLowerCase().includes(q)
@@ -229,18 +229,18 @@ export default function ServicesHub() {
     
     // Apply category filters
     if (filters.selectedCategories.length > 0) {
-      services = services.filter((s: any) =>
+      services = services.filter((s) =>
         filters.selectedCategories.includes(s.category)
       );
     }
     
     // Apply industry filter
     if (activeIndustry) {
-      services = services.filter((s: any) => s.industry === activeIndustry);
+      services = services.filter((s) => s.industry === activeIndustry);
     }
     
     // Apply price filter
-    services = services.filter((s: any) => {
+    services = services.filter((s) => {
       const prices = Object.values(s.pricing as Record<string, string>);
       const minPrice = Math.min(...prices.map(p => parseInt(p) || 0));
       return minPrice >= filters.priceRange[0] && minPrice <= filters.priceRange[1];
@@ -248,25 +248,25 @@ export default function ServicesHub() {
     
     // Apply featured only filter
     if (filters.featuredOnly) {
-      services = services.filter((s: any) => s.popular);
+      services = services.filter((s) => s.popular);
     }
     
     // Sort services
     switch (filters.sortBy) {
       case 'popularity':
-        return services.sort((a: any, b: any) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
+        return services.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
       case 'newest':
-        return [...services].sort((a: any, b: any) => 
+        return [...services].sort((a, b) => 
           new Date(b.released_at || 0).getTime() - new Date(a.released_at || 0).getTime()
         );
       case 'price-low':
-        return [...services].sort((a: any, b: any) => {
+        return [...services].sort((a, b) => {
           const aPrice = Math.min(...Object.values(a.pricing as Record<string, string>).map(p => parseInt(p) || Infinity));
           const bPrice = Math.min(...Object.values(b.pricing as Record<string, string>).map(p => parseInt(p) || Infinity));
           return aPrice - bPrice;
         });
       case 'price-high':
-        return [...services].sort((a: any, b: any) => {
+        return [...services].sort((a, b) => {
           const aPrice = Math.min(...Object.values(a.pricing as Record<string, string>).map(p => parseInt(p) || 0));
           const bPrice = Math.min(...Object.values(b.pricing as Record<string, string>).map(p => parseInt(p) || 0));
           return bPrice - aPrice;
