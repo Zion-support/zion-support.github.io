@@ -105,7 +105,7 @@ Nenhum envio manual. Não houve `send_attempted`, não houve append em `lead-crm
 - Ledger `outreach_monitor/processed/hot_followup_reply_ledger.jsonl`: SHA-256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`, 11 linhas, sem diff.
 - `grep -c followup_sent` nos três ledgers → `0` (por design).
 - Gmail: 95 mensagens / 74 threads / `--max 400` / `nextPageToken` vazio / 0 erros; delta 1905Z: 16 threads (5 Carlos, 9 GitHub/CI, 1 ChatGPT, 1 externa); 10 threads com última externa/não-Carlos (7 externas: 3 Airbnb operacionais, 1 payout, 2 promoções, 1 cold pitch; 3 não-clientes: 2 outbound do Kleber, 1 digest interno); 0 replies B2B acionáveis para Kleber.
-- Thread IDs: as 14 da tabela acima + 33 outbound do Carlos + 7 Airbnb + 7 bounces + 31 GitHub/CI + 1 ChatGPT + Richard. Total de threads consultadas: 74 no scan de 4h.
+- Thread IDs: 33 do Carlos (inclui 4 da tabela), 2 do Kleber (inclui 2 da tabela), 1 do ChatGPT (na tabela), 7 externas (inclui Richard + 3 Airbnb da tabela) e 31 de notificações GitHub/CI. Total: 74 threads no scan de 4h.
 - `git status` nos três ledgers: limpo (sem diff).
 - Branch: `deliver-homepage-sanity-20261114` (verificado antes do commit).
 
