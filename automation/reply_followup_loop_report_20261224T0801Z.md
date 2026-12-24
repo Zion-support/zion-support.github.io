@@ -35,9 +35,9 @@ SHA256 dos três (sem alteração nesta execução):
 - `gog gmail messages list -j --all --max 400 "newer_than:24h"` → **1006 mensagens**, `nextPageToken` vazio (sem truncamento em 400).
 - Leitura por `threads get -j` nas **79 threads / 328 mensagens** da janela, ordenadas por `internalDate` (UTC), não pela `date` da lista (que carrega o offset do remetente).
 - Classificação do dono da thread (pelo primeiro `To`/`From`): **56 Kleber-primária**, **16 do Carlos**, **7 Cc/outro**.
-- Kleber-primária: 40 threads com 1 mensagem (maioria marketing/newsletter/alerta de ferramenta/bounce) e 16 com mais de uma mensagem. Das 16: 4 terminam em Kleber (thread fechada), 4 terminam em Carlos (thread conduzida pelo Carlos, Kleber participante) e 8 terminam em mensagem externa — 2 bounces, 2 agradecimentos/acks do cliente após o retorno de Kleber, 1 prospecção fria, 1 thread do Carlos, 1 nota interna do fornecedor (HCLTech) e 1 reserva pessoal (Airbnb). Nenhuma é reply de cliente pendente de resposta.
+- Kleber-involvida: 40 threads com 1 mensagem (maioria marketing/newsletter/alerta de ferramenta/bounce) e 19 com mais de uma mensagem. Das 19: 7 terminam em Kleber (thread fechada), 5 terminam em Carlos (thread conduzida pelo Carlos, Kleber participante) e 7 terminam em mensagem externa — 2 bounces, 2 acks do cliente após o retorno de Kleber, 1 prospecção fria, 1 nota interna do fornecedor (HCLTech) e 1 reserva pessoal (Airbnb). Nenhuma é reply de cliente pendente de resposta.
 
-### Kleber-primária, >1 mensagem (todas as 16)
+### Kleber iniciador ou participante, >1 mensagem (19 threads)
 
 | # | Thread / remetente | Última (UTC) | Leitura / ação / owner |
 |---|---|---|---|
@@ -110,7 +110,7 @@ As 14+ bounces e as newsletters/assuntos automáticos são limpeza de lista, nã
 ## Verificação
 
 - Loop: exit 0; `reply_signals_found: 0`, `send_attempted: 0`, `send_succeeded: 0`, `send_failed: 0`, `selected: []`, `errors: []`.
-- Contagens: 1006 mensagens / 79 threads / 328 mensagens em thread / 56 Kleber-primária / 16 Carlos / 7 Cc-outro / 0 envios manuais.
+- Contagens: 1006 mensagens / 79 threads / 328 mensagens em thread / 56 Kleber-primária / 16 Carlos / 7 Cc-outro (a triagem manual inclui 5 threads do Carlos com Kleber participante) / 0 envios manuais.
 - Ledgers: `hot_followup_reply_ledger.jsonl` 11 linhas, SHA256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`; `outreach_sent_history.jsonl` 1 linha, SHA256 `78633093146e9b9fa50b2edbd9908ed8cf10d518c2d251be8b38a302a7b32d81`; `ceo_outreach_ledger.jsonl` 19 linhas, SHA256 `031d86d4c0aa816bbef2ec842dcc94093a96f21b13739f9bc008653f2a2cc56c`. `git diff` nos três vazio; `grep -c followup_sent` = 0.
 - Branch `deliver-homepage-sanity-20261114`. Antes do commit: local `b5c13879893f883451131fa5bf5fc523c51fb471` == origin == `git ls-remote refs/heads/deliver-homepage-sanity-20261114` == GitHub API `b5c13879893f883451131fa5bf5fc523c51fb471`.
 
