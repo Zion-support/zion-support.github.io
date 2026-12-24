@@ -70,7 +70,7 @@ Nenhum envio manual. Não houve `send_attempted`, não houve append em `lead-crm
 - Ledger `outreach_monitor/processed/hot_followup_reply_ledger.jsonl`: SHA-256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`, 11 linhas.
 - `grep -c followup_sent lead-crm/ceo_outreach_ledger.jsonl` → `0`; `grep -c followup_sent outreach_monitor/processed/hot_followup_reply_ledger.jsonl` → `0` (por design).
 - Loop JSON: `reply_signals_found=0`, `send_attempted=0`, `send_succeeded=0`, `send_failed=0`, `errors=[]`.
-- Gmail: 731 mensagens / 514 threads / 432 com mensagem externa / 298 candidatos / 37 inspecionadas / 0 envios.
+- Gmail: 731 mensagens / 514 threads / 432 com mensagem externa / 298 candidatos / 52 inspecionadas (37 candidatos + 15 de controle) / 0 envios.
 - Thread IDs: AmbarTec `1a21f0e4e2feb3a9`; Lanworks original `1a2a2db2c9af084c`, duplicata `1a2a7bb1093b08b3`.
 
 ## Post-mortem
