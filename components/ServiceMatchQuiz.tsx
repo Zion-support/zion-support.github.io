@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { allServices } from '../app/data/servicesData';
+import { allServices, type Service } from '../app/data/servicesData';
 
 // ── Quiz Questions ──
 const QUESTIONS = [
@@ -111,7 +111,7 @@ const BUDGET_TIERS: Record<string, { min: number; max: number; label: string }> 
 };
 
 interface QuizResult {
-  services: any[];
+  services: Service[];
   score: number;
   category: string;
   categoryLabel: string;
@@ -133,7 +133,7 @@ function calculateResults(answers: Record<string, string>): QuizResult {
   const budgetTier = BUDGET_TIERS[answers.budget] || BUDGET_TIERS['exploring'];
 
   // Score each service
-  const scored = allSvcs.map((s: any) => {
+  const scored = allSvcs.map((s) => {
     let score = 0;
     const sCat = s.category || '';
 
@@ -159,11 +159,11 @@ function calculateResults(answers: Record<string, string>): QuizResult {
 
   // Sort and take top 5
   const topServices = scored
-    .sort((a: any, b: any) => b._score - a._score)
+    .sort((a, b) => b._score - a._score)
     .slice(0, 5);
 
   // Calculate overall match score
-  const avgScore = topServices.reduce((sum: number, s: any) => sum + s._score, 0) / topServices.length;
+  const avgScore = topServices.reduce((sum: number, s) => sum + s._score, 0) / topServices.length;
   const matchScore = Math.min(Math.round((avgScore / 80) * 100), 98);
 
   // Estimate ROI based on challenge + budget
@@ -341,7 +341,7 @@ export default function ServiceMatchQuiz() {
               🏆 Top {results.services.length} Recommended Services
             </h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-              {results.services.map((service: any, i: number) => (
+              {results.services.map((service, i: number) => (
                 <Link
                   key={service.id}
                   href={`/services/${service.id}`}
