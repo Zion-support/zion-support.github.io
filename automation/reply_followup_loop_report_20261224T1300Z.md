@@ -35,7 +35,7 @@ Conta: `kleber@ziontechgroup.com`. Janela `newer_than:24h`, paginada com `--page
 - 777 mensagens / 530 threads.
 - Filtro: exclui Kleber (self), `SENT`, notificações/automáticos/newsletters e remetentes de domínio real não relacionado.
 - 43 threads com última mensagem externa (candidates).
-- 11 threads com 2+ mensagens; 32 com 1 mensagem.
+- 11 threads com 2+ mensagens (10 de negócio/pessoal + 1 newsletter/roteamento); 32 com 1 mensagem (1 pessoal Airbnb + 31 newsletters/automados).
 - 11 threads de negócio/pessoal para triagem (10 multi-message + 1 single-message Airbnb).
 - 0 novos envios manuais.
 
