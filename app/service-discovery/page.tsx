@@ -166,7 +166,7 @@ export default function ServiceDiscoveryHubPage() {
   const [selectedIndustry, setSelectedIndustry] = useState('healthcare');
   const [searchQuery, setSearchQuery] = useState('');
   
-  const services: any[] = allServices as any[];
+  const services = allServices as readonly ServiceWithScore[];
   
   // Get industry-specific services
   const industryServices = useMemo(() => {
@@ -174,13 +174,13 @@ export default function ServiceDiscoveryHubPage() {
     const rec = INDUSTRY_RECOMMENDATIONS[selectedIndustry];
     if (!rec) { return []; }
     
-    const serviceMap = new Map(services.map((s: any) => [s.id, s]));
+    const serviceMap = new Map(services.map((s) => [s.id, s]));
     return rec.services
       .map(({ id, weight }) => {
         const svc = serviceMap.get(id);
         return svc ? { ...svc, _matchScore: weight } : null;
       })
-      .filter((s): s is ServiceWithScore => s !== null)
+      .filter((s): s is NonNullable<typeof s> => s !== null)
       .sort((a, b) => (b._matchScore || 0) - (a._matchScore || 0));
   }, [selectedIndustry, services]);
 
@@ -191,7 +191,7 @@ export default function ServiceDiscoveryHubPage() {
   const filteredServices = useMemo(() => {
     if (!searchQuery.trim()) { return industryServices; }
     const q = searchQuery.toLowerCase();
-    return industryServices.filter((s: any) => 
+    return industryServices.filter((s) => 
       s.title.toLowerCase().includes(q) || 
       s.description.toLowerCase().includes(q) ||
       s.category.toLowerCase().includes(q)
