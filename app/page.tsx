@@ -232,7 +232,7 @@ export default function HomePage() {
   // Pulls featured services using data/release_notes.json scoring.
   // Falls back to freshFeatures if dataset not loaded or empty.
   const newsItems = useMemo(() => {
-    const toCard = (s: any) => ({
+    const toCard = (s: { id?: unknown; title?: unknown; description?: unknown; category?: unknown }) => ({
       id: s.id,
       title: s.title,
       desc: s.description,
