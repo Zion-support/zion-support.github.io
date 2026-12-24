@@ -20,6 +20,7 @@ class Page(HTMLParser):
         self.url = url
         self.ids = Counter()
         self.links = set()
+        self.link_counts = Counter()
         self.alternates = set()
         self.example_links = []
         self.in_examples = False
@@ -62,6 +63,7 @@ class Page(HTMLParser):
             if link.netloc not in ('', 'ziontechgroup.com'):
                 return
             self.links.add((link.path, link.fragment))
+            self.link_counts[(link.path, link.fragment)] += 1
             if self.entry:
                 self.cards[self.entry] = link.path
                 self.entry = None
@@ -74,6 +76,25 @@ class Page(HTMLParser):
 
 
 hubs = {key: Page(('/' if key == 'en' else f'/{key}/') + 'apps-network/', key) for key in LANG}
+
+# The generated catalog alias keeps its worked example; the separate Portuguese
+# questionnaire gets the same four contextual routes without that extra content.
+for locale, hub in hubs.items():
+    quiz, fragment = QUIZ_LINKS['discovery']
+    paths = [hubs[locale].cards['discovery']]
+    if locale == 'pt':
+        paths.append('/discovery/')
+    expected_context = (
+        (f'/zion-app-network/practice/{quiz}-{locale}.html', fragment),
+        (hub.url, 'work'),
+        (f'/zion-app-network/projects-{locale}.html', 'p-discovery'),
+        (hub.url, 'app-discovery'),
+    )
+    for path in paths:
+        page = Page(path, locale)
+        assert page.ids['dq'] == 1, path
+        for link in expected_context:
+            assert page.link_counts[link] == 1, (path, link, page.link_counts[link])
 
 english_alias = Page('/en/apps-network/', 'en')
 assert english_alias.source == hubs['en'].source, 'English catalog alias must mirror the rendered canonical page'
