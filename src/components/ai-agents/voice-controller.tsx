@@ -2,6 +2,23 @@
 
 import { useState, useEffect, useRef } from 'react';
 
+interface RecognitionResultEvent {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+
+interface RecognitionSession {
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: RecognitionResultEvent) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+type RecognitionConstructor = new () => RecognitionSession;
+type RecognitionWindow = Window & Partial<Record<'SpeechRecognition' | 'webkitSpeechRecognition', RecognitionConstructor>>;
+
 interface VoiceCommand {
   id: string;
   command: string;
@@ -16,16 +33,16 @@ export default function AIVoiceController() {
   const [commands, setCommands] = useState<VoiceCommand[]>([]);
   const [aiResponse, setAiResponse] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionSession | null>(null);
 
   useEffect(() => {
     if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition!;
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event: RecognitionResultEvent) => {
         const current = event.resultIndex;
         const result = event.results[current][0].transcript;
         setTranscript(result);
