@@ -66,10 +66,10 @@ const RELATED_CATEGORIES: Record<string, string[]> = {
 
 // ── Featured service selection per category ───────────────────────────────────
 function getFeaturedForCategory(catKey: string, services: Service[]): Service[] {
-  const catServices = services.filter((s: any) => s.category === catKey);
+  const catServices = services.filter((s: Service) => s.category === catKey);
   if (catServices.length === 0) {return [];}
 
-  const popular = catServices.filter((s: any) => s.popular === true);
+  const popular = catServices.filter((s: Service) => s.popular === true);
   const featured = popular.length >= 2 ? popular : catServices;
   return featured.slice(0, 3);
 }
