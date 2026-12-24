@@ -35,7 +35,7 @@ Conta: `kleber@ziontechgroup.com`. Janela `newer_than:24h`, paginada com `--page
 - 731 mensagens / 514 threads.
 - 432 threads com mensagem externa (exclui Kleber/self e `SENT`).
 - 298 candidatos pós-filtro de automáticos, newsletters e domínios de marketing.
-- 37 threads relevantes inspecionadas: 25 do Kleber (1 aberta: AmbarTec; 24 fechadas/informacionais), 9 de Carlos (outbound/prospecção, com Kleber em Cc ou como autor), 1 duplicata (Lanworks), 1 interna (Rafay) e 1 não destinada a Kleber (ICRO).
+- 52 threads inspecionadas no total: 37 candidatos não-Carlos/internas e 15 threads ziontechgroup multi-message de controle (outbound de Carlos/internas). Das 37: 25 do Kleber (1 aberta: AmbarTec; 24 fechadas/informacionais), 9 de Carlos (outbound/prospecção, com Kleber em Cc ou como autor), 1 duplicata (Lanworks), 1 interna (Rafay) e 1 não destinada a Kleber (ICRO).
 - A maior parte dos 298 candidatos são outbound de Carlos com Kleber em Cc (prospecção), não caixa de entrada do Kleber.
 
 ### Triagem das threads relevantes
@@ -50,8 +50,8 @@ Conta: `kleber@ziontechgroup.com`. Janela `newer_than:24h`, paginada com `--page
 | Eduardo / Agis — periféricos Logitech (Zendesk) | 23/12 18:13Z, simulação | Carlos/Commercial | Nenhuma | Ticket interno/Commercial; não é thread do Kleber |
 | Rei dos HDs — SSD Crucial X9 Pro | 24/12 09:33 -03, sem o modelo | Carlos | Nenhuma | Thread de Carlos; fornecedor informou indisponibilidade |
 | CoelhoLog — integração logística/field services | 24/12 04:01Z, follow-up | Carlos | Nenhuma | Kleber em Cc; seguir com Carlos |
-| BM Eletro, Calriz, AJA, SND, Bz Tech, MPE, Maqprint, POSITIVO etc. | variado | Carlos | Nenhuma | Outbound de Carlos com Kleber em Cc; sem ação do Kleber |
-| Demais 29 threads | variado | Externo/Carlos | Nenhuma | Newsletters, avisos de recessão, atualizações de produto, one-offs sem pergunta externa pendente |
+| Ex.: BM Eletro, Calriz, AJA, SND, Bz Tech, MPE, Maqprint, POSITIVO (threads de controle ziontechgroup) | variado | Carlos | Nenhuma | Outbound de Carlos; sem ação do Kleber |
+| Demais 29 threads (dos 37 candidatos) | variado | Externo/Carlos | Nenhuma | Newsletters, avisos de recessão, atualizações de produto, one-offs sem pergunta externa pendente |
 
 ## Ações manuais
 
