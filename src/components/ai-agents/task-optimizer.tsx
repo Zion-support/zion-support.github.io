@@ -35,7 +35,7 @@ export default function AITaskOptimizer() {
   };
 
   const addTask = () => {
-    if (!newTask.trim()) return;
+    if (!newTask.trim()) {return;}
     setTasks([...tasks, { id: Date.now().toString(), text: newTask, priority: 'medium', completed: false }]);
     setNewTask('');
   };
