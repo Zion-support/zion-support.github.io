@@ -78,7 +78,7 @@ export default function SelfOptimizingCI() {
   }, []);
 
   const optimizePipeline = async () => {
-    if (isOptimizing) return;
+    if (isOptimizing) {return;}
     setIsOptimizing(true);
     setBuildStatus('optimizing');
     await new Promise(resolve => setTimeout(resolve, 2500));
