@@ -37,8 +37,8 @@ export default function AIVoiceController() {
 
   useEffect(() => {
     if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
-      const SpeechRecognition = (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition!;
-      recognitionRef.current = new SpeechRecognition();
+      const speechRecognition = (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition!;
+      recognitionRef.current = new speechRecognition();
       recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
 
