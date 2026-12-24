@@ -2,7 +2,7 @@
 import { allServices, type Service } from './servicesData';
 
 // Generate search index from services
-const searchServices = allServices.map((s: any) => ({
+const searchServices = allServices.map((s) => ({
   id: s.id,
   title: s.title || s.name,
   description: s.description || s.desc || '',
