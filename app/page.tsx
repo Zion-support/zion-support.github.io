@@ -1033,7 +1033,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {catServices.map((service: any) => {
+                  {catServices.map((service: { id?: string; title?: string; icon?: string; benefits?: string[] }) => {
                     const benefit = (service.benefits && service.benefits.length > 0)
                       ? service.benefits[0] : '';
                     return (
