@@ -100,7 +100,7 @@ export default function SSLCheckerPage() {
                   </div>
                   <div>
                     <p className="text-slate-400 text-xs uppercase tracking-wide mb-1">Protocols</p>
-                    <p className="text-slate-300 text-sm">{ep.protocols?.map((p:any)=>p.name+' '+p.version).join(', ') || 'N/A'}</p>
+                    <p className="text-slate-300 text-sm">{ep.protocols?.map((p:{ name?: unknown; version?: unknown })=>p.name+' '+p.version).join(', ') || 'N/A'}</p>
                   </div>
                   <div>
                     <p className="text-slate-400 text-xs uppercase tracking-wide mb-1">Cipher Suite</p>
