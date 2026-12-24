@@ -136,7 +136,7 @@ export default function ClientTestimonials() {
 
       {/* Carousel dots */}
       <div className="mt-4 flex justify-center gap-1.5">
-        {TESTIMONIALS.map((_, i) => (
+        {TESTIMONIALS.map((unused, i) => (
           <button
             key={i}
             onClick={() => { setActive(i); setIsPaused(true); }}
