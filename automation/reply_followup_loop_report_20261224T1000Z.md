@@ -94,7 +94,11 @@ Nenhuma das inbound externas foi respondida automaticamente; nenhuma nova entra 
 - Contagens: 179 mensagens / 12 threads externas distintas / 23 mensagens de remetente externo / 0 Kleber-primary inbound a responder / 0 envios manuais.
 - Ledgers: `hot_followup_reply_ledger.jsonl` 11 linhas, SHA256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`; `outreach_sent_history.jsonl` 1 linha, SHA256 `78633093146e9b9fa50b2edbd9908ed8cf10d518c2d251be8b38a302a7b32d81`; `ceo_outreach_ledger.jsonl` 19 linhas, SHA256 `031d86d4c0aa816bbef2ec842dcc94093a96f21b13739f9bc008653f2a2cc56c`. `git diff` nos três vazio; `grep -c followup_sent` = 0.
 - Branch `deliver-homepage-sanity-20261114`. Antes do commit: local `0aa5204a84893ef8b90af430606eeee2db629511` == origin == `git ls-remote refs/heads/deliver-homepage-sanity-20261114` == GitHub API `0aa5204a84893ef8b90af430606eeee2db629511`.
-- Janela de 1h re-rastreada ao final da execução: nenhuma mensagem nova além das já classificadas.
+- Janela de 1h re-rastreada ao final da execução (10:12Z, `newer_than:1h`, 23 mensagens, `nextPageToken` vazio): rotação de 3 — saíram Makeitfuture (09:02Z), notificação GitHub (06:05Z) e outbound do Carlos para Mais Mendes (06:07Z); entraram 1 marketing (Restaurante Jangada, 07:04 local / 10:04Z) e 2 outbound do Carlos (Montinorte 07:05, Itafer 07:08). Nenhuma inbound Kleber-primária nova.
+
+## Addendum — janela final 2026-12-24T1012Z
+
+A re-rastreia de 10:12Z confirma que nenhuma mensagem nova exige ação do Kleber: as três entradas são 1 marketing (Restaurante Jangada — ceia de Natal) e 2 outbound do Carlos (Montinorte, Itafer). Os 3 que saem do janela também não eram ações (marketing, notificação GitHub, outbound do Carlos). Ledgers e SHA inalterados; nenhum envio manual.
 
 ## Nota operacional (do digest OpenAI, sem ação de reply)
 
@@ -108,4 +112,4 @@ O digest `[Task Update] Zion` (38 mensagens) registra: nova cotação da SC Bras
 
 ## Entrega
 
-Relatório em `automation/reply_followup_loop_report_20261224T1000Z.md`; commit `chore(reply-followup): report 20261224T1000Z — exit 0, 0 ledger signals, 0 manual sends, 179 Gmail messages / 12 external threads read (0 Kleber replies)`; SHA do relatório append em `.cron_last_commit_tracker`; commit `chore(sync): tracker sync for reply-followup 20261224T1000Z`; `git ls-remote` + push FF; checagem local == origin == ls-remote == GitHub API.
+Relatório em `automation/reply_followup_loop_report_20261224T1000Z.md`; commit `chore(reply-followup): report 20261224T1000Z — exit 0, 0 ledger signals, 0 manual sends, 179 Gmail messages / 12 external threads read (0 Kleber replies)`; SHA do relatório append em `.cron_last_commit_tracker`; commit `chore(sync): tracker sync for reply-followup 20261224T1000Z`; `git ls-remote` + push FF; checagem local == origin == ls-remote == GitHub API. Addendum da janela final em commit separado `chore(reply-followup): addendum final window 20261224T1012Z`, com seu próprio SHA append + `chore(sync): tracker sync for reply-followup 20261224T1012Z` e novo push FF / four-way (sem amend).
