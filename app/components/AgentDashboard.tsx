@@ -59,13 +59,6 @@ function loadStatuses(): AgentStatus[] {
   return INITIAL_AGENT_STATUS;
 }
 
-function _saveStatuses(statuses: AgentStatus[]) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  localStorage.setItem('agent-statuses', JSON.stringify(statuses));
-}
-
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function PulseDot({ active }: { active: boolean }) {
