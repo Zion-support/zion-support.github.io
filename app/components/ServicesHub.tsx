@@ -172,7 +172,7 @@ export default function ServicesHub() {
   const industries = useMemo(() => {
     const industryMap = new Map<string, { label: string; count: number; services: string[] }>();
     
-    allServices.forEach((s: any) => {
+    allServices.forEach((s: Service) => {
       const key = s.industry || 'General';
       const existing = industryMap.get(key);
       if (existing) {
@@ -208,7 +208,7 @@ export default function ServicesHub() {
       emoji: emojiColors[idx % emojiColors.length],
       color: colorGradients[idx % colorGradients.length],
       count: data.count,
-      sample: allServices.filter((s: any) => s.industry === key)[0]?.description?.slice(0, 60) || '' + '...',
+      sample: allServices.filter((s: Service) => s.industry === key)[0]?.description?.slice(0, 60) || '' + '...',
       services: data.services,
     }));
   }, []);
@@ -279,7 +279,7 @@ export default function ServicesHub() {
   // Category counts
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    allServices.forEach((s: any) => {
+    allServices.forEach((s: Service) => {
       counts[s.category] = (counts[s.category] || 0) + 1;
     });
     return counts;
