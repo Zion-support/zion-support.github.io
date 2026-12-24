@@ -564,7 +564,7 @@ function ClientShowcaseView({ logs, statuses, onSwitchView }: { logs: AgentLogEn
               </div>
             </div>
             <div className="flex justify-center gap-1 mt-4">
-              {statuses.map((_, i) => (
+              {statuses.map((unused, i) => (
                 <button key={i} onClick={() => setSpotlightIdx(i)} className={`w-2 h-2 rounded-full transition-all ${i === spotlightIdx ? 'bg-purple-400 w-6' : 'bg-slate-600 hover:bg-slate-500'}`} />
               ))}
             </div>
@@ -712,7 +712,7 @@ export default function AgentDashboard({ defaultView = 'operations', defaultTab 
 
   // Weekly activity data for sparklines
   const weeklyActivityData = useMemo(() => {
-    return Array.from({ length: 14 }, (_, i) => {
+    return Array.from({ length: 14 }, (unused, i) => {
       const dayLogs = logs.filter(l => {
         const d = new Date(l.timestamp);
         const now = new Date();
