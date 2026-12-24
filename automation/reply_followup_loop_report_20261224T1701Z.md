@@ -38,7 +38,7 @@ Portanto `reply_signals_found=0` é o resultado do ledger, não prova de que nã
 
 ## Varredura independente do Gmail (somente leitura)
 
-Conta: `kleber@ziontechgroup.com`. Janela `newer_than:24h`, paginação com `--page` até `nextPageToken` vazio (400 + 239 mensagens, token esvaziado na página 2). Resultado: 639 mensagens / 482+ threads / 0 erros de leitura. 103 mensagens `SENT`, 536 não-`SENT`; 308 não-`SENT` de remetente externo não-Kleber/Carlos, com 187 threads `UNREAD` (maioria notificações de GitHub/CI).
+Conta: `kleber@ziontechgroup.com`. Janela `newer_than:24h`, paginação com `--page` até `nextPageToken` vazio (400 + 239 mensagens, token esvaziado na página 2). Resultado: 639 mensagens / 452 threads / 0 erros de leitura. 103 mensagens `SENT`, 536 não-`SENT`; 308 não-`SENT` de remetente externo não-Kleber/Carlos, com 187 threads `UNREAD` (maioria notificações de GitHub/CI).
 
 Delta desde o relatório de 1600Z: 16 mensagens externas / 14 threads — todas não comerciais:
 
