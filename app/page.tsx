@@ -22,7 +22,7 @@ import AgentsMonitoring from '@/components/AgentsMonitoring';
 import NavigationQuickLinks from '@/components/NavigationQuickLinks';
 import GeoAnswer from '@/components/GeoAnswer';
 import { appsNetworkCatalog, homepageFeaturedApps, APPS_NETWORK_HUB } from './data/appsNetwork';
-
+type ReleaseNote = { id: string; released_at: string; changelog: string; changelog_summary?: string; tags?: string[]; featured?: boolean };
 // Category accent color for showcase cards (maps category key → gradient)
 // Category accent color for showcase card styles (static RGBA + hex)
 const catAccent: Record<string, string> = Object.fromEntries<string>([
@@ -158,7 +158,7 @@ export default function HomePage() {
 
   const serviceCount = allServices.length;
   const [quickView, setQuickView] = useState<Service | null>(null);
-  const [releaseNotes, setReleaseNotes] = useState<any[]>([]);
+  const [releaseNotes, setReleaseNotes] = useState<ReleaseNote[]>([]);
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const [time, setTime] = useState('');
@@ -1395,7 +1395,7 @@ export default function HomePage() {
                 .sort((a, b) => new Date(b.released_at).getTime() - new Date(a.released_at).getTime())
                 .slice(0, 5)
                 .map(r => ({ r, svc: lookup.get(r.id) as Service | undefined }))
-                .filter((x): x is { r: any; svc: Service } => x.svc !== undefined)
+                .filter((x): x is { r: ReleaseNote; svc: Service } => x.svc !== undefined)
                 .map(({ r, svc }) => {
                   const daysAgo = Math.max(0, Math.round((Date.now() - new Date(r.released_at).getTime()) / 86_400_000));
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
