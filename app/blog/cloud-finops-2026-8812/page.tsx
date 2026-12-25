@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import JsonLd from '@/components/JsonLd';
 import PageShell from '@/components/PageShell';
 
 export const metadata = {
