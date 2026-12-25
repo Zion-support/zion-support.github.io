@@ -854,6 +854,7 @@ def render(locale, is_home=False, *, is_catalog=False):
     hero_actions = (
         '<a class="button" href="/pt/discovery/#dq" hreflang="pt-BR">Começar o Discovery gratuito <span aria-hidden="true">→</span></a>'
         '<a class="button secondary" href="/pt/apps-network/" hreflang="pt-BR">Ver o catálogo de apps</a>'
+        '<a href="/pt/rollout-de-redes-multisite/" hreflang="pt-BR" class="rollout-quote-link">Cotar instalação e troca de switches</a>'
         if pt_home else
         f'<a class="button" href="#resources">{e(c["tools"])} <span aria-hidden="true">↓</span></a>'
         f'<a href="{network(locale)}">{e(c["directory"])} <span aria-hidden="true">↗</span></a>'
