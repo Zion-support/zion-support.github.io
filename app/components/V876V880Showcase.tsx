@@ -82,14 +82,14 @@ export default function V876V880Showcase() {
         {/* Engines Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           {engines.map((engine) => {
-            const Icon = engine.icon
+            const ICON = engine.icon
             return (
               <div
                 key={engine.id}
                 className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300"
               >
                 <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br ${engine.color} mb-6`}>
-                  <Icon className="w-8 h-8 text-white" />
+                  <ICON className="w-8 h-8 text-white" />
                 </div>
                 <div className="mb-2">
                   <span className="text-sm font-semibold text-gray-500">{engine.id}</span>
