@@ -11,10 +11,9 @@ export default function Page() {
       <div className="text-sm text-slate-500 mb-8">Published: 2026-07-07</div>
       <div
         className="prose prose-invert max-w-none text-slate-300 leading-relaxed"
-        dangerouslySetInnerHTML={{
-          __html: `<p>AI security and compliance considerations for Brazilian companies adopting AI.</p><ul><li>Local AI/IT delivery models</li><li>Governance, cost control, and observability</li><li>Partnership and resell opportunities</li></ul><p><a href="/services">Explore AI services</a></p><p><a href="/contact">Contact us</a></p>`,
-        }}
-      />
+      >
+        <p>AI security and compliance considerations for Brazilian companies adopting AI.</p><ul><li>Local AI/IT delivery models</li><li>Governance, cost control, and observability</li><li>Partnership and resell opportunities</li></ul><p><a href="/services">Explore AI services</a></p><p><a href="/contact">Contact us</a></p>
+      </div>
     </article>
   );
 }
