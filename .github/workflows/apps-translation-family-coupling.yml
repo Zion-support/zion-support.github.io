@@ -15,6 +15,8 @@ name: Apps translation family coupling
       - 'public/de/discovery/index.html'
       - 'public/apps/operations-reliability-ai-2026*.html'
       - '.github/workflows/apps-translation-family-coupling.yml'
+      - 'scripts/verify-discovery-pt-hero.py'
+      - 'scripts/test-discovery-pt-hero.py'
   push:
     branches: [main]
     paths:
@@ -30,6 +32,8 @@ name: Apps translation family coupling
       - 'public/de/discovery/index.html'
       - 'public/apps/operations-reliability-ai-2026*.html'
       - '.github/workflows/apps-translation-family-coupling.yml'
+      - 'scripts/verify-discovery-pt-hero.py'
+      - 'scripts/test-discovery-pt-hero.py'
   workflow_dispatch:
 
 permissions:
@@ -48,6 +52,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Require locale families to move together
         shell: bash
@@ -107,10 +112,26 @@ jobs:
               'public/apps/operations-reliability-ai-2026-de.html',
             },
           }
+          def verified_pt_hero():
+              # Use only the verifier reviewed on the exact merge base, never
+              # a verifier supplied by the same PR seeking the exception.
+              proof=subprocess.run(
+                  ['git','show','HEAD^1:scripts/verify-discovery-pt-hero.py'],
+                  stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=False
+              )
+              if proof.returncode or not proof.stdout:
+                  return False
+              return subprocess.run(
+                  ['python3','-I','-','HEAD^1','HEAD'],input=proof.stdout,check=False
+              ).returncode == 0
+
           errors=[]
           for name,files in families.items():
               touched=files & changed
               if touched and touched != files:
+                  if name=='discovery' and verified_pt_hero():
+                      print('Discovery: exact PT-only hero transition and EN/ES/FR/DE parity verified')
+                      continue
                   missing=sorted(files-touched)
                   errors.append(
                       f'{name}: translation family changed partially; '
@@ -124,3 +145,7 @@ jobs:
 
           print('Translation family coupling: PASS')
           PY
+
+      - name: Test Discovery locale-proof contract
+        if: github.event_name == 'pull_request'
+        run: python3 -B scripts/test-discovery-pt-hero.py
