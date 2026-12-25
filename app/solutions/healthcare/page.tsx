@@ -9,7 +9,7 @@ const services = [
   { icon: '📱', name: 'Telemedicine Platform', href: '/telemedicine', desc: 'Video consultations, patient scheduling, and remote monitoring.' },
   { icon: '📋', name: 'EHR Integration', href: '/ai-smart-invoice', desc: 'Seamless EHR/EMR integration with HL7 FHIR standards.' },
 ];
-export default function HealthcarePage() {
+export default function Page() {
   return (
     <div className="relative overflow-hidden">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/30 to-slate-900">

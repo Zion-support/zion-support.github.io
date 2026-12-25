@@ -2,7 +2,7 @@
 export const metadata = { title: "Technology & SaaS", description: "Complete IT solutions for technology companies and SaaS providers." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "☁️", name: "Cloud Infrastructure", href: "/cloud-infrastructure-management", desc: "Multi-cloud architecture, Kubernetes, serverless." },
             { icon: "⚙️", name: "DevOps & CI/CD", href: "/devops-automation", desc: "Automated pipelines, infrastructure as code, monitoring." },

@@ -2,7 +2,7 @@
 export const metadata = { title: "Manufacturing & Industrial", description: "Industry 4.0 solutions. Digital twins, predictive maintenance, IoT, quality inspection." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "🏭", name: "Digital Twin Platform", href: "/digital-twin-platform", desc: "Virtual replicas of physical assets for simulation." },
             { icon: "🔧", name: "Predictive Maintenance", href: "/ai-predictive-maintenance", desc: "IoT sensor analysis with ML failure prediction." },
