@@ -26,14 +26,14 @@ const GROUPS: { key: AppsNetworkApp['group']; label: string; href: string }[] = 
 
 type AppCardData = Omit<AppsNetworkApp, 'related'> & { readonly related?: readonly string[] };
 
-function AppCard({ app }: { app: AppCardData }) {
+function renderAppCard(app: AppCardData) {
   const related = (app.related ?? appsNetworkBySlug[app.slug]?.related ?? [])
     .map((slug) => appsNetworkCatalog.find((a) => a.slug === slug))
     .filter(Boolean)
     .slice(0, 3) as AppsNetworkApp[];
 
   return (
-    <article className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 hover:border-purple-500/40 transition-colors">
+    <article key={app.slug} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 hover:border-purple-500/40 transition-colors">
       <p className="text-[10px] uppercase tracking-widest text-purple-300/80 font-semibold mb-2">{app.group}</p>
       <h3 className="text-lg font-semibold text-white mb-2">
         <Link href={app.href} className="hover:text-purple-300 transition-colors">
@@ -55,7 +55,7 @@ function AppCard({ app }: { app: AppCardData }) {
   );
 }
 
-export default function AppsNetworkPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/25 to-slate-950">
@@ -64,11 +64,10 @@ export default function AppsNetworkPage() {
             Zion Apps Network
           </p>
           <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            One hub. Every app linked both ways.
+            AI and IT apps by workflow
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-            Path calculators on this domain, product apps from the GitHub constellation, and
-            commercial routes — cross-linked so discovery works from homepage, hub, or any tool.
+            Browse calculators, product apps, and field-service tools. Each card includes links to related tools.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {APPS_NETWORK_HUB.hubs.map((h) => (
@@ -92,7 +91,6 @@ export default function AppsNetworkPage() {
 
       <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold text-white mb-3">Browse by job-to-be-done</h2>
-        <p className="text-slate-400 text-sm mb-8">Every app interlinks its siblings — no dead ends.</p>
         <div className="space-y-10">
           {GROUPS.map((g) => {
             const apps = appsNetworkCatalog.filter((a) => a.group === g.key);
@@ -106,16 +104,7 @@ export default function AppsNetworkPage() {
                   <span className="text-xs text-slate-500 font-normal">{apps.length} apps</span>
                 </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {apps.map((app) => (
-                    <Link
-                      key={app.slug}
-                      href={app.href}
-                      className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 hover:border-purple-500/30 hover:bg-slate-800/60 transition-colors"
-                    >
-                      <h4 className="text-sm font-semibold text-white hover:text-purple-300 transition-colors">{app.name}</h4>
-                      <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{app.description}</p>
-                    </Link>
-                  ))}
+                  {apps.map(renderAppCard)}
                 </div>
               </div>
             );
@@ -130,9 +119,7 @@ export default function AppsNetworkPage() {
             Homepage highlights with related links so you never dead-end inside the network.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {homepageFeaturedApps.map((app) => (
-              <AppCard key={app.slug} app={app} />
-            ))}
+            {homepageFeaturedApps.map(renderAppCard)}
           </div>
         </div>
       </section>
@@ -180,9 +167,7 @@ export default function AppsNetworkPage() {
       <section className="border-t border-slate-800">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {appsNetworkCatalog.map((app) => (
-              <AppCard key={app.slug} app={app} />
-            ))}
+            {appsNetworkCatalog.map(renderAppCard)}
           </div>
           <div className="mt-10 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-slate-900 p-6">
             <h3 className="text-xl font-semibold text-white">Need these capabilities in production?</h3>
