@@ -39,7 +39,7 @@ const FINANCE_SERVICES = [
   }
 ];
 
-export default function FinanceIndustryPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
       {/* Breadcrumb */}
