@@ -6,20 +6,20 @@ import ServiceCard from '@/components/SmartServiceCard';
 import { allServices } from '../data/servicesData';
 import type { Service } from '../data/servicesData';
 
-const CATEGORY_MAP: Record<string, string> = {
-  'manual email': 'automation',
-  'slow response': 'automation',
-  'support tickets': 'automation',
-  'missed opportunities': 'ai',
-  'workflows': 'automation',
-  'security': 'security',
-  'retention': 'ai',
-  'analytics': 'data',
-  'scalability': 'cloud',
-  'operational costs': 'automation',
-  'compliance': 'security',
-  'automation': 'automation',
-};
+const CATEGORY_MAP = Object.fromEntries<string>([
+  ['manual email', 'automation'],
+  ['slow response', 'automation'],
+  ['support tickets', 'automation'],
+  ['missed opportunities', 'ai'],
+  ['workflows', 'automation'],
+  ['security', 'security'],
+  ['retention', 'ai'],
+  ['analytics', 'data'],
+  ['scalability', 'cloud'],
+  ['operational costs', 'automation'],
+  ['compliance', 'security'],
+  ['automation', 'automation'],
+]);
 
 function matchServices(painPoints: string[], budget: number): Service[] {
   const keywords = new Set<string>();
