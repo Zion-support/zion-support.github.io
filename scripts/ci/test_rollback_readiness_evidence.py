@@ -13,18 +13,17 @@ import unittest
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/apps-rollback-readiness.yml"
 REPO = "example/site"
 PREFIX = f"repos/{REPO}"
-VERIFIERS = f"{PREFIX}/actions/workflows/ai-post-push-route-verify.yml/runs?branch=main&status=success&per_page=50"
 PUBLISHERS = ("gh-pages.yml", "static-deploy.yml", "deploy-on-push.yml")
 DEPLOYED_SHA = "a" * 40
 MAIN_SHA = "b" * 40
 
 
 def publisher_path(workflow):
-    return f"{PREFIX}/actions/workflows/{workflow}/runs?branch=main&status=success&per_page=20"
+    return f"{PREFIX}/actions/workflows/{workflow}/runs?branch=main&status=completed&per_page=20"
 
 
 def jobs_path(run_id):
-    return f"{PREFIX}/actions/runs/{run_id}/jobs?filter=latest&per_page=100"
+    return f"{PREFIX}/actions/runs/{run_id}/attempts/1/jobs?per_page=100"
 
 
 def fixtures():
@@ -38,7 +37,6 @@ def fixtures():
         "updated_at": "2026-11-20T10:00:00Z",
         "run_attempt": 1,
     }
-    verifier = dict(run, id=20, updated_at="2026-11-20T10:03:00Z")
     deploy_job = {
         "id": 100,
         "name": "deploy",
@@ -53,22 +51,26 @@ def fixtures():
     }
     probe_job = {
         "id": 200,
-        "name": "verify",
+        "name": "validate-production / validate",
         "status": "completed",
         "conclusion": "success",
         "steps": [{
-            "name": "Verify critical Apps release routes",
+            "name": "Verify published critical Apps routes",
             "status": "completed",
             "conclusion": "success",
             "started_at": "2026-11-20T10:01:00Z",
             "completed_at": "2026-11-20T10:02:00Z",
+        }, {
+            "name": "Attest successful published Apps route probe",
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-20T10:02:00Z",
+            "completed_at": "2026-11-20T10:03:00Z",
         }],
     }
     data = {
-        VERIFIERS: {"workflow_runs": [verifier]},
         f"{PREFIX}/commits/main": {"sha": MAIN_SHA},
-        jobs_path(10): {"jobs": [deploy_job], "total_count": 1},
-        jobs_path(20): {"jobs": [probe_job], "total_count": 1},
+        jobs_path(10): {"jobs": [deploy_job, probe_job], "total_count": 2},
     }
     for workflow in PUBLISHERS:
         data[publisher_path(workflow)] = {"workflow_runs": [], "total_count": 0}
@@ -117,10 +119,10 @@ class RollbackEvidenceTests(unittest.TestCase):
 
     def test_initial_api_failure_preserves_error_ledger(self):
         data = fixtures()
-        data[VERIFIERS] = "API_FAILURE"
+        data[f"{PREFIX}/commits/main"] = "API_FAILURE"
         result, report = self.run_validator(data)
         self.assert_blocked(result, report, "validator_error")
-        self.assertEqual(report["validation_stage"], "listing_verifiers")
+        self.assertEqual(report["validation_stage"], "reading_main")
 
     def test_missing_publication_preserves_hold_ledger(self):
         data = fixtures()
@@ -137,21 +139,73 @@ class RollbackEvidenceTests(unittest.TestCase):
 
     def test_missing_probe_preserves_observed_deploy_without_candidate(self):
         data = fixtures()
-        data[VERIFIERS] = {"workflow_runs": []}
+        data[jobs_path(10)]["jobs"].pop()
+        data[jobs_path(10)]["total_count"] = 1
         result, report = self.run_validator(data)
         self.assert_blocked(result, report, "hold")
         self.assertEqual(report["observed_deploy_sha"], DEPLOYED_SHA)
-        self.assertIn("No successful critical Apps route probe", report["failure_reason"])
+        self.assertIn("successful critical Apps route probe", report["failure_reason"])
 
     def test_probe_before_publication_cannot_certify_release(self):
         data = fixtures()
-        data[jobs_path(20)]["jobs"][0]["steps"][0]["started_at"] = "2026-11-20T09:59:00Z"
+        data[jobs_path(10)]["jobs"][1]["steps"][0]["started_at"] = "2026-11-20T09:59:00Z"
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "hold")
+
+    def test_masked_probe_failure_cannot_be_attested(self):
+        data = fixtures()
+        steps = data[jobs_path(10)]["jobs"][1]["steps"]
+        steps[1].update(status="completed", conclusion="skipped")
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "hold")
+
+    def test_probe_from_another_run_cannot_certify_latest_deploy(self):
+        data = fixtures()
+        old_run = data[publisher_path(PUBLISHERS[0])]["workflow_runs"][0]
+        new_run = dict(old_run, id=11, head_sha=MAIN_SHA)
+        data[publisher_path(PUBLISHERS[0])]["workflow_runs"].append(new_run)
+        data[publisher_path(PUBLISHERS[0])]["total_count"] = 2
+        deploy_job = dict(data[jobs_path(10)]["jobs"][0], steps=[
+            dict(data[jobs_path(10)]["jobs"][0]["steps"][0], completed_at="2026-11-20T10:03:00Z")
+        ])
+        data[jobs_path(11)] = {"jobs": [deploy_job], "total_count": 1}
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "hold")
+        self.assertEqual(report["observed_deploy_sha"], MAIN_SHA)
+
+    def test_latest_executed_deploy_with_failed_publisher_blocks_older_release(self):
+        data = fixtures()
+        publisher = data[publisher_path(PUBLISHERS[0])]
+        latest = dict(publisher["workflow_runs"][0], id=12, head_sha=MAIN_SHA, conclusion="failure")
+        publisher["workflow_runs"].append(latest)
+        publisher["total_count"] = 2
+        publish = data[jobs_path(10)]["jobs"][0]
+        publish = dict(publish, steps=[dict(publish["steps"][0], completed_at="2026-11-20T10:04:00Z")])
+        data[jobs_path(12)] = {"jobs": [publish], "total_count": 1}
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "hold")
+        self.assertEqual(report["observed_deploy_run_id"], 12)
+
+    def test_failed_workflow_without_deploy_job_is_not_a_publication(self):
+        data = fixtures()
+        publisher = data[publisher_path(PUBLISHERS[0])]
+        publisher["workflow_runs"].append(dict(publisher["workflow_runs"][0], id=13, conclusion="failure"))
+        publisher["total_count"] = 2
+        data[jobs_path(13)] = {"jobs": [], "total_count": 0}
+        result, report = self.run_validator(data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["rollback_candidate_sha"], DEPLOYED_SHA)
+
+    def test_incorrectly_ordered_attestation_is_not_evidence(self):
+        data = fixtures()
+        steps = data[jobs_path(10)]["jobs"][1]["steps"]
+        steps[1]["started_at"] = "2026-11-20T10:00:00Z"
         result, report = self.run_validator(data)
         self.assert_blocked(result, report, "hold")
 
     def test_incomplete_jobs_remain_validator_error(self):
         data = fixtures()
-        data[jobs_path(10)]["total_count"] = 2
+        data[jobs_path(10)]["total_count"] = 3
         result, report = self.run_validator(data)
         self.assert_blocked(result, report, "validator_error")
         self.assertEqual(report["validation_stage"], "resolving_deployment")
@@ -163,7 +217,7 @@ class RollbackEvidenceTests(unittest.TestCase):
         publish["name"] = "deploy / publish"
         publish["steps"][0]["name"] = "Deploy canonical artifact"
         jobs["jobs"].insert(0, dict(publish, id=99, name="deploy / build", steps=[]))
-        jobs["total_count"] = 2
+        jobs["total_count"] = 3
         result, report = self.run_validator(data)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(report["last_successful_deploy"]["deployment_job_id"], 100)
@@ -174,7 +228,7 @@ class RollbackEvidenceTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(report["validation_status"], "verified")
         self.assertEqual(report["rollback_candidate_sha"], DEPLOYED_SHA)
-        self.assertEqual(report["post_deploy_verifier"]["run_id"], 20)
+        self.assertEqual(report["post_deploy_verifier"]["run_id"], 10)
         self.assertFalse(report["automatic_rollback_allowed"])
 
 
