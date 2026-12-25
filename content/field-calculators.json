@@ -18,7 +18,12 @@
       },
       "line": {
         "label": "Line availability",
-        "path": "/zion-app-network/app-network-batch59-sept27.html"
+        "path": "/zion-app-network/app-network-batch59-sept27.html",
+        "homepage": {
+          "label": "Try the production downtime example",
+          "path": "/zion-app-network/app-network-batch59-sept27.html#line-worked-example",
+          "hreflang": "en"
+        }
       }
     },
     "returns": {
@@ -45,7 +50,12 @@
       },
       "line": {
         "label": "Disponibilidade da linha",
-        "path": "/zion-app-network/app-network-batch59-sept27-pt.html"
+        "path": "/zion-app-network/app-network-batch59-sept27-pt.html",
+        "homepage": {
+          "label": "Teste o exemplo de parada da linha",
+          "path": "/zion-app-network/app-network-batch59-sept27-pt.html#line-worked-example",
+          "hreflang": "pt-BR"
+        }
       }
     },
     "returns": {
@@ -72,7 +82,12 @@
       },
       "line": {
         "label": "Disponibilidad de la línea",
-        "path": "/zion-app-network/app-network-batch59-sept27-es.html"
+        "path": "/zion-app-network/app-network-batch59-sept27-es.html",
+        "homepage": {
+          "label": "Pruebe el ejemplo de parada de la línea",
+          "path": "/zion-app-network/app-network-batch59-sept27-es.html#line-worked-example",
+          "hreflang": "es"
+        }
       }
     },
     "returns": {
@@ -99,7 +114,12 @@
       },
       "line": {
         "label": "Disponibilité de la ligne",
-        "path": "/zion-app-network/app-network-batch59-sept27-fr.html"
+        "path": "/zion-app-network/app-network-batch59-sept27-fr.html",
+        "homepage": {
+          "label": "Essayez l’exemple d’arrêt de la ligne",
+          "path": "/zion-app-network/app-network-batch59-sept27-fr.html#line-worked-example",
+          "hreflang": "fr"
+        }
       }
     },
     "returns": {
@@ -126,7 +146,12 @@
       },
       "line": {
         "label": "Anlagenverfügbarkeit",
-        "path": "/zion-app-network/app-network-batch59-sept27-de.html"
+        "path": "/zion-app-network/app-network-batch59-sept27-de.html",
+        "homepage": {
+          "label": "Beispiel zum Anlagenstillstand ausprobieren",
+          "path": "/zion-app-network/app-network-batch59-sept27-de.html#line-worked-example",
+          "hreflang": "de"
+        }
       }
     },
     "returns": {
