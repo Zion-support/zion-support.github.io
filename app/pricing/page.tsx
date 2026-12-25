@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/pricing/' },
 };
 
-export default function PricingPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       <div className="container-page py-20">
