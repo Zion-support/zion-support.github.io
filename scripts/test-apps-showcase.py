@@ -510,6 +510,40 @@ class Showcase(unittest.TestCase):
                     self.assertIn('plan-request-form', [a.get('id') for a in source.find('h2')])
         self.assertEqual(files['public/index.html'].count('data-form-builder="home"'), 1)
 
+    def test_quote_deadline_example_preserves_smart_hands_and_worksheet_links(self):
+        files = m.files()
+        homes = {'public' + m.home(code) + 'index.html': code for code in m.COPY}
+        homes['public/index.html'] = 'en'
+        marker = '<p data-home-quote-deadline>'
+        for path, output in files.items():
+            if path not in homes:
+                self.assertNotIn(marker, output, path)
+        for path, locale in homes.items():
+            with self.subTest(path=path):
+                html = files[path]
+                self.assertEqual(html.count(marker), 1)
+                before, _, tail = html.partition(marker)
+                addition, closing, after = tail.partition('</p>')
+                self.assertTrue(closing)
+                without = before + after
+                self.assertEqual(m.connect_quote_deadline_example(without, locale), html)
+                self.assertEqual(m.connect_quote_deadline_example(html, locale), html)
+                self.assertEqual(m.protected_parts(html), m.protected_parts(without))
+                lang = m.COPY[locale]['lang']
+                suffix = '' if locale == 'en' else '-' + lang.lower()
+                target = f'/zion-app-network/field-quote-readiness-2026{suffix}.html#quote-deadline-conflict-title'
+                links_before, links_after = Page(before).find('a'), Page(after).find('a')
+                self.assertEqual(links_before[-1]['data-home-guide'], 'field-services-smart-hands-playbook')
+                self.assertEqual(Page(addition).find('a'), [{'href': target, 'hreflang': lang}])
+                self.assertEqual(Page(html).find('a'), [
+                    *links_before, {'href': target, 'hreflang': lang}, *links_after,
+                ])
+                with self.assertRaisesRegex(AssertionError, 'Homepage quote deadline ownership'):
+                    m.connect_quote_deadline_example(before + (marker + addition + closing) * 2 + after, locale)
+                with self.assertRaisesRegex(AssertionError, 'Homepage quote deadline guide'):
+                    m.connect_quote_deadline_example(without.replace(
+                        'data-home-guide="field-services-smart-hands-playbook"', ''), locale)
+
     def test_homepage_composition_preserves_owned_extensions_and_is_idempotent(self):
         for locale in ('pt','es','fr','de'):
             source=(ROOT/('public'+m.home(locale)+'index.html')).read_text()
