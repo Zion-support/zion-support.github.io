@@ -10,7 +10,7 @@ const items = [
   { title: 'Predictive Models', desc: 'Demand, churn, failure, and lead scoring models with business action hooks.' },
 ];
 
-export default function AISolutions() {
+export default function Page() {
   return (
     <div className="relative overflow-hidden">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/30 to-slate-900">
