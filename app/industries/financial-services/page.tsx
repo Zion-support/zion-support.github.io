@@ -21,6 +21,7 @@ const FINANCIAL_SERVICES = [
     category: 'Security AI'
   },
   {
+    id: 'ai-financial-planning',
     href: '/services/5g-ai-financial-planning--analysis-41f76ffa/',
     title: 'AI Financial Planning & Analysis',
     description: 'Automated FP&A platform that forecasts revenue, optimizes budgets, and identifies cost-saving opportunities using machine learning algorithms.',
@@ -36,6 +37,7 @@ const FINANCIAL_SERVICES = [
     category: 'Financial AI'
   },
   {
+    id: 'ai-risk-management',
     href: '/services/predictive-automated-financial-risk-scoring-72fc33a2/',
     title: 'AI Risk Management Platform',
     description: 'Comprehensive risk assessment and management solution that monitors market risks, credit risks, and operational risks in real-time.',
@@ -51,6 +53,7 @@ const FINANCIAL_SERVICES = [
     category: 'Risk AI'
   },
   {
+    id: 'ai-wealth-management',
     href: '/services/wealth-management-ai-powered-pricing-optimization-551dd0b0/',
     title: 'AI Wealth Management Advisor',
     description: 'Robo-advisor platform that provides personalized investment recommendations, portfolio rebalancing, and tax-loss harvesting for high-net-worth clients.',
@@ -66,6 +69,7 @@ const FINANCIAL_SERVICES = [
     category: 'Wealth AI'
   },
   {
+    id: 'ai-credit-scoring',
     href: '/services/ai-powered-credit-risk-assessment-engine-27583907/',
     title: 'AI Credit Scoring & Underwriting',
     description: 'Machine learning-powered credit scoring that evaluates loan applicants with 99% accuracy. Reduces default rates and expands approval rates.',
