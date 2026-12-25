@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "AI Field Service Operations | Zion Tech Group",
   description:
     "Improve dispatch and first-time fix rates with AI field service operations support.",
-
 };
 
 export default function Page() {
@@ -25,7 +24,7 @@ export default function Page() {
           <a href="https://ziontechgroup.com" style={{ color: "#a78bfa", textDecoration: "underline" }}>Visit ziontechgroup.com</a>
         </p>
         <p>
-          <a href="https://calendly.com/kleber-ziontechgroup" style={{ color: "#34d399", textDecoration: "underline" }}>Discuss field service AI</a>
+          <a href="/en/discovery/" style={{ color: "#34d399", textDecoration: "underline" }}>Start free online Discovery</a>
         </p>
       </div>
     </main>
