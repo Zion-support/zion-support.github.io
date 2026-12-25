@@ -7,15 +7,15 @@ import { allServices, type Service } from '../../data/servicesData';
 import Link from 'next/link';
 import SmartServiceCard from '@/components/SmartServiceCard';
 
-const CAT_LABELS: Record<string,string> = {
-  ai:'AI Services', it:'IT', cloud:'Cloud', security:'Security',
-  data:'Data & Analytics', automation:'Automation', 'micro-saas':'Micro-SaaS',
-  devops:'DevOps', blockchain:'Blockchain', iot:'IoT', 'email-intelligence':'Email Intel',
-  observability:'Observability', identity:'Identity', cms:'CMS', ecommerce:'E-Commerce',
-  documentation:'Documentation', 'ai-ml-ops':'AI/ML Ops', devsecops:'DevSecOps',
-  fintech:'FinTech', edtech:'EdTech', 'healthcare-it':'Healthcare IT',
-  'data-streaming':'Data Streaming', search:'Search', api:'API Management',
-};
+const CAT_LABELS = Object.fromEntries<string>([
+  ["ai", "AI Services"], ["it", "IT"], ["cloud", "Cloud"], ["security", "Security"],
+  ["data", "Data & Analytics"], ["automation", "Automation"], ["micro-saas", "Micro-SaaS"],
+  ["devops", "DevOps"], ["blockchain", "Blockchain"], ["iot", "IoT"], ["email-intelligence", "Email Intel"],
+  ["observability", "Observability"], ["identity", "Identity"], ["cms", "CMS"], ["ecommerce", "E-Commerce"],
+  ["documentation", "Documentation"], ["ai-ml-ops", "AI/ML Ops"], ["devsecops", "DevSecOps"],
+  ["fintech", "FinTech"], ["edtech", "EdTech"], ["healthcare-it", "Healthcare IT"],
+  ["data-streaming", "Data Streaming"], ["search", "Search"], ["api", "API Management"],
+]);
 
 const TABS = [
   { key:'overview',    label:'Overview',  icon:'📋' },
@@ -27,7 +27,7 @@ const TABS = [
 
 type TabKey = typeof TABS[number]['key'];
 
-export default function ServiceComparisonPage() {
+export default function serviceComparisonPage() {
   useEffect(() => { pingTool('service-comparison'); }, []);
 
   const featured = useMemo(
@@ -68,15 +68,6 @@ export default function ServiceComparisonPage() {
   const CHECK_FEATURES = [
     'API','SDK','realtime','24/7','cloud','on-prem','audit','report',
     'multilingual','integration','automation',
-  ];
-
-  // ── Timeline rows ───────────────────────────────────────────────
-  const timelinePhases = [
-    { phase:'Foundation',    weeks:'Week 1–2', tasks:['Requirements & architecture','Environment & credentials setup','Stakeholder kickoff'] },
-    { phase:'Core Config',   weeks:'Week 3–5', tasks:['Service deployment / integration','Core pipeline workflow','Data connections'] },
-    { phase:'Test & Validate',weeks:'Week 6–7', tasks:['Acceptance testing','Fine-tuning & calibration','Edge-case review'] },
-    { phase:'Go Live',       weeks:'Week 8',    tasks:['Production deploy','Rollout plan','Hyper-care handover'] },
-    { phase:'Optimise',      weeks:'Ongoing',   tasks:['Usage analytics review','Feature iterations','Continuous improvement'] },
   ];
 
   return (
@@ -284,7 +275,7 @@ export default function ServiceComparisonPage() {
           {/* ── Timeline tab ────────────────────────────────────── */}
           {activeTab === 'timeline' && (
             <div className="relative">
-              {compareIds.map((id, si) => {
+              {compareIds.map((id) => {
                 const s = allServices.find((x: Service) => x.id === id);
                 if (!s || s.category !== 'security') {return null;} // refine later
                 return null;
