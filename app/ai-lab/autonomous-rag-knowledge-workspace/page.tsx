@@ -11,7 +11,14 @@ interface Document {
   status: 'indexed' | 'processing' | 'pending';
 }
 
-export default function AutonomousRAGKnowledgeWorkspacePage() {
+const MAX_SIMULATED_RELEVANCE = 98;
+const SIMULATED_RELEVANCE_SPREAD = 35;
+const SIMULATED_DOCUMENT_SIZE_SPREAD_KB = 500;
+const SIMULATED_INDEX_DELAY_MS = 2000;
+const MAX_SIMULATED_CONFIDENCE = 94;
+const SIMULATED_CONFIDENCE_FLOOR = 55;
+
+export default function Page() {
   const [query, setQuery] = useState('');
   const [documents, setDocuments] = useState<Document[]>([
     { id: 'D001', name: 'AI Services Overview.pdf', type: 'pdf', size: '2.4 MB', status: 'indexed' },
@@ -31,7 +38,7 @@ export default function AutonomousRAGKnowledgeWorkspacePage() {
       .filter((d) => d.name.toLowerCase().includes(q))
       .map((d) => ({
         ...d,
-        relevance: Math.min(98, 60 + Math.floor(Math.random() * 35)),
+        relevance: Math.min(MAX_SIMULATED_RELEVANCE, 60 + Math.floor(Math.random() * SIMULATED_RELEVANCE_SPREAD)),
         excerpt: `Relevant content from ${d.name} matching "${query}"...`,
       }));
   }, [query, documents]);
@@ -49,7 +56,7 @@ export default function AutonomousRAGKnowledgeWorkspacePage() {
         id: `D${String(prev.length + 1).padStart(3, '0')}`,
         name: newDocName.trim(),
         type: type as Document['type'],
-        size: `${Math.floor(Math.random() * 500 + 10)} KB`,
+        size: `${Math.floor(Math.random() * SIMULATED_DOCUMENT_SIZE_SPREAD_KB + 10)} KB`,
         status: 'processing',
       },
     ]);
@@ -59,10 +66,10 @@ export default function AutonomousRAGKnowledgeWorkspacePage() {
       setDocuments((prev) =>
         prev.map((d, i) => (i === prev.length - 1 ? { ...d, status: 'indexed' as const } : d))
       );
-    }, 2000);
+    }, SIMULATED_INDEX_DELAY_MS);
   };
 
-  const confidence = indexedCount > 0 ? Math.min(94, 55 + indexedCount * 8) : 0;
+  const confidence = indexedCount > 0 ? Math.min(MAX_SIMULATED_CONFIDENCE, SIMULATED_CONFIDENCE_FLOOR + indexedCount * 8) : 0;
 
   return (
     <div className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900">
