@@ -1,12 +1,10 @@
-import { Metadata } from "next";
-
 export const metadata = {
   title: "Database Services | Zion Tech Group",
   description: "Database design, optimization, migration, and management — SQL, NoSQL, and NewSQL",
 
 };
 
-export default function CategoryPage() {
+export default function categoryPage() {
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#020617" }}>
       <div style={{ textAlign: "center", padding: "2rem" }}>
