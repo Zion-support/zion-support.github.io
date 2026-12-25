@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import './leads.css';
 
-const LeadsControl = dynamic(() => import('@/components/LeadsControl'), { ssr: false });
+const LEADS_CONTROL = dynamic(() => import('@/components/LeadsControl'), { ssr: false });
 
 export default function LeadsClient() {
   return (
@@ -15,7 +15,7 @@ export default function LeadsClient() {
             Manage outreach, pipeline, and partnership leads from this workspace.
           </p>
         </div>
-        <LeadsControl />
+        <LEADS_CONTROL />
       </div>
     </main>
   );
