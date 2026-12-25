@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical AI low-code workflow automation guide for Brazilian enterprises covering rapid deployment, governance, and measurable operational outcomes.',
 }
 
-export default function AiLowCodeWorkflowAutomationGuideBrazilianEnterprisesPage() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI Low-Code Workflow Automation Guide for Brazilian Enterprises</h1>

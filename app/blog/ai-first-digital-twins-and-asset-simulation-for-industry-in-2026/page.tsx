@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI-first digital twins and asset simulation for industry in 2026, including modeling, scenario testing, and measurable operational value.',
 }
 
-export default function AiFirstDigitalTwinsAndAssetSimulationForIndustryIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-First Digital Twins and Asset Simulation for Industry in 2026</h1>

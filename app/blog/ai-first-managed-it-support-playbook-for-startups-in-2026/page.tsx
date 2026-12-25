@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical playbook for AI-first managed IT support for startups in 2026, including help-desk automation, onboarding, escalation paths, and measurable service outcomes.',
 }
 
-export default function AiFirstManagedITSupportPlaybookForStartupsIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-First Managed IT Support Playbook for Startups in 2026</h1>

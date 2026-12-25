@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI field service management and workforce automation for IT teams in 2026, including dispatching, mobile workflows, compliance, and measurable outcomes.',
 }
 
-export default function AiFieldServiceManagementAndWorkforceAutomationForITIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-Field Service Management and Workforce Automation for IT in 2026</h1>

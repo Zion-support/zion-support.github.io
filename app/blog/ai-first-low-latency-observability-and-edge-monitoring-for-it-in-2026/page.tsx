@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI-first low-latency observability and edge monitoring for IT in 2026, including telemetry normalization, alert triage, and on-call efficiency.',
 }
 
-export default function AiFirstLowLatencyObservabilityAndEdgeMonitoringForITIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-First Low-Latency Observability and Edge Monitoring for IT in 2026</h1>

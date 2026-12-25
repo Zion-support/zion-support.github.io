@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiPlusDevOpsForITPage() {
+export default function Page() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>AI + DevOps Automation for IT Services</h1>
