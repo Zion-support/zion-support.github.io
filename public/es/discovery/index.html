@@ -45,6 +45,10 @@
       if (path.includes('/apps/') || path.includes('/zion-app-network/') || path.includes('/lead-score-copilot/') || path.includes('/ai-readiness-framework/')) return 'Guía o catálogo';
       return 'Servicio';
     }
+    MAP={"field-service":[["Servicio de campo y soporte","/es/apps-network/#field","Catálogo"],["Operaciones y fiabilidad","/es/apps-network/#ops","Catálogo"]],"healthcare":[["IA y automatización","/es/apps-network/#ai","Catálogo"],["Gobernanza y licitaciones","/es/apps-network/#govern","Catálogo"]],"finance":[["Costes y FinOps","/es/apps-network/#money","Catálogo"],["Gobernanza y licitaciones","/es/apps-network/#govern","Catálogo"]],"energy":[["Costes y FinOps","/es/apps-network/#money","Catálogo"],["Operaciones y fiabilidad","/es/apps-network/#ops","Catálogo"]],"retail":[["Ventas y CRM","/es/apps-network/#hub","Catálogo"],["IA y automatización","/es/apps-network/#ai","Catálogo"]],"other":[["Catálogo de herramientas y guías de Zion","/es/apps-network/","Catálogo"],["Planificación y solicitudes","/es/apps-network/#work","Catálogo"]],"support":[["Operaciones y fiabilidad","/es/apps-network/#ops","Catálogo"],["Servicio de campo y soporte","/es/apps-network/#field","Catálogo"]],"sla":[["Operaciones y fiabilidad","/es/apps-network/#ops","Catálogo"],["Gobernanza y licitaciones","/es/apps-network/#govern","Catálogo"]],"costs":[["Costes y FinOps","/es/apps-network/#money","Catálogo"],["Operaciones y fiabilidad","/es/apps-network/#ops","Catálogo"]],"sales":[["Ventas y CRM","/es/apps-network/#hub","Catálogo"],["Planificación y solicitudes","/es/apps-network/#work","Catálogo"]],"data":[["Planificación y solicitudes","/es/apps-network/#work","Catálogo"],["Gobernanza y licitaciones","/es/apps-network/#govern","Catálogo"]]};
+    recommendationKind=function(path){
+      return Object.values(MAP).flat().find(function(resource){return resource[1]===path;})?.[2] || "";
+    };
     var form=document.getElementById('dq');
     if(!form)return;
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

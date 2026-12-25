@@ -89,50 +89,79 @@ function downloadedReport(markup) {
   assert.ok(links[0][1].startsWith(prefix), 'The report download must stay local and plain text');
   return decodeURIComponent(links[0][1].slice(prefix.length).replace(/&#39;/g, "'"));
 }
-const resourceKinds = {
-  pt: ['Ferramenta', 'Guia ou catálogo', 'Serviço'],
-  en: ['Tool', 'Guide or catalog', 'Service'],
-  es: ['Herramienta', 'Guía o catálogo', 'Servicio'],
-  fr: ['Outil', 'Guide ou catalogue', 'Service'],
-  de: ['Werkzeug', 'Leitfaden oder Katalog', 'Dienstleistung'],
-};
+const localizedCatalogType = {en:'Catalog',es:'Catálogo',fr:'Catalogue',de:'Katalog'};
 async function testRecommendationMatrix(markup, locale) {
   const runtime = questionnaireSource(markup);
   assert.ok(runtime, locale + ' questionnaire script');
-  const [tool, guide, service] = resourceKinds[locale];
   const choices = name => [...markup.matchAll(new RegExp('name="' + name + '"\\s+value="([^"]+)"', 'g'))]
     .map(match => match[1]);
   const industries = choices('industry');
   const challenges = choices('challenge');
   assert.equal(new Set(industries).size, 6);
   assert.equal(new Set(challenges).size, 5);
-  const overlappingRoutes = {
-    'healthcare/data': ['/ai-readiness-assessment/', '/ai-readiness-framework/', '/zion-app-network/'],
-    'finance/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/roi-calculator/'],
-    'energy/costs': ['/finops-consulting/', '/apps/cloud-cost-optimizer.html', '/ai-energy-optimization/'],
-    'retail/sales': ['/ai-lead-generation/', '/lead-score-copilot/', '/zion-app-network/'],
+  const reviewedPortugueseRoutes = {
+    "field-service": [
+      "/zion-app-network/field-visit-handoff-2026-pt-br.html",
+      "/pt/apps/field-services-smart-hands-playbook.html"
+    ],
+    "healthcare": [
+      "/pt/healthcare-ai-suite/"
+    ],
+    "finance": [
+      "/pt/apps/finops-pilot-guide.html",
+      "/pt/apps/finops-scenario-estimator.html"
+    ],
+    "energy": [
+      "/zion-app-network/lab/pt/website-carbon-estimator.html"
+    ],
+    "retail": [
+      "/pt/retail-ai-suite/"
+    ],
+    "other": [
+      "/pt/apps-network/"
+    ],
+    "support": [
+      "/managed-it-health-check/",
+      "/pt/it-support-services/"
+    ],
+    "sla": [
+      "/pt/sla-calculator/",
+      "/pt/apps/ai-it-ops-command-center.html"
+    ],
+    "costs": [
+      "/pt/apps/finops-scenario-estimator.html",
+      "/pt/apps/finops-pilot-guide.html"
+    ],
+    "sales": [
+      "/pt/zion-ai-lead-scoring/",
+      "/pt/zion-ai-sales-campaign-orbiter/"
+    ],
+    "data": [
+      "/pt/apps/discovery-first-win-guide.html",
+      "/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html"
+    ]
   };
-  const challengeOrder = {
-    support: ['/ai-powered-customer-support/', '/ai-observability-and-incident-management/'],
-    sla: ['/ai-observability-and-incident-management/', '/ai-incident-response/'],
-    costs: ['/finops-consulting/', '/apps/cloud-cost-optimizer.html'],
-    sales: ['/ai-lead-generation/', '/lead-score-copilot/'],
-    data: ['/ai-readiness-assessment/', '/ai-readiness-framework/'],
+  const reviewedPortugueseKinds = {
+    "/zion-app-network/field-visit-handoff-2026-pt-br.html": "Guia",
+    "/pt/apps/field-services-smart-hands-playbook.html": "Guia",
+    "/pt/healthcare-ai-suite/": "Visão geral",
+    "/pt/apps/finops-pilot-guide.html": "Guia",
+    "/pt/apps/finops-scenario-estimator.html": "Ferramenta",
+    "/zion-app-network/lab/pt/website-carbon-estimator.html": "Ferramenta",
+    "/pt/retail-ai-suite/": "Visão geral",
+    "/pt/apps-network/": "Catálogo",
+    "/managed-it-health-check/": "Ferramenta",
+    "/pt/it-support-services/": "Serviço",
+    "/pt/sla-calculator/": "Ferramenta",
+    "/pt/apps/ai-it-ops-command-center.html": "Guia",
+    "/pt/zion-ai-lead-scoring/": "Visão geral",
+    "/pt/zion-ai-sales-campaign-orbiter/": "Visão geral",
+    "/pt/apps/discovery-first-win-guide.html": "Guia",
+    "/zion-app-network/app-selection-evidence-scorecard-2026-pt-br.html": "Ferramenta"
   };
-  const sectorOrder = {
-    'field-service': ['/zion-app-network/field-visit-handoff-2026.html', '/ai-field-service-automation/'],
-    healthcare: ['/ai-readiness-assessment/'],
-    finance: ['/finops-consulting/', '/roi-calculator/'],
-    energy: ['/ai-energy-optimization/', '/apps/cloud-cost-optimizer.html'],
-    retail: ['/ai-lead-generation/'],
-    other: ['/zion-app-network/', '/services/'],
-  };
-  const guideRoutes = new Set([
-    '/apps/cloud-cost-optimizer.html', '/ai-readiness-framework/', '/lead-score-copilot/',
-    '/zion-app-network/', '/zion-app-network/field-visit-handoff-2026.html',
-  ]);
-  const expectedKind = url => url === '/roi-calculator/' ? tool :
-    (guideRoutes.has(url) ? guide : service);
+  const catalogPrefix = locale === 'en' ? '/apps-network/' : '/' + locale + '/apps-network/';
+  const sectionByIndustry = {'field-service':'field ops',healthcare:'ai govern',finance:'money govern',energy:'money ops',retail:'hub ai',other:'root work'};
+  const sectionByChallenge = {support:'ops field',sla:'ops govern',costs:'money ops',sales:'hub work',data:'work govern'};
   const represented = new Set();
   for (const industry of industries) {
     for (const challenge of challenges) {
@@ -144,8 +173,12 @@ async function testRecommendationMatrix(markup, locale) {
       const paths = screen.map(match => match[2]);
       assert.ok(paths.length >= 3 && paths.length <= 4, pair + ' result count');
       assert.equal(new Set(paths).size, paths.length, pair + ' repeats a URL');
-      assert.deepEqual(paths, overlappingRoutes[pair] || challengeOrder[challenge].concat(sectorOrder[industry]), pair + ' order');
-      for (const [, kind, url] of screen) { assert.equal(kind, expectedKind(url), pair + ' kind: ' + url); }
+      const ptExpected = [...new Set(reviewedPortugueseRoutes[challenge].concat(reviewedPortugueseRoutes[industry]))];
+      if (ptExpected.length < 3 && !ptExpected.includes('/pt/apps-network/')) ptExpected.push('/pt/apps-network/');
+      const localExpected = [...new Set((sectionByChallenge[challenge]+' '+sectionByIndustry[industry]).split(' ').map(id=>catalogPrefix+(id==='root'?'':'#'+id)))];
+      if (localExpected.length < 3 && !localExpected.includes(catalogPrefix)) localExpected.push(catalogPrefix);
+      assert.deepEqual(paths, locale === 'pt' ? ptExpected : localExpected, pair + ' order');
+      for (const [, kind, url] of screen) { assert.equal(kind, locale === 'pt' ? reviewedPortugueseKinds[url] : localizedCatalogType[locale], pair + ' kind: ' + url); }
       assert.equal(form.calls.length, 1, pair);
       assert.equal(form.calls[0].data.industry,industry);assert.equal(form.calls[0].data.challenge,challenge);
       assert.equal(form.calls[0].data.locale,locale);
@@ -163,7 +196,7 @@ async function testRecommendationMatrix(markup, locale) {
       scenarios++;
     }
   }
-  assert.equal(represented.size, 15, 'All reviewed resource destinations must remain reachable');
+  assert.equal(represented.size, locale === 'pt' ? Object.keys(reviewedPortugueseKinds).length : 8, 'All reviewed resource destinations must remain reachable');
 }
 async function testNameValidation(markup, locale) {
   try {
@@ -236,10 +269,10 @@ async function run() {
     assert.equal(f.calls[0].data.turnstileToken,'synthetic-challenge-token');
     assert.match(f.calls[0].data.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/Setor: Finanças \/ FinOps\nDesafio: Custos de cloud e operação\nTamanho da empresa: 1–10\nPrazo para resultados: Dias\nUso de IA: Ainda não\nResultado prioritário: Economizar tempo\nImplantação: SaaS\n\nRecursos recomendados:/);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/FinOps Consulting: https:\/\/ziontechgroup.com\/finops-consulting\//);
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/Estimador de cenários FinOps: https:\/\/ziontechgroup.com\/pt\/apps\/finops-scenario-estimator\.html/);
     assert.equal(f.get('dq-results').hidden,false);
     assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA\nNome: Synthetic Visitor\nE-mail: client@example.test/,mode+' preserves the complete local report');
-    assert.match(f.get('dq-results').innerHTML,/FinOps Consulting/);
+    assert.match(f.get('dq-results').innerHTML,/Estimador de cenários FinOps/);
     assert.equal(f.button.disabled,false);
     assert.equal(f.get('dq').attrs['aria-busy'],'false');
     assert.equal(f.timers.size,0);
@@ -376,7 +409,7 @@ async function run() {
   } catch (error) {
     throw new Error('Canonical Discovery name validation failed', {cause:error});
   }
-  for (const locale of Object.keys(resourceKinds)) {
+  for (const locale of ['pt', ...Object.keys(localizedCatalogType)]) {
     const localizedPath = path.join(__dirname, '../public', locale, 'discovery/index.html');
     const localizedMarkup = fs.readFileSync(localizedPath, 'utf8');
     await testRecommendationMatrix(localizedMarkup, locale);
