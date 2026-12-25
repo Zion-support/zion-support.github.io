@@ -189,9 +189,10 @@ class Showcase(unittest.TestCase):
                 card_start = prefix.rsplit('<article', 1)[1]
                 lang = m.COPY[locale]['lang']
                 self.assertIn('data-home-guide="field-services-smart-hands-playbook"', card_start)
+                before_qualification = card_start.split('<p data-home-supplier-qualification>', 1)[0]
                 if locale != 'en':
                     guide_suffix = 'pt-br' if locale == 'pt' else locale
-                    self.assertEqual(Page(card_start).find('a')[-1]['href'],
+                    self.assertEqual(Page(before_qualification).find('a')[-1]['href'],
                                      f'/zion-app-network/field-quote-readiness-2026-{guide_suffix}.html')
                 anchor = {'href': '/ai-procurement-copilot/' + routes[locale] + '#scope-example',
                           'hreflang': lang}
@@ -206,6 +207,49 @@ class Showcase(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'Homepage procurement ownership'):
                     m.connect_procurement_scope_example(prefix + (marker + block + closing) * 2 + following,
                                                         locale)
+
+    def test_supplier_qualification_is_the_first_step_of_the_existing_home_quote_example(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        files = m.files()
+        homes = {'public' + m.home(code) + 'index.html': code for code in routes}
+        homes['public/index.html'] = 'en'
+        marker = '<p data-home-supplier-qualification>'
+        for path, source in files.items():
+            if path not in homes:
+                self.assertNotIn(marker, source, path)
+                continue
+            with self.subTest(path=path):
+                locale = homes[path]
+                self.assertEqual(source.count(marker), 1)
+                self.assertEqual(source, (ROOT / path).read_text())
+                prefix, _, tail = source.partition(marker)
+                block, closing, following = tail.partition('</p>')
+                self.assertTrue(closing)
+                self.assertTrue(following.startswith('<p data-home-procurement-scope>'))
+                card_start = prefix.rsplit('<article', 1)[1]
+                self.assertIn('data-home-guide="field-services-smart-hands-playbook"', card_start)
+                lang = m.COPY[locale]['lang']
+                supplier = {'href': '/vendor-onboarding-copilot/' + routes[locale] + '#onboarding-example',
+                            'hreflang': lang}
+                quote = {'href': '/ai-procurement-copilot/' + routes[locale] + '#scope-example',
+                         'hreflang': lang}
+                self.assertEqual(Page(block).find('a'), [supplier])
+                self.assertEqual(Page(following).find('a')[0], quote)
+                without = prefix + following
+                self.assertEqual(m.connect_supplier_qualification_example(without, locale), source)
+                self.assertEqual(m.connect_supplier_qualification_example(source, locale), source)
+                self.assertEqual(m.protected_parts(without), m.protected_parts(source))
+                self.assertEqual(Page(source).find('a'), [
+                    *Page(prefix).find('a'), supplier, *Page(following).find('a')
+                ])
+                self.assertEqual(Page(without).find('a').count(quote), 1)
+                with self.assertRaisesRegex(AssertionError, 'Homepage supplier ownership'):
+                    m.connect_supplier_qualification_example(
+                        prefix + (marker + block + closing) * 2 + following, locale)
+                with self.assertRaisesRegex(AssertionError, 'Homepage supplier quote anchor'):
+                    m.connect_supplier_qualification_example(without.replace(
+                        '<p data-home-procurement-scope>', '<p data-unknown>'), locale)
 
     def test_homepage_seo_and_cloud_budget_follow_model_cost_without_replacing_tools(self):
         routes = {'en': '', 'pt': 'pt/', 'es': 'es/', 'fr': 'fr/', 'de': 'de/'}
