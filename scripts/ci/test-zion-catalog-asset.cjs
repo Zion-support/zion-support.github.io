@@ -92,3 +92,98 @@ fields.idle.value = '0';
 form.listeners.input[0]();
 assert.match(output.textContent,/USD 0\b/);
 console.log('PASS: offline FinOps interaction, bounded example, prevented submit and zero network');
+
+// Exact production asset: preserve one catalog section, not the scroll offset or search.
+const entriesPath = 'public/assets/js/catalog-entries.js';
+const entries = fs.readFileSync(entriesPath, 'utf8');
+assert.doesNotMatch(entries, /\b(?:fetch|XMLHttpRequest|sendBeacon)\s*\(/, 'Catalog must not send data');
+for (const [width, height] of [[390, 640], [1363, 936]]) {
+  const origin = 'https://ziontechgroup.com';
+  const paths = ['/apps-network/', '/pt/apps-network/', '/es/apps-network/', '/fr/apps-network/', '/de/apps-network/'];
+  const sections = {};
+  const groupsFor = ['money', 'work', 'field'];
+  const categoryLinks = groupsFor.map(id => {
+    const section = {
+      id, hidden: false, bounds: {top: height, bottom: height + 200},
+      querySelectorAll() { return []; },
+      closest() { return null; },
+      getBoundingClientRect() { return this.bounds; }
+    };
+    sections[id] = section;
+    return {hash: '#' + id, textContent: id};
+  });
+  sections['app-checklist'] = {id:'app-checklist', closest() { return null; }};
+  const targetLinks = paths.map(route => new URL(origin + route));
+  const headerAndFooter = [...targetLinks, ...paths.map(route => new URL(origin + route))];
+  const event = new Map();
+  const scrollTasks = new Map();
+  const location = {hash:'', search:'?transient=local'};
+  const document = {
+    activeElement: null,
+    getElementById(id) { return sections[id] || null; },
+    querySelector() { return null; },
+    querySelectorAll(selector) {
+      if (selector === '.langs a[href]') {
+        return headerAndFooter;
+      }
+      assert.equal(selector, '.catalog-jump nav a[href^="#"]');
+      return categoryLinks;
+    }
+  };
+  let timerId = 0;
+  const window = {
+    innerWidth:width, innerHeight:height, scrollY:0,
+    addEventListener(name, callback) { event.set(name, callback); },
+    setTimeout(callback) { scrollTasks.set(++timerId, callback); return timerId; },
+    clearTimeout(id) { scrollTasks.delete(id); }
+  };
+  function settleScroll() {
+    event.get('scroll')();
+    for (const callback of scrollTasks.values()) {
+      callback();
+    }
+    scrollTasks.clear();
+  }
+  function expectLinks(fragment) {
+    assert.deepEqual(headerAndFooter.map(link => link.href),
+      [...paths, ...paths].map(route => origin + route + fragment));
+  }
+
+  vm.runInNewContext(entries, {document, location, window}, {timeout:1000});
+  expectLinks('');
+  window.scrollY = height;
+  sections.money.bounds = {top:-30, bottom:height/3};
+  sections.work.bounds = {top:height/3, bottom:height};
+  settleScroll();
+  expectLinks('#work');
+
+  // A keyboard user focuses ES in the header; the browser brings the header
+  // into view. That movement must not switch the retained category.
+  window.scrollY = 0;
+  document.activeElement = targetLinks[2];
+  sections.money.bounds = {top:0, bottom:height};
+  sections.work.bounds = {top:height, bottom:height*2};
+  settleScroll();
+  expectLinks('#work');
+
+  location.hash = '#field';
+  event.get('hashchange')();
+  expectLinks('#field');
+  location.hash = '#app-checklist';
+  event.get('hashchange')();
+  expectLinks('#app-checklist');
+  location.hash = '#unrecognized';
+  event.get('hashchange')();
+  expectLinks('');
+
+  document.activeElement = null;
+  location.hash = '';
+  event.get('hashchange')();
+  sections.work.hidden = true;
+  event.get('pageshow')();
+  expectLinks('');
+  window.scrollY = height;
+  settleScroll();
+  expectLinks('#money');
+}
+console.log('PASS: localized catalog groups at 390×640 and 1363×936, header/footer, explicit anchors, safe queries.');

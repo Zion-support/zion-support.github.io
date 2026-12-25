@@ -36,6 +36,9 @@
     status.textContent = shown ? status.dataset.results + ' · ' + shown + ' / ' + total : status.dataset.empty;
   }
 
+  let readingGroup = null;
+  let scrollTimer;
+
   function keepEntry() {
     const hash = location.hash;
     const target = document.getElementById(hash.slice(1));
@@ -46,15 +49,52 @@
       target.scrollIntoView();
     }
     for (const link of languages) {
-      link.hash = entry ? hash : '';
+      link.hash = entry ? hash : !hash && readingGroup && !readingGroup.hidden ? readingGroup.id : '';
+    }
+  }
+
+  function trackReadingGroup() {
+    // Language links live at the top and bottom. Moving keyboard focus to a
+    // selector, or returning to the top, is not reading another category.
+    if (location.hash || window.scrollY <= 0 ||
+        Array.from(languages).includes(document.activeElement)) {
+      return;
+    }
+    const height = window.innerHeight;
+    let best = null;
+    for (const { section } of groups) {
+      if (section.hidden) {
+        continue;
+      }
+      const { top, bottom } = section.getBoundingClientRect();
+      const overlap = Math.min(height, bottom) - Math.max(0, top);
+      if (overlap <= 0) {
+        continue;
+      }
+      const centered = top <= height / 2 && bottom >= height / 2;
+      if (!best || (centered && !best.centered) || (centered === best.centered && overlap > best.overlap)) {
+        best = { section, centered, overlap };
+      }
+    }
+    if (best) {
+      readingGroup = best.section;
+      keepEntry();
     }
   }
 
   if (search && groups.length) {
-    query.addEventListener('input', filter);
+    query.addEventListener('input', () => {
+      filter();
+      if (!location.hash) {
+        keepEntry();
+      }
+    });
     search.querySelector('button').addEventListener('click', () => {
       query.value = '';
       filter();
+      if (!location.hash) {
+        keepEntry();
+      }
       query.focus();
     });
     filter();
@@ -62,4 +102,11 @@
   }
   keepEntry();
   window.addEventListener('hashchange', keepEntry);
+  window.addEventListener('pageshow', keepEntry);
+  if (languages.length && groups.length) {
+    window.addEventListener('scroll', () => {
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(trackReadingGroup, 100);
+    }, { passive: true });
+  }
 })();
