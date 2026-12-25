@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 
+const COUNTER_INTERVAL_MS = 16;
+const CLOCK_INTERVAL_MS = 1000;
+const ACTION_LOG_LIMIT = 200;
+
 /* ─── Animated Counter ─── */
 function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: string }) {
   const [count, setCount] = useState(0);
@@ -11,12 +15,12 @@ function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: str
     const end = target;
     if (start === end) {return;}
     const duration = 1500;
-    const increment = end / (duration / 16);
+    const increment = end / (duration / COUNTER_INTERVAL_MS);
     const timer = setInterval(() => {
       start += increment;
       if (start >= end) { setCount(end); clearInterval(timer); }
       else {setCount(Math.floor(start));}
-    }, 16);
+    }, COUNTER_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [target]);
   return <span>{count}{suffix}</span>;
@@ -31,6 +35,9 @@ interface AgentAction {
   impact: string;
   category: 'deploy' | 'content' | 'audit' | 'feature' | 'fix' | 'research' | 'wave';
 }
+
+type LogAgentAction = (action: Omit<AgentAction, 'id' | 'timestamp'>) => void;
+type AgentMonitoringWindow = Window & Partial<Record<'__logAgentAction', LogAgentAction>>;
 
 interface Agent {
   name: string;
@@ -111,13 +118,13 @@ export default function AgentsMonitoring() {
   useEffect(() => { setActions(loadActions()); }, []);
 
   useEffect(() => {
-    (window as any).__logAgentAction = (action: Omit<AgentAction, 'id' | 'timestamp'>) => {
+    (window as AgentMonitoringWindow).__logAgentAction = (action) => {
       const newAction: AgentAction = {
         ...action,
         id: `a${Date.now()}`,
         timestamp: new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ''),
       };
-      const updated = [newAction, ...actions].slice(0, 200);
+      const updated = [newAction, ...actions].slice(0, ACTION_LOG_LIMIT);
       setActions(updated);
       saveActions(updated);
     };
@@ -128,7 +135,7 @@ export default function AgentsMonitoring() {
       timeZone: 'America/Sao_Paulo', hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit'
     }));
     update();
-    const interval = setInterval(update, 1000);
+    const interval = setInterval(update, CLOCK_INTERVAL_MS);
     return () => clearInterval(interval);
   }, []);
 

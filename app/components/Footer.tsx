@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CONTACT_INFO, SOCIAL_LINKS } from '../utils/seoConstants';
 import { CATEGORIES } from '../constants/categories';
 
-const Footer: React.FC = () => {
+const footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   const companyLinks = [
@@ -276,4 +276,4 @@ const Footer: React.FC = () => {
   );
 };
 
-export default Footer;
+export default footer;
