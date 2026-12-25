@@ -7,29 +7,29 @@ import { CATEGORIES, type CategoryMeta } from '@/constants/categories';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 
 // ── Category hex colors (mirrors homepage CATEGORY_HEX) ──────────────────────
-const CATEGORY_HEX: Record<string, string> = {
-  ai: '#8b5cf6',
-  it: '#38bdf8',
-  cloud: '#7dd3fc',
-  security: '#fb923c',
-  data: '#34d399',
-  automation: '#fb7185',
-  'micro-saas': '#fbbf24',
-  devops: '#22d3ee',
-  blockchain: '#fbbf24',
-  iot: '#2dd4bf',
-  'email-intelligence': '#8b5cf6',
-  database: '#3b82f6',
-  collaboration: '#38bdf8',
-  'media-streaming': '#f43f5e',
-  'infrastructure-as-code': '#d97706',
-  'low-code': '#10b981',
-  monitoring: '#3b82f6',
-  logging: '#94a3b8',
-  'security-scanning': '#f97316',
-  'backup-recovery': '#10b981',
-  'identity-management': '#a855f7',
-};
+const CATEGORY_HEX: Record<string, string> = Object.fromEntries<string>([
+  ['ai', '#8b5cf6'],
+  ['it', '#38bdf8'],
+  ['cloud', '#7dd3fc'],
+  ['security', '#fb923c'],
+  ['data', '#34d399'],
+  ['automation', '#fb7185'],
+  ['micro-saas', '#fbbf24'],
+  ['devops', '#22d3ee'],
+  ['blockchain', '#fbbf24'],
+  ['iot', '#2dd4bf'],
+  ['email-intelligence', '#8b5cf6'],
+  ['database', '#3b82f6'],
+  ['collaboration', '#38bdf8'],
+  ['media-streaming', '#f43f5e'],
+  ['infrastructure-as-code', '#d97706'],
+  ['low-code', '#10b981'],
+  ['monitoring', '#3b82f6'],
+  ['logging', '#94a3b8'],
+  ['security-scanning', '#f97316'],
+  ['backup-recovery', '#10b981'],
+  ['identity-management', '#a855f7'],
+]);
 
 const hexToRgba = (hex: string, alpha = 0.35) => {
   const cleaned = hex.replace('#', '');
@@ -40,29 +40,29 @@ const hexToRgba = (hex: string, alpha = 0.35) => {
 };
 
 // ── Related categories mapping ────────────────────────────────────────────────
-const RELATED_CATEGORIES: Record<string, string[]> = {
-  ai: ['data', 'automation', 'security', 'micro-saas'],
-  it: ['cloud', 'devops', 'security', 'database'],
-  cloud: ['devops', 'it', 'monitoring', 'backup-recovery'],
-  security: ['identity-management', 'security-scanning', 'backup-recovery', 'ai'],
-  data: ['ai', 'database', 'monitoring', 'cloud'],
-  automation: ['ai', 'micro-saas', 'low-code', 'devops'],
-  'micro-saas': ['automation', 'low-code', 'collaboration', 'ai'],
-  devops: ['cloud', 'infrastructure-as-code', 'monitoring', 'it'],
-  blockchain: ['security', 'data', 'iot', 'micro-saas'],
-  iot: ['cloud', 'data', 'security', 'automation'],
-  'email-intelligence': ['automation', 'data', 'micro-saas', 'collaboration'],
-  database: ['data', 'it', 'cloud', 'devops'],
-  collaboration: ['micro-saas', 'automation', 'cloud', 'media-streaming'],
-  'media-streaming': ['cloud', 'data', 'infrastructure-as-code', 'micro-saas'],
-  'infrastructure-as-code': ['devops', 'cloud', 'monitoring', 'backup-recovery'],
-  'low-code': ['automation', 'micro-saas', 'collaboration', 'data'],
-  monitoring: ['devops', 'cloud', 'data', 'logging'],
-  logging: ['monitoring', 'devops', 'data', 'backup-recovery'],
-  'security-scanning': ['security', 'identity-management', 'backup-recovery', 'devops'],
-  'backup-recovery': ['cloud', 'infrastructure-as-code', 'security', 'monitoring'],
-  'identity-management': ['security', 'cloud', 'backup-recovery', 'it'],
-};
+const RELATED_CATEGORIES: Record<string, string[]> = Object.fromEntries<string[]>([
+  ['ai', ['data', 'automation', 'security', 'micro-saas']],
+  ['it', ['cloud', 'devops', 'security', 'database']],
+  ['cloud', ['devops', 'it', 'monitoring', 'backup-recovery']],
+  ['security', ['identity-management', 'security-scanning', 'backup-recovery', 'ai']],
+  ['data', ['ai', 'database', 'monitoring', 'cloud']],
+  ['automation', ['ai', 'micro-saas', 'low-code', 'devops']],
+  ['micro-saas', ['automation', 'low-code', 'collaboration', 'ai']],
+  ['devops', ['cloud', 'infrastructure-as-code', 'monitoring', 'it']],
+  ['blockchain', ['security', 'data', 'iot', 'micro-saas']],
+  ['iot', ['cloud', 'data', 'security', 'automation']],
+  ['email-intelligence', ['automation', 'data', 'micro-saas', 'collaboration']],
+  ['database', ['data', 'it', 'cloud', 'devops']],
+  ['collaboration', ['micro-saas', 'automation', 'cloud', 'media-streaming']],
+  ['media-streaming', ['cloud', 'data', 'infrastructure-as-code', 'micro-saas']],
+  ['infrastructure-as-code', ['devops', 'cloud', 'monitoring', 'backup-recovery']],
+  ['low-code', ['automation', 'micro-saas', 'collaboration', 'data']],
+  ['monitoring', ['devops', 'cloud', 'data', 'logging']],
+  ['logging', ['monitoring', 'devops', 'data', 'backup-recovery']],
+  ['security-scanning', ['security', 'identity-management', 'backup-recovery', 'devops']],
+  ['backup-recovery', ['cloud', 'infrastructure-as-code', 'security', 'monitoring']],
+  ['identity-management', ['security', 'cloud', 'backup-recovery', 'it']],
+]);
 
 // ── Featured service selection per category ───────────────────────────────────
 function getFeaturedForCategory(catKey: string, services: Service[]): Service[] {
