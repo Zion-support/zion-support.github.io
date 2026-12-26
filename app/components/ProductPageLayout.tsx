@@ -1,4 +1,3 @@
-import { ReactNode } from 'react';
 import Link from 'next/link';
 import RelatedApps from './RelatedApps';
 
@@ -26,7 +25,7 @@ interface ProductPageLayoutProps {
   };
 }
 
-export default function ProductPageLayout({ data }: ProductPageLayoutProps) {
+export default function productPageLayout({ data }: ProductPageLayoutProps) {
   return (
     <div className="min-h-screen bg-slate-950 py-20">
       <div className="container-page">
