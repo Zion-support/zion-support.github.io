@@ -1,7 +1,7 @@
 {
   "en": {
-    "title": "CPU jumped from 45% to 92%. What changed?",
-    "intro": "That’s a rise of 47 percentage points. Compare the reading with normal variation before investigating a cause. Then estimate how much server capacity you might need next year.",
+    "title": "What if each page visit transferred half as much data?",
+    "intro": "At 100,000 visits a month, reducing the transfer per visit from 2.4 to 1.2 MB brings the estimate from 45.8 to 22.9 kg of CO₂ per month. This example covers data transfer only.",
     "cpu": "Check a CPU reading",
     "capacity": "Project server demand",
     "carbon": "Estimate page emissions",
@@ -9,8 +9,8 @@
     "all": "Explore 24 scenario calculators"
   },
   "pt": {
-    "title": "A CPU passou de 45% para 92%. O que mudou?",
-    "intro": "O uso subiu 47 pontos percentuais. Compare a leitura com a variação habitual antes de investigar a causa. Depois, estime quantos servidores serão necessários no próximo ano.",
+    "title": "E se cada acesso transferisse metade dos dados?",
+    "intro": "Com 100 mil acessos por mês, reduzir a transferência por acesso de 2,4 para 1,2 MB leva a estimativa de 45,8 para 22,9 kg de CO₂ por mês. O exemplo considera apenas a transferência de dados.",
     "cpu": "Conferir uma leitura de CPU",
     "capacity": "Projetar a demanda de servidores",
     "carbon": "Estimar as emissões da página",
@@ -18,8 +18,8 @@
     "all": "Explorar 24 simuladores"
   },
   "es": {
-    "title": "La CPU pasó del 45% al 92%. ¿Qué cambió?",
-    "intro": "El uso subió 47 puntos porcentuales. Compara la lectura con la variación habitual antes de investigar la causa. Después, estima cuántos servidores necesitarás el próximo año.",
+    "title": "¿Y si cada visita transfiriera la mitad de los datos?",
+    "intro": "Con 100.000 visitas al mes, reducir la transferencia por visita de 2,4 a 1,2 MB baja la estimación de 45,8 a 22,9 kg de CO₂ mensuales. El ejemplo solo considera la transferencia de datos.",
     "cpu": "Comprobar una lectura de CPU",
     "capacity": "Proyectar la demanda de servidores",
     "carbon": "Estimar las emisiones de la página",
@@ -27,8 +27,8 @@
     "all": "Explorar 24 simuladores"
   },
   "fr": {
-    "title": "La charge CPU passe de 45 % à 92 %. Que se passe-t-il ?",
-    "intro": "La hausse atteint 47 points de pourcentage. Comparez la mesure aux variations habituelles avant d’en rechercher la cause. Estimez ensuite le nombre de serveurs nécessaires l’an prochain.",
+    "title": "Et si chaque visite transférait moitié moins de données ?",
+    "intro": "À 100 000 visites par mois, passer de 2,4 à 1,2 Mo transférés par visite fait passer l’estimation mensuelle de 45,8 à 22,9 kg de CO₂. L’exemple couvre uniquement le transfert de données.",
     "cpu": "Vérifier une mesure CPU",
     "capacity": "Estimer les besoins en serveurs",
     "carbon": "Estimer les émissions de la page",
@@ -36,8 +36,8 @@
     "all": "Explorer les 24 simulateurs"
   },
   "de": {
-    "title": "Die CPU-Last steigt von 45 % auf 92 %. Was hat sich geändert?",
-    "intro": "Das sind 47 Prozentpunkte mehr. Vergleichen Sie den Messwert mit den üblichen Schwankungen, bevor Sie nach der Ursache suchen. Schätzen Sie dann den Serverbedarf für das nächste Jahr.",
+    "title": "Was, wenn pro Seitenaufruf nur halb so viele Daten übertragen würden?",
+    "intro": "Bei 100.000 Aufrufen im Monat sinkt die Schätzung von 45,8 auf 22,9 kg CO₂ pro Monat, wenn je Aufruf statt 2,4 nur 1,2 MB übertragen werden. Das Beispiel berücksichtigt nur die Datenübertragung.",
     "cpu": "CPU-Messwert prüfen",
     "capacity": "Serverbedarf schätzen",
     "carbon": "Emissionen der Webseite schätzen",
