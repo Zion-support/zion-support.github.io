@@ -21,6 +21,7 @@ const LABELS = {
 };
 const GUIDE = locale => '/apps/field-service-evidence-guide' + (locale === 'en' ? '' : '.' + (locale === 'pt' ? 'pt-br' : locale)) + '.html';
 const MAP = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/discovery-app-paths.html';
+const SHOWCASE = locale => (locale === 'en' ? '' : '/' + locale) + '/apps-network-showcase/';
 const CATALOG = locale => (locale === 'en' ? '' : '/' + locale) + '/apps/';
 const HTML_ENTITIES = new Map([['&', '&amp;'], ['<', '&lt;'], ['>', '&gt;'], ['"', '&quot;'], ["'", '&#39;']]);
 const esc = text => String(text).replace(/[&<>"']/g, char => HTML_ENTITIES.get(char));
@@ -154,7 +155,7 @@ function run(output = 'out') {
     const block = '<section class="card" lang="' + LANG[locale] + '" data-field-evidence-home="2026-11-24">' +
       '<h2>' + esc(label[0]) + '</h2><p>' + esc(label[1]) + '</p><p>' +
       '<a href="' + GUIDE(locale) + '">' + esc(label[2]) + '</a> · ' +
-      '<a href="' + MAP(locale) + '">' + esc(label[3]) + '</a> · ' +
+      '<a href="' + SHOWCASE(locale) + '">' + esc(label[3]) + '</a> · ' +
       '<a href="' + CATALOG(locale) + '">' + esc(label[4]) + '</a></p></section>';
     html = owned(html, 'field-evidence-locales', block);
     put(url, html);
