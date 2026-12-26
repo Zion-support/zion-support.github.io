@@ -74,15 +74,50 @@ jobs:
         if: false
         run: sleep 120
 
-      - name: Sitemap validation (production URLs)
+      - name: Sitemap validation (production sitemap root)
         run: |
-          SITE="https://ziontechgroup.com"
+          set -euo pipefail
           echo "## Production Sitemap Validation" >> "$GITHUB_STEP_SUMMARY"
-          npm run sitemap:validate 2>&1 | tee sitemap-output.txt || true
-          if grep -q "valid\|OK\|✓" sitemap-output.txt 2>/dev/null; then
-            echo "✅ Sitemap validation completed" >> "$GITHUB_STEP_SUMMARY"
+          if python3 - <<'PY' 2>&1 | tee sitemap-output.txt; then
+          import re
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          url = "https://ziontechgroup.com/sitemap.xml"
+          limit = 4_000_000
+          namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          try:
+              opener = urllib.request.build_opener(NoRedirect())
+              with opener.open(url, timeout=15) as response:
+                  if response.status != 200:
+                      raise ValueError(f"expected HTTP 200, got {response.status}")
+                  data = response.read(limit + 1)
+              if not data or len(data) > limit:
+                  raise ValueError("empty sitemap or response exceeds 4,000,000 bytes")
+              xml = data.decode("utf-8-sig")
+              if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", xml, re.IGNORECASE):
+                  raise ValueError("DTD and entity declarations are not supported")
+              root = ET.fromstring(xml)
+              entries = {namespace + "sitemapindex": "sitemap", namespace + "urlset": "url"}
+              if root.tag not in entries:
+                  raise ValueError("unexpected sitemap root or namespace")
+              locations = root.findall(f"{namespace}{entries[root.tag]}/{namespace}loc")
+              if not any((item.text or "").strip() for item in locations):
+                  raise ValueError("sitemap has no locations")
+          except (OSError, ValueError, ET.ParseError) as exc:
+              raise SystemExit(f"Live sitemap check failed: {exc}") from None
+
+          print(f"Live sitemap root OK: {url}")
+          PY
+            echo "✅ Live sitemap root validated (child URLs not checked)." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "⚠️ Review sitemap output above" >> "$GITHUB_STEP_SUMMARY"
+            echo "⚠️ Live sitemap root check failed. See sitemap-output.txt." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
         continue-on-error: true
 
