@@ -324,7 +324,7 @@ ${LANGS.map((l) => `  <link rel="alternate" hreflang="${l.code}" href="${pageUrl
   url: canonical,
   inLanguage: lang.htmlLang,
   numberOfItems: appsNetworkCatalog.length,
-  hasPart: appsNetworkCatalog.map((a) => ({ '@type': 'SoftwareApplication', name: a.name, url: `${SITE}${hrefFor(lang, a.href)}` })),
+  hasPart: appsNetworkCatalog.map((a) => ({ '@type': 'SoftwareApplication', name: nameOf(a, lang.code), url: `${SITE}${hrefFor(lang, a.href)}` })),
 })}</script>
 <style>${css}</style>
 </head>
