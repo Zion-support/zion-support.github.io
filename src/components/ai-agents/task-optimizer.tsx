@@ -35,7 +35,9 @@ export default function AITaskOptimizer() {
   };
 
   const addTask = () => {
-    if (!newTask.trim()) return;
+    if (!newTask.trim()) {
+      return;
+    }
     setTasks([...tasks, { id: Date.now().toString(), text: newTask, priority: 'medium', completed: false }]);
     setNewTask('');
   };
@@ -85,7 +87,7 @@ export default function AITaskOptimizer() {
 
       {/* Task List */}
       <div className="space-y-2 mb-4">
-        {tasks.map((task, index) => (
+        {tasks.map((task) => (
           <div
             key={task.id}
             className={`p-3 rounded-lg border flex items-start space-x-3 ${
