@@ -15,7 +15,7 @@ const APPS: { slug: string; title: string; emoji: string; blurb: string }[] = [
   { slug: 'zion-ai-marketing-automation', title: 'AI Marketing Automation', emoji: '📣', blurb: 'Campaigns, segmentation and reporting.' },
 ];
 
-export default function AppsNetworkShowcase() {
+export default function appsNetworkShowcase() {
   return (
     <section className="py-20 bg-slate-900/20 border-t border-slate-800/60">
       <div className="container-page">
@@ -30,6 +30,14 @@ export default function AppsNetworkShowcase() {
             Ready-to-use AI products that plug into your operation — field service,
             help desk, incident response, scheduling, procurement and more.
           </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-3">
+            <Link href="/apps-network/" className="font-semibold text-amber-300 hover:text-amber-200">
+              Browse the full Apps Network
+            </Link>
+            <Link href="/en/discovery/" className="font-semibold text-slate-200 hover:text-white">
+              Start free online Discovery
+            </Link>
+          </div>
         </div>
         <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {APPS.map((app) => (
