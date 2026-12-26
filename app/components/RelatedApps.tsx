@@ -12,7 +12,7 @@ const RELATED_APPS: { slug: string; title: string; emoji: string }[] = [
   { slug: 'zion-ai-quality-insights', title: 'AI Quality Insights', emoji: '✅' },
 ];
 
-export default function RelatedApps() {
+export default function relatedApps() {
   return (
     <div className="glass-card mb-12">
       <h2 className="text-2xl font-semibold text-white mb-6">Explore more Zion apps</h2>
@@ -28,6 +28,12 @@ export default function RelatedApps() {
           </Link>
         ))}
       </div>
+      <Link
+        href="/apps-network-showcase/"
+        className="mt-6 inline-block text-sm font-semibold text-purple-300 hover:text-purple-200"
+      >
+        Explore the Zion Apps Network
+      </Link>
     </div>
   );
 }
