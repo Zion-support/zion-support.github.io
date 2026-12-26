@@ -132,14 +132,14 @@ export default function SecurityComplianceShowcase() {
         {/* Tab Navigation */}
         <div className="flex flex-wrap justify-center gap-4 mb-12">
           {[
-            { id: 'phishing', label: '🎣 Phishing Detection' },
-            { id: 'dlp', label: '🔒 Data Loss Prevention' },
-            { id: 'compliance', label: '📋 Compliance' },
-            { id: 'training', label: '🎯 Security Training' }
+            { id: 'phishing' as const, label: '🎣 Phishing Detection' },
+            { id: 'dlp' as const, label: '🔒 Data Loss Prevention' },
+            { id: 'compliance' as const, label: '📋 Compliance' },
+            { id: 'training' as const, label: '🎯 Security Training' }
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`px-6 py-3 rounded-lg font-semibold transition-all ${
                 activeTab === tab.id
                   ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white shadow-lg'

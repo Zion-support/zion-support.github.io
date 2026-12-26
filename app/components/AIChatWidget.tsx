@@ -1,1 +1,1 @@
-export default function AIChatWidget() { return null; }
+export default function aiChatWidget() { return null; }

@@ -5,7 +5,7 @@ type SEOHeadProps = {
   children?: React.ReactNode;
 };
 
-const SEOHead = ({ children }: SEOHeadProps) => {
+const seoHead = ({ children }: SEOHeadProps) => {
   return (
     <Head>
       {children}
@@ -13,4 +13,4 @@ const SEOHead = ({ children }: SEOHeadProps) => {
   );
 };
 
-export default SEOHead;
+export default seoHead;

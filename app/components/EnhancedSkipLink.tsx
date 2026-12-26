@@ -7,7 +7,7 @@ interface EnhancedSkipLinkProps {
   children?: React.ReactNode;
 }
 
-const EnhancedSkipLink: React.FC<EnhancedSkipLinkProps> = ({ className = '', children }) => {
+const enhancedSkipLink: React.FC<EnhancedSkipLinkProps> = ({ className = '', children }) => {
   return (
     <nav className={`enhancedskiplink-component ${className}`} aria-label="Skip links">
       {children || (
@@ -27,6 +27,6 @@ const EnhancedSkipLink: React.FC<EnhancedSkipLinkProps> = ({ className = '', chi
   );
 };
 
-EnhancedSkipLink.displayName = 'EnhancedSkipLink';
+enhancedSkipLink.displayName = 'EnhancedSkipLink';
 
-export default EnhancedSkipLink;
+export default enhancedSkipLink;

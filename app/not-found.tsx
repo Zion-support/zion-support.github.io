@@ -13,7 +13,7 @@ const POPULAR = [
   { href: '/health/', label: 'Health' },
 ];
 
-export default function NotFound() {
+export default function notFound() {
   return (
     <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-4">
       <div className="text-center max-w-2xl w-full">

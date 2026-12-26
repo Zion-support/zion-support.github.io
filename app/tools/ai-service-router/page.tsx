@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function ToolsAlias() {
+export default function toolsAlias() {
   redirect('/contact');
 }

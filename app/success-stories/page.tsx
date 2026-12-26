@@ -27,7 +27,7 @@ const metrics = [
   { label: 'Industries served', value: '9+' },
 ];
 
-export default function SuccessStoriesPage() {
+export default function successStoriesPage() {
   return (
     <div className="min-h-screen bg-slate-950">
       <section className="relative overflow-hidden pt-20 pb-16 bg-gradient-to-b from-slate-950 to-slate-900">

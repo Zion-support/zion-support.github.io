@@ -78,7 +78,7 @@ function HBar({ label, value, max, color, showPercent = true }: { label: string;
 }
 
 // Export data as JSON
-function exportToJSON(data: any, filename: string) {
+function exportToJSON(data: unknown, filename: string) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

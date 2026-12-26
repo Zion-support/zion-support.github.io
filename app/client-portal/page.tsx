@@ -95,7 +95,7 @@ export default function ClientPortalPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [newTicketSubject, setNewTicketSubject] = useState('');
-  const [newTicketPriority, setNewTicketPriority] = useState<'critical' | 'high' | 'medium' | 'low'>('medium');
+  const [newTicketPriority, setNewTicketPriority] = useState<Ticket['priority']>('medium');
   const [showTicketForm, setShowTicketForm] = useState(false);
 
   if (!isLoggedIn) {
@@ -416,7 +416,7 @@ export default function ClientPortalPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium mb-1">Priority</label>
-                      <select value={newTicketPriority} onChange={(e) => setNewTicketPriority(e.target.value as any)}
+                      <select value={newTicketPriority} onChange={(e) => setNewTicketPriority(e.target.value as Ticket['priority'])}
                         className="w-full px-4 py-2 border rounded-lg">
                         <option value="low">Low</option>
                         <option value="medium">Medium</option>

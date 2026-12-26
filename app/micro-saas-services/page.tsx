@@ -2,7 +2,7 @@
 export const metadata = { title: 'Micro SaaS Services', description: 'Ready-to-use micro-SaaS products from Zion Tech Group. AI-powered tools and platforms for your business.' };
 import Link from 'next/link';
 
-export default function MicroSaaSListPage() {
+export default function microSaaSListPage() {
   const services = [
     { icon: '🧾', name: 'AI Invoice Processor', href: '/micro-saas/ai-invoice-processing', desc: 'Automated invoice extraction and processing.' },
     { icon: '📝', name: 'Content Writer Pro', href: '/micro-saas/ai-content-writer-pro', desc: 'AI-powered content generation for blogs, ads, and social.' },

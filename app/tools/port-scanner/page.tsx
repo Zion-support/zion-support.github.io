@@ -9,7 +9,7 @@ export default function PortScannerPage() {
   useEffect(() => { pingTool('port-scanner'); }, []);
 
   const [host, setHost] = useState('');
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<Array<{ port: number; name: string; desc: string; open: boolean; dnsResolves?: boolean; error?: string }>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -54,7 +54,7 @@ export default function PortScannerPage() {
             { signal: AbortSignal.timeout(4000) }
           );
           const dnsData = await dnsResp.json();
-          const reachable = dnsData?.Answer?.some((a: any) => a.type === 1) ?? false;
+          const reachable = dnsData?.Answer?.some((a: { type?: unknown }) => a.type === 1) ?? false;
           
           // If DNS resolves, try a lightweight HTTP check to common web ports
           let portOpen = false;

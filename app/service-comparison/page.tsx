@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function ServiceComparisonAlias() {
+export default function serviceComparisonAlias() {
   redirect('/services');
 }

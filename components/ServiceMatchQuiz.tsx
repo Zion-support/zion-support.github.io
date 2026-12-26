@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { allServices } from '../app/data/servicesData';
+import { allServices, type Service } from '../app/data/servicesData';
 
 // ── Quiz Questions ──
 const QUESTIONS = [
@@ -111,7 +111,7 @@ const BUDGET_TIERS: Record<string, { min: number; max: number; label: string }> 
 };
 
 interface QuizResult {
-  services: any[];
+  services: Service[];
   score: number;
   category: string;
   categoryLabel: string;
@@ -122,7 +122,7 @@ interface QuizResult {
 function parsePrice(pricing: Record<string, string>): number {
   const firstPrice = Object.values(pricing || {})[0] || '';
   const match = firstPrice.match(/\$?([\d,]+)/);
-  if (match) return parseInt(match[1].replace(/,/g, ''), 10);
+  if (match) {return parseInt(match[1].replace(/,/g, ''), 10);}
   return 0;
 }
 
@@ -133,22 +133,22 @@ function calculateResults(answers: Record<string, string>): QuizResult {
   const budgetTier = BUDGET_TIERS[answers.budget] || BUDGET_TIERS['exploring'];
 
   // Score each service
-  const scored = allSvcs.map((s: any) => {
+  const scored = allSvcs.map((s) => {
     let score = 0;
     const sCat = s.category || '';
 
     // Industry match (strong signal)
-    if (sCat === industryCat) score += 30;
+    if (sCat === industryCat){score += 30;}
 
     // Challenge match
-    if (challengeBoost.includes(sCat)) score += 20;
+    if (challengeBoost.includes(sCat)){score += 20;}
 
     // Popular services get a boost
-    if (s.popular) score += 15;
+    if (s.popular){score += 15;}
 
     // Price match
     const price = parsePrice(s.pricing);
-    if (price >= budgetTier.min && price <= budgetTier.max) score += 10;
+    if (price >= budgetTier.min && price <= budgetTier.max) {score += 10;}
 
     // Feature richness
     score += Math.min((s.features?.length || 0) * 2, 10);
@@ -159,11 +159,11 @@ function calculateResults(answers: Record<string, string>): QuizResult {
 
   // Sort and take top 5
   const topServices = scored
-    .sort((a: any, b: any) => b._score - a._score)
+    .sort((a, b) => b._score - a._score)
     .slice(0, 5);
 
   // Calculate overall match score
-  const avgScore = topServices.reduce((sum: number, s: any) => sum + s._score, 0) / topServices.length;
+  const avgScore = topServices.reduce((sum: number, s) => sum + s._score, 0) / topServices.length;
   const matchScore = Math.min(Math.round((avgScore / 80) * 100), 98);
 
   // Estimate ROI based on challenge + budget
@@ -341,7 +341,7 @@ export default function ServiceMatchQuiz() {
               🏆 Top {results.services.length} Recommended Services
             </h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-              {results.services.map((service: any, i: number) => (
+              {results.services.map((service, i: number) => (
                 <Link
                   key={service.id}
                   href={`/services/${service.id}`}

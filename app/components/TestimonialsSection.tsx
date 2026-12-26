@@ -36,7 +36,7 @@ function TestimonialSchema({ t }: { t: Testimonial }) {
 function Stars({ rating }: { rating: number }) {
   return (
     <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, i) => (
+      {Array.from({ length: 5 }, (unused, i) => (
         <span key={i} className={`text-base leading-none ${i < rating ? 'opacity-100' : 'opacity-25'}`}>
           ★
         </span>

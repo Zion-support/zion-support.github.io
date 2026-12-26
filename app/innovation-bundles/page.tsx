@@ -2,7 +2,7 @@
 export const metadata = { title: 'Innovation Bundles', description: 'Curated bundles of AI and IT services at discounted prices. Combine solutions for maximum impact.' };
 import Link from 'next/link';
 
-export default function InnovationBundlesPage() {
+export default function innovationBundlesPage() {
   const bundles = [
     { name: 'AI Starter Bundle', price: '$997/mo', original: '$1,497', savings: '33%', services: ['AI Chatbot Builder', 'Email Automation', 'Analytics Dashboard', 'Basic Support'], emoji: '🚀' },
     { name: 'Cloud Migration Bundle', price: '$4,997/mo', original: '$7,497', savings: '33%', services: ['Cloud Infrastructure', 'Data Migration', 'Security Audit', 'DevOps Setup', 'Training'], emoji: '☁️' },

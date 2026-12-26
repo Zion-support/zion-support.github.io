@@ -15,7 +15,7 @@ const APPS: { slug: string; title: string; emoji: string; blurb: string }[] = [
   { slug: 'zion-ai-marketing-automation', title: 'AI Marketing Automation', emoji: '📣', blurb: 'Campaigns, segmentation and reporting.' },
 ];
 
-export default function AppsNetworkShowcase() {
+export default function appsNetworkShowcase() {
   return (
     <section className="py-20 bg-slate-900/20 border-t border-slate-800/60">
       <div className="container-page">

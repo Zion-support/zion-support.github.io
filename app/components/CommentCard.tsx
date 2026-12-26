@@ -22,7 +22,7 @@ const STATUS_COLOR: Record<string, string> = {
   neutral: 'border-slate-700 bg-slate-900/60',
 };
 
-export default function CommentCard({ header, children, status = 'neutral', badge }: CommentCardProps) {
+export default function commentCard({ header, children, status = 'neutral', badge }: CommentCardProps) {
   return (
     <div className={`border rounded-xl p-5 transition ${STATUS_COLOR[status]}`}>
       <div className="flex items-center gap-3">

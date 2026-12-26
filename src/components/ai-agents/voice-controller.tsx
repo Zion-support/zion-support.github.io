@@ -2,6 +2,23 @@
 
 import { useState, useEffect, useRef } from 'react';
 
+interface RecognitionResultEvent {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+
+interface RecognitionSession {
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: RecognitionResultEvent) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+type RecognitionConstructor = new () => RecognitionSession;
+type RecognitionWindow = Window & Partial<Record<'SpeechRecognition' | 'webkitSpeechRecognition', RecognitionConstructor>>;
+
 interface VoiceCommand {
   id: string;
   command: string;
@@ -16,16 +33,16 @@ export default function AIVoiceController() {
   const [commands, setCommands] = useState<VoiceCommand[]>([]);
   const [aiResponse, setAiResponse] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionSession | null>(null);
 
   useEffect(() => {
     if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      recognitionRef.current = new SpeechRecognition();
+      const speechRecognition = (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition!;
+      recognitionRef.current = new speechRecognition();
       recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event: RecognitionResultEvent) => {
         const current = event.resultIndex;
         const result = event.results[current][0].transcript;
         setTranscript(result);
@@ -91,7 +108,7 @@ export default function AIVoiceController() {
   };
 
   const handleTranscriptSubmit = async () => {
-    if (!transcript.trim()) return;
+    if (!transcript.trim()) {return;}
     await processCommand(transcript.trim());
     setTranscript('');
   };
@@ -122,7 +139,7 @@ export default function AIVoiceController() {
         <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
           <div className="flex items-center space-x-3">
             <div className="flex space-x-1">
-              {[...Array(5)].map((_, i) => (
+              {[...Array(5)].map((unused, i) => (
                 <div
                   key={i}
                   className="w-2 bg-blue-600 rounded-full animate-pulse"

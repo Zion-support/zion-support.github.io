@@ -68,7 +68,7 @@ const tools = [
   { id: 'free-tools-hub', icon: '🧲', title: 'Free Services & Tools Hub', desc: 'Explore Zion free tools and IT/AI services in one place', category: 'Growth' },
 ];
 
-export default function ToolsPage() {
+export default function toolsPage() {
   const categories = [...new Set(tools.map(t => t.category))];
 
   return (

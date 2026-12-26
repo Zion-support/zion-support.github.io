@@ -11,13 +11,12 @@ export default function Page() {
       <div className="text-sm text-slate-500 mb-8">Published: 2026-07-23</div>
       <div
         className="prose prose-invert max-w-none text-slate-300 leading-relaxed"
-        dangerouslySetInnerHTML={{
-          __html: `<p>Managed AI IT services let MSPs move from reactive break-fix support to predictable, automated operations. This playbook covers the workflows that are proving most impactful in 2026: automated intake, observability-driven response, and outcome-based packaging.</p>
-<ul><li>Automated ticket intake and classification reduce first-response time</li><li>Observability and alert automation lower MTTR and manual noise</li><li>Managed pricing models improve retention and net revenue retention</li></ul>
-<p><a href="/services/?category=automation">Explore automation services</a></p>
-<p><a href="/contact">Talk to our team</a></p>`,
-        }}
-      />
+      >
+        <p>Managed AI IT services let MSPs move from reactive break-fix support to predictable, automated operations. This playbook covers the workflows that are proving most impactful in 2026: automated intake, observability-driven response, and outcome-based packaging.</p>{'\n'}
+        <ul><li>Automated ticket intake and classification reduce first-response time</li><li>Observability and alert automation lower MTTR and manual noise</li><li>Managed pricing models improve retention and net revenue retention</li></ul>{'\n'}
+        <p><a href="/services/?category=automation">Explore automation services</a></p>{'\n'}
+        <p><a href="/contact">Talk to our team</a></p>
+      </div>
     </article>
   );
 }

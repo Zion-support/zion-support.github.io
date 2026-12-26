@@ -8,7 +8,7 @@ export const metadata = {
   keywords: 'healthcare AI, medical diagnosis, case study, AI implementation, healthcare technology',
 };
 
-export default function HealthcareAIDiagnosisCaseStudy() {
+export default function healthcareAIDiagnosisCaseStudy() {
   return (
     <main className="min-h-screen bg-slate-950">
       {/* JSON-LD Structured Data */}
