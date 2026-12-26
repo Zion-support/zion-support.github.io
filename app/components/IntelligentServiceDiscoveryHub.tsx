@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '../data/servicesData';
 
@@ -43,7 +43,7 @@ const INDUSTRY_SERVICES = [
   { key: 'healthcare-&-life-sciences', label: 'Healthcare & Life Sciences', icon: '🏥', color: 'from-pink-500 to-rose-500', count: 12, sample: 'AI Drug Discovery & Molecular Design' },
 ];
 
-// AI-powered matching weights
+// Local catalog matching weights
 const MATCH_WEIGHTS = {
   title: 3,
   description: 2,
@@ -66,7 +66,21 @@ interface SmartRecommendation {
   matchReasons: string[];
 }
 
-export default function IntelligentServiceDiscoveryHub() {
+function formatServicePrice(pricing: unknown): string {
+  if (!pricing || typeof pricing !== 'object' || Array.isArray(pricing)) {
+    return 'Contact for pricing';
+  }
+  const [value] = Object.values(pricing);
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    return value.toLocaleString('en-US');
+  }
+  return 'Contact for pricing';
+}
+
+const INTELLIGENT_SERVICE_DISCOVERY_HUB = () => {
   const [state, setState] = useState<DiscoveryState>({
     query: '',
     industry: null,
@@ -74,16 +88,14 @@ export default function IntelligentServiceDiscoveryHub() {
     maxResults: 12,
   });
 
-  const [smartRecommendations, setSmartRecommendations] = useState<SmartRecommendation[]>([]);
-
-  // AI-powered service matching
-  const matchedServices = useMemo(() => {
+  // Derive recommendations directly so initial rendering includes the catalog.
+  const smartRecommendations = useMemo(() => {
     const services = allServices as Service[];
     let results: SmartRecommendation[] = [];
 
     // If we have a query, do smart matching
     if (state.query.trim()) {
-      const query = state.query.toLowerCase();
+      const query = state.query.trim().toLowerCase();
       results = services.map(service => {
         let score = 0;
         const matchReasons: string[] = [];
@@ -162,11 +174,6 @@ export default function IntelligentServiceDiscoveryHub() {
     return results;
   }, [state]);
 
-  // Update smart recommendations when state changes
-  useEffect(() => {
-    setSmartRecommendations(matchedServices);
-  }, [matchedServices]);
-
   // Handle query change
   const handleQueryChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setState(prev => ({ ...prev, query: e.target.value }));
@@ -189,15 +196,16 @@ export default function IntelligentServiceDiscoveryHub() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-900/30 border border-purple-500/30 text-purple-300 text-sm mb-6">
             <span className="text-green-400">✨</span>
-            <span>AI-Powered Service Discovery</span>
+            <span>AI &amp; IT service catalog</span>
           </div>
           <h2 className="text-3xl md:text-5xl font-bold mb-6">
             <span className="bg-gradient-to-r from-violet-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
-              Find Your Perfect AI & IT Solution
+              Explore AI &amp; IT services
             </span>
           </h2>
           <p className="text-xl text-slate-300 mb-8 max-w-3xl mx-auto leading-relaxed">
-            Describe your needs in plain language — our AI agents match you to the best-fit services from our catalog of {allServices.length}+ solutions.
+            Search {allServices.length} catalog entries by keyword or browse by industry and category.
+            Use the free online Discovery questionnaire to explore resources for your business process.
           </p>
 
           {/* ── Smart Search Bar ── */}
@@ -205,6 +213,7 @@ export default function IntelligentServiceDiscoveryHub() {
             <div className="relative">
               <input
                 type="text"
+                aria-label="Search services"
                 placeholder="e.g., 'automate customer support', 'secure cloud migration', 'predictive maintenance'..."
                 value={state.query}
                 onChange={handleQueryChange}
@@ -218,9 +227,11 @@ export default function IntelligentServiceDiscoveryHub() {
             {/* ── Quick Filters ── */}
             <div className="flex flex-wrap justify-center gap-2 mt-4">
               <button
-                onClick={() => setState(prev => ({ ...prev, category: null, query: '' }))}
+                type="button"
+                onClick={resetFilters}
+                aria-pressed={!state.category && !state.query && !state.industry}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  !state.category && !state.query 
+                  !state.category && !state.query && !state.industry
                     ? 'bg-purple-600 text-white' 
                     : 'bg-slate-800/50 text-slate-300 hover:bg-slate-700/60'
                 }`}
@@ -282,7 +293,7 @@ export default function IntelligentServiceDiscoveryHub() {
         {/* ── Smart Recommendations Grid ── */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-12">
           {smartRecommendations.length > 0 ? (
-            smartRecommendations.map(({ service, score, matchReasons }) => (
+            smartRecommendations.map(({ service }) => (
               <Link
                 key={service.id}
                 href={service.href}
@@ -312,7 +323,7 @@ export default function IntelligentServiceDiscoveryHub() {
 
                 <div className="mt-auto pt-2 border-t border-slate-700/40 flex justify-between items-center">
                   <span className="text-xs text-purple-400 font-semibold">
-                    From {(service.pricing as Record<string, string>)[Object.keys(service.pricing)[0]]}/mo
+                    {formatServicePrice(service.pricing)}
                   </span>
                   <span className="text-purple-300 text-xs font-semibold group-hover:translate-x-1 transition-transform">
                     View →
@@ -402,22 +413,23 @@ export default function IntelligentServiceDiscoveryHub() {
           </div>
         </div>
 
-        {/* ── AI Agent Assistance CTA ── */}
+        {/* ── Free Online Discovery CTA ── */}
         <div className="glass-card p-6 border border-purple-500/20 bg-gradient-to-br from-purple-900/20 to-pink-900/20">
           <div className="flex flex-col md:flex-row items-center gap-4">
             <div className="text-3xl">🤖</div>
             <div className="text-center md:text-left">
               <h3 className="text-xl font-bold text-white mb-2">Need Help Finding the Right Solution?</h3>
               <p className="text-slate-300 mb-4 max-w-md">
-                Our AI agents can provide personalized recommendations based on your specific requirements.
+                Answer seven business questions online for free. See up to four suggested resources
+                and request an email copy for you and the Zion commercial team.
               </p>
             </div>
             <div className="flex gap-3">
               <Link
-                href="/configurator"
+                href="/en/discovery/#dq"
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:from-purple-500 hover:to-pink-500 transition-all"
               >
-                AI Configurator
+                Start free Discovery
               </Link>
               <Link
                 href="/contact"
@@ -431,4 +443,6 @@ export default function IntelligentServiceDiscoveryHub() {
       </div>
     </section>
   );
-}
+};
+
+export default INTELLIGENT_SERVICE_DISCOVERY_HUB;
