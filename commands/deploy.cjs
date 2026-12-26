@@ -29,7 +29,7 @@ function writeDeployLock() {
 
 function clearDeployLock() {
   try {
-    if (fs.existsSync(DEPLOY_LOCK_PATH)) fs.unlinkSync(DEPLOY_LOCK_PATH);
+    if (fs.existsSync(DEPLOY_LOCK_PATH)) {fs.unlinkSync(DEPLOY_LOCK_PATH);}
   } catch {
     // ignore
   }
@@ -37,9 +37,9 @@ function clearDeployLock() {
 
 /** After lock clears, optionally run duplicate-process healer once (local PM2 hosts). */
 function maybePm2DuplicateReconcile() {
-  if (process.env.DEPLOY_PM2_DUPLICATE_RECONCILE !== '1') return;
+  if (process.env.DEPLOY_PM2_DUPLICATE_RECONCILE !== '1') {return;}
   const root = path.join(__dirname, '..');
-  if (!tryRun('pm2 jlist')) return;
+  if (!tryRun('pm2 jlist')) {return;}
   try {
     console.log('\n=== PM2 duplicate healer (post-deploy reconcile) ===');
     execSync('node automation/pm2-duplicate-process-healer.cjs', {
@@ -65,7 +65,7 @@ function runBuildWithLockRetry() {
     run('Build', 'npm run build');
   } catch (error) {
     const message = String(error && error.message ? error.message : '');
-    if (!message.includes('.next/lock')) throw error;
+    if (!message.includes('.next/lock')) {throw error;}
     console.warn('\nBuild lock contention detected during build. Retrying once after lock heal...');
     run('Build lock self-heal (retry)', 'npm run build:lock:heal');
     run('Build (retry)', 'npm run build');
@@ -82,11 +82,11 @@ function tryRun(command) {
 
 function maybePauseLocalDevServer() {
   const status = tryRun('pm2 jlist');
-  if (!status) return false;
+  if (!status) {return false;}
   try {
     const list = JSON.parse(status);
     const hasDevServer = Array.isArray(list) && list.some((proc) => proc?.name === 'zion-website');
-    if (!hasDevServer) return false;
+    if (!hasDevServer) {return false;}
     run('Pause PM2 zion-website for build', 'pm2 stop zion-website');
     return true;
   } catch {
@@ -95,7 +95,7 @@ function maybePauseLocalDevServer() {
 }
 
 function maybeResumeLocalDevServer(paused) {
-  if (!paused) return;
+  if (!paused) {return;}
   try {
     run('Resume PM2 zion-website', 'pm2 start zion-website');
   } catch {
@@ -161,13 +161,13 @@ function maybeDeployQuietPause() {
   const enabled =
     process.env.DEPLOY_QUIET_MODE === '1' ||
     process.env.DEPLOY_QUIET_MODE === 'true';
-  if (!enabled) return { paused: false, apps: [] };
+  if (!enabled) {return { paused: false, apps: [] };}
 
   const apps = parseQuietAppList();
-  if (apps.length === 0) return { paused: false, apps: [] };
+  if (apps.length === 0) {return { paused: false, apps: [] };}
 
   const status = tryRun('pm2 jlist');
-  if (!status) return { paused: false, apps: [] };
+  if (!status) {return { paused: false, apps: [] };}
 
   let list;
   try {
@@ -180,7 +180,7 @@ function maybeDeployQuietPause() {
     Array.isArray(list) ? list.map((p) => p?.name).filter(Boolean) : [],
   );
   const toPause = apps.filter((a) => names.has(a));
-  if (toPause.length === 0) return { paused: false, apps: [] };
+  if (toPause.length === 0) {return { paused: false, apps: [] };}
 
   const only = toPause.join(' ');
   try {
@@ -192,7 +192,7 @@ function maybeDeployQuietPause() {
 }
 
 function maybeDeployQuietResume(state) {
-  if (!state || !state.paused || !state.apps.length) return;
+  if (!state || !state.paused || !state.apps.length) {return;}
   const only = state.apps.join(',');
   try {
     run('Deploy quiet: resume paused PM2 apps', `pm2 start ecosystem.config.cjs --only ${only} --update-env`);
@@ -221,7 +221,7 @@ function maybeNotifyDeployContentionTelegram() {
   const enabled =
     process.env.DEPLOY_CONTENTION_NOTIFY_TELEGRAM === '1' ||
     process.env.DEPLOY_CONTENTION_NOTIFY_TELEGRAM === 'true';
-  if (!enabled) return;
+  if (!enabled) {return;}
   try {
     execSync('node automation/pm2-deploy-contention-notify.cjs', {
       stdio: 'inherit',
@@ -246,6 +246,8 @@ function triggerNetlify() {
 
   const url = new URL(hook);
   const body = Buffer.from('{}');
+  const CONTENT_TYPE_HEADER = 'Content-Type';
+  const CONTENT_LENGTH_HEADER = 'Content-Length';
 
   const req = https.request(
     {
@@ -253,8 +255,8 @@ function triggerNetlify() {
       hostname: url.hostname,
       path: url.pathname + url.search,
       headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': body.length,
+        [CONTENT_TYPE_HEADER]: 'application/json',
+        [CONTENT_LENGTH_HEADER]: body.length,
       },
     },
     (res) => {
