@@ -1,7 +1,7 @@
 // app/industries/financial-services/components/CTA.tsx
-import { MessageSquare, Calendar, Phone, Mail } from 'lucide-react';
+import { Calendar, Phone, Mail } from 'lucide-react';
 
-export default function FinancialServicesCTA() {
+export default function financialServicesCta() {
   return (
     <section className="py-20 px-4 bg-gradient-to-r from-purple-900/20 to-pink-900/20">
       <div className="container-page">
