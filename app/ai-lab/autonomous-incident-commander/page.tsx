@@ -16,9 +16,10 @@ interface Incident {
 }
 
 const SEVERITY_WEIGHTS: Record<Severity, number> = { critical: 40, high: 25, medium: 15, low: 5 };
-const STATUS_SCORES: Record<Status, number> = { active: 0, investigating: 30, mitigating: 60, resolved: 100 };
+const HEALTHY_SCORE_MIN = 80;
+const NEEDS_ATTENTION_SCORE_MIN = 50;
 
-export default function AutonomousIncidentCommanderPage() {
+export default function Page() {
   const [incidents, setIncidents] = useState<Incident[]>([
     { id: 'INC-001', title: 'API latency spike on /services', severity: 'high', status: 'investigating', owner: 'Backend Team', minutesAgo: 12 },
     { id: 'INC-002', title: 'CDN cache miss rate elevated', severity: 'medium', status: 'mitigating', owner: 'DevOps', minutesAgo: 34 },
@@ -148,7 +149,7 @@ export default function AutonomousIncidentCommanderPage() {
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
                 <div
                   className={`h-full rounded-full transition-all ${
-                    healthScore >= 80 ? 'bg-emerald-500' : healthScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+                    healthScore >= HEALTHY_SCORE_MIN ? 'bg-emerald-500' : healthScore >= NEEDS_ATTENTION_SCORE_MIN ? 'bg-yellow-500' : 'bg-red-500'
                   }`}
                   style={{ width: `${healthScore}%` }}
                 />
