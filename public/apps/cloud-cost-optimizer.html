@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cloud Cost Optimizer · Zion Tech Group</title>
+<title>Cloud cost planning · Zion Tech Group</title>
+<meta name="description" content="This page is a guide, not an automated cloud audit. The linked estimator runs locally with your assumptions; it does not connect to cloud accounts, ingest bills, resize resources or guarantee savings.">
 <link rel="canonical" href="https://ziontechgroup.com/apps/cloud-cost-optimizer.html">
 <link rel="alternate" hreflang="en" href="https://ziontechgroup.com/apps/cloud-cost-optimizer.html">
 <link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/apps/cloud-cost-optimizer.html">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/apps/cloud-cost-optimizer.html">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/apps/cloud-cost-optimizer.html">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/apps/cloud-cost-optimizer.html">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/apps/cloud-cost-optimizer.html">
 <style>
 :root{--bg:#0b1220;--card:#121a2b;--ink:#e8eef8;--muted:#9aa8bd;--line:#243049;--accent:#7dd3fc}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,45 +23,26 @@ h1{font-size:1.8rem;margin-bottom:.5rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .btn{display:inline-block;margin-top:10px;color:#042033;background:var(--accent);padding:8px 12px;border-radius:999px;font-weight:700;text-decoration:none}
 .muted{color:var(--muted);font-size:.92rem;margin-top:1rem}
+
+:focus-visible{outline:3px solid #ffcf66;outline-offset:3px}
+a{color:var(--accent)}nav{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}h1,h2{overflow-wrap:anywhere}.skip{position:absolute;left:1rem;top:-5rem}.skip:focus{top:1rem;background:var(--bg);padding:.5rem}.card h2{font-size:1.15rem}.wrap{padding:2rem 1rem}
 </style>
-<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/apps/cloud-cost-optimizer.html">
-<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/apps/cloud-cost-optimizer.html">
-<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/apps/cloud-cost-optimizer.html">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
-<a class="btn" href="/apps/">← Apps Network</a>
-<h1>Cloud Cost Optimizer</h1>
-<p class="lede">Cut cloud waste without risk. Automated rightsizing, commitment recommendations, and anomaly detection for AWS, Azure, and GCP.</p>
-<div class="grid">
-  <div class="card">
-    <h2>Analyze</h2>
-    <p>Ingest billing exports and tag policies.</p>
-    <a class="btn" href="/cloud-cost-optimization/">Cloud Cost Optimization</a>
-  </div>
-  <div class="card">
-    <h2>Recommend</h2>
-    <p>Reserved instances, savings plans, and spot tiers.</p>
-    <a class="btn" href="/finops-scenario-estimator/">Scenario Estimator</a>
-  </div>
-  <div class="card">
-    <h2>Report</h2>
-    <p>Executive dashboards and unit-economics views.</p>
-    <a class="btn" href="/case-studies/">Case Studies</a>
-  </div>
+<header><nav aria-label="Zion navigation"><a href="https://ziontechgroup.com/en/" hreflang="en">Home</a><a href="https://ziontechgroup.com/zion-app-network/" hreflang="en">App Network</a><a href="https://ziontechgroup.com/en/discovery/#dq" hreflang="en">Start free online Discovery</a></nav><nav aria-label="Languages"><a href="/apps/cloud-cost-optimizer.html" lang="en" hreflang="en" aria-current="page">English</a>
+<a href="/pt/apps/cloud-cost-optimizer.html" lang="pt-BR" hreflang="pt-BR">Português</a>
+<a href="/es/apps/cloud-cost-optimizer.html" lang="es" hreflang="es">Español</a>
+<a href="/fr/apps/cloud-cost-optimizer.html" lang="fr" hreflang="fr">Français</a>
+<a href="/de/apps/cloud-cost-optimizer.html" lang="de" hreflang="de">Deutsch</a></nav></header>
+<main id="main" tabindex="-1">
+<h1>Compare a cloud-cost scenario before committing</h1>
+<p class="lede">This page is a guide, not an automated cloud audit. The linked estimator runs locally with your assumptions; it does not connect to cloud accounts, ingest bills, resize resources or guarantee savings.</p>
+<div class="grid"><section class="card"><h2>Prepare the baseline</h2><p>Use a recent invoice to record the scope, costs and ownership with your finance and cloud teams. Do not upload invoices or secrets here.</p><a class="btn" href="https://ziontechgroup.com/apps/finops-pilot-guide.html" hreflang="en">Plan a measurable FinOps pilot</a></section>
+<section class="card"><h2>Compare a scenario</h2><p>Enter spend, an assumed reduction, operating and implementation costs, and the planning horizon in the local USD estimator. Review actual constraints separately.</p><a class="btn" href="https://ziontechgroup.com/apps/finops-scenario-estimator.html" hreflang="en">Open FinOps scenario estimator</a></section>
+<section class="card"><h2>Agree the next step</h2><p>Use free online Discovery to identify relevant resources. Any implementation, pricing or change to infrastructure requires a separately agreed scope and written approval.</p><a class="btn" href="https://ziontechgroup.com/en/discovery/#dq" hreflang="en">Start free online Discovery</a></section></div>
+</main>
 </div>
-<p class="muted">Related: <a href="/apps/">Apps Network</a> · <a href="/discovery/">Free Discovery</a> · <a href="/case-studies/">Case Studies</a> · <a href="/industries/">Industries</a></p>
-</div>
-<div class="grid" style="margin-top:1.5rem">
-  <div class="card"><h2>FinOps Pilot Guide</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/apps/finops-pilot-guide.html">Open</a></div>
-  <div class="card"><h2>FinOps Scenario Estimator</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/apps/finops-scenario-estimator.html">Open</a></div>
-  <div class="card"><h2>ROI Calculator</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/roi-calc/">Open</a></div>
-</div>
-<div class="grid" style="margin-top:1.5rem">
-  <div class="card"><h2>FinOps Pilot Guide</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/apps/finops-pilot-guide.html">Open</a></div>
-  <div class="card"><h2>FinOps Scenario Estimator</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/apps/finops-scenario-estimator.html">Open</a></div>
-  <div class="card"><h2>ROI Calculator</h2><p>Related tool in the Apps Network.</p><a class="btn" href="/roi-calc/">Open</a></div>
-</div>
-<p class="muted">Languages: <a href="/apps/cloud-cost-optimizer.html">EN</a> · <a href="/pt/apps/cloud-cost-optimizer.html">PT-BR</a> · <a href="/es/apps/cloud-cost-optimizer.html">ES</a> · <a href="/fr/apps/cloud-cost-optimizer.html">FR</a> · <a href="/de/apps/cloud-cost-optimizer.html">DE</a></p>
 </body>
 </html>
