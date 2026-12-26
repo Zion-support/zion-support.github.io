@@ -131,7 +131,9 @@ export default function SkillOrchestrator() {
   }, [nodes]);
 
   const startExecution = async (nodeId: string) => {
-    if (!selectedNode) return;
+    if (!selectedNode) {
+      return;
+    }
     
     if (nodeId !== selectedNode) {
       setSelectedNode(nodeId);
@@ -196,13 +198,17 @@ export default function SkillOrchestrator() {
 
   const getNodeStatus = (nodeId: string) => {
     const execution = executions.find(e => e.nodeId === nodeId);
-    if (!execution) return 'pending';
+    if (!execution) {
+      return 'pending';
+    }
     return execution.status;
   };
 
   const getNodeProgress = (nodeId: string) => {
     const execution = executions.find(e => e.nodeId === nodeId);
-    if (!execution) return 0;
+    if (!execution) {
+      return 0;
+    }
     const progress = (Date.now() - execution.startTime) / 5000; // Simulate progress
     return Math.min(1, progress);
   };
@@ -491,8 +497,12 @@ function formatDuration(ms: number): string {
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   
-  if (hours > 0) return `${hours}h ${minutes % 60}m`;
-  if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+  if (hours > 0) {
+    return `${hours}h ${minutes % 60}m`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${seconds % 60}s`;
+  }
   return `${seconds}s`;
 }
 
