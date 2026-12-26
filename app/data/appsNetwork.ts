@@ -880,7 +880,7 @@ export const appsNetworkCatalog: AppsNetworkApp[] = [
     nameFr: "Optimiseur de dispatch terrain IA",
     nameDe: "KI-Field-Dispatch-Optimierer",
     group: "field",
-    related: ['zion-ai-spare-parts-matcher', 'warranty-lens', 'zion-ai-rma-tracker', 'logistics-ai-suite'],
+    related: ['zion-ai-site-survey-planner', 'zion-ai-spare-parts-matcher', 'warranty-lens', 'zion-ai-rma-tracker', 'logistics-ai-suite'],
   },
   {
     slug: "zion-ai-hours-tracker",
