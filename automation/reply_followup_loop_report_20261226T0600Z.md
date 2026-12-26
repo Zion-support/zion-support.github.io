@@ -80,7 +80,7 @@ Bounces operacionais (nenhum reply): no escopo de 24h, 1 thread (CybertechNet, `
 ## Verificação
 
 - Branch: `deliver-homepage-sanity-20261114` (não `hero-carousel`).
-- Commit do report: `26ddced383`, registrado em `.cron_last_commit_tracker` (raiz e `automation/`). O commit de sync `d84ee249ef` é o tip final do branch. Este relatório é comitado antes do push; a entrega final (push FF e quatro-way) foi confirmada após o push e, se necessário, em commit de correção posterior.
+- Commit do report: `26ddced383`, registrado em `.cron_last_commit_tracker` (raiz e `automation/`). Após o sync `d84ee249ef`, houve a correção `2913c4e564` e o sync `921cdd0dc5`; este commit é a correção seguinte. A entrega final (push FF e quatro-way) foi confirmada após o push.
 - Houve commit concorrente de sanity na mesma branch (`06d10e6988`, 03:01:49 -0300). O report foi rebased sobre ele antes do sync; o push é FF, sem amend/force sobre a tip remota.
 - `git show HEAD:lead-crm/ceo_outreach_ledger.jsonl | sha256sum` == local `b4988c96…fdb6` (a validar após o push).
 - Four-way: local == origin == `git ls-remote origin refs/heads/deliver-homepage-sanity-20261114` == GitHub API (a validar após o push).
