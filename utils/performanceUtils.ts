@@ -100,7 +100,9 @@ export function createIntersectionObserver(
 
 // Resource preloading utility
 export function preloadResource(href: string, as: string): void {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined') {
+    return;
+  }
 
   const link = document.createElement('link');
   link.rel = 'preload';
@@ -111,7 +113,9 @@ export function preloadResource(href: string, as: string): void {
 
 // Bundle size monitoring
 export function logBundleSize(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') {
+    return;
+  }
 
   const scripts = document.querySelectorAll('script[src]');
 
