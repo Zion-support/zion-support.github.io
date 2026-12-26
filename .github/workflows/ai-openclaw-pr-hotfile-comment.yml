@@ -14,7 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      enabled: ${{ steps.advisory.outputs.enabled }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check whether the advisory is implemented
+        id: advisory
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in automation/openclaw-pr-hotfile-comment.cjs automation/openclaw-pr-hotfile-labels.cjs; do
+            if [ ! -f "$script" ]; then
+              echo 'enabled=false' >> "$GITHUB_OUTPUT"
+              echo "Advisory skipped: $script is absent; no comments or labels were written." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            paused_stub="console.log(\"stub: $script no-op - automation paused post-P0\");"
+            if [ "$(cat "$script")" = "$paused_stub" ]; then
+              echo 'enabled=false' >> "$GITHUB_OUTPUT"
+              echo "Advisory paused: $script is the repository's explicit no-op stub. No advisory was evaluated and no comments or labels were written." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+
   comment:
+    needs: availability
+    if: needs.availability.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -49,7 +81,21 @@ jobs:
             echo "openclaw hot-file scripts are not on this branch; skipping"
             exit 0
           fi
-          FILES="$(gh pr diff "$PR" --name-only | paste -sd "," -)"
+          # The diff endpoint rejects PRs with more than 300 changed files.
+          changed_files="$(mktemp)"
+          trap 'rm -f "$changed_files"' EXIT
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[].filename' > "$changed_files"
+          expected="$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.changed_files')"
+          if [[ ! "$expected" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid changed-file count for PR $PR."
+            exit 1
+          fi
+          if [ "$(wc -l < "$changed_files")" -ne "$expected" ]; then
+            echo "::error::Incomplete changed-file list for PR $PR."
+            exit 1
+          fi
+          FILES="$(paste -sd "," "$changed_files")"
           export FILES
           node automation/openclaw-pr-hotfile-comment.cjs > /tmp/hot.md
           if grep -q 'no hot-file overlap' /tmp/hot.md; then echo "No overlap"; exit 0; fi
