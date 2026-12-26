@@ -1,4 +1,4 @@
-# Ensures workflow-validate-light-weekly.yml keeps reusable CI wiring + weekly schedule (grep-only).
+# Checks the weekly schedule, reusable CI wiring, and timeout in the called workflow.
 name: workflow validate light weekly smoke (weekly)
 permissions:
   contents: read
@@ -22,9 +22,15 @@ jobs:
           f=.github/workflows/workflow-validate-light-weekly.yml
           test -f "$f"
           test -s "$f"
+          reusable=.github/workflows/reusable-workflow-ci.yml
+          test -s "$reusable"
           grep -Fq 'name: Workflow validate light (weekly)' "$f"
           grep -Fq "cron: '35 11 * * 3'" "$f"
           grep -Fq 'group: workflow-validate-light-weekly' "$f"
-          grep -Fq 'reusable-workflow-ci.yml' "$f"
-          grep -Fq 'timeout-minutes: 16' "$f"
+          grep -Fxq "    uses: ./$reusable" "$f"
+          if grep -Eq '^    timeout-minutes:' "$f"; then
+            echo 'Set the job timeout in the reusable workflow, not its caller.' >&2
+            exit 1
+          fi
+          grep -Fxq '    timeout-minutes: 14' "$reusable"
           echo "ok: $f"
