@@ -78,7 +78,7 @@ Bounces operacionais (nenhum reply): 15 mensagens / 13 threads, todos envios out
 ## Verificação
 
 - Branch: `deliver-homepage-sanity-20261114` (não `hero-carousel`).
-- Report SHA-256 (anexado aos dois `.cron_last_commit_tracker`): computado após o commit do report.
+- Commit do report: `d105963244095f7ea2a13ebc5f87585c5784fdb5`; SHA-256 do arquivo nesse commit: `1379272652e212e354a43d649fc542b4dee5206e557f462bab6967d4bcead171`. Os dois `.cron_last_commit_tracker` receberam `d105963244` (convenção do repo: SHA de commit, não hash de arquivo — ver `38aaee2466`). Esta linha é correção posterior; o commit de correção e o sync são registrados nos passos seguintes.
 - `git show HEAD:lead-crm/ceo_outreach_ledger.jsonl | sha256sum` == local `b4988c96…fdb6`.
 - Four-way: local == origin == `git ls-remote origin refs/heads/deliver-homepage-sanity-20261114` == GitHub API (commit do report e commit de sync).
 
