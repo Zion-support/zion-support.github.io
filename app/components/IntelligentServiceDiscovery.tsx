@@ -53,11 +53,17 @@ interface FilterState {
 }
 
 function formatStartingPrice(pricing: unknown): string {
-  if (typeof pricing !== 'object' || pricing === null) return 'Contact';
+  if (typeof pricing !== 'object' || pricing === null) {
+    return 'Contact';
+  }
 
   const [price] = Object.values(pricing);
-  if (typeof price === 'number' && Number.isFinite(price)) return "$" + price;
-  if (typeof price !== 'string' || price.trim() === '') return 'Contact';
+  if (typeof price === 'number' && Number.isFinite(price)) {
+    return "$" + price;
+  }
+  if (typeof price !== 'string' || price.trim() === '') {
+    return 'Contact';
+  }
 
   const label = price.trim();
   return /^\d/.test(label) ? "$" + label : label;
