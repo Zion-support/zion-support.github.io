@@ -1,6 +1,11 @@
 name: Public Site Smoke Check
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/public-site-smoke-check.yml'
+      - 'scripts/check-public-pt-discovery.py'
+      - 'tests/ci/test_public_pt_discovery.py'
   schedule:
     - cron: '23 10 * * *'
   workflow_dispatch:
@@ -14,6 +19,7 @@ concurrency:
 
 jobs:
   smoke:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -40,3 +46,20 @@ jobs:
             exit 1
           fi
           echo "All monitored routes returned HTTP 2xx"
+
+  portuguese-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout smoke test only
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/check-public-pt-discovery.py
+            /tests/ci/test_public_pt_discovery.py
+          sparse-checkout-cone-mode: false
+      - name: Test Portuguese Discovery guard offline
+        run: python3 tests/ci/test_public_pt_discovery.py
+      - name: Check the public Portuguese Discovery path (GET only)
+        run: python3 scripts/check-public-pt-discovery.py
