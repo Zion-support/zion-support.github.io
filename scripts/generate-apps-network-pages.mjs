@@ -69,6 +69,23 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function relatedCopy(card, lang) {
+  // Only translate generator-owned cards that already link to this locale.
+  // External catalog entries and intentional English fallbacks keep their copy.
+  if (lang.code === 'en' || card.href !== `/${lang.prefix}${card.slug}/`) {
+    return card;
+  }
+  const app = APPS.find((entry) => entry.slug === card.slug);
+  if (!app) {
+    return card;
+  }
+  return {
+    ...card,
+    name: app.name[lang.code] ?? card.name,
+    description: app.description[lang.code] ?? card.description,
+  };
+}
+
 function pageUrl(lang, slug) {
   return lang.prefix ? `${SITE}/${lang.prefix}${slug}/` : `${SITE}/${slug}/`;
 }
@@ -163,6 +180,7 @@ function renderPage(app, lang) {
   const canonical = pageUrl(lang, app.slug);
   const related = relatedFor(app, lang);
   const relatedCards = related
+    .map((card) => relatedCopy(card, lang))
     .map(
       (r) => `<a class="card" href="${r.href}">
   <div class="g">${esc(GROUP_LABEL[lang.code][r.group] || r.group)}</div>
@@ -302,6 +320,7 @@ for (const lang of LANGS) {
   const cards = APPS.map((app) => {
     const related = relatedFor(app, lang)
       .slice(0, 3)
+      .map((card) => relatedCopy(card, lang))
       .map((r) => `<li><a href="${r.href}">${esc(r.name)}</a></li>`)
       .join('');
     return `<div class="card">
