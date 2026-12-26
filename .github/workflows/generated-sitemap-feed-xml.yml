@@ -1,0 +1,35 @@
+name: Generated sitemap and RSS XML
+
+"on":
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/generated-sitemap-feed-xml.yml'
+      - '.nvmrc'
+      - 'scripts/generate-sitemap-feed.cjs'
+      - 'scripts/test-sitemap-feed-xml.py'
+
+permissions:
+  contents: read
+
+jobs:
+  parse-generated-xml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout only XML test inputs
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /.nvmrc
+            /scripts/generate-sitemap-feed.cjs
+            /scripts/test-sitemap-feed-xml.py
+          sparse-checkout-cone-mode: false
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - name: Parse generated sitemap and RSS fixtures
+        run: python3 scripts/test-sitemap-feed-xml.py
