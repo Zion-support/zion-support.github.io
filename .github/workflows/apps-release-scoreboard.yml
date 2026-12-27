@@ -81,6 +81,23 @@ jobs:
               and conclusion=='skipped'
             )
 
+          # A scheduled run may be queued while main advances. The GitHub
+          # event SHA is a stable trigger-time snapshot, not a deploy timestamp.
+          trigger_sha=os.environ.get('GITHUB_SHA','').lower()
+          main_snapshot_sha=(
+            trigger_sha if os.environ.get('GITHUB_REF')=='refs/heads/main'
+            and len(trigger_sha)==40 and all(c in '0123456789abcdef' for c in trigger_sha)
+            else None
+          )
+
+          def evidence_scope(head_sha):
+            if not main_snapshot_sha or not isinstance(head_sha,str):
+              return 'unavailable'
+            normalized=head_sha.lower()
+            if len(normalized)!=40 or not all(c in '0123456789abcdef' for c in normalized):
+              return 'unavailable'
+            return 'exact-main-snapshot' if normalized==main_snapshot_sha else 'other-main-sha'
+
           rows=[]
           hard_failures=[]
           for label,file_name,critical in workflows:
@@ -122,13 +139,21 @@ jobs:
               }
               if critical and state=='red':
                 hard_failures.append(row)
+            row['evidence_scope']=evidence_scope(row.get('head_sha'))
             rows.append(row)
 
+          green_scopes={
+            scope:sum(row['state']=='green' and row['evidence_scope']==scope for row in rows)
+            for scope in ('exact-main-snapshot','other-main-sha','unavailable')
+          }
           report={
             'schema':'zion.apps.release-scoreboard.v1',
             'generated_at_utc':datetime.now(timezone.utc).isoformat(),
             'repository':repo,
             'signals':rows,
+            'main_snapshot_sha':main_snapshot_sha,
+            'green_evidence_scope_counts':green_scopes,
+            'evidence_scope_note':'main_snapshot_sha is the main trigger SHA from GitHub event environment; other-main-sha signals are historical or otherwise non-exact, not exact-snapshot coverage. This does not prove Pages deployment freshness or change signal states or the terminal-failure gate.',
             'critical_terminal_failures':len(hard_failures),
             'overall':'red' if hard_failures else 'no-terminal-failure',
             'policy_note':'queued/in_progress, cancelled, first-run-missing and known conditional workflow_run skips are informational; skipped checks are not proof of release health',
@@ -140,11 +165,16 @@ jobs:
           summary=Path(os.environ['GITHUB_STEP_SUMMARY'])
           with summary.open('a',encoding='utf-8') as f:
             f.write('## Apps release scoreboard\n\n')
-            f.write('| Signal | State | Run | SHA |\n|---|---|---:|---|\n')
+            f.write('| Signal | State | Run | SHA | Evidence scope |\n|---|---|---:|---|---|\n')
             for row in rows:
               run=f"[{row['run_id']}]({row['html_url']})" if row.get('run_id') and row.get('html_url') else '—'
               sha=(row.get('head_sha') or '—')[:12]
-              f.write(f"| {row['label']} | {icons[row['state']]} {row['state']} | {run} | `{sha}` |\n")
+              f.write(f"| {row['label']} | {icons[row['state']]} {row['state']} | {run} | `{sha}` | {row['evidence_scope']} |\n")
+            f.write(f"\nMain trigger SHA: `{main_snapshot_sha or 'unavailable'}`\n")
+            f.write(f"\nGreen evidence matching main trigger SHA: **{green_scopes['exact-main-snapshot']}/{len(rows)}**; "
+                    f"other main SHA (historical/non-exact): **{green_scopes['other-main-sha']}**; "
+                    f"unavailable SHA scope: **{green_scopes['unavailable']}**.\n")
+            f.write('\nSHA equality does not establish Pages deployment freshness.\n')
             f.write(f"\nCritical terminal failures: **{len(hard_failures)}**\n")
             f.write('\nQueued/in-progress runs are deliberately informational, not failures.\n')
 
