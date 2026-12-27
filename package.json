@@ -124,7 +124,8 @@
     "smoke:netlify:playwright": "echo 'smoke:netlify:playwright: OK (stub - automation paused post-P0)'",
     "smoke:production:sample": "echo 'smoke:production:sample: OK (stub - automation paused post-P0)'",
     "workflows:contracts:weekly": "echo 'workflows:contracts:weekly: OK (stub - automation paused post-P0)'",
-    "workflows:validate:light": "echo 'workflows:validate:light: OK (stub - automation paused post-P0)'"
+    "workflows:validate:light": "echo 'workflows:validate:light: OK (stub - automation paused post-P0)'",
+    "test:dependency-security": "node --test scripts/tests/dependency-security-lock.test.cjs scripts/tests/follow-redirects-security.test.cjs"
   },
   "dependencies": {
     "@sendgrid/mail": "^8.1.6",
@@ -149,10 +150,10 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
-    "@typescript-eslint/eslint-plugin": "^8.64.0",
-    "@typescript-eslint/parser": "^8.64.0",
+    "@typescript-eslint/eslint-plugin": "^8.73.0",
+    "@typescript-eslint/parser": "^8.73.0",
     "autoprefixer": "^10.5.0",
-    "eslint": "^10.3.0",
+    "eslint": "^10.15.0",
     "framer-motion": "^12.38.0",
     "globals": "^17.6.0",
     "jest-environment-jsdom": "^30.4.1",
@@ -177,6 +178,16 @@
     "postcss": "^8.5.10",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.5"
-    }
+    },
+    "@jest/reporters@30": {
+      "glob@>=9 <14.0.2": "14.0.6"
+    },
+    "jest-config@30": {
+      "glob@>=9 <14.0.2": "14.0.6"
+    },
+    "jest-runtime@30": {
+      "glob@>=9 <14.0.2": "14.0.6"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": "0.9.1"
   }
 }
