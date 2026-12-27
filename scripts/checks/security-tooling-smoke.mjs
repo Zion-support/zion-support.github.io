@@ -9,16 +9,21 @@ import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const configDir = await mkdtemp(path.join(root, '.storybook-dependency-smoke-'));
-const outputDir = await mkdtemp(path.join(os.tmpdir(), 'zion-storybook-smoke-'));
-const types = {
-  '.css': 'text/css', '.html': 'text/html', '.js': 'application/javascript',
-  '.json': 'application/json', '.mjs': 'application/javascript',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.woff2': 'font/woff2',
-};
+const types = new Map([
+  ['.css', 'text/css'], ['.html', 'text/html'], ['.js', 'application/javascript'],
+  ['.json', 'application/json'], ['.mjs', 'application/javascript'],
+  ['.png', 'image/png'], ['.svg', 'image/svg+xml'], ['.woff', 'font/woff'], ['.woff2', 'font/woff2'],
+]);
+const forbiddenStatus = 403;
+const notFoundStatus = 404;
+const failures = [];
+let configDir;
+let outputDir;
 let server;
 
 try {
+  configDir = await mkdtemp(path.join(root, '.storybook-dependency-smoke-'));
+  outputDir = await mkdtemp(path.join(os.tmpdir(), 'zion-storybook-smoke-'));
   await writeFile(path.join(configDir, 'main.ts'), `
 import base from '../.storybook/main.ts';
 export default {
@@ -50,7 +55,9 @@ export const Interactive = { args: { initialCount: 2 } };
     cwd: root, stdio: 'inherit', timeout: 180_000,
     env: { ...process.env, CI: '1', STORYBOOK_DISABLE_TELEMETRY: '1' },
   });
-  if (build.error) throw build.error;
+  if (build.error) {
+    throw build.error;
+  }
   assert.equal(build.status, 0, 'Storybook fixture build must succeed');
 
   const index = JSON.parse(await readFile(path.join(outputDir, 'index.json'), 'utf8'));
@@ -61,14 +68,14 @@ export const Interactive = { args: { initialCount: 2 } };
       const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
       const filename = path.resolve(outputDir, `.${pathname === '/' ? '/index.html' : pathname}`);
       if (!filename.startsWith(`${outputDir}${path.sep}`)) {
-        response.writeHead(403).end();
+        response.writeHead(forbiddenStatus).end();
         return;
       }
       const content = await readFile(filename);
-      response.setHeader('Content-Type', types[path.extname(filename)] || 'application/octet-stream');
+      response.setHeader('Content-Type', types.get(path.extname(filename)) || 'application/octet-stream');
       response.end(content);
     } catch {
-      response.writeHead(404).end();
+      response.writeHead(notFoundStatus).end();
     }
   });
   server.listen(0, '127.0.0.1');
@@ -82,6 +89,7 @@ export const Interactive = { args: { initialCount: 2 } };
       headless: true, protocol,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
+    const browserFailures = [];
     try {
       const page = await browser.newPage();
       const pageErrors = [];
@@ -98,14 +106,38 @@ export const Interactive = { args: { initialCount: 2 } };
       assert.deepEqual(pageErrors, [], `${protocol}: browser page errors`);
       const result = { protocol, browser: await browser.version(), interaction: 'pass', screenshotBytes: png.length };
       results.push(result);
-      console.log(JSON.stringify(result));
-    } finally {
+      process.stdout.write(`${JSON.stringify(result)}\n`);
+    } catch (error) {
+      browserFailures.push(error);
+    }
+    try {
       await browser.close();
+    } catch (error) {
+      browserFailures.push(error);
+    }
+    if (browserFailures.length > 0) {
+      throw new AggregateError(browserFailures, `${protocol}: browser smoke failed`);
     }
   }
-  console.log(JSON.stringify({ storybook: storybookPackage.version, node: process.version, results }, null, 2));
+  process.stdout.write(`${JSON.stringify({ storybook: storybookPackage.version, node: process.version, results }, null, 2)}\n`);
+} catch (error) {
+  failures.push(error);
 } finally {
-  if (server?.listening) await new Promise((resolve) => server.close(resolve));
-  await rm(configDir, { recursive: true, force: true });
-  await rm(outputDir, { recursive: true, force: true });
+  const cleanup = [
+    ['HTTP fixture server', () => server?.listening ? new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    }) : undefined],
+    ['Storybook configuration', () => configDir ? rm(configDir, { recursive: true, force: true }) : undefined],
+    ['Storybook output', () => outputDir ? rm(outputDir, { recursive: true, force: true }) : undefined],
+  ];
+  for (const [resource, release] of cleanup) {
+    try {
+      await release();
+    } catch (error) {
+      failures.push(new Error(`${resource} cleanup failed`, { cause: error }));
+    }
+  }
+}
+if (failures.length > 0) {
+  throw new AggregateError(failures, 'Storybook and Puppeteer smoke failed');
 }

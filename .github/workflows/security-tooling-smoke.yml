@@ -12,6 +12,7 @@ permissions:
       - .storybook/**
       - src/**
       - scripts/checks/security-tooling-smoke.mjs
+      - scripts/checks/security-tooling-smoke.test.cjs
       - .github/workflows/security-tooling-smoke.yml
   workflow_dispatch:
 
@@ -43,6 +44,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
+
+      - name: Verify smoke failure handling and cleanup
+        run: node --experimental-vm-modules --test scripts/checks/security-tooling-smoke.test.cjs
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
