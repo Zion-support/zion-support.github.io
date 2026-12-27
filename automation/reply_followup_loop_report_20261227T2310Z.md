@@ -57,10 +57,10 @@ gog gmail threads get -j por fio (527 fios) → 0 erros, 0 warnings
 
 ### 17 fios Airbnb (inspecionados separadamente; não são replies comerciais)
 
-- **Pedidos/consultas pendentes de decisão de host** — 9 fios: `1a2b92b095230d85` Jefferson (`20:22:14Z`, aceitar/recusar, 27/02–02/03/2027) e `1a2b94de56faaba1` lembrete duplicado do Jefferson (`21:00:18Z`); `1a2b92dc805b971a` thread do Jefferson (`20:25:14Z`, "Boa tarde!") ainda pendente; `1a2b94de86a86d21` consulta de Isabel (`21:00:19Z`, negociação de 3 diárias + noite extra); `1a2b97cb5fb0699f` consulta de Tatiane (`21:51:26Z`, disponibilidade 10–15/04/2027); `1a2b8f38a53d094d` Bianco (`19:21:37Z`, pedido com mensagem de limpeza/refeições); `1a2b7d4a0ce92858` pedido pendente de Rafael (`14:08:13Z`) e `1a2b7f01b27b0d50` lembrete duplicado de Rafael (`14:38:14Z`); `1a2b992aec732baa` pré-aprovação de Tatiane (`22:15:25Z`, "Vou ver com o pessoal"). Ações na plataforma/Airbnb, não e-mail comercial.
-- **Reservas confirmadas/fechadas** — `1a2b80e857adbdcd` Rafael confirmado (`15:11:27Z`, pago), `1a2b7d76292cd379` thread do Rafael (`14:11:14Z`/`15:46:08Z`, "Muito obrigado!") e `1a2a90b77a475113` Bianco 29/12–05/01 (`17:13:49Z`/`18:10:58Z`/`16:18:51Z`, "Tranquilo. Obrigado") — sem ação.
-- **Ações operacionais** — `1a2b8ec1dfcd1a04` Hudson/Bertioga (`19:13:30Z`/`19:17:32Z`, mau cheiro/galinheiro, precisa de ajuda), `1a2b7c0dc8b212b9` 9 hóspedes aguardando comentário (`13:46:38Z`) e `1a2b8583b5be1541` avaliação pós-checkout (`16:31:59Z`).
-- **Avaliações** — `1a2b8c210d3fbbea` Pietro 4 estrelas (`18:27:35Z`, cheiro/limpeza) e `1a2b74bf8007383d` Natalia 5 estrelas (`11:38:59Z`, opcional).
+- **Pedidos/consultas pendentes de decisão de host** — 9 fios: aceite/recusa de reservas, consultas de disponibilidade/negociação e um pedido com mensagem de limpeza/refeições. Ações na plataforma/Airbnb, não e-mail comercial.
+- **Reservas confirmadas/fechadas** — 3 fios: reservas confirmadas/pagas, thread com agradecimento final e um fio de check-out concluído — sem ação.
+- **Ações operacionais** — 3 fios: problema de odor/limpeza em stay ativo, pedido de avaliação pós-checkout e lembrete de avaliações.
+- **Avaliações** — 2 fios: uma 4 estrelas com pontos de atenção e uma 5 estrelas opcional.
 
 - **0 perguntas humanas com pendência comercial/telefônica que exija reply de Kleber nesta janela.** As 12 candidatas são acks, OOO, marketing ou lembrete documental; os 17 Airbnb são gestão de imóveis/plataforma, com decisões de host, não replies comerciais.
 - Reconciliação com o scan anterior (22:00Z): 596 → 622 mensagens e 26 → 527 fios no escopo de varredura completa (o escopo anterior contava só candidatos não-automáticos; a varredura desta rodada leu todos os fios). Os fios substantivos anteriores seguem na janela; nenhum novo fio substantivo comercial entre 22:00Z e 23:10Z.
@@ -77,7 +77,7 @@ Backlog acionável (não-e-mail / humano / plataforma / interno):
 4. **MECAT / Dosiflow / Tecnica Automação / Jaguarci** — avisos de férias/auto-respostas; backlog até o retorno (04–05/01/2027).
 5. **Hemmersbach `1a2b74e09eb86b47`** — lembrete automatizado de assinatura de acordo datado 09.12/2026; verificar no Partner Management Central; não é reply.
 6. **Duolingo / Samsung / Metamail / Instagram** — marketing/ruído; ignorar.
-7. **Airbnb** — 17 fios: 9 pendentes de decisão/host (Jefferson, Isabel, Tatiane, Bianco, Rafael/lembretes e pré-aprovação Tatiane), 3 confirmadas/fechadas (Rafael, Bianco 29/12), 3 operacionais (Hudson/odor, 9 avaliações, pós-checkout), 2 avaliações (Pietro 4*, Natalia 5*). Sem reply de Kleber; responder na plataforma/Airbnb.
+7. **Airbnb** — 17 fios: 9 pendentes de decisão/host (aceite/recusa, disponibilidade/negociação, limpeza/refeições e pré-aprovação), 3 confirmadas/fechadas, 3 operacionais (odor/limpeza, avaliações, pós-checkout), 2 avaliações (4* e 5*). Sem reply de Kleber; responder na plataforma/Airbnb.
 8. **GitHub/CI (171 mensagens), OpenAI (10), Google/Googlemail (8), TikTok (2), bounces/Wincher** — operacional/higiene de lista, sem reply.
 
 ## 5. Verificação
