@@ -33,7 +33,7 @@ gog gmail threads get -j por fio (8 fios candidatos)                            
 ```
 
 - Janela: `2026-12-26T21:01Z` → `2026-12-27T21:01Z`.
-- Distribuição por remetente: 370 `ziontechgroup.com` (Kleber/Carlos outbound/interno), 149 `github.com` (CI), 17 `airbnb.com` (reservas/avaliações/logística), 12 `tm.openai.com`, 5 `google.com`, 4 `googlemail.com` e 8 mensagens externas não-automáticas.
+- Distribuição por remetente: 370 `ziontechgroup.com` (Kleber/Carlos outbound/interno), 149 `github.com` (CI), 17 `airbnb.com` (reservas/avaliações/logística), 12 `tm.openai.com`, 5 `google.com`, 4 `googlemail.com`, 5 plataformas/marketing (samsung, metamail, tiktok, instagram, wincher) e 8 mensagens externas não-automáticas.
 - 8 fios com mensagem externa não-automática, todos lidos por `threads get` e ordenados por `internalDate`/UTC:
 
 | Fio | Última externa | Leitura | Veredito |
