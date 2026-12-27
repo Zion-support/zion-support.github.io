@@ -57,13 +57,13 @@ Backlog acionável (não-e-mail / humano / plataforma / interno):
 9. **Airbnb — reserva 29 dez–5 jan** (`1a2a90b77a475113`): última mensagem "Tranquilo. Obrigado" `2026-12-27T16:18:51Z`; verificar reserva/entrada no app, sem e-mail.
 10. **AMM `1a2ae004865ad391`** — última externa Armando `2026-12-26T12:33:13Z`, destinatária somente Carlos; backlog interno/comercial do Carlos, não reply de Kleber.
 11. **Fios do Carlos** — 122 fios com última mensagem do Carlos; Kleber não é destinatário ou só em Cc; pipeline interno, sem reply.
-12. **Rascunhos do Kleber** — 2 `DRAFT` (`1a2b870148535e64`, `1a2b87014a6f6b08`, 27/12 13:58Z), não enviados; internos, sem reply.
+12. **Rascunhos do Kleber** — 2 `DRAFT` (`1a2b870148535e64`, `1a2b87014a6f6b08`, 27/12 16:58Z / 13:58 -03), não enviados; internos, sem reply.
 13. **GitHub/CI (111), bounces (4), calendar (2), Samsung (2), OpenAI (1), marketing (1), TikTok (1), Wincher (1), Instagram (1)** — operacional/higiene de lista, sem reply.
 
 ## 5. Verificação
 
 - Loop: exit 0, `reply_signals_found=0`, `send_attempted=0`, `send_succeeded=0`, `send_failed=0`, `selected=[]`, `errors=[]`.
-- Ledgers inalterados (nada enviado): `lead-crm/ceo_outreach_ledger.jsonl` 23 linhas, sha256 `7878f1b2b2aa4076d4ceb67bf81462907a9d0834633fd99e0f86198c36586c04`; `outreach_monitor/processed/hot_followup_reply_ledger.jsonl` 11 linhas, sha256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`; `lead-crm/outreach_sent_history.jsonl` 1 linha, sha256 `78633093146e9b9fa50b2edbd9908ed8cf10d518c2d251be8b38a302a7b32d81`; `grep -c followup_sent` = 0 (exit 1) nos dois últimos.
+- Ledgers inalterados (nada enviado): `lead-crm/ceo_outreach_ledger.jsonl` 23 linhas, sha256 `7878f1b2b2aa4076d4ceb67bf81462907a9d0834633fd99e0f86198c36586c04`; `outreach_monitor/processed/hot_followup_reply_ledger.jsonl` 11 linhas, sha256 `21872e53b58374ec94be54e8cc6770bd47670b321f7e78d4e44eff331f0b97b6`; `lead-crm/outreach_sent_history.jsonl` 1 linha, sha256 `78633093146e9b9fa50b2edbd9908ed8cf10d518c2d251be8b38a302a7b32d81`; `grep -c followup_sent` = 0 (exit 1) nos dois ledgers de reply (`hot_followup_reply_ledger.jsonl` e `ceo_outreach_ledger.jsonl`).
 - Gmail: 24h 499/441/2 páginas `nextPageToken` vazio; 2h 99/86; 1h 50/43; 1h ⊂ 2h ⊂ 24h por ids e fios (0 ausentes); scan 10:00Z 348/295/9 reconciliado (4 presentes, 5 mais antigos); 0 erros/warnings na leitura dos fios; 0 envios; nenhum body file criado.
 - Branch `deliver-homepage-sanity-20261114`; HEAD antes do commit `8bb2310885` (inclui commits concorrentes de sanity `26a4c1be88`/`8bb2310885`); crons concorrentes commitam a mesma branch.
 
