@@ -143,3 +143,27 @@ test('reject mislabeled data-lang without a real html lang attribute',()=>{
     assert.deepEqual(snapshot(root),before);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('field-evidence homepage network links target the localized showcase, not Discovery', () => {
+  const root = setup();
+  try {
+    run(root);
+    for (const [home, locale, target] of [
+      ['/', 'en', '/apps-network-showcase/'],
+      ['/en/', 'en', '/apps-network-showcase/'],
+      ...['pt', 'es', 'fr', 'de'].map(locale => ['/' + locale + '/', locale, '/' + locale + '/apps-network-showcase/']),
+    ]) {
+      const section = get(root, home).split('<!--field-evidence-locales:start-->')[1].split('<!--field-evidence-locales:end-->')[0];
+      assert.deepEqual([...section.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
+        [GUIDE(locale), target, CATALOG(locale)], home);
+    }
+    for (const [home, locale] of [['/discovery/', 'pt'], ...['pt', 'es', 'fr', 'de'].map(locale => ['/' + locale + '/discovery/', locale])]) {
+      const section = get(root, home).split('<!--zion-field-return:start-->')[1].split('<!--zion-field-return:end-->')[0];
+      const afterDiscovery = '/' + locale + '/apps/discovery-app-paths.html';
+      assert.deepEqual([...section.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
+        [GUIDE(locale), afterDiscovery], home);
+    }
+  } finally {
+    fs.rmSync(root, {recursive:true, force:true});
+  }
+});
