@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export default function GlobalErrorBoundary({ children }: { children: React.ReactNode }) {
+export default function globalErrorBoundary({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<Error | null>(null);
   const [hasError, setHasError] = useState(false);
 
