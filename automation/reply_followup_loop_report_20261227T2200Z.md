@@ -13,7 +13,7 @@ EXIT=0
 {"ts": "2026-12-27T22:00:56.202518+00:00", "run_id": "20261227-220056", "mode": "reply_followup", "reply_signals_found": 0, "send_attempted": 0, "send_succeeded": 0, "send_failed": 0, "selected": [], "errors": []}
 ```
 
-Relatório do loop em `automation/reports/reply-followup-loop-latest.json` (510 bytes; sha256 `86a55f06e0ab8d824f9afd3ac07ba84498cb0b37fbf098ea839471a150a27b02`; diretório gitignored). Script intacto: 235 linhas / sha256 `7735200f97e9e8d640363439358d6aad97922e845fc717ec6392b5d62065cb3b`.
+Relatório do loop em `automation/reports/reply-followup-loop-latest.json` (233 bytes; sha256 `86a55f06e0ab8d824f9afd3ac07ba84498cb0b37fbf098ea839471a150a27b02`; diretório gitignored). Script intacto: 235 linhas / sha256 `7735200f97e9e8d640363439358d6aad97922e845fc717ec6392b5d62065cb3b`.
 
 ## 2. Por que 0 sinais nos ledgers
 
