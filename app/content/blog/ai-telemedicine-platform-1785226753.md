@@ -21,7 +21,7 @@ In the rapidly evolving landscape of healthcare, artificial intelligence is revo
 
 Ready to transform your healthcare operations? Contact our team for a personalized consultation.
 
-**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/consultation
+**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1
 
 ## Related Services
 

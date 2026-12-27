@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import SiteBreadcrumbs from '@/components/SiteBreadcrumbs';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'How CloudFirst Saved $100K annually with Vision System | Zion Tech Group',
@@ -54,7 +56,7 @@ export default function Page() {
           <Link href="/contact" className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-900">Contact us</Link>
         </section>
 
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}} />
+        <script type="application/ld+json">{escapeJsonLd(JSON.stringify(jsonLd))}</script>
       </article>
     </div>
   );

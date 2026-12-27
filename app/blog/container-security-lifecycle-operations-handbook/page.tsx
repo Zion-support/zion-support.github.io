@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import SiteBreadcrumbs from '@/components/SiteBreadcrumbs';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'Container Security Lifecycle: operations handbook | Zion Tech Group',
@@ -62,9 +64,7 @@ If this guide matches your container security lifecycle: operations handbook ini
         </section>
 
         <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+          type="application/ld+json">{escapeJsonLd(JSON.stringify(jsonLd))}</script>
       </article>
     </div>
   );

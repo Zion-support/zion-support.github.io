@@ -3,7 +3,7 @@
 const APPMAP={
  'Customer support / ticket triage':[['AI Ticket Triage','/ai-ticket-triage/'],['AI Powered Customer Support','/ai-powered-customer-support/']],
  'Manual data entry / document processing':[['AI Process Mining','/ai-process-mining/'],['AI Data Warehouse','/ai-data-warehouse/']],
- 'Reporting & analytics':[['ROI Calculator','/roi-calc/'],['Discovery Report Workbench','/apps/discovery-report-workbench.html']],
+ 'Reporting & analytics':[['ROI Calculator','/roi-calc/'],['Discovery Report Workbench','/apps/discovery-to-action-en.html']],
  'IT operations / incident response':[['Incident Postmortem Writer','/incident-postmortem-writer/'],['Patch Window Planner','/patch-window-planner/'],['Operations & Reliability AI','/apps/operations-reliability-ai-2026.html']],
  'Sales & proposal generation':[['Proposal Builder AI','/proposal-builder-ai/'],['Sales Call Analyzer','/sales-call-analyzer/']],
  'Finance ops / cost control (FinOps)':[['ROI Calculator','/roi-calc/'],['Automation Pilot Planner','/automation-pilot-planner/']],
@@ -23,7 +23,7 @@ const RECOMMENDATION_KINDS={
 function recommendationKind(path){
  const language=(document.documentElement?.lang||'en').slice(0,2);
  const kinds=RECOMMENDATION_KINDS[language]||RECOMMENDATION_KINDS.en;
- if(['/automation-pilot-planner/','/apps/discovery-report-workbench.html'].includes(path)) return kinds[0];
+ if(['/automation-pilot-planner/','/apps/discovery-to-action-en.html'].includes(path)) return kinds[0];
  if(['/sla-calculator/','/roi-calc/','/finops-estimator/'].includes(path)) return kinds[1];
  if(path==='/apps/'||path==='/apps/network.html'||path.includes('checklist')||path.includes('assessment')) return kinds[2];
  return kinds[3];
@@ -66,7 +66,7 @@ document.getElementById('dform').addEventListener('submit',async function(e){
  // The display text of selected options is translated; canonical values stay stable.
  const selectedText=name=>{const el=document.querySelector?.('[name="'+name+'"]');return el?.selectedOptions?.[0]?.textContent||f[name]||'—';};
  const values=[f.name,f.email,f.company||'—',selectedText('industry'),selectedText('process'),selectedText('hours'),f.systems||'—',f.goal||'—',selectedText('timeline'),score+'/100'];
- const summary=t.title+'\n'+t.fields.map((label,i)=>label+': '+values[i]).join('\n')+'\n'+t.heuristic+'\n'+t.summary+': '+savings+'\n'+assumptions+'\n'+t.next+'\n'+t.apps+':\n'+apps.map(a=>a[0]+' — '+recommendationKind(a[1])+' https://ziontechgroup.com'+a[1]).join('\n')+'\nhttps://ziontechgroup.com/apps/discovery-report-workbench.html\nhttps://ziontechgroup.com/apps/free-discovery-to-pilot-guide.html\n'+t.free+'\nAttribution: '+JSON.stringify(attribution);
+ const summary=t.title+'\n'+t.fields.map((label,i)=>label+': '+values[i]).join('\n')+'\n'+t.heuristic+'\n'+t.summary+': '+savings+'\n'+assumptions+'\n'+t.next+'\n'+t.apps+':\n'+apps.map(a=>a[0]+' — '+recommendationKind(a[1])+' https://ziontechgroup.com'+a[1]).join('\n')+'\nhttps://ziontechgroup.com/apps/discovery-to-action-en.html\nhttps://ziontechgroup.com/apps/free-discovery-to-pilot-guide.html\n'+t.free+'\nAttribution: '+JSON.stringify(attribution);
  window.__zionDiscoveryReport=summary;
  document.getElementById('rscore').textContent=score;document.getElementById('rbar').style.width=score+'%';
  document.getElementById('rsummary').textContent=f.company+' — '+selectedText('process')+'. '+t.summary+': '+savings+'. '+assumptions;

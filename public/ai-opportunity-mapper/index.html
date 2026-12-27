@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa de oportunidades de automação · Zion Tech Group</title><meta name="description" content="Quanto tempo o piloto pode liberar? Comece com o exemplo de 20 chamados e depois insira seus números. O cálculo fica nesta aba."><link rel="canonical" href="https://ziontechgroup.com/ai-opportunity-mapper/"><link rel="alternate" hreflang="en" href="https://ziontechgroup.com/en/ai-opportunity-mapper/"><link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/ai-opportunity-mapper/"><link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/ai-opportunity-mapper/"><link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/ai-opportunity-mapper/"><link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/ai-opportunity-mapper/"><link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/en/ai-opportunity-mapper/"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/pilot-planner.css"></head>
+<body>
+<a class="skip" href="#inputs">Ir para o cálculo</a>
+<header class="pilot"><a href="/pt/">Zion Tech Group</a><nav aria-label="Mapa de oportunidades de automação"><a href="/en/ai-opportunity-mapper/" hreflang="en" lang="en">English</a> <a href="/ai-opportunity-mapper/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a> <a href="/es/ai-opportunity-mapper/" hreflang="es" lang="es">Español</a> <a href="/fr/ai-opportunity-mapper/" hreflang="fr" lang="fr">Français</a> <a href="/de/ai-opportunity-mapper/" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main class="pilot">
+<p class="eyebrow">Mapa de oportunidades de automação</p><h1>Quanto tempo o piloto pode liberar?</h1>
+<p>Comece com o exemplo de 20 chamados e depois insira seus números. O cálculo fica nesta aba.</p>
+<section id="inputs" tabindex="-1"><div class="fields">
+<div class="field"><label for="area">Atividade</label><select id="area"><option value="zion-ai-site-survey-brief">Atendimento em campo</option><option value="ai-ticket-sentinel">Resposta a incidentes</option><option value="change-risk">Mudanças de rede</option><option value="zion-ai-spare-parts-matcher">Compra de peças</option><option value="ai-governance-checklist">Processos com IA</option><option value="cloud-waste">Custos de nuvem</option></select></div>
+<div class="field"><label for="cases">Casos por mês</label><input id="cases" type="number" min="1" max="10000000" step="1" value="20" required></div>
+<div class="field"><label for="before">Minutos por caso hoje</label><input id="before" type="number" min="1" max="100000" step="1" value="15" required></div>
+<div class="field"><label for="target">Meta de minutos por caso</label><input id="target" type="number" min="1" max="100000" step="1" value="10" required></div>
+</div><button id="build" type="button">Calcular diferença de tempo</button>
+<p class="privacy">Multiplique os casos pelos minutos por caso e divida por 60. A diferença é uma estimativa. Inclua o tempo de revisão e de correção de erros.</p></section>
+<section id="result" hidden tabindex="-1" aria-labelledby="result-title"><h2 id="result-title">Estimativa mensal</h2>
+<dl class="pilot-estimate"><div><dt>Horas que podem ser liberadas</dt><dd><output id="difference"></output></dd></div><div><dt>Horas atuais</dt><dd><output id="current"></output></dd></div><div><dt>Horas na meta</dt><dd><output id="goal"></output></dd></div></dl>
+<p id="warning" hidden>Para liberar tempo, a meta precisa ser menor que o tempo atual.</p>
+<h3>O que conferir</h3>
+<div data-case="zion-ai-site-survey-brief"><p>Confira se alguma urgência passou despercebida antes de comparar os tempos médios de triagem.</p><a href="/pt/zion-ai-site-survey-brief/">Preparar uma visita técnica</a></div>
+<div data-case="ai-ticket-sentinel"><p>Compare incidentes da mesma gravidade e registre as reaberturas.</p><a href="/pt/ai-ticket-sentinel/">Conferir prazos dos chamados</a></div>
+<div data-case="change-risk"><p>Inclua os testes e o tempo para reverter a mudança na janela de manutenção.</p><a href="/pt/change-risk/">Planejar a mudança</a></div>
+<div data-case="zion-ai-spare-parts-matcher"><p>Confira se a peça cotada é compatível com o equipamento antes de comparar propostas.</p><a href="/pt/zion-ai-spare-parts-matcher/">Comparar peças de reposição</a></div>
+<div data-case="ai-governance-checklist"><p>Inclua a revisão humana e o retrabalho no tempo total.</p><a href="/pt/ai-governance-checklist/">Revisar controles de IA</a></div>
+<div data-case="cloud-waste"><p>Compare os mesmos recursos em períodos de cobrança de igual duração.</p><a href="/pt/cloud-waste/">Identificar desperdícios na nuvem</a></div>
+</section>
+<ul><li><a href="/automation-pilot-planner/">Planeje um piloto de 30 dias</a></li><li><a href="/apps/discovery-to-action.html">Depois do Discovery</a></li><li><a href="/pt/apps-network/">Explorar o catálogo de apps</a></li><li><a href="/pt/discovery/#dq">Discovery gratuito</a></li></ul>
+<script src="/assets/js/opportunity-map.js" defer></script>
+</main>
+<footer class="pilot">© 2026 Zion Tech Group</footer>
+</body></html>

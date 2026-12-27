@@ -25,43 +25,43 @@ import { appsNetworkCatalog, homepageFeaturedApps, APPS_NETWORK_HUB } from './da
 
 // Category accent color for showcase cards (maps category key → gradient)
 // Category accent color for showcase card styles (static RGBA + hex)
-const catAccent: Record<string, string> = {
-  ai:        '#a78bfa',
-  it:        '#38bdf8',
-  cloud:     '#7dd3fc',
-  security:  '#fb923c',
-  data:      '#34d399',
-  automation:'#fb7185',
-  'micro-saas': '#fbbf24',
-  devops:    '#22d3ee',
-  blockchain: '#fbbf24',
-  iot:       '#2dd4bf',
-  'email-intelligence': '#a78bfa',
-};
+const catAccent: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#a78bfa"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#a78bfa"],
+]);
 
-const CATEGORY_HEX: Record<string, string> = {
-  ai: '#8b5cf6',
-  it: '#38bdf8',
-  cloud: '#7dd3fc',
-  security: '#fb923c',
-  data: '#34d399',
-  automation: '#fb7185',
-  'micro-saas': '#fbbf24',
-  devops: '#22d3ee',
-  blockchain: '#fbbf24',
-  iot: '#2dd4bf',
-  'email-intelligence': '#8b5cf6',
-  database: '#3b82f6',
-  collaboration: '#38bdf8',
-  'media-streaming': '#f43f5e',
-  'infrastructure-as-code': '#d97706',
-  'low-code': '#10b981',
-  'monitoring': '#3b82f6',
-  logging: '#94a3b8',
-  'security-scanning': '#f97316',
-  'backup-recovery': '#10b981',
-  'identity-management': '#a855f7',
-};
+const CATEGORY_HEX: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#8b5cf6"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#8b5cf6"],
+  ["database", "#3b82f6"],
+  ["collaboration", "#38bdf8"],
+  ["media-streaming", "#f43f5e"],
+  ["infrastructure-as-code", "#d97706"],
+  ["low-code", "#10b981"],
+  ["monitoring", "#3b82f6"],
+  ["logging", "#94a3b8"],
+  ["security-scanning", "#f97316"],
+  ["backup-recovery", "#10b981"],
+  ["identity-management", "#a855f7"],
+]);
 
 const hexToRgba = (hex: string, alpha = 0.35) => {
   const cleaned = hex.replace('#', '');
@@ -114,23 +114,23 @@ const CATEGORIES = [
 ];
 
 // Per-industry service-category mapping (derived from service catalog)
-const INDUSTRY_CATS: Record<string,string> = {
-  "technology-&-saas": "it",
-  "media-&-entertainment": "ai",
-  "legal-&-compliance": "ai",
-  "energy-&-utilities": "ai",
-  "retail-&-e-commerce": "ai",
-  "logistics-&-supply-chain": "ai",
-  "manufacturing-&-industrial": "ai",
-  "financial-services-&-fintech": "ai",
-  "education-&-research": "ai",
-  "healthcare-&-life-sciences": "ai",
-  "monitoring": "monitoring",
-  "logging": "logging",
-  "security-scanning": "security-scanning",
-  "backup-recovery": "backup-recovery",
-  "identity-management": "identity-management",
-};
+const INDUSTRY_CATS: Record<string,string> = Object.fromEntries<string>([
+  ["technology-&-saas", "it"],
+  ["media-&-entertainment", "ai"],
+  ["legal-&-compliance", "ai"],
+  ["energy-&-utilities", "ai"],
+  ["retail-&-e-commerce", "ai"],
+  ["logistics-&-supply-chain", "ai"],
+  ["manufacturing-&-industrial", "ai"],
+  ["financial-services-&-fintech", "ai"],
+  ["education-&-research", "ai"],
+  ["healthcare-&-life-sciences", "ai"],
+  ["monitoring", "monitoring"],
+  ["logging", "logging"],
+  ["security-scanning", "security-scanning"],
+  ["backup-recovery", "backup-recovery"],
+  ["identity-management", "identity-management"],
+]);
 
 // Industries we serve — derived live from service catalog
 const INDUSTRIES = [
@@ -152,7 +152,7 @@ export default function HomePage() {
   // Stage health counts — deterministic from catalog
   const byStage = useMemo(() => {
     const acc: Record<string,number> = { published:0, beta:0, planned:0 };
-    services.forEach((s: any) => { if (s.stage in acc) acc[s.stage]++; });
+    services.forEach((s) => { if (s.stage in acc) { acc[s.stage]++; } });
     return acc;
   }, [services]);
 
@@ -197,10 +197,10 @@ export default function HomePage() {
 
   const filteredShowcase = useMemo(() => {
     let list = services;
-    if (catFilter) list = list.filter((s: any) => s.category === catFilter);
+    if (catFilter) { list = list.filter((s) => s.category === catFilter); }
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((s: any) =>
+      list = list.filter((s) =>
         s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
       );
     }
@@ -224,7 +224,7 @@ export default function HomePage() {
 
   const byCategory = useMemo(() => {
     const map: Record<string, Service[]> = {};
-    for (const c of CATEGORIES) map[c.key] = services.filter((s: any) => s.category === c.key);
+    for (const c of CATEGORIES) { map[c.key] = services.filter((s) => s.category === c.key); }
     return map;
   }, [services]);
 
@@ -262,7 +262,7 @@ export default function HomePage() {
       .filter(r => r.featured !== false)
       .map(r => {
         const svc = lookup.get(r.id);
-        if (!svc) return null;
+        if (!svc) { return null; }
         const daysAgo = Math.max(0, Math.round((now - new Date(r.released_at).getTime()) / DAY));
         const tagCount = (r.tags || []).filter(t => ENTRY_TAG_MAP[t]).length;
         return {
@@ -280,7 +280,7 @@ export default function HomePage() {
       .filter((r): r is NonNullable<typeof r> => r !== null)
       .sort((a, b) => b._score - a._score)
       .slice(0, 6);
-    if (merged.length) return merged;
+    if (merged.length) { return merged; }
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
       .sort((a: any, b: any) => b._score - a._score)
@@ -626,8 +626,8 @@ export default function HomePage() {
             {[
               { name: 'ROI Calculator', href: '/tools/roi-calculator', emoji: '💰', desc: 'Estimate payback and TCO of AI and IT projects' },
               { name: 'AI Service Router', href: '/tools/ai-service-router', emoji: '🧠', desc: 'Smart model routing, caching & failover' },
-              { name: 'SSL Checker', href: '/tools/ssl-checker', emoji: '🔒', desc: 'Verify SSL certificate configuration and expiration' },
-              { name: 'Port Scanner', href: '/tools/port-scanner', emoji: '🔌', desc: 'Scan open ports on your servers and networks' },
+              { name: 'Field Service Evidence Guide', href: '/apps/field-service-evidence-guide.html', emoji: '📋', desc: 'Plan site access, acceptance checks and evidence for a field visit' },
+              { name: 'Supplier Quote Evidence Workbench', href: '/apps/supplier-quote-evidence-workbench.html', emoji: '⚖️', desc: 'Compare two offers and spot missing written approvals' },
               { name: 'JSON Formatter', href: '/tools/json-formatter', emoji: '📋', desc: 'Format, validate, and beautify JSON data' },
               { name: 'Health Check', href: '/tools/health-check', emoji: '❤️', desc: 'Check the health and performance of your services' },
             ].map((tool) => (
@@ -1022,7 +1022,7 @@ export default function HomePage() {
           </div>
           {CATEGORIES.map(cat => {
             const catServices = (byCategory[cat.key] || []).slice(0, 30);
-            if (catServices.length === 0) return null;
+            if (catServices.length === 0) { return null; }
             return (
               <div key={cat.key} className="mb-16 last:mb-0">
                 <div className="flex items-center gap-3 mb-6">
@@ -1216,7 +1216,7 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={() => setQuickView(null)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setQuickView(null); }}
+          onKeyDown={(e) => { if (e.key === 'Escape') { setQuickView(null); } }}
           role="dialog"
           aria-modal="true"
           aria-label={`Quick view: ${quickView.title}`}
@@ -1401,7 +1401,7 @@ export default function HomePage() {
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
                   return { id: svc.id, title: svc.title, description: r.changelog_summary || r.changelog.slice(0, 160) + '...', tag, daysAgo, href: svc.href };
                 });
-              if (!items.length) return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>;
+              if (!items.length) { return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>; }
               return items.map(item => (
                 <Link key={item.id} href={item.href} className="group block rounded-2xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/80 hover:border-purple-500/40 p-5 transition-all duration-300">
                   <div className="flex items-center justify-between mb-3">
@@ -1615,22 +1615,22 @@ export default function HomePage() {
                 features: ['4-question qualifier', 'Industry-aware ranking', 'Direct service links'],
               },
               {
-                name: 'Port Scanner',
-                path: '/tools/port-scanner/',
-                emoji: '🔍',
+                name: 'Supplier Quote Evidence Workbench',
+                path: '/apps/supplier-quote-evidence-workbench.html',
+                emoji: '⚖️',
                 gradient: 'from-red-500 to-orange-500',
-                desc: 'Free online port scanner — enter a hostname or IP and instantly see which ports are open, filtered, or closed.',
+                desc: 'Compare two supplier offers on the same scope and currency. Flag missing written approvals before committing.',
                 tag: 'Free tool',
-                features: ['TCP + UDP scan', 'Public API powered', 'Instant results'],
+                features: ['Cost comparison', 'Evidence checklist', 'Local calculation'],
               },
               {
-                name: 'SSL Certificate Checker',
-                path: '/tools/ssl-checker/',
-                emoji: '🔒',
+                name: 'Field Service Evidence Guide',
+                path: '/apps/field-service-evidence-guide.html',
+                emoji: '📋',
                 gradient: 'from-purple-500 to-green-500',
-                desc: 'Check TLS certificate validity, issuer, expiry date, and chain depth for any domain — free, no account needed.',
-                tag: 'Free tool',
-                features: ['Expiry & issuer info', 'Chain depth check', 'Domain look-up'],
+                desc: 'Plan site access, acceptance checks and the evidence to collect on a field visit.',
+                tag: 'Free guide',
+                features: ['Access and scope', 'Acceptance criteria', 'Handover evidence'],
               },
             ].map(tool => (
               <Link

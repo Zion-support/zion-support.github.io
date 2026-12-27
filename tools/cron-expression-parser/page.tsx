@@ -2,130 +2,9 @@
 
 import { useState, useMemo } from 'react';
 
-const FIELD_NAMES = ['minute', 'hour', 'day of month', 'month', 'day of week'];
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+import { describeCronField, getNextRuns, humanizeCron, parseCron, PREVIEW_DAYS } from './cron';
 
-function describeField(field: string, fieldName: string, monthNames?: string[], dowNames?: string[]): string {
-  if (field === '*') return `every ${fieldName}`;
-
-  // */n pattern
-  const everyMatch = field.match(/^\*\/(\d+)$/);
-  if (everyMatch) return `every ${everyMatch[1]} ${fieldName}s`;
-
-  // List
-  if (field.includes(',')) {
-    const values = field.split(',');
-    if (fieldName === 'month' && monthNames) {
-      return values.map(v => monthNames[parseInt(v) - 1] ?? v).join(', ');
-    }
-    if (fieldName === 'day of week' && dowNames) {
-      return values.map(v => dowNames[parseInt(v) % 7] ?? v).join(', ');
-    }
-    return values.join(', ') + ` (on those ${fieldName}s)`;
-  }
-
-  // Range
-  const rangeMatch = field.match(/^(\d+)-(\d+)(?:\/(\d+))?$/);
-  if (rangeMatch) {
-    const [, start, end, step] = rangeMatch;
-    let desc = '';
-    if (fieldName === 'month' && monthNames) {
-      desc = `${monthNames[parseInt(start) - 1] ?? start} to ${monthNames[parseInt(end) - 1] ?? end}`;
-    } else if (fieldName === 'day of week' && dowNames) {
-      desc = `${dowNames[parseInt(start) % 7] ?? start} to ${dowNames[parseInt(end) % 7] ?? end}`;
-    } else {
-      desc = `${start} through ${end}`;
-    }
-    if (step) desc += ` (every ${step})`;
-    return desc;
-  }
-
-  // Single value
-  if (fieldName === 'month' && monthNames) return monthNames[parseInt(field) - 1] ?? field;
-  if (fieldName === 'day of week' && dowNames) return dowNames[parseInt(field) % 7] ?? field;
-
-  return `at ${field}`;
-}
-
-function humanizeCron(expr: string): string {
-  const parts = expr.trim().split(/\s+/);
-  if (parts.length !== 5) return 'Invalid cron expression — must have exactly 5 fields';
-
-  const [minute, hour, dom, month, dow] = parts;
-
-  // Check for common patterns
-  if (expr === '* * * * *') return 'Every minute';
-  if (minute.startsWith('*/') && hour === '*' && dom === '*' && month === '*' && dow === '*') {
-    return `Every ${minute.slice(2)} minutes`;
-  }
-  if (minute.match(/^\d+$/) && hour === '*' && dom === '*' && month === '*' && dow === '*') {
-    return `At minute ${minute} of every hour`;
-  }
-  if (minute.match(/^\d+$/) && hour.match(/^\d+$/) && dom === '*' && month === '*' && dow === '*') {
-    return `Daily at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
-  }
-
-  const parts_desc = [
-    describeField(minute, 'minute'),
-    describeField(hour, 'hour'),
-    describeField(dom, 'day of month'),
-    describeField(month, 'month', MONTH_NAMES),
-    describeField(dow, 'day of week', undefined, DOW_NAMES),
-  ];
-
-  return `At ${parts_desc[0]}, ${parts_desc[1]}, ${parts_desc[2]}, ${parts_desc[3]}, ${parts_desc[4]}`;
-}
-
-function getNextRuns(expr: string, count: number = 5): string[] {
-  const parts = expr.trim().split(/\s+/);
-  if (parts.length !== 5) return [];
-
-  const now = new Date();
-  const runs: string[] = [];
-  const maxIterations = 525600; // 1 year in minutes
-  let current = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes() + 1);
-
-  const [minExpr, hourExpr, domExpr, monthExpr, dowExpr] = parts;
-
-  function matchesField(value: number, expr: string, max: number): boolean {
-    if (expr === '*') return true;
-    if (expr.startsWith('*/')) return value % parseInt(expr.slice(2)) === 0;
-    if (expr.includes(',')) return expr.split(',').some(v => parseInt(v) === value);
-    const rangeMatch = expr.match(/^(\d+)-(\d+)(?:\/(\d+))?$/);
-    if (rangeMatch) {
-      const [, s, e, step] = rangeMatch;
-      const start = parseInt(s);
-      const end = parseInt(e);
-      const stepVal = step ? parseInt(step) : 1;
-      if (value >= start && value <= end) {
-        return (value - start) % stepVal === 0;
-      }
-      return false;
-    }
-    return parseInt(expr) === value;
-  }
-
-  for (let i = 0; i < maxIterations && runs.length < count; i++) {
-    const m = current.getMinutes();
-    const h = current.getHours();
-    const d = current.getDate();
-    const mo = current.getMonth() + 1;
-    const dw = current.getDay();
-
-    if (
-      matchesField(m, minExpr, 59) &&
-      matchesField(h, hourExpr, 23) &&
-      matchesField(d, domExpr, 31) &&
-      matchesField(mo, monthExpr, 12) &&
-      matchesField(dw, dowExpr, 6)
-    ) {
-      runs.push(current.toLocaleString());
-    }
-    current = new Date(current.getTime() + 60000);
-  }
-  return runs;
-}
+const COPY_FEEDBACK_MS = 2000;
 
 const PRESETS = [
   { label: 'Every minute', cron: '* * * * *' },
@@ -140,81 +19,33 @@ const PRESETS = [
   { label: 'Every 15 min (work hrs)', cron: '*/15 9-17 * * 1-5' },
 ];
 
-export default function CronExpressionParserPage() {
+const CRON_EXPRESSION_PARSER_PAGE = () => {
   const [cronExpr, setCronExpr] = useState('0 9 * * 1-5');
   const [copied, setCopied] = useState(false);
 
-  const validation = useMemo(() => {
-    const parts = cronExpr.trim().split(/\s+/);
-    if (parts.length !== 5) return { valid: false, error: 'Must have exactly 5 fields (minute hour day month weekday)' };
-
-    const ranges = [
-      { min: 0, max: 59, name: 'minute' },
-      { min: 0, max: 23, name: 'hour' },
-      { min: 1, max: 31, name: 'day of month' },
-      { min: 1, max: 12, name: 'month' },
-      { min: 0, max: 7, name: 'day of week' },
-    ];
-
-    for (let i = 0; i < 5; i++) {
-      const field = parts[i];
-      const { min, max, name } = ranges[i];
-
-      if (field === '*') continue;
-
-      // */n
-      if (/^\*\/\d+$/.test(field)) {
-        const n = parseInt(field.slice(2));
-        if (n < 1 || n > max) return { valid: false, error: `Invalid step in ${name}: /${n}` };
-        continue;
-      }
-
-      // List
-      const items = field.split(',');
-      for (const item of items) {
-        const rangeMatch = item.match(/^(\d+)-(\d+)(?:\/(\d+))?$/);
-        if (rangeMatch) {
-          const [, s, e, step] = rangeMatch;
-          if (parseInt(s) < min || parseInt(e) > max) {
-            return { valid: false, error: `${name}: range ${s}-${e} out of bounds (${min}-${max})` };
-          }
-          continue;
-        }
-        const n = parseInt(item);
-        if (isNaN(n) || n < min || n > max) {
-          return { valid: false, error: `${name}: "${item}" is out of bounds (${min}-${max})` };
-        }
-      }
-    }
-    return { valid: true, error: '' };
-  }, [cronExpr]);
-
-  const humanized = useMemo(() => {
-    if (!validation.valid) return '';
-    return humanizeCron(cronExpr);
-  }, [cronExpr, validation.valid]);
-
+  const validation = useMemo(() => parseCron(cronExpr), [cronExpr]);
+  const humanized = useMemo(() => validation.valid ? humanizeCron(validation) : '', [validation]);
   const nextRuns = useMemo(() => {
-    if (!validation.valid) return [];
-    return getNextRuns(cronExpr, 6);
-  }, [cronExpr, validation.valid]);
-
+    if (!validation.valid) {
+      return [];
+    }
+    return getNextRuns(validation.fields, new Date()).map(date => date.toLocaleString());
+  }, [validation]);
   const fieldBreakdown = useMemo(() => {
-    const parts = cronExpr.trim().split(/\s+/);
-    if (parts.length !== 5) return [];
-    return [
-      { field: 'Minute', value: parts[0], desc: describeField(parts[0], 'minute') },
-      { field: 'Hour', value: parts[1], desc: describeField(parts[1], 'hour') },
-      { field: 'Day (month)', value: parts[2], desc: describeField(parts[2], 'day of month') },
-      { field: 'Month', value: parts[3], desc: describeField(parts[3], 'month', MONTH_NAMES) },
-      { field: 'Day (week)', value: parts[4], desc: describeField(parts[4], 'day of week', undefined, DOW_NAMES) },
-    ];
-  }, [cronExpr]);
+    if (!validation.valid) {
+      return [];
+    }
+    return validation.fields.map(field => ({
+      field: field.spec.label,
+      value: field.expression,
+      desc: describeCronField(field),
+    }));
+  }, [validation]);
 
   const copyCron = () => {
     navigator.clipboard.writeText(cronExpr);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
   };
 
   return (
@@ -223,13 +54,17 @@ export default function CronExpressionParserPage() {
       <p className="mb-6 text-slate-600">
         Parse, validate, and understand cron schedule expressions. See human-readable descriptions, field breakdowns, and upcoming run times.
       </p>
+      <p className="mb-6 text-sm text-slate-600">
+        Numeric five-field syntax only. This preview uses your browser’s local time zone and shows up to six matches in the next {PREVIEW_DAYS} days; it does not create a schedule.
+      </p>
 
       <div className="border rounded-lg p-6 mb-6 space-y-6">
         {/* Input */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Cron Expression</label>
+          <label htmlFor="cron-expression" className="block text-sm font-medium text-slate-700 mb-2">Cron Expression</label>
           <div className="flex gap-3">
             <input
+              id="cron-expression"
               type="text"
               value={cronExpr}
               onChange={(e) => setCronExpr(e.target.value)}
@@ -302,6 +137,10 @@ export default function CronExpressionParserPage() {
           </div>
         )}
 
+        {validation.valid && nextRuns.length === 0 && (
+          <p className="text-sm text-slate-600">No matching time found within the next {PREVIEW_DAYS} days.</p>
+        )}
+
         {/* Next Runs */}
         {validation.valid && nextRuns.length > 0 && (
           <div>
@@ -344,10 +183,15 @@ export default function CronExpressionParserPage() {
               <li>Day of month: 1–31</li>
               <li>Hour: 0–23 (24-hour format)</li>
               <li>Minute: 0–59</li>
+              <li>When both day fields are restricted, either may match. A day field beginning with * requires both to match.</li>
+              <li>Steps restart at the beginning of each field’s range; they are not elapsed-time intervals.</li>
             </ul>
           </div>
         </div>
       </div>
     </div>
   );
-}
+};
+
+CRON_EXPRESSION_PARSER_PAGE.displayName = 'CronExpressionParserPage';
+export default CRON_EXPRESSION_PARSER_PAGE;

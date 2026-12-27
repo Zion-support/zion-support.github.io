@@ -59,9 +59,22 @@ jobs:
 
           check public/services/ai-automation/index.html
           check services/ai-automation/index.html
-          for f in public/plans/index.html plans/index.html public/discovery/index.html discovery/index.html; do
+          for f in public/plans/index.html plans/index.html; do
             if [ -f "$f" ]; then check "$f"; fi
           done
+
+          # Discovery is free. Reject a broken questionnaire instead of treating
+          # an absent checkout as a reason to overwrite unrelated paid pages.
+          for f in public/discovery/index.html discovery/index.html public/pt/discovery/index.html; do
+            if [ ! -f "$f" ]; then echo "::error::Missing free Discovery source $f"; exit 1; fi
+            sz=$(wc -c < "$f" | tr -d ' ')
+            if [ "$sz" -lt "$MIN" ] || grep -Fi 'http-equiv="refresh"' "$f" >/dev/null || grep -Fi "http-equiv='refresh'" "$f" >/dev/null || grep -Fq 'PLACEHOLDER' "$f"; then
+              echo "::error::Free Discovery source is stub-sized or a redirect: $f"; exit 1
+            fi
+          done
+          cmp public/discovery/index.html discovery/index.html
+          cmp public/discovery/index.html public/pt/discovery/index.html
+          node scripts/test-discovery-current-form.cjs public/discovery/index.html
 
           # Always block Hermes Agent money-path commits that look like service sync
           if echo "$author_email" | grep -qi 'hermes@ziontechgroup.com'; then

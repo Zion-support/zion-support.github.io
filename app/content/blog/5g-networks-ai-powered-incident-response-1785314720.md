@@ -19,7 +19,7 @@ In the rapidly evolving landscape of 5g networks, artificial intelligence is rev
 
 Ready to transform your 5g networks operations? Contact our team for a personalized consultation.
 
-**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/consultation
+**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1
 
 ## Related Services
 

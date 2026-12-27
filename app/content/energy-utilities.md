@@ -36,7 +36,7 @@ Our renewable integration ai provides comprehensive capabilities for modern busi
 
 ## Getting Started Today
 
-Ready to transform your energy & utilities operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/consultation) with our AI experts and discover how our solutions can accelerate your success.
+Ready to transform your energy & utilities operations? [Book a free consultation](https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1) with our AI experts and discover how our solutions can accelerate your success.
 
 ---
 

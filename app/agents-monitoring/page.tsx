@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Monitor AI agents, automations, and operational telemetry in one place.'
 };
 
-export default function AgentsMonitoring() {
+export default function Page() {
   return (
     <div>
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Agents Monitoring' }]} />

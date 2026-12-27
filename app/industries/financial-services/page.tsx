@@ -1,9 +1,12 @@
 // app/industries/financial-services/page.tsx - Financial Services AI Solutions (SEO Optimized)
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 const FINANCIAL_SERVICES = [
   {
     id: 'ai-fraud-detection',
+    href: '/services/ai-fraud-detection/',
     title: 'AI Fraud Detection & Prevention',
     description: 'Real-time fraud detection system that identifies suspicious transactions, patterns, and anomalies. Protects revenue and customer trust with adaptive machine learning.',
     features: [
@@ -18,7 +21,7 @@ const FINANCIAL_SERVICES = [
     category: 'Security AI'
   },
   {
-    id: 'ai-financial-planning',
+    href: '/services/5g-ai-financial-planning--analysis-41f76ffa/',
     title: 'AI Financial Planning & Analysis',
     description: 'Automated FP&A platform that forecasts revenue, optimizes budgets, and identifies cost-saving opportunities using machine learning algorithms.',
     features: [
@@ -33,7 +36,7 @@ const FINANCIAL_SERVICES = [
     category: 'Financial AI'
   },
   {
-    id: 'ai-risk-management',
+    href: '/services/predictive-automated-financial-risk-scoring-72fc33a2/',
     title: 'AI Risk Management Platform',
     description: 'Comprehensive risk assessment and management solution that monitors market risks, credit risks, and operational risks in real-time.',
     features: [
@@ -48,7 +51,7 @@ const FINANCIAL_SERVICES = [
     category: 'Risk AI'
   },
   {
-    id: 'ai-wealth-management',
+    href: '/services/wealth-management-ai-powered-pricing-optimization-551dd0b0/',
     title: 'AI Wealth Management Advisor',
     description: 'Robo-advisor platform that provides personalized investment recommendations, portfolio rebalancing, and tax-loss harvesting for high-net-worth clients.',
     features: [
@@ -63,7 +66,7 @@ const FINANCIAL_SERVICES = [
     category: 'Wealth AI'
   },
   {
-    id: 'ai-credit-scoring',
+    href: '/services/ai-powered-credit-risk-assessment-engine-27583907/',
     title: 'AI Credit Scoring & Underwriting',
     description: 'Machine learning-powered credit scoring that evaluates loan applicants with 99% accuracy. Reduces default rates and expands approval rates.',
     features: [
@@ -85,9 +88,7 @@ export default function FinancialServicesPage() {
       {/* JSON-LD Structured Data for Financial Services */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             'name': 'Financial Services AI Solutions - Zion Tech Group',
@@ -119,9 +120,7 @@ export default function FinancialServicesPage() {
               }
             ],
             'keywords': 'financial AI, fintech AI, fraud detection, credit scoring, wealth management, financial planning, risk management, banking AI'
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">
@@ -201,25 +200,37 @@ export default function FinancialServicesPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {FINANCIAL_SERVICES.map((service) => (
-              <Link
-                key={service.id}
-                href={`/services/${service.id}/`}
-                className="group block rounded-2xl border border-slate-700 bg-slate-900/50 hover:bg-slate-800/80 hover:border-purple-500/40 p-6 transition-all"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl">💳</span>
-                  <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">
-                    {service.roi}
-                  </span>
-                </div>
-                <h3 className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors mb-2">
-                  {service.title}
-                </h3>
-                <p className="text-xs text-slate-400 line-clamp-3 mb-2">{service.description}</p>
-                <div className="text-xs text-purple-400 font-medium">{service.category}</div>
-              </Link>
-            ))}
+            {FINANCIAL_SERVICES.map((service) => {
+              const cardClass = 'block rounded-2xl border border-slate-700 bg-slate-900/50 p-6';
+              const card = (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-2xl">💳</span>
+                    <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">
+                      {service.roi}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors mb-2">
+                    {service.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 line-clamp-3 mb-2">{service.description}</p>
+                  <div className="text-xs text-purple-400 font-medium">{service.category}</div>
+                </>
+              );
+              const key = service.href ?? service.id;
+
+              return service.href ? (
+                <Link
+                  key={key}
+                  href={service.href}
+                  className={`group ${cardClass} hover:bg-slate-800/80 hover:border-purple-500/40 transition-all`}
+                >
+                  {card}
+                </Link>
+              ) : (
+                <article key={key} className={cardClass}>{card}</article>
+              );
+            })}
           </div>
 
           <div className="text-center">

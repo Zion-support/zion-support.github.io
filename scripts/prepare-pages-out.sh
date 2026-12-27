@@ -80,12 +80,13 @@ done
 
 touch out/.nojekyll
 
-# DURABLE GUARD: reject stub / placeholder money paths before Pages publish.
+# DURABLE GUARD: reject stub / placeholder service paths before Pages publish.
 # Prevents Pay RED when a thin meta-refresh stub overwrites live ai-automation
 # (e.g. hero-carousel workflow_dispatch publishing stub out/).
 # FIELD-SERVICES LOCK: this gate does not touch field-services country leaves.
-assert_money_path() {
+assert_service_path() {
   local rel="$1"
+  local kind="$2"
   local f="out/$rel"
   if [ ! -f "$f" ]; then
     # Reconcile once from source of truth (public/) or repo root before failing.
@@ -113,22 +114,36 @@ assert_money_path() {
     echo "ERROR: out/$rel is stub-sized (${sz}B < 5KB)" >&2
     exit 1
   fi
-  if ! grep -Fq 'eVqcN6fck5dtfxZdW04ZR26' "$f"; then
-    echo "ERROR: out/$rel lacks live Starter Pay link eVqcN6fck5dtfxZdW04ZR26" >&2
-    exit 1
-  fi
+  case "$kind" in
+    paid)
+      if ! grep -Fq 'eVqcN6fck5dtfxZdW04ZR26' "$f"; then
+        echo "ERROR: out/$rel lacks live Starter Pay link eVqcN6fck5dtfxZdW04ZR26" >&2
+        exit 1
+      fi
+      ;;
+    free)
+      if grep -Fiq 'buy.stripe.com' "$f"; then
+        echo "ERROR: free Discovery must link to plan information, not a paid checkout" >&2
+        exit 1
+      fi
+      ;;
+    *)
+      echo "ERROR: unknown service path type: $kind" >&2
+      exit 1
+      ;;
+  esac
   if grep -Fi 'http-equiv="refresh"' "$f" >/dev/null \
     || grep -Fi "http-equiv='refresh'" "$f" >/dev/null \
     || grep -Fq 'PLACEHOLDER' "$f"; then
     echo "ERROR: out/$rel looks like a meta-refresh / PLACEHOLDER stub redirect" >&2
     exit 1
   fi
-  echo "OK money path out/$rel (${sz}B)"
+  echo "OK $kind service path out/$rel (${sz}B)"
 }
 
-assert_money_path services/ai-automation/index.html
-assert_money_path plans/index.html
-assert_money_path discovery/index.html
+assert_service_path services/ai-automation/index.html paid
+assert_service_path plans/index.html paid
+assert_service_path discovery/index.html free
 
 # Apply the owner-confirmed contact after every generator and recovery copy.
 node --test scripts/normalize-zion-contact.test.cjs

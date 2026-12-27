@@ -2,17 +2,18 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { allServices } from '../data/servicesData';
 import type { Service } from '../data/servicesData';
 import { searchServices } from '@/data/searchServices';
 
 /* ── Simple fuzzy-match ── */
+const EXACT_CASE_BONUS = 50;
+
 function fuzzyScore(query: string, text: string): number {
-  if (!query) return text.length; // longer text scores higher when no query
+  if (!query) { return text.length; } // longer text scores higher when no query
   const q = query.toLowerCase();
   const t = text.toLowerCase();
-  if (t.includes(q)) return 100 + (text.includes(query) ? 50 : 0); // substring = best
+  if (t.includes(q)) { return 100 + (text.includes(query) ? EXACT_CASE_BONUS : 0); } // substring = best
   // character-in-order match
   let qi = 0, score = 0;
   for (let i = 0; i < t.length && qi < q.length; i++) {
@@ -22,9 +23,9 @@ function fuzzyScore(query: string, text: string): number {
 }
 
 function highlightMatch(text: string, query: string): React.ReactNode {
-  if (!query) return text;
+  if (!query) { return text; }
   const idx = text.toLowerCase().indexOf(query.toLowerCase());
-  if (idx === -1) return text;
+  if (idx === -1) { return text; }
   return (
     <>
       {text.slice(0, idx)}
@@ -46,7 +47,7 @@ const CATEGORIES = [
 
 const LS_KEY = 'ztg_recent_searches';
 
-export default function SmartSearchBar({ initialQuery = '', initialCategory = 'all' }: { initialQuery?: string; initialCategory?: string }) {
+const SMART_SEARCH_BAR = ({ initialQuery = '', initialCategory = 'all' }: { initialQuery?: string; initialCategory?: string }) => {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
@@ -57,15 +58,17 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
   // Load recent searches
   useEffect(() => {
     try {
-      const stored = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-      setRecent(stored.slice(0, 6));
+      const stored: unknown = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      if (Array.isArray(stored)) {
+        setRecent(stored.filter((term): term is string => typeof term === 'string' && term.trim().length > 0).slice(0, 6));
+      }
     } catch { /* noop */ }
   }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) { setOpen(false); }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -73,7 +76,7 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
 
   const scored = useMemo(() => {
     let list = [...allServices];
-    if (category !== 'all') list = list.filter((s: Service) => s.category === category);
+    if (category !== 'all') { list = list.filter((s: Service) => s.category === category); }
     if (query.trim()) {
       const q = query.trim();
       list = list
@@ -93,12 +96,12 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
   }, [query, category]);
 
   const hitsByCategory = useMemo(() => {
-    if (!query.trim()) return {};
+    if (!query.trim()) { return {}; }
     const q = query.trim();
     const counts: Record<string, number> = {};
     for (const s of allServices) {
       const score = Math.max(fuzzyScore(q, s.title), fuzzyScore(q, s.description));
-      if (score > 0) counts[s.category] = (counts[s.category] || 0) + 1;
+      if (score > 0) { counts[s.category] = (counts[s.category] || 0) + 1; }
     }
     return counts;
   }, [query]);
@@ -112,18 +115,18 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
       try { localStorage.setItem(LS_KEY, JSON.stringify(updated)); } catch { /* noop */ }
     }
     const params = new URLSearchParams();
-    if (qq) params.set('q', qq);
-    if (cc !== 'all') params.set('category', cc);
+    if (qq) { params.set('q', qq); }
+    if (cc !== 'all') { params.set('category', cc); }
     router.push(`/services?${params.toString()}`);
     setOpen(false);
   }, [query, category, recent, router]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') submitSearch();
-    if (e.key === 'Escape') setOpen(false);
+    if (e.key === 'Enter') { submitSearch(); }
+    if (e.key === 'Escape') { setOpen(false); }
   };
 
-  const panelOpen = open && (query.trim().length > 0 || recent.length > 0) && scored.length > 0;
+  const panelOpen = open && (query.trim().length > 0 || recent.length > 0);
 
   return (
     <div className="w-full max-w-3xl mx-auto" ref={dropdownRef}>
@@ -145,7 +148,7 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
             aria-label="Search services"
             aria-autocomplete="list"
             aria-controls="search-results"
-            aria-expanded={open}
+            aria-expanded={panelOpen}
             role="combobox"
           />
           <button
@@ -259,4 +262,9 @@ export default function SmartSearchBar({ initialQuery = '', initialCategory = 'a
       </div>
     </div>
   );
-}
+};
+
+SMART_SEARCH_BAR.displayName = 'SmartSearchBar';
+
+export default SMART_SEARCH_BAR;
+

@@ -1,0 +1,38 @@
+name: Health snapshot publication tests
+
+permissions:
+  contents: read
+
+"on":
+  pull_request:
+    paths:
+      - 'scripts/automation/publish-health-snapshot.cjs'
+      - 'scripts/automation/publish-health-snapshot.test.cjs'
+      - '.nvmrc'
+      - '.github/workflows/health-snapshot-publication-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/automation/publish-health-snapshot.cjs'
+      - 'scripts/automation/publish-health-snapshot.test.cjs'
+      - '.nvmrc'
+      - '.github/workflows/health-snapshot-publication-tests.yml'
+
+jobs:
+  publication-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+
+      - name: Test publication with mocked HTTP and filesystem
+        run: node --test scripts/automation/publish-health-snapshot.test.cjs

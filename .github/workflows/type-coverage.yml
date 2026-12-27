@@ -11,6 +11,11 @@ name: TypeScript Type Coverage & Dead Code Check
   schedule:
   - cron: 0 15 * * 1
   workflow_dispatch: null
+# Supersede stale push checks; retain independent PR, manual and scheduled runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   type-coverage:
     name: Type Coverage & Dead Code

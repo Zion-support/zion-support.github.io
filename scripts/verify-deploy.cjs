@@ -1,51 +1,71 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const { execFileSync } = require('child_process');
 
 const repo = 'Zion-support/zion-support.github.io';
 const tokenFile = path.join(process.env.USERPROFILE || process.env.HOME, '.gh_token');
 const token = fs.readFileSync(tokenFile, 'utf8').trim();
 const cwd = process.cwd();
+const requestTimeoutMs = 30_000;
+const httpSuccessStart = 200;
+const httpSuccessEnd = 300;
 
-async function request(method, urlPath, body) {
+function request(method, urlPath, body) {
   return new Promise((resolve, reject) => {
     const payload = body ? JSON.stringify(body) : null;
+    const headers = Object.fromEntries([
+      ['Authorization', `token ${token}`],
+      ['Accept', 'application/vnd.github+json'],
+      ['User-Agent', 'Hermes-Agent'],
+      ...(payload ? [['Content-Type', 'application/json']] : []),
+    ]);
     const req = https.request({
       hostname: 'api.github.com',
       path: urlPath,
       method,
-      headers: {
-        Authorization: `token ${token}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'Hermes-Agent',
-        ...(payload ? { 'Content-Type': 'application/json' } : {}),
-      },
+      headers,
     }, res => {
       let raw = '';
-      res.on('data', chunk => raw += chunk);
+      res.on('error', reject);
+      res.on('aborted', () => reject(new Error('GitHub Pages response was aborted')));
+      res.on('data', chunk => { raw += chunk; });
       res.on('end', () => {
-        try { resolve(JSON.parse(raw)); }
-        catch { resolve(raw); }
+        if (!(res.statusCode >= httpSuccessStart && res.statusCode < httpSuccessEnd)) {
+          reject(new Error(`GitHub Pages request failed: HTTP ${res.statusCode}`));
+          return;
+        }
+        try {
+          resolve(JSON.parse(raw));
+        } catch {
+          reject(new Error('GitHub Pages response was not valid JSON'));
+        }
       });
     });
     req.on('error', reject);
-    if (payload) req.write(payload);
+    req.setTimeout(requestTimeoutMs, () => req.destroy(new Error('GitHub Pages request timed out')));
+    if (payload) {
+      req.write(payload);
+    }
     req.end();
   });
 }
 
-async function curl(url) {
-  const { execSync } = require('child_process');
+function probe(url) {
   try {
-    const out = execSync(`curl -fsS -o /dev/null -w "%{http_code}" "${url}"`, { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+    const out = execFileSync('curl', ['-fsS', '--max-time', '30', '-o', '/dev/null', '-w', '%{http_code}', url], {
+      encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: requestTimeoutMs,
+    });
     return out.trim();
-  } catch (e) {
+  } catch {
     return '000';
   }
 }
 
-(async () => {
-  const pagesResp = await request('GET', `/repos/${repo}/pages`);
+request('GET', `/repos/${repo}/pages`).then(pagesResp => {
+  if (!pagesResp || typeof pagesResp.html_url !== 'string' || !/^https?:\/\//.test(pagesResp.html_url)) {
+    throw new Error('GitHub Pages response did not contain an HTTP(S) site URL');
+  }
   const report = {
     verifiedAt: new Date().toISOString(),
     pages: {
@@ -57,26 +77,26 @@ async function curl(url) {
       httpsEnforced: pagesResp.https_enforced,
     },
     live: {
-      home: await curl(pagesResp.html_url || 'https://ziontechgroup.com'),
-      services: await curl((pagesResp.html_url || 'https://ziontechgroup.com') + '/services/'),
+      home: probe(pagesResp.html_url),
+      services: probe(pagesResp.html_url.replace(/\/+$/, '') + '/services/'),
     },
     artifacts: {
       outIndex: fs.existsSync(path.join(cwd, 'out', 'index.html')),
       sitemap: fs.existsSync(path.join(cwd, 'out', 'sitemap.xml')),
-    }
+    },
   };
   const outDir = path.join(cwd, 'automation', 'reports');
   fs.mkdirSync(outDir, { recursive: true });
   const outFile = path.join(outDir, 'deploy-verification-latest.json');
   fs.writeFileSync(outFile, JSON.stringify(report, null, 2));
-  console.log('wrote', outFile);
-  if (report.live.home === '200') {
-    console.log('pages live OK');
+  process.stdout.write(`wrote ${outFile}\n`);
+  if (report.live.home === '200' && report.live.services === '200') {
+    process.stdout.write('pages live OK\n');
   } else {
-    console.log('pages live warn home=', report.live.home, 'services=', report.live.services);
+    console.error(`pages live failed home=${report.live.home} services=${report.live.services}`);
+    process.exitCode = 1;
   }
-  process.exit(0);
-})().catch(err => {
+}).catch(err => {
   console.error('verify-deploy failed:', err.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

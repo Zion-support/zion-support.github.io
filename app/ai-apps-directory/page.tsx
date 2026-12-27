@@ -4,11 +4,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-const METADATA = {
-  title: 'AI Applications Directory | Zion Tech Group',
-  description: 'Browse 100+ AI applications and tools from Zion Tech Group. Document AI, customer service AI, analytics AI, automation AI, security AI, developer AI, and more. Free online discovery available.',
-};
-
 type Category = 'all' | 'document' | 'customer' | 'analytics' | 'automation' | 'security' | 'developer' | 'business' | 'industry';
 
 const AI_TOOLS = [
@@ -99,7 +94,6 @@ const AI_TOOLS = [
   { name: 'AI Meeting Assistant', href: '/zion-ai-meeting-assistant', cat: 'industry' as Category, emoji: '📅', desc: 'AI meeting assistant with transcription and notes' },
   { name: 'AI Social Media Manager', href: '/zion-ai-social-media-manager', cat: 'industry' as Category, emoji: '📱', desc: 'Social media management with AI scheduling' },
   { name: 'AI SEO Optimizer', href: '/zion-ai-seo-optimizer', cat: 'industry' as Category, emoji: '🔍', desc: 'SEO optimization with AI recommendations' },
-  { name: 'AI Customer Feedback', href: '/zion-ai-customer-feedback', cat: 'industry' as Category, emoji: '💬', desc: 'Customer feedback analysis with AI sentiment' },
   { name: 'Zion Performance Monitor', href: '/zion-performance-monitor', cat: 'industry' as Category, emoji: '📊', desc: 'Performance monitoring with AI alerts' },
   { name: 'Zion Security Shield', href: '/zion-security-shield', cat: 'industry' as Category, emoji: '🛡️', desc: 'Security shield with AI threat detection' },
   { name: 'Zion Cloud Vault', href: '/zion-cloud-vault', cat: 'industry' as Category, emoji: '☁️', desc: 'Cloud vault with AI-powered security' },
@@ -118,7 +112,7 @@ const CATEGORY_FILTERS: { key: Category; label: string; emoji: string }[] = [
   { key: 'industry', label: 'Industry AI', emoji: '🏭' },
 ];
 
-export default function AiAppsDirectory() {
+export default function Page() {
   const [activeCat, setActiveCat] = useState<Category>('all');
 
   const filtered = activeCat === 'all'
@@ -155,10 +149,10 @@ export default function AiAppsDirectory() {
               Start with <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">free discovery</span>, then scale
             </h1>
             <p className="text-slate-400 text-lg leading-relaxed mb-8">
-              Free online discovery to map your AI opportunity — then browse 100+ AI applications and tools from Zion Tech Group. Document AI, customer service AI, analytics AI, automation AI, security AI, developer AI, and more.
+              Use the free online questionnaire to identify a process to improve and get up to four recommendations. Browse the directory for tools across customer service, analytics, automation, and more.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/discovery" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
+              <Link href="/en/discovery/" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-all shadow-lg shadow-emerald-500/20">
                 Start free discovery →
               </Link>
               <Link href="/contact" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
@@ -229,8 +223,11 @@ export default function AiAppsDirectory() {
           <h2 className="text-xl font-bold text-white mb-4">Don't see the AI tool you need?</h2>
           <p className="text-slate-400 mb-6">We build custom AI applications for businesses. Tell us what you need.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/discovery" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
-              Discovery $99 — map your AI opportunity
+            <Link href="/en/discovery/" className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-all shadow-lg shadow-purple-500/20">
+              Start free online Discovery
+            </Link>
+            <Link href="/apps-network/" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
+              Browse the Zion Apps Network
             </Link>
             <Link href="/contact" className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-purple-500/40 text-slate-300 hover:text-white text-sm transition-all">
               Talk to an engineer

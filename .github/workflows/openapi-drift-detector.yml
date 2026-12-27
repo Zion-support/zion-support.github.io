@@ -11,6 +11,12 @@ name: OpenAPI Contract Drift Detector
   schedule:
   - cron: 0 12 * * *
   workflow_dispatch: null
+# Coalesce only superseded main pushes. Other events keep independent groups,
+# including pending PR checks, scheduled audits and manual runs.
+concurrency:
+  group: openapi-drift-detector-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
 jobs:
   openapi-drift:
     name: Detect OpenAPI Drift
@@ -57,11 +63,11 @@ jobs:
         script: "const fs = require('fs');\nconst violationsPath = '.hermes/memory/openapi-drift/violations.json';\n\
           let msg = '\U0001F6A8 **OpenAPI Contract Drift Detected**\\n\\n';\ntry {\n\
           \  const v = JSON.parse(fs.readFileSync(violationsPath, 'utf8'));\n  msg\
-          \ += '**Breaking changes:**\\n';\n  v.breaking.forEach((b: string) => msg\
+          \ += '**Breaking changes:**\\n';\n  v.breaking.forEach((b) => msg\
           \ += `- ${b}\\n`);\n  if (v.additions?.length) {\n    msg += '\\n**Non-breaking\
-          \ additions:**\\n';\n    v.additions.forEach((a: string) => msg += `- ${a}\\\
+          \ additions:**\\n';\n    v.additions.forEach((a) => msg += `- ${a}\\\
           n`);\n  }\n  if (v.removals?.length) {\n    msg += '\\n**Deprecations/removals:**\\\
-          n';\n  v.removals.forEach((r: string) => msg += `- ${r}\\n`);\n  }\n  msg\
+          n';\n  v.removals.forEach((r) => msg += `- ${r}\\n`);\n  }\n  msg\
           \ += '\\nPlease review the API contract changes before merging. The baseline\
           \ spec has been updated in this run for reference.';\n} catch (e) {\n  msg\
           \ += 'Drift detected but could not read detailed violations file. Check\
@@ -76,16 +82,15 @@ jobs:
           \ Drift Detected on Main';\nconst violationsPath = '.hermes/memory/openapi-drift/violations.json';\n\
           let body = '**Breaking API contract changes detected on `main`.**\\n\\n';\n\
           try {\n  const v = JSON.parse(fs.readFileSync(violationsPath, 'utf8'));\n\
-          \  body += '**Breaking changes:**\\n';\n  v.breaking.forEach((b: string)\
+          \  body += '**Breaking changes:**\\n';\n  v.breaking.forEach((b)\
           \ => body += `- ${b}\\n`);\n  if (v.additions?.length) {\n    body += '\\\
-          n**Additions:**\\n';\n    v.additions.forEach((a: string) => body += `-\
+          n**Additions:**\\n';\n    v.additions.forEach((a) => body += `-\
           \ ${a}\\n`);\n  }\n} catch (e) {\n  body += 'Could not parse violations;\
           \ see workflow logs.';\n }\nbody += `\\n*Committed by: ${context.payload.committer?.name\
           \ || 'unknown'}*\\n`;\nbody += `*Commit: ${context.payload.headCommit?.id?.slice(0,\
           \ 7) || 'N/A'}*\\n`;\nconst existing = await github.rest.issues.listForRepo({\n\
           \  owner: context.repo.owner,\n  repo: context.repo.repo,\n  labels: ['openapi-drift',\
-          \ 'automation'],\n  state: 'open'\n});\nconst already = existing.data.find((i:\
-          \ any) => i.title === title);\nif (!already) {\n  await github.rest.issues.create({\n\
+          \ 'automation'],\n  state: 'open'\n});\nconst already = existing.data.find((i) => i.title === title);\nif (!already) {\n  await github.rest.issues.create({\n\
           \    owner: context.repo.owner,\n    repo: context.repo.repo,\n    title,\n\
           \    body,\n    labels: ['openapi-drift', 'autonomous', 'breaking-change',\
           \ 'api']\n  });\n}\n"

@@ -167,7 +167,7 @@ function renderGroup(group, label) {
   return `<section id="${group}">
   <h2>${esc(label)}</h2>
   <p class="sub">${items.length} apps</p>
-  <div class="grid">
+${group === 'field' ? '  <p class="sub"><a href="/apps/field-services-smart-hands-playbook.html#remote-to-onsite">Move a remote ticket to an onsite visit</a> — record remote tests, site access and completion evidence.</p>\n' : ''}  <div class="grid">
 ${cards}
   </div>
 </section>`;

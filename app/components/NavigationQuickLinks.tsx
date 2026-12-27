@@ -15,7 +15,7 @@ const INDUSTRY_LINKS = [
   { key: 'energy', label: 'Energy', emoji: '⚡', href: '/services/?category=ai&industry=energy' },
 ];
 
-export default function NavigationQuickLinks() {
+export default function navigationQuickLinks() {
   return (
     <section className="py-10 border-t border-slate-800/60">
       <div className="container-page">

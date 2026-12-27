@@ -1,6 +1,8 @@
 // app/components/LocalBusinessStructuredData.tsx
 // Reusable LocalBusiness JSON-LD component for structured data across pages
 import { CONTACT_INFO, SITE_URL, SOCIAL_LINKS } from '../utils/seoConstants';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 const PHONE = CONTACT_INFO.phone;
 const EMAIL = CONTACT_INFO.email;
@@ -57,8 +59,6 @@ export function LocalBusinessJsonLd() {
   return (
     <script
       type="application/ld+json"
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
+      suppressHydrationWarning>{escapeJsonLd(JSON.stringify(schema))}</script>
   );
 }

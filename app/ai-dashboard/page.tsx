@@ -1,12 +1,12 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'AI Dashboard | Zion Tech Group',
   description: 'Unified AI operations dashboard for monitoring, analytics, and workflow orchestration across your AI services.',
 }
 
-export default function AIDashboardPage() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI Dashboard</h1>

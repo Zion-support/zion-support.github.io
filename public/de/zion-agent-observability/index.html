@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beobachtbarkeit von KI-Agenten | Zion Tech Group</title><meta name="description" content="Markieren Sie nur Verfahren, die Ihr Team belegen kann. Jeder der 20 Prüfpunkte zählt fünf Prozentpunkte.">
+<link rel="canonical" href="https://ziontechgroup.com/de/zion-agent-observability/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/zion-agent-observability/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/zion-agent-observability/">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/zion-agent-observability/">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/zion-agent-observability/">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/zion-agent-observability/">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/zion-agent-observability/">
+<link rel="stylesheet" href="/assets/css/discovery.css">
+<link rel="stylesheet" href="/assets/css/technical-tools.css">
+<script src="/assets/js/technical-tools.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header><nav><a href="/de/"><strong>Zion Tech Group</strong></a><a href="/de/apps-network/">App-Katalog</a>
+<a href="/de/discovery/#dq">Kostenlose Discovery</a></nav>
+<nav class="languages" aria-label="Sprache"><a lang="en" hreflang="en" href="/zion-agent-observability/">English</a><a lang="pt-BR" hreflang="pt-BR" href="/pt/zion-agent-observability/">Português</a><a lang="es" hreflang="es" href="/es/zion-agent-observability/">Español</a><a lang="fr" hreflang="fr" href="/fr/zion-agent-observability/">Français</a><a lang="de" hreflang="de" href="/de/zion-agent-observability/" aria-current="page">Deutsch</a></nav></header>
+<main id="main" tabindex="-1"><h1>Beobachtbarkeit von KI-Agenten</h1><p>Markieren Sie nur Verfahren, die Ihr Team belegen kann. Jeder der 20 Prüfpunkte zählt fünf Prozentpunkte.</p><p id="limits">Das Ergebnis fasst Ihre Angaben zusammen und bleibt im Browser. Die Selbsteinschätzung umfasst weder eine Systemprüfung noch eine Zertifizierung.</p>
+
+<p>Beispiel mit fiktiven Daten. Acht belegte Punkte entsprechen 40 %. Wählen Sie einen offenen Punkt und legen Sie fest, wer ihn prüft.</p><noscript><p>Ohne JavaScript multiplizieren Sie die Zahl der markierten Punkte mit fünf, um den Prozentsatz zu erhalten.</p></noscript>
+<div id="checks"><fieldset><legend>Ablaufverfolgung und Telemetrie</legend><label><input type="checkbox" autocomplete="off"><span>Jeder Lauf erzeugt OpenTelemetry- oder GenAI-Spans.</span></label><label><input type="checkbox" autocomplete="off"><span>Bei Werkzeugaufrufen werden Ein- und Ausgaben mit maskierten sensiblen Daten protokolliert.</span></label><label><input type="checkbox" autocomplete="off"><span>Das Team erfasst den Tokenverbrauch je Schritt.</span></label><label><input type="checkbox" autocomplete="off"><span>Spuren lassen sich nach Benutzer-, Sitzungs- oder Korrelationskennung suchen.</span></label></fieldset><fieldset><legend>Qualitätsbewertung</legend><label><input type="checkbox" autocomplete="off"><span>Die kontinuierliche Integration führt Tests mit einem Referenzdatensatz aus.</span></label><label><input type="checkbox" autocomplete="off"><span>Menschen oder Modelle prüfen stichprobenartig Antworten im laufenden Betrieb.</span></label><label><input type="checkbox" autocomplete="off"><span>Der Bereitstellungsprozess meldet Qualitätsrückgänge.</span></label><label><input type="checkbox" autocomplete="off"><span>Die Bewertungshistorie enthält die Version von Anweisung und Modell.</span></label></fieldset><fieldset><legend>Kosten und Latenz</legend><label><input type="checkbox" autocomplete="off"><span>Eine Übersicht zeigt die Kosten pro Anfrage oder Lauf.</span></label><label><input type="checkbox" autocomplete="off"><span>Für jedes Projekt oder jeden Kunden gibt es Budgetwarnungen.</span></label><label><input type="checkbox" autocomplete="off"><span>Das Team überwacht Latenzziele für das 50., 95. und 99. Perzentil.</span></label><label><input type="checkbox" autocomplete="off"><span>Das Team misst die Trefferquote des Zwischenspeichers.</span></label></fieldset><fieldset><legend>Fehler und Vorfälle</legend><label><input type="checkbox" autocomplete="off"><span>Das Team unterscheidet Werkzeugfehler, erfundene Antworten, Schleifen und Zeitüberschreitungen.</span></label><label><input type="checkbox" autocomplete="off"><span>Das System erkennt Schleifen und übermäßige Werkzeugaufrufe.</span></label><label><input type="checkbox" autocomplete="off"><span>Ein Leitfaden für die Bearbeitung von Vorfällen liegt vor.</span></label><label><input type="checkbox" autocomplete="off"><span>Das Team untersucht schwere Vorfälle ohne Schuldzuweisungen.</span></label></fieldset><fieldset><legend>Berechtigungen und Schutz</legend><label><input type="checkbox" autocomplete="off"><span>Das Team prüft regelmäßig die Widerstandsfähigkeit gegen schädliche Anweisungen.</span></label><label><input type="checkbox" autocomplete="off"><span>Ausgabefilter maskieren personenbezogene Daten.</span></label><label><input type="checkbox" autocomplete="off"><span>Das Team prüft die Berechtigungen jedes Werkzeugs.</span></label><label><input type="checkbox" autocomplete="off"><span>Ein Mechanismus kann den Agenten anhalten.</span></label></fieldset></div>
+<section class="panel" id="score" hidden><h2>Markierte Punkte</h2>
+<progress max="20" value="0" aria-label="Markierte Punkte"></progress>
+<output aria-live="polite" data-next="Nächster Prüfpunkt" data-done="Alle Punkte markiert. Prüfen Sie die Nachweise mit Ihrem Team."></output>
+<button type="button" id="clear">Zurücksetzen</button></section>
+</main><footer><h2>Passende Angebote</h2><nav>
+<a href="/de/sql-query-explainer/">Eine SQL-Abfrage verstehen</a>
+<a href="/technician-scheduler-ai/de/">Besuch planen</a>
+<a href="/zion-app-network/projects-de.html#p-zion-agent-observability">Im Projektverzeichnis anzeigen</a>
+<a href="https://github.com/Zion-support/zion-agent-observability" hreflang="en">Quellcode der englischen Version</a></nav></footer>
+</body></html>

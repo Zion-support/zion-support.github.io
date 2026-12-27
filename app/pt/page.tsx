@@ -3,11 +3,11 @@
 // with hreflang support. Copy stays fact-only and mirrors the English homepage.
 
 import Link from 'next/link';
-import { allServices } from './data/servicesData';
+import { allServices } from '@/data/servicesData';
 
 const serviceCount = allServices.length;
 
-export default function PtHomePage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       {/* ── Hero ── */}
