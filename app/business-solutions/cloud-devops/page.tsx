@@ -9,7 +9,7 @@ const items = [
   { title: 'Platforms', desc: 'Internal developer platforms, reusable templates, and self-service abstractions.' },
 ];
 
-export default function CloudDevops() {
+export default function Page() {
   return (
     <div className="relative overflow-hidden">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/30 to-slate-900">

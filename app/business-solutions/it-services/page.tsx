@@ -10,7 +10,7 @@ const items = [
   { title: 'Support Optimization', desc: 'Tiered support, ticket intelligence, and self-service tooling to reduce load.' },
 ];
 
-export default function ITServices() {
+export default function Page() {
   return (
     <div className="relative overflow-hidden">
       <section className="relative overflow-hidden border-b border-purple-500/20 bg-gradient-to-b from-slate-950 via-purple-950/30 to-slate-900">
