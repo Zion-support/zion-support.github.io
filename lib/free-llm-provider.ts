@@ -69,7 +69,9 @@ export async function callFreeCloudLLM(
 
 // ── Groq ──
 async function callGroq(messages, opts) {
-  if (!GROQ_API_KEY) throw new Error('GROQ_API_KEY not set');
+  if (!GROQ_API_KEY) {
+    throw new Error('GROQ_API_KEY not set');
+  }
   const model = opts.model || GROQ_MODEL;
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -85,14 +87,18 @@ async function callGroq(messages, opts) {
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!res.ok) throw new Error(`Groq ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Groq ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.choices[0].message.content, provider: 'groq', model };
 }
 
 // ── Gemini ──
 async function callGemini(messages, opts) {
-  if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
+  if (!GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY not set');
+  }
   const model = opts.model || GEMINI_MODEL;
   const contents = messages
     .filter(m => m.role !== 'system')
@@ -109,7 +115,9 @@ async function callGemini(messages, opts) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Gemini ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
   return { content: text, provider: 'gemini', model };
@@ -117,7 +125,9 @@ async function callGemini(messages, opts) {
 
 // ── HuggingFace ──
 async function callHuggingFace(messages, opts) {
-  if (!HUGGINGFACE_TOKEN) throw new Error('HUGGINGFACE_TOKEN not set');
+  if (!HUGGINGFACE_TOKEN) {
+    throw new Error('HUGGINGFACE_TOKEN not set');
+  }
   const model = opts.model || HUGGINGFACE_MODEL;
   const prompt = messages.map(m => `${m.role}: ${m.content}`).join('\n');
   const res = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
@@ -129,7 +139,9 @@ async function callHuggingFace(messages, opts) {
     body: JSON.stringify({ inputs: prompt, parameters: { temperature: opts.temperature ?? 0.7 } }),
     signal: AbortSignal.timeout(25000),
   });
-  if (!res.ok) throw new Error(`HF ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`HF ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   const text = typeof data === 'string' ? data : (data[0]?.generated_text || '');
   return { content: text, provider: 'huggingface', model };
@@ -137,7 +149,9 @@ async function callHuggingFace(messages, opts) {
 
 // ── Cerebras ──
 async function callCerebras(messages, opts) {
-  if (!CEREBRAS_API_KEY) throw new Error('CEREBRAS_API_KEY not set');
+  if (!CEREBRAS_API_KEY) {
+    throw new Error('CEREBRAS_API_KEY not set');
+  }
   const model = opts.model || CEREBRAS_MODEL;
   const res = await fetch('https://api.cerebras.ai/v1/chat/completions', {
     method: 'POST',
@@ -148,7 +162,9 @@ async function callCerebras(messages, opts) {
     body: JSON.stringify({ model, messages, temperature: opts.temperature ?? 0.7 }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`Cerebras ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Cerebras ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.choices[0].message.content, provider: 'cerebras', model };
 }
@@ -172,7 +188,9 @@ async function callCloudflare(messages, opts) {
       signal: AbortSignal.timeout(20000),
     }
   );
-  if (!res.ok) throw new Error(`Cloudflare ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Cloudflare ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   const text = data.result?.response || '';
   return { content: text, provider: 'cloudflare', model };
@@ -180,7 +198,9 @@ async function callCloudflare(messages, opts) {
 
 // ── DeepSeek ──
 async function callDeepSeek(messages, opts) {
-  if (!DEEPSEEK_API_KEY) throw new Error('DEEPSEEK_API_KEY not set');
+  if (!DEEPSEEK_API_KEY) {
+    throw new Error('DEEPSEEK_API_KEY not set');
+  }
   const model = opts.model || DEEPSEEK_MODEL;
   const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
     method: 'POST',
@@ -191,14 +211,18 @@ async function callDeepSeek(messages, opts) {
     body: JSON.stringify({ model, messages, temperature: opts.temperature ?? 0.7 }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`DeepSeek ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`DeepSeek ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.choices[0].message.content, provider: 'deepseek', model };
 }
 
 // ── Mistral ──
 async function callMistral(messages, opts) {
-  if (!MISTRAL_API_KEY) throw new Error('MISTRAL_API_KEY not set');
+  if (!MISTRAL_API_KEY) {
+    throw new Error('MISTRAL_API_KEY not set');
+  }
   const model = opts.model || MISTRAL_MODEL;
   const res = await fetch('https://api.mistral.ai/v1/chat/completions', {
     method: 'POST',
@@ -209,14 +233,18 @@ async function callMistral(messages, opts) {
     body: JSON.stringify({ model, messages, temperature: opts.temperature ?? 0.7 }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`Mistral ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Mistral ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.choices[0].message.content, provider: 'mistral', model };
 }
 
 // ── Together ──
 async function callTogether(messages, opts) {
-  if (!TOGETHER_API_KEY) throw new Error('TOGETHER_API_KEY not set');
+  if (!TOGETHER_API_KEY) {
+    throw new Error('TOGETHER_API_KEY not set');
+  }
   const model = opts.model || TOGETHER_MODEL;
   const res = await fetch('https://api.together.xyz/v1/chat/completions', {
     method: 'POST',
@@ -227,14 +255,18 @@ async function callTogether(messages, opts) {
     body: JSON.stringify({ model, messages, temperature: opts.temperature ?? 0.7 }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`Together ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Together ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.choices[0].message.content, provider: 'together', model };
 }
 
 // ── Cohere ──
 async function callCohere(messages, opts) {
-  if (!COHERE_API_KEY) throw new Error('COHERE_API_KEY not set');
+  if (!COHERE_API_KEY) {
+    throw new Error('COHERE_API_KEY not set');
+  }
   const model = opts.model || COHERE_MODEL;
   const last_msg = messages[messages.length - 1]?.content || '';
   const chat_history = messages.slice(0, -1).map(m => ({
@@ -250,14 +282,18 @@ async function callCohere(messages, opts) {
     body: JSON.stringify({ model, message: last_msg, chat_history }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`Cohere ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Cohere ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return { content: data.text, provider: 'cohere', model };
 }
 
 // ── OpenRouter ──
 async function callOpenRouter(messages, opts) {
-  if (!OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY not set');
+  if (!OPENROUTER_API_KEY) {
+    throw new Error('OPENROUTER_API_KEY not set');
+  }
   const model = opts.model || OPENROUTER_MODEL;
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -270,7 +306,9 @@ async function callOpenRouter(messages, opts) {
     body: JSON.stringify({ model, messages, temperature: opts.temperature ?? 0.7 }),
     signal: AbortSignal.timeout(25000),
   });
-  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  }
   const data = await res.json();
   return {
     content: data.choices[0].message.content,

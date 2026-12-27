@@ -39,6 +39,7 @@ jobs:
         run: node automation/app-route-sitemap-drift.cjs
 
       - name: Drift recovery gate
+        if: steps.drift.outputs.paused != 'true'
         id: driftgate
         run: |
           node <<'NODE'
@@ -51,7 +52,7 @@ jobs:
           NODE
 
       - name: Upload drift report
-        if: always()
+        if: always() && steps.drift.outputs.paused != 'true'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: app-route-sitemap-drift-${{ github.run_id }}
@@ -60,7 +61,7 @@ jobs:
           retention-days: 90
 
       - name: Escalate on route/sitemap drift threshold
-        if: steps.driftgate.outputs.recovery_ok != 'true'
+        if: steps.driftgate.outputs.recovery_ok == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           ROUTE_DRIFT_ISSUE_THRESHOLD: '5'

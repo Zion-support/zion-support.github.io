@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import SiteBreadcrumbs from '@/components/SiteBreadcrumbs';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: '5G Solutions | Zion Tech Group',
@@ -62,9 +64,7 @@ For 5g solutions: pick one workflow, assign ownership, define success metrics, i
         </section>
 
         <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+          type="application/ld+json">{escapeJsonLd(JSON.stringify(jsonLd))}</script>
       </article>
     </div>
   );

@@ -65,9 +65,9 @@ export default function TestimonialsSection() {
   // IntersectionObserver — trigger section fade-in
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el) {return;}
     const io = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) setVisible(true); },
+      (entries) => { if (entries[0].isIntersecting) {setVisible(true);} },
       { threshold: 0.08 }
     );
     io.observe(el);
@@ -76,7 +76,7 @@ export default function TestimonialsSection() {
 
   // Stagger card animations
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {return;}
     const timer = setTimeout(() => {
       setAnimatedIds(new Set(FEATURED_IDS));
     }, 200);
@@ -84,7 +84,7 @@ export default function TestimonialsSection() {
   }, [visible]);
 
   const displayed = [...testimonials].sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    if (a.featured !== b.featured) {return a.featured ? -1 : 1;}
     return b.rating - a.rating;
   });
 

@@ -87,7 +87,7 @@ ${needsList ? `<h2>Stated Needs</h2><ul>${needsList}</ul>` : ''}
     }
   } catch { /* ignore — render notFound below */ }
 
-  if (!html) notFound();
+  if (!html) {notFound();}
 
   return (
     <div className="min-h-screen bg-slate-950 py-8">

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprendre une requête SQL | Zion Tech Group</title><meta name="description" content="Repérez les clauses et les points à vérifier. L’outil reconnaît des mots-clés dans le navigateur. Il n’exécute aucune requête, ne se connecte à aucune base et ne valide pas la syntaxe.">
+<link rel="canonical" href="https://ziontechgroup.com/fr/sql-query-explainer/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/pt/sql-query-explainer/">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/sql-query-explainer/">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/sql-query-explainer/">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/sql-query-explainer/">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/sql-query-explainer/">
+<link rel="stylesheet" href="/assets/css/discovery.css">
+<link rel="stylesheet" href="/assets/css/technical-tools.css">
+<script src="/assets/js/technical-tools.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header><nav><a href="/fr/"><strong>Zion Tech Group</strong></a><a href="/fr/apps-network/">Catalogue des applications</a>
+<a href="/fr/discovery/#dq">Discovery gratuit</a></nav>
+<nav class="languages" aria-label="Langue"><a lang="en" hreflang="en" href="/sql-query-explainer/">English</a><a lang="pt-BR" hreflang="pt-BR" href="/pt/sql-query-explainer/">Português</a><a lang="es" hreflang="es" href="/es/sql-query-explainer/">Español</a><a lang="fr" hreflang="fr" href="/fr/sql-query-explainer/" aria-current="page">Français</a><a lang="de" hreflang="de" href="/de/sql-query-explainer/">Deutsch</a></nav></header>
+<main id="main" tabindex="-1"><h1>Comprendre une requête SQL</h1><p>Repérez les clauses et les points à vérifier. L’outil reconnaît des mots-clés dans le navigateur. Il n’exécute aucune requête, ne se connecte à aucune base et ne valide pas la syntaxe.</p><p id="limits">Utilisez un exemple fictif sans données client. Vérifiez le plan d’exécution dans l’environnement autorisé de votre équipe.</p>
+
+<section class="panel" id="sql" hidden>
+<label for="q">Requête SQL</label>
+<textarea id="q" rows="6" maxlength="20000" aria-describedby="limits" spellcheck="false" autocomplete="off"></textarea>
+<div class="buttons"><button id="explain" type="button">Expliquer la requête</button>
+<button class="btn alt" type="button" id="example">Charger l’exemple</button>
+<button class="btn alt" type="button" id="clear">Effacer</button></div>
+<ul id="out" aria-live="polite" aria-atomic="true" data-empty="Saisissez d’abord une requête." data-unknown="Aucune clause reconnue. Essayez l’exemple."></ul>
+<template id="rules"><ul><li>Élimine les lignes en double. Vérifiez les colonnes qui définissent un doublon.</li><li>Sélectionne les colonnes ou expressions du résultat.</li><li>Renvoie toutes les colonnes. Limitez la sélection aux besoins du rapport.</li><li>Conserve les lignes de la table de gauche même sans correspondance à droite.</li><li>Conserve les lignes de la table de droite même sans correspondance à gauche.</li><li>Associe les tables. Vérifiez si plusieurs correspondances multiplient les lignes.</li><li>Filtre les lignes avant le regroupement.</li><li>Regroupe les lignes selon les champs indiqués.</li><li>Filtre les groupes après agrégation.</li><li>Trie le résultat. Ajoutez un critère pour départager les valeurs identiques si l’ordre compte.</li><li>Limite le nombre de lignes. Définissez un ordre stable pour obtenir des résultats prévisibles.</li><li>Avec % au début, le motif peut trouver le texte à n’importe quelle position.</li><li>Si la liste contient NULL, le résultat peut être inconnu. Vérifiez les valeurs manquantes.</li><li>Combine les résultats et élimine les doublons. UNION ALL conserve les répétitions.</li><li>Vérifiez le lien entre la requête interne et chaque ligne de la requête externe.</li></ul></template></section>
+<noscript><p>Vous pouvez lire l’exemple sans JavaScript. Activez JavaScript pour analyser un autre texte.</p></noscript>
+<section class="card"><h2>Que fait cette requête ?</h2><pre id="demo">SELECT site_id, COUNT(*) AS visits
+FROM service_visits
+WHERE status = &#x27;done&#x27;
+GROUP BY site_id
+ORDER BY visits DESC, site_id
+LIMIT 10;</pre><p>Une équipe veut compter les visites par site. WHERE sélectionne les visites terminées. GROUP BY regroupe les lignes par site et COUNT(*) compte les lignes de chaque groupe. Deux visites pour le même ticket comptent deux fois.</p></section>
+</main><footer><h2>Ressources associées</h2><nav>
+<a href="/fr/zion-agent-observability/">Observabilité des agents d’IA</a>
+<a href="/technician-scheduler-ai/fr/">Planifier une visite</a>
+<a href="/zion-app-network/projects-fr.html#p-sql-query-explainer">Voir dans l’index des projets</a>
+<a href="https://github.com/Zion-support/sql-query-explainer" hreflang="en">Code de la version anglaise</a></nav></footer>
+</body></html>

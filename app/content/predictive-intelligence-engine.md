@@ -38,7 +38,7 @@ Our anomaly detection provides comprehensive capabilities for modern business ne
 
 ## Getting Started
 
-[Book a free consultation](https://calendly.com/kleber-ziontechgroup/consultation) to see how our Predictive Intelligence Engine can address your specific business challenges.
+[Book a free consultation](https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1) to see how our Predictive Intelligence Engine can address your specific business challenges.
 
 ---
 

@@ -79,7 +79,7 @@ export default function PricingCalculatorClient() {
   if (tier.id === 'enterprise') {
     // Enterprise: custom per-service multiplier
     tierCost = Math.round(categorySubtotal * tier.multiplier / 100) * 100;
-    if (tierCost < 7500) tierCost = 7500; // floor at Professional tier
+    if (tierCost < 7500) {tierCost = 7500;} // floor at Professional tier
   } else {
     tierCost = tier.basePrice + overageUnits * 750;
   }

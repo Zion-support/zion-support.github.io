@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export default function AIDiscoveryBlogPost() {
+export default function Page() {
   return (
     <article className="min-h-screen bg-slate-950">
       <section className="relative overflow-hidden border-b border-slate-800/60 py-20">
@@ -145,7 +145,7 @@ export default function AIDiscoveryBlogPost() {
 
             <div className="text-center">
               <Link
-                href="/service-discovery"
+                href="/en/discovery/#dq"
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-purple-500 hover:to-pink-500 transition-all shadow-lg"
               >
                 🚀 Start Intelligent Discovery
@@ -187,7 +187,7 @@ export default function AIDiscoveryBlogPost() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
-                  href="/service-discovery"
+                  href="/en/discovery/#dq"
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:from-purple-500 hover:to-pink-500 transition-all"
                 >
                   Start Discovery

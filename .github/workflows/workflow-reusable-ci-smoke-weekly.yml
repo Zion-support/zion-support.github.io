@@ -33,6 +33,6 @@ jobs:
           grep -Fq 'run_contracts:' "$f"
           grep -Fq "type: boolean" "$f"
           grep -Fq "node-version-file: '.nvmrc'" "$f"
-          grep -Fq 'npm run workflows:validate:light' "$f"
-          grep -Fq 'npm run workflows:contracts:node' "$f"
+          grep -Eq '^[[:space:]]*run: npm run automation:preflight[[:space:]]*$' "$f"
+          grep -Eq '^[[:space:]]*run: npm run workflows:contracts:node[[:space:]]*$' "$f"
           echo "ok: $f"

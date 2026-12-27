@@ -1,0 +1,193 @@
+.card[id^="app-"] { scroll-margin-top: 2rem; }
+.card[id^="app-"]:target { outline: 3px solid currentColor; outline-offset: 3px; }
+.card[id^="app-"] h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.card .catalog-permalink { flex: none; padding: .35rem .5rem; text-decoration: none; }
+.catalog-permalink:focus-visible, .catalog-neighbors a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.catalog-neighbors { margin: 2rem auto; }
+.catalog-neighbors ul { display: flex; flex-wrap: wrap; gap: .55rem; }
+
+.catalog-jump { padding: 1.25rem 0 2rem; }
+.catalog-jump nav, .catalog-search div { display: flex; flex-wrap: wrap; gap: .55rem; }
+.catalog-jump nav a, .catalog-jump button, .catalog-jump input {
+  display: inline-flex; align-items: center; border: 1px solid #526685;
+  padding: .55rem .85rem; border-radius: .6rem; min-height: 44px; max-width: 100%;
+  color: #eaf3ff; background: #121e34; font: inherit; overflow-wrap: anywhere;
+}
+.catalog-jump nav a:hover, .catalog-jump button:hover { border-color: #7dd3fc; background: #1d3051; }
+.catalog-jump input { flex: 1 1 17rem; min-width: 0; background: #080e1b; }
+.catalog-jump input::placeholder { color: #aebdd8; }
+.catalog-jump button { cursor: pointer; color: #7dd3fc; }
+.catalog-jump :focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+.catalog-search label { display: block; margin-bottom: .6rem; font-size: 1.25rem; font-weight: 700; }
+.catalog-search output { display: block; margin: .6rem 0 1rem; color: #c0d2ef; }
+.catalog-visit { max-width: 72ch; line-height: 1.65; }
+.catalog-visit a { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.catalog-jump [hidden], .catalog-jump ~ section[hidden], .catalog-jump ~ section [hidden] { display: none; }
+.catalog-jump ~ section .card { min-width: 0; overflow-wrap: anywhere; }
+.catalog-jump ~ section .card .rel a { padding: .35rem .6rem; font-size: .85rem; }
+.catalog-jump ~ section .card h3 a { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { html:has(.catalog-jump) { scroll-behavior: auto; } }
+@media print { .catalog-jump { display: none; } }
+
+.catalog-jump ~ section .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.catalog-languages { display: flex; flex-wrap: wrap; gap: .5rem; }
+.catalog-path {
+  box-sizing: border-box; margin: 1.25rem 0; padding: clamp(1rem,3vw,1.55rem);
+  color: #f1f6ff; background: linear-gradient(105deg,#102a40,#151f38);
+  border: 1px solid #35526e; border-inline-start: .25rem solid #67e8f9; border-radius: .9rem;
+}
+.catalog-path h3 { color: #fff; font-size: clamp(1.1rem,2vw,1.35rem); line-height: 1.3; margin: 0; }
+.catalog-path p { color: #cfddf0; margin: .55rem 0; max-width: 68ch; line-height: 1.55; }
+.catalog-path ol { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1rem 0; counter-reset: visit; }
+.catalog-path ol li { display: flex; align-items: center; gap: .65rem; counter-increment: visit;
+  flex: 1 1 12rem; margin: 0; padding: .7rem; background: #0a182b; border-radius: .6rem; }
+.catalog-path ol li::before { content: counter(visit, decimal-leading-zero); color: #67e8f9; font-weight: 700; font-variant-numeric: tabular-nums; }
+.catalog-path a, .zion-home-guides .catalog-path a { color: #b6e6ff; text-decoration: underline; text-underline-offset: .23em; }
+.catalog-path a:hover { color: #fff; }
+#task-example { scroll-margin-top: 1.5rem; }
+#task-example > p { max-width: 70ch; line-height: 1.7; }
+.catalog-languages a, .catalog-return a { padding: .45rem; display: inline-block; }
+.catalog-return { max-width: 60rem; margin: 1rem auto; }
+.catalog-path a:focus-visible, .card[id^="app-"] a:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html:has(#task-example) { scroll-behavior: auto; } }
+
+.catalog-neighbors {
+  box-sizing: border-box; width: 100%; max-width: 65rem; border: 1px solid #39506e;
+  border-radius: 1rem; padding: 1rem 1.25rem; background: #101b31; color: #eff6ff;
+}
+.catalog-neighbors ul { list-style: none; margin: .7rem 0 0; padding: 0; }
+.catalog-neighbors li { max-width: 100%; margin: 0; padding: 0; }
+.catalog-neighbors a {
+  display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px;
+  padding: .5rem .8rem; border-radius: .65rem; border: 1px solid #446587;
+  color: #b6e6ff; background: #0c1426; line-height: 1.4; overflow-wrap: anywhere;
+}
+.catalog-neighbors a:hover { border-color: #67e8f9; text-decoration: underline; }
+.catalog-neighbors a:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+#pilot-planner-start { scroll-margin-top: 5rem; min-width: 0; overflow-wrap: anywhere; }
+
+.stack-checks { min-inline-size: 0; max-width: 48rem; margin: 1.5rem 0 0; border: 1px solid #526685; border-radius: .75rem; padding: 1rem; }
+.stack-checks legend { padding: 0 .4rem; font-size: 1.15rem; font-weight: 700; }
+.stack-checks label { display: flex; align-items: baseline; gap: .75rem; padding: .75rem 0; cursor: pointer; border-top: 1px solid #354968; }
+.stack-checks input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #7dd3fc; }
+.stack-checks input:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+
+/* Let translated catalog titles wrap even without a browser hyphenation dictionary. */
+main .hero h1 { hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  main .hero h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+  section:has(#dq) .lead { overflow-wrap: anywhere; }
+  .wrap .scroll:has(> table) { max-width: 100%; overflow-x: auto; }
+}
+#pilot-planner-start a { display: block; padding-block: .55rem; width: fit-content; max-width: 100%; }
+
+/* Keep the category and adjacent tools accessible on every detail page. */
+nav.catalog-sequence {
+  box-sizing: border-box; width: min(100%, 66rem); margin: 2rem auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
+  padding: .6rem; background: #0a1425; border-radius: 1rem;
+}
+nav.catalog-sequence a {
+  box-sizing: border-box; min-width: 0; min-height: 44px; display: block; margin: 0;
+  border: 1px solid #3d5572; border-radius: .65rem; background: #12233a; padding: .9rem;
+  font: 600 1rem/1.4 system-ui, sans-serif; color: #f3f6ff; overflow-wrap: anywhere;
+  text-decoration: none; white-space: normal;
+}
+nav.catalog-sequence a span { display: block; color: #8eeafb; font-size: .85rem; margin-bottom: .3rem; }
+nav.catalog-sequence a:hover { border-color: #67e8f9; text-decoration: underline; }
+nav.catalog-sequence a:focus-visible, #time-check :focus-visible, #visit-time-record a:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px;
+}
+#visit-time-record { scroll-margin-top: 6rem; }
+#visit-time-record ol { padding-inline-start: 1.35rem; margin: auto 0 0; color: #a5f3fc; }
+#visit-time-record > a { margin-top: .75rem; }
+#visit-time-record li a { display: inline-flex; min-height: 44px; align-items: center; padding: 0; }
+#time-check .time-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+#time-check label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
+#time-check input, #time-check button {
+  box-sizing: border-box; padding: .75rem; border: 1px solid #7791ac; border-radius: .5rem;
+  background: #091627; color: #fff; font: inherit; min-height: 44px; max-width: 100%;
+}
+#time-check input[aria-invalid=true] { border-color: #fbbf24; }
+#time-check button { color: #b6e6ff; cursor: pointer; }
+#time-check output { display: block; margin-bottom: 1rem; color: #99f6e4; font-weight: 650; }
+#time-check output[data-state=review] { color: #fde68a; }
+@media (max-width: 680px) {
+  nav.catalog-sequence { grid-template-columns: 1fr; }
+}
+
+/* Deep links and a shared reading surface on both legacy and current profiles. */
+#task-example {
+  box-sizing: border-box; width: min(100%, 64rem); margin: 1.5rem auto;
+  border: 1px solid #395574; border-radius: 1rem; background: #101d31;
+  padding: clamp(1rem, 3vw, 1.6rem); color: #eff6ff; overflow-wrap: anywhere;
+  text-align: start; scroll-margin-top: 5rem;
+}
+#task-example > h2, #spare-stock h3 { margin: 0; color: #fff; line-height: 1.35; }
+#task-example > p, #spare-stock p { color: #cfddf0; margin-block: .7rem; max-width: 70ch; }
+#task-example .practice-question, #task-example .practice-next, a.catalog-sample, #parts-availability a {
+  display: flex; align-items: center; min-height: 44px; min-width: 0; max-width: 100%;
+  gap: .4rem 1rem; flex-wrap: wrap; color: #a5f3fc; font-size: 1rem;
+  text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere;
+}
+#task-example .practice-next { margin-top: 1rem; border-top: 1px solid #405674; padding-block: .6rem 0; }
+#task-example .practice-next span { color: #e1e9f6; font-weight: 600; }
+.card[id^="app-"] .catalog-sample { margin-top: .6rem; font-weight: 600; }
+#parts-availability { scroll-margin-top: 5rem; }
+#parts-availability a + a { margin-top: .25rem; }
+#parts-availability :focus-visible, #task-example :focus-visible, a.catalog-sample:focus-visible {
+  outline: 3px solid #fde68a; outline-offset: 3px;
+}
+#spare-stock { padding-top: 1.2rem; }
+#spare-stock .stock-fields {
+  display: grid; gap: .8rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+#spare-stock label { display: flex; flex-direction: column; justify-content: end; gap: .45rem; min-width: 0; }
+#spare-stock input, #spare-stock button {
+  box-sizing: border-box; font: inherit; min-width: 0; max-width: 100%; min-height: 44px;
+  border-radius: .5rem; border: 1px solid #7a91af; padding: .7rem; color: #fff; background: #071426;
+}
+#spare-stock input[aria-invalid="true"] { border-color: #fbbf24; }
+#spare-stock button { cursor: pointer; color: #b6e6ff; }
+#spare-stock output {
+  display: grid; gap: .75rem; padding: 1rem; margin-bottom: 1rem;
+  background: #071426; color: #fde68a; border-radius: .7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#spare-stock output span { min-width: 0; color: #e2e8f0; }
+#spare-stock output strong { display: block; color: #fde68a; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+#spare-stock output[data-state="ready"] strong, #spare-stock output span:first-child strong { color: #99f6e4; }
+
+#visit-distance { scroll-margin-top: 5rem; }
+#visit-distance summary, #task-example .sample-locales summary {
+  cursor: pointer; padding-block: .8rem; color: #bfe7ff; font-size: 1rem; line-height: 1.5;
+}
+#visit-distance a, #task-example .sample-locales a {
+  display: inline-flex; align-items: center; min-height: 44px; color: #99f6e4;
+  text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere;
+}
+#visit-distance a { display: flex; }
+#task-example .sample-locales { margin-top: 1rem; border-top: 1px solid #405674; }
+#task-example .sample-locales > div { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+#distance-check .distance-fields, #distance-check output:not([hidden]) {
+  display: grid; gap: .9rem; margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+#distance-check label, #distance-check output span {
+  display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  font-size: 1rem; color: #deebfe; line-height: 1.5; overflow-wrap: anywhere;
+}
+#distance-check input, #distance-check button, #distance-check output span {
+  background: #071426; border-radius: .65rem; padding: .85rem; min-width: 0; box-sizing: border-box;
+}
+#distance-check input, #distance-check button {
+  font: inherit; color: white; border: 1px solid #7799bc; max-width: 100%; min-height: 44px;
+}
+#distance-check button { cursor: pointer; color: #bfe7ff; }
+#distance-check strong { display: block; font-size: 1.6rem; color: #99f6e4; font-variant-numeric: tabular-nums; }
+#distance-check [aria-invalid="true"] { border-color: #fbbf24; }
+#distance-error { color: #fde68a; }
+#distance-check [hidden] { display: none; }
+#visit-distance :focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }

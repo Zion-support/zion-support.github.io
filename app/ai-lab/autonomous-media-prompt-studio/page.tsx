@@ -22,7 +22,7 @@ export default function AutonomousMediaPromptStudioPage() {
   const [results, setResults] = useState<PromptResult[]>([]);
 
   const generatedPrompt = useMemo(() => {
-    if (!subject.trim()) return '';
+    if (!subject.trim()) {return '';}
     const styleModifiers: Record<Style, string> = {
       'photorealistic': 'photorealistic, ultra-detailed, 8K, natural lighting, DSLR quality',
       'illustration': 'digital illustration, clean lines, vibrant colors, professional design',
@@ -34,7 +34,7 @@ export default function AutonomousMediaPromptStudioPage() {
   }, [subject, style, aspectRatio]);
 
   const generate = () => {
-    if (!generatedPrompt) return;
+    if (!generatedPrompt) {return;}
     const safetyScore = negativePrompt.length > 10 ? Math.min(98, 85 + Math.floor(Math.random() * 12)) : Math.floor(Math.random() * 40 + 50);
     const coherenceScore = subject.length > 5 ? Math.min(96, 70 + Math.floor(Math.random() * 25)) : Math.floor(Math.random() * 30 + 40);
     const launchReady = Math.round((safetyScore + coherenceScore) / 2);

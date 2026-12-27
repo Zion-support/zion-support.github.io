@@ -1,8 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { transformQuery } from './query';
 
-export default function UrlEncoderDecoderPage() {
+const COPY_FEEDBACK_MS = 2000;
+const EXAMPLE_PREVIEW_LENGTH = 40;
+
+const URL_ENCODER_DECODER_PAGE = () => {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [mode, setMode] = useState<'encode' | 'decode'>('encode');
@@ -23,16 +27,7 @@ export default function UrlEncoderDecoderPage() {
         } else if (componentType === 'component') {
           setOutput(encodeURIComponent(input));
         } else {
-          // Query: encode each key=value pair
-          const lines = input.split('\n');
-          const encoded = lines.map(line => {
-            if (line.includes('=')) {
-              const [key, ...valueParts] = line.split('=');
-              return `${encodeURIComponent(key)}=${encodeURIComponent(valueParts.join('='))}`;
-            }
-            return encodeURIComponent(line);
-          });
-          setOutput(encoded.join('\n'));
+          setOutput(transformQuery(input, 'encode'));
         }
       } else {
         if (componentType === 'full') {
@@ -40,15 +35,7 @@ export default function UrlEncoderDecoderPage() {
         } else if (componentType === 'component') {
           setOutput(decodeURIComponent(input));
         } else {
-          const lines = input.split('\n');
-          const decoded = lines.map(line => {
-            if (line.includes('=')) {
-              const [key, ...valueParts] = line.split('=');
-              return `${decodeURIComponent(key)}=${decodeURIComponent(valueParts.join('='))}`;
-            }
-            return decodeURIComponent(line);
-          });
-          setOutput(decoded.join('\n'));
+          setOutput(transformQuery(input, 'decode'));
         }
       }
     } catch (e) {
@@ -66,7 +53,7 @@ export default function UrlEncoderDecoderPage() {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(output);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
   };
 
   const examples = {
@@ -144,7 +131,7 @@ export default function UrlEncoderDecoderPage() {
         {/* Input */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
-            Input {componentType === 'query' && '(one key=value per line)'}
+            Input {componentType === 'query' && '(key=value pairs separated by & or new lines)'}
           </label>
           <textarea
             value={input}
@@ -216,7 +203,7 @@ export default function UrlEncoderDecoderPage() {
                 onClick={() => setInput(ex)}
                 className="px-3 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono text-slate-600 hover:bg-slate-100 truncate max-w-xs"
               >
-                {ex.length > 40 ? ex.substring(0, 40) + '…' : ex}
+                {ex.length > EXAMPLE_PREVIEW_LENGTH ? ex.substring(0, EXAMPLE_PREVIEW_LENGTH) + '…' : ex}
               </button>
             ))}
           </div>
@@ -237,10 +224,12 @@ export default function UrlEncoderDecoderPage() {
           </div>
           <div>
             <h3 className="font-medium text-slate-700 mb-1">Query String</h3>
-            <p className="text-slate-600">Encodes key=value pairs separately, preserving the = and & structure.</p>
+            <p className="text-slate-600">Encodes key=value pairs separately, preserving the = and & structure. In decode mode, + represents a space; %2B represents a literal plus.</p>
           </div>
         </div>
       </div>
     </div>
   );
-}
+};
+
+export default URL_ENCODER_DECODER_PAGE;

@@ -16,15 +16,15 @@ export default function AnimatedCounter({ target, duration = 2000, suffix = '+',
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
+      ([entry]) => { if (entry.isIntersecting) {setIsVisible(true);} },
       { threshold: 0.3 }
     );
-    if (ref.current) observer.observe(ref.current);
+    if (ref.current) {observer.observe(ref.current);}
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {return;}
     let start = 0;
     const increment = target / (duration / 16);
     const timer = setInterval(() => {

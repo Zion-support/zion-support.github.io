@@ -31,7 +31,20 @@ jobs:
       - name: Generate AI agents docs snapshot
         run: node automation/ai-agents-docs-updater.cjs
 
+      - name: Detect generated snapshot
+        id: snapshot
+        shell: bash
+        run: |
+          if [ -f automation/reports/ai-agents-docs-latest.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=AI agents docs updater paused::The generator produced no snapshot (currently a documented post-P0 no-op); artifact upload is skipped."
+            echo "AI agents docs: no snapshot generated; automation remains paused." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload agents docs snapshot
+        if: steps.snapshot.outputs.exists == 'true'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ai-agents-docs-${{ github.run_id }}

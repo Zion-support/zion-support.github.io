@@ -1,68 +1,35 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Autonomous Retention Playbook | Zion AI Lab',
-  description: 'Predict churn, identify at-risk customers, and automate retention campaigns with AI.',
-  keywords: 'customer retention, churn prediction, retention campaigns, customer success AI',
-  openGraph: {
-    title: 'Autonomous Retention Playbook | Zion AI Lab',
-    description: 'Predict churn, identify at-risk customers, and automate retention campaigns with AI.',
-    url: 'https://ziontechgroup.com/ai-lab/autonomous-retention-playbook',
-    siteName: 'Zion Tech Group',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Autonomous Retention Playbook | Zion AI Lab',
-    description: 'Predict churn, identify at-risk customers, and automate retention campaigns with AI.',
-  },
-  alternates: {
-    canonical: 'https://ziontechgroup.com/ai-lab/autonomous-retention-playbook',
-  },
+  title: 'Account retention playbook | Zion AI Lab',
+  description: 'Choose a next step based on the customer’s last reply, outstanding service work and time since the last contact.',
+  alternates: { canonical: 'https://ziontechgroup.com/ai-lab/autonomous-retention-playbook/' },
 }
 
 export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
-      <h1 className="text-4xl font-bold mb-6 text-white">Autonomous Retention Playbook</h1>
-
-      <p className="text-lg text-slate-300 mb-8">
-        Predict customer churn, identify at-risk accounts, and automate personalized retention campaigns with AI-powered playbooks.
+      <h1 className="text-4xl font-bold mb-6">Account retention playbook</h1>
+      <p className="mb-6">
+        Start with the latest customer reply and the service record. An open ticket needs
+        a service owner. A completed visit needs evidence of acceptance. A closed account
+        may be ready for a follow-up after you check the contact history.
       </p>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Key Capabilities</h2>
-      <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-300">
-        <li>Seamless integration with existing enterprise systems</li>
-        <li>Enterprise-grade security and compliance (SOC 2, ISO 27001)</li>
-        <li>Scalable deployment with 99.9% uptime SLA</li>
-        <li>Dedicated support and ongoing optimization</li>
+      <a className="underline" href="/ai-lab/autonomous-retention-playbook/index.html">
+        Review an account
+      </a>
+      <h2 className="text-2xl font-semibold mt-10 mb-4">What to bring</h2>
+      <ul className="list-disc pl-6 mb-6">
+        <li>The most recent reply, delivery failure or request to stop contact.</li>
+        <li>The open request or the customer’s acceptance of completed work.</li>
+        <li>The timing of the last outbound message across account owners.</li>
       </ul>
-
-      <h2 className="text-2xl font-semibold mt-10 mb-4 text-white">Get Started</h2>
-      <p className="text-slate-300 mb-4">
-        Ready to explore how this AI experience can transform your business?
-        Book a free 30-minute AI Discovery session with our specialists.
-      </p>
-
-      <div className="flex flex-wrap gap-4 mt-6">
-        <Link href="/contact/" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-          Contact us
-        </Link>
-        <Link href="/services/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Explore services
-        </Link>
-        <Link href="/book/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          Book $99 Discovery
-        </Link>
-        <Link href="/ai-lab/" className="inline-block px-6 py-3 border border-slate-600 text-slate-300 rounded-lg hover:border-blue-500 hover:text-white transition-colors">
-          AI Lab
-        </Link>
-      </div>
-
-      <div className="mt-12 pt-8 border-t border-slate-800 text-sm text-slate-500">
-        <p>🔗 Related: <Link href="/ai-consulting/" className="underline">AI Consulting</Link> · <Link href="/ai-agents/" className="underline">AI Agents</Link> · <Link href="/ai-lab/" className="underline">AI Lab</Link></p>
-      </div>
+      <nav aria-label="Related resources" className="flex flex-wrap gap-4">
+        <Link className="underline" href="/apps/field-service-evidence-guide.html">Field-service acceptance guide</Link>
+        <Link className="underline" href="/en/discovery/#dq">Free online Discovery</Link>
+        <Link className="underline" href="/apps/">Apps network</Link>
+      </nav>
     </article>
   )
 }

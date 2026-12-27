@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilot readiness and rollout plan | Zion Tech Group</title>
+  <meta name="description" content="Check the evidence for an AI pilot and prepare a phased rollout brief with an owner, acceptance measure, pause trigger and recovery step.">
+  <link rel="canonical" href="https://ziontechgroup.com/apps/pilot-delivery-plan.html">
+  <link rel="stylesheet" href="/assets/css/apps-showcase.css">
+  <style>
+    .worksheet { max-width: 52rem; }
+    .worksheet fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .worksheet legend { margin-bottom: .7rem; font-weight: 650; }
+    .worksheet label { display: block; margin: .8rem 0; }
+    .worksheet input[type=checkbox] { margin-inline-end: .5rem; }
+    .worksheet input[type=text] { box-sizing: border-box; display: block; width: 100%; margin-top: .3rem; padding: .6rem; border: 1px solid #64748b; border-radius: .3rem; background: #0f172a; color: #f8fafc; font: inherit; }
+    .worksheet input:focus-visible, .worksheet button:focus-visible { outline: 3px solid #67e8f9; outline-offset: 3px; }
+    .worksheet pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; border-inline-start: .25rem solid #67e8f9; font: inherit; }
+    .worksheet [hidden] { display: none; }
+  </style>
+</head>
+<body class="zion-showcase">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top"><a class="brand" href="/en/">ZION<span>TECH GROUP</span></a>
+    <nav aria-label="Site"><a href="/apps/">Apps and planning guides</a> <a href="/en/discovery/#dq">Free online Discovery</a></nav>
+  </header>
+  <main class="wrap worksheet" id="main" tabindex="-1">
+    <section class="hero">
+      <h1>Pilot readiness and rollout plan</h1>
+      <p class="intro">Before a second team adopts a pilot, check what the first team can demonstrate. Then write down who can expand the trial, when to pause it and how work will continue.</p>
+      <nav aria-label="Worksheet sections"><a href="#readiness">Check readiness</a> · <a href="#rollout">Build a rollout brief</a></nav>
+    </section>
+    <section class="process" id="readiness" aria-labelledby="readiness-title">
+      <h2 id="readiness-title">Implementation readiness</h2>
+      <p>For a quote-intake pilot, a baseline could be the minutes a salesperson spends clarifying a request. Test on a fictional request and give someone responsibility for reviewing incorrect fields.</p>
+      <fieldset id="checks"><legend>Which evidence do you already have?</legend>
+        <label><input type="checkbox">A named owner who can accept or pause the pilot</label>
+        <label><input type="checkbox">A recent baseline and a written acceptance measure</label>
+        <label><input type="checkbox">A representative sample approved for use in the trial</label>
+        <label><input type="checkbox">A reviewer for incorrect or incomplete output</label>
+        <label><input type="checkbox">A tested way to resume the existing process</label>
+      </fieldset>
+      <p id="progress" role="status"></p>
+    </section>
+    <section class="process" id="rollout" aria-labelledby="rollout-title">
+      <h2 id="rollout-title">Rollout blueprint</h2>
+      <p>Start with one team or request type. For example, if an intake pilot omits a required field, a reviewer can pause new entries and return them to the existing queue.</p>
+      <p>Entries stay in this tab. Copy the completed brief before closing it.</p>
+      <form id="plan">
+        <fieldset><legend>Define the next phase</legend>
+          <label>Team and scope<input required type="text" maxlength="240" id="scope" placeholder="One service desk, ten example requests"></label>
+          <label>Owner of the decision<input required type="text" maxlength="240" id="owner" placeholder="Service desk lead"></label>
+          <label>Evidence needed to expand<input required type="text" maxlength="240" id="accept" placeholder="All ten requests retain the required fields"></label>
+          <label>Condition to pause<input required type="text" maxlength="240" id="pause" placeholder="A reviewer finds a missing approval"></label>
+          <label>Recovery step<input required type="text" maxlength="240" id="recover" placeholder="Move unreviewed requests to the existing queue"></label>
+        </fieldset>
+        <button class="button" type="submit">Generate rollout brief</button>
+      </form>
+      <pre id="brief" aria-label="Rollout brief" tabindex="-1" hidden></pre>
+      <noscript><p>Use the five fields above as a written outline. Enable JavaScript to assemble a copyable brief.</p></noscript>
+    </section>
+    <section class="discovery" aria-labelledby="next"><div><h2 id="next">Scope one pilot with Zion</h2><p>Use a fictional or anonymized example in the free questionnaire. You and Zion Commercial receive the recommendations by email.</p></div><div class="actions"><a class="button" href="/en/discovery/#dq">Open free online Discovery</a></div></section>
+  </main>
+  <footer class="wrap"><nav aria-label="Related planning tools"><a href="/ai-lab/roi-ops-scorecard/">Estimate the pilot payback</a> · <a href="/apps/experiment-brief.html">Plan the experiment</a> · <a href="/ai-form-builder/">Design an intake form</a></nav></footer>
+  <script>
+    const checks = Array.from(document.querySelectorAll('#checks input'));
+    const progress = document.getElementById('progress');
+    function updateReadiness() {
+      const pending = checks.filter(check => !check.checked);
+      const count = checks.length - pending.length;
+      const next = pending.length ? 'Next item to document: ' + pending[0].parentElement.textContent.trim() + '.' : 'Take the evidence to the decision owner for review.';
+      progress.textContent = count + ' of ' + checks.length + ' items documented. ' + next;
+    }
+    document.getElementById('checks').addEventListener('change', updateReadiness);
+    updateReadiness();
+
+    const plan = document.getElementById('plan');
+    const brief = document.getElementById('brief');
+    plan.addEventListener('input', event => {
+      event.target.setCustomValidity('');
+      brief.textContent = '';
+      brief.hidden = true;
+    });
+    plan.addEventListener('submit', event => {
+      event.preventDefault();
+      const inputs = Array.from(plan.querySelectorAll('input'));
+      const empty = inputs.find(input => !input.value.trim());
+      if (empty) {
+        empty.setCustomValidity('Enter a value for this part of the plan.');
+        empty.reportValidity();
+        return;
+      }
+      brief.textContent = inputs.map(input => input.labels[0].textContent.trim() + ': ' + input.value.trim()).join('\n');
+      brief.hidden = false;
+      brief.focus();
+    });
+  </script>
+</body>
+</html>

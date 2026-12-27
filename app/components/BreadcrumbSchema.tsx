@@ -1,4 +1,6 @@
 'use client';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export default function BreadcrumbSchema({ path, title }: { path: string; title: string }) {
   const url = `https://ziontechgroup.com${path}`;
@@ -29,8 +31,6 @@ export default function BreadcrumbSchema({ path, title }: { path: string; title:
 
   return (
     <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
+      type="application/ld+json">{escapeJsonLd(JSON.stringify(schema))}</script>
   );
 }

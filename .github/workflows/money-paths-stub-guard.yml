@@ -38,7 +38,7 @@ jobs:
       - name: Reject stub money pages on source paths
         run: |
           set -euo pipefail
-          PLINK='7sY00k7JScFV99Bf044ZG06'
+          PLINK='eVqcN6fck5dtfxZdW04ZR26'
           MIN=5120
           check() {
             local f="$1"
@@ -50,7 +50,7 @@ jobs:
               echo "::error::$f looks like meta-refresh / PLACEHOLDER stub"; exit 1
             fi
             local n; n=$(grep -Fo "$PLINK" "$f" | wc -l | tr -d ' ')
-            echo "OK $f (${sz}B, ZG06x${n})"
+            echo "OK $f (${sz}B, ZR26x${n})"
           }
           check public/services/ai-automation/index.html
           check services/ai-automation/index.html

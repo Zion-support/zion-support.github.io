@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment drift check | Zion Tech Group</title>
+  <meta name="description" content="Compare the full Git commit ID approved for release with the ID in the deployment record. The comparison runs in your browser.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-lab/deploy-drift-dashboard/">
+  <style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #183735; background: #f4f7f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { max-width: 54rem; margin: auto; padding: 1.25rem; }
+header { display: flex; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid #bccbc4; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.75rem); line-height: 1.06; max-width: 22ch; margin-bottom: .5em; }
+h2 { font-size: 1.35rem; }
+p, li, label { line-height: 1.6; }
+a { color: #075e4a; }
+details, form { background: white; border: 1px solid #c5d2cb; border-radius: .5rem; padding: 1rem 1.25rem; margin: .75rem 0; }
+summary, button { cursor: pointer; font-weight: 650; }
+label, input, output { display: block; }
+input, button { font: inherit; padding: .65rem; border: 1px solid #677e72; border-radius: .3rem; }
+input { width: 100%; margin: .3rem 0 1rem; }
+button { background: #145d4d; color: white; }
+output { margin-top: 1rem; font-weight: 600; }
+:focus-visible { outline: 3px solid #285db9; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header><a href="/">Zion Tech Group</a><a href="/en/apps-network/">Apps Network</a></header>
+<main>
+  <h1>Deployment drift check</h1>
+  <p>Compare the full Git commit ID approved for release with the ID in the deployment record. The comparison runs in your browser.</p>
+  <form id="compare" autocomplete="off">
+    <label for="approved">Approved commit ID</label>
+    <input id="approved" name="approved" required autocapitalize="none" spellcheck="false" aria-describedby="format">
+    <label for="published">Deployed commit ID</label>
+    <input id="published" name="published" required autocapitalize="none" spellcheck="false" aria-describedby="format">
+    <p id="format">Paste both IDs in full using the same Git hash format (40 or 64 hexadecimal characters).</p>
+    <button type="submit">Compare commits</button>
+    <output id="result" aria-live="polite"></output>
+  </form>
+  <noscript><p>Enable JavaScript to compare the two identifiers.</p></noscript>
+  <script>
+    const form = document.getElementById('compare');
+    const result = document.getElementById('result');
+    form.addEventListener('input', () => { result.textContent = ''; });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const approved = form.elements.approved.value.trim().toLowerCase();
+      const published = form.elements.published.value.trim().toLowerCase();
+      const fullHash = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+      if (!fullHash.test(approved) || !fullHash.test(published) || approved.length !== published.length) {
+        result.textContent = 'Check both IDs. Copy the complete values from the release and deployment records using the same hash format.';
+        return;
+      }
+      result.textContent = approved === published
+        ? 'The commit IDs match. Now check the deployed artifact and test the public route.'
+        : 'The commit IDs differ. Identify which deployment serves the public route before signing off.';
+    });
+  </script>
+  <h2>Continue your release review</h2>
+  <nav aria-label="Related tools"><ul>
+    <li><a href="/ai-lab/build-failure-explainer/">Diagnose a failed build or missing route</a></li>
+    <li><a href="/apps/deployment-version-compare.html">Compare planned and observed component versions</a></li>
+    <li><a href="/ai-lab/deployment-readiness-console/">Review deployment readiness</a></li>
+    <li><a href="/en/discovery/#dq">Free online Discovery</a></li>
+  </ul></nav>
+</main>
+</body>
+</html>

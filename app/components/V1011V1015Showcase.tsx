@@ -88,7 +88,7 @@ export default function V1011V1015Showcase() {
   const [demoResult, setDemoResult] = useState<{priority: string; channel: string; actions: string[]; needsTranslation: boolean; templateSuggested: boolean; abTestReady: boolean; collaborationNeeded: boolean; replyAllEnforced: boolean} | null>(null);
 
   const runDemo = () => {
-    if (!demoText.trim()) return;
+    if (!demoText.trim()) {return;}
     
     const wordCount = demoText.split(' ').length;
     const hasUrgent = /\b(urgent|asap|critical|immediately)\b/i.test(demoText);
@@ -105,8 +105,8 @@ export default function V1011V1015Showcase() {
     else if (isLong) { priority = 'medium'; channel = 'email'; actions.push('Standard email'); }
     else { priority = 'low'; channel = 'digest'; actions.push('Include in digest'); }
     
-    if (hasQuestion) actions.push('Flag for response');
-    if (hasMention) actions.push('Notify mentioned users');
+    if (hasQuestion) {actions.push('Flag for response');}
+    if (hasMention) {actions.push('Notify mentioned users');}
     
     setDemoResult({
       priority,

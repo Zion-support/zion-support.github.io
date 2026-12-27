@@ -33,7 +33,7 @@ const extractFilterOptions = (services: ServiceCard[]) => {
   services.forEach(service => {
     industries.add(service.industry);
     categories.add(service.category);
-    if (service.useCase) useCases.add(service.useCase);
+    if (service.useCase) {useCases.add(service.useCase);}
   });
 
   return {
@@ -269,9 +269,9 @@ export function FacetedSearch() {
   // Get active filter names for display
   const activeFilters = useMemo(() => {
     const active: string[] = [];
-    if (filters.industry) active.push(filters.industry);
-    if (filters.category) active.push(filters.category);
-    if (filters.useCase) active.push(filters.useCase);
+    if (filters.industry) {active.push(filters.industry);}
+    if (filters.category) {active.push(filters.category);}
+    if (filters.useCase) {active.push(filters.useCase);}
     return active;
   }, [filters]);
 

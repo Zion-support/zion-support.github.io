@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { INDUSTRY_SERVICES } from '@/components/SmartRecommendationEngine';
 import SmartRecommendationEngine from '@/components/SmartRecommendationEngine';
 import { allServices } from '@/data/servicesData';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 const INDUSTRY_CONFIG = [
   {
@@ -88,9 +90,7 @@ export default function IndustrySolutionsPage() {
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             'name': 'Industry Solutions - Zion Tech Group',
@@ -101,9 +101,7 @@ export default function IndustrySolutionsPage() {
               'url': 'https://ziontechgroup.com/',
               'name': 'Zion Tech Group'
             }
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-24 overflow-hidden">

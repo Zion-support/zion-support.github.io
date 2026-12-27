@@ -20,7 +20,7 @@ In the rapidly evolving landscape of logistics, artificial intelligence is revol
 
 Ready to transform your logistics operations? Contact our team for a personalized consultation.
 
-**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/consultation
+**Book a free consultation:** https://calendly.com/kleber-ziontechgroup/zion-tech-group-ai-it-discovery-1
 
 ## Related Services
 

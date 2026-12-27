@@ -1,0 +1,87 @@
+{
+  "en": {
+    "collection": "Explore the six decisions on this visit",
+    "nav": ["More in this category", "Previous", "Next", "Browse category"],
+    "title": "What happened during a 90-minute visit?",
+    "summary": "The technician waited 20 minutes for access, worked for 55 and tested the repair for 15. Check the time record before reviewing the invoice.",
+    "actions": ["Plan access", "Check coverage", "Reconcile the minutes"],
+    "fields": ["Minutes on site", "Waiting for access", "Work", "Tests"],
+    "heading": "Check the visit record",
+    "reset": "Restore example",
+    "results": ["Minutes recorded", "Unassigned minutes", "Extra minutes recorded", "All minutes accounted for", "Enter whole minutes from 0 to 1,440. The visit must last at least one minute."],
+    "note": "Use separate time blocks. If they overlap, check the timestamps. Review billable time against the agreed terms. This example runs in your browser.",
+    "cases": [
+      ["Prepare a site visit with a named contact and an agreed access window.", "At 09:00 the technician reaches the site. The host opens the room at 09:20. Keep both times in the visit record so the next team knows when access was possible."],
+      ["Check skills, availability and the time left for testing before assigning a technician.", "A room opens at 09:20 and closes at 10:30. The job needs 55 minutes plus 15 for tests. There is no spare time. If anything slips, agree a new window before starting."],
+      ["Compare the time spent on site with the work log before reviewing an invoice.", "A fictional visit runs from 09:00 to 10:30. The technician waits 20 minutes, works for 55 and spends 15 on tests. Change a value to see whether the record adds up."]
+    ]
+  },
+  "pt": {
+    "collection": "Explorar as seis decisões da visita",
+    "nav": ["Mais nesta categoria", "Anterior", "Próximo", "Ver categoria"],
+    "title": "Como conferir uma visita de 90 minutos?",
+    "summary": "O técnico esperou 20 minutos pela liberação do acesso, trabalhou por 55 e fez testes por 15. Confira o registro antes de analisar a fatura.",
+    "actions": ["Planejar o acesso", "Conferir a disponibilidade", "Conferir os minutos"],
+    "fields": ["Minutos no local", "Espera pelo acesso", "Serviço", "Testes"],
+    "heading": "Confira o registro da visita",
+    "reset": "Restaurar exemplo",
+    "results": ["Minutos registrados", "Minutos sem registro", "Minutos registrados a mais", "Todos os minutos conferem", "Informe minutos inteiros de 0 a 1.440. A visita deve durar pelo menos um minuto."],
+    "note": "Separe os períodos. Se houver sobreposição, confira os horários. Consulte as condições acordadas para definir o tempo faturável. A simulação roda no navegador.",
+    "cases": [
+      ["Prepare a vistoria com o responsável pela entrada e o horário de acesso definidos.", "O técnico chegou às 09h e o responsável abriu a sala às 09h20. Mantenha os dois horários na ficha para que a próxima equipe saiba quando o acesso foi liberado."],
+      ["Confira a especialidade do técnico, a disponibilidade e o tempo para testes antes de definir a equipe.", "A sala está disponível das 09h20 às 10h30. O serviço exige 55 minutos e os testes, mais 15. A janela ficou sem folga. Se houver atraso, combine um novo horário antes de começar."],
+      ["Compare o tempo no local com as atividades registradas antes de analisar a fatura.", "Nesta visita fictícia, das 09h às 10h30, o técnico aguardou 20 minutos, trabalhou por 55 e testou o reparo por 15. Altere um valor para conferir a diferença."]
+    ]
+  },
+  "es": {
+    "collection": "Explorar las seis decisiones de la visita",
+    "nav": ["Más en esta categoría", "Anterior", "Siguiente", "Ver categoría"],
+    "title": "¿Cómo revisar una visita de 90 minutos?",
+    "summary": "El técnico esperó 20 minutos para entrar, trabajó durante 55 y dedicó 15 a las pruebas. Comprueba el registro antes de revisar la factura.",
+    "actions": ["Preparar el acceso", "Comprobar la disponibilidad", "Cuadrar los minutos"],
+    "fields": ["Minutos en el sitio", "Espera para entrar", "Trabajo", "Pruebas"],
+    "heading": "Comprueba el parte de visita",
+    "reset": "Restablecer el ejemplo",
+    "results": ["Minutos registrados", "Minutos sin asignar", "Minutos registrados de más", "Todos los minutos cuadran", "Indica minutos enteros de 0 a 1440. La visita debe durar al menos un minuto."],
+    "note": "Separa los intervalos. Si se solapan, revisa los horarios. Consulta las condiciones acordadas para determinar el tiempo facturable. La simulación se ejecuta en tu navegador.",
+    "cases": [
+      ["Prepara la visita con un responsable de acceso y un horario acordado.", "El técnico llegó a las 09:00 y el responsable abrió la sala a las 09:20. Anota las dos horas para que el siguiente equipo sepa cuándo pudo entrar."],
+      ["Comprueba la especialidad del técnico, su disponibilidad y el tiempo para las pruebas antes de asignar la visita.", "La sala está disponible de 09:20 a 10:30. El trabajo requiere 55 minutos y las pruebas, 15. No queda margen. Si hay un retraso, acuerda otro horario antes de empezar."],
+      ["Compara el tiempo en el sitio con las actividades registradas antes de revisar la factura.", "En esta visita ficticia de 09:00 a 10:30, el técnico esperó 20 minutos, trabajó durante 55 y dedicó 15 a las pruebas. Cambia un valor para comprobar la diferencia."]
+    ]
+  },
+  "fr": {
+    "collection": "Examiner les six décisions de la visite",
+    "nav": ["Dans la même catégorie", "Précédent", "Suivant", "Voir la catégorie"],
+    "title": "Comment vérifier une intervention de 90 minutes ?",
+    "summary": "Le technicien a attendu 20 minutes avant d’entrer, travaillé 55 minutes et consacré 15 minutes aux essais. Vérifiez le relevé avant d’examiner la facture.",
+    "actions": ["Préparer l’accès", "Vérifier les disponibilités", "Vérifier le décompte"],
+    "fields": ["Minutes sur place", "Attente avant accès", "Travail", "Essais"],
+    "heading": "Vérifiez le relevé d’intervention",
+    "reset": "Rétablir l’exemple",
+    "results": ["Minutes saisies", "Minutes à justifier", "Minutes saisies en trop", "Le décompte est exact", "Saisissez des minutes entières entre 0 et 1 440. La visite doit durer au moins une minute."],
+    "note": "Distinguez les périodes. Si elles se chevauchent, vérifiez les horaires. Consultez les conditions convenues pour déterminer le temps facturable. La simulation se fait dans votre navigateur.",
+    "cases": [
+      ["Préparez la visite en précisant la personne à contacter et le créneau d’accès.", "Le technicien est arrivé à 9 h et le responsable a ouvert la salle à 9 h 20. Consignez les deux horaires pour que l’équipe suivante sache quand l’accès a été possible."],
+      ["Vérifiez les compétences, les disponibilités et le temps nécessaire aux essais avant de choisir le technicien.", "La salle est accessible de 9 h 20 à 10 h 30. Les travaux prennent 55 minutes et les essais 15 minutes. Il ne reste aucune marge. En cas de retard, convenez d’un autre créneau avant de commencer."],
+      ["Comparez la durée sur place aux activités consignées avant d’examiner la facture.", "Lors de cette visite fictive de 9 h à 10 h 30, le technicien a attendu 20 minutes, travaillé 55 minutes et consacré 15 minutes aux essais. Modifiez une valeur pour voir l’écart."]
+    ]
+  },
+  "de": {
+    "collection": "Die sechs Entscheidungen beim Einsatz ansehen",
+    "nav": ["Weitere Angebote dieser Kategorie", "Zurück", "Weiter", "Zur Kategorie"],
+    "title": "Wie verteilen sich 90 Minuten vor Ort?",
+    "summary": "Die Fachkraft wartete 20 Minuten auf Einlass, arbeitete 55 Minuten und prüfte die Reparatur 15 Minuten lang. Gleichen Sie die Zeiten vor der Rechnungsprüfung ab.",
+    "actions": ["Zugang planen", "Verfügbarkeit prüfen", "Minuten abgleichen"],
+    "fields": ["Minuten vor Ort", "Wartezeit", "Arbeit", "Tests"],
+    "heading": "Einsatzzeiten abgleichen",
+    "reset": "Beispiel zurücksetzen",
+    "results": ["Erfasste Minuten", "Nicht zugeordnete Minuten", "Zu viel erfasste Minuten", "Alle Minuten sind zugeordnet", "Geben Sie ganze Minuten von 0 bis 1.440 ein. Der Einsatz muss mindestens eine Minute dauern."],
+    "note": "Erfassen Sie die Zeiträume getrennt. Prüfen Sie bei Überschneidungen die Uhrzeiten. Welche Zeiten abrechenbar sind, richtet sich nach der Vereinbarung. Die Berechnung erfolgt im Browser.",
+    "cases": [
+      ["Klären Sie vor dem Besuch, wer den Zugang ermöglicht und wann der Raum verfügbar ist.", "Die Fachkraft traf um 09:00 Uhr ein und erhielt um 09:20 Uhr Zugang. Halten Sie beide Zeiten fest, damit das nächste Team weiß, wann der Raum zugänglich war."],
+      ["Prüfen Sie vor der Zuteilung die Qualifikation, die Verfügbarkeit und die benötigte Testzeit.", "Der Raum ist von 09:20 bis 10:30 Uhr verfügbar. Die Arbeiten dauern 55 Minuten, die Tests weitere 15. Es bleibt kein Puffer. Vereinbaren Sie bei Verzögerungen vor Beginn einen neuen Termin."],
+      ["Vergleichen Sie vor der Rechnungsprüfung die Anwesenheitszeit mit den erfassten Tätigkeiten.", "Beim fiktiven Einsatz von 09:00 bis 10:30 Uhr entfallen 20 Minuten auf die Wartezeit, 55 auf die Arbeit und 15 auf die Tests. Ändern Sie einen Wert, um die Abweichung zu prüfen."]
+    ]
+  }
+}

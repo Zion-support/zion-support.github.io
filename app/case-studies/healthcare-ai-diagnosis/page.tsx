@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { escapeJsonLd } from '@/utils/serialize-json-ld';
+
 
 export const metadata = {
   title: 'AI-Powered Medical Diagnosis Platform | Healthcare AI Case Study',
@@ -12,9 +14,7 @@ export default function HealthcareAIDiagnosisCaseStudy() {
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        suppressHydrationWarning>{escapeJsonLd(JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CaseStudy',
             name: 'AI-Powered Medical Diagnosis Platform',
@@ -26,9 +26,7 @@ export default function HealthcareAIDiagnosisCaseStudy() {
             datePublished: '2026-07-27',
             industry: 'Healthcare',
             totalTime: 'P12W'
-          })
-        }}
-      />
+          }))}</script>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-32 pb-24">

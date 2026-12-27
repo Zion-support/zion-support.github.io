@@ -1,0 +1,79 @@
+{
+  "zion-invoice-genius": {
+    "en": "Match each invoice line to the work order. If the order covers four hours and the report shows five, flag the extra hour for written review before invoicing it.",
+    "pt": "Compare cada linha da fatura com a ordem de serviço. Se a ordem cobrir quatro horas e o relatório indicar cinco, peça uma análise por escrito da hora extra antes de faturá-la.",
+    "es": "Compara cada línea de la factura con la orden de servicio. Si la orden cubre cuatro horas y el informe indica cinco, solicita una revisión por escrito de la hora adicional antes de facturarla.",
+    "fr": "Comparez chaque ligne de la facture au bon de commande. Si le bon couvre quatre heures et le rapport en indique cinq, demandez un avis écrit sur l’heure supplémentaire avant de la facturer.",
+    "de": "Vergleichen Sie jede Rechnungsposition mit dem Auftrag. Sind vier Stunden bestellt und fünf dokumentiert, lassen Sie die zusätzliche Stunde vor der Abrechnung schriftlich prüfen."
+  },
+  "zion-ai-lead-scoring": {
+    "en": "Rank ten fictional inquiries by urgency and fit. Compare the first three with a sales review. For each disagreement, record which fact would change the priority.",
+    "pt": "Classifique dez consultas fictícias por urgência e aderência ao serviço. Compare as três primeiras com a avaliação do Comercial. Em cada divergência, registre qual informação mudaria a prioridade.",
+    "es": "Ordena diez consultas ficticias por urgencia y adecuación al servicio. Compara las tres primeras con la evaluación comercial. En cada discrepancia, anota qué dato cambiaría la prioridad.",
+    "fr": "Classez dix demandes fictives selon leur urgence et leur adéquation au service. Comparez les trois premières au classement commercial. En cas de désaccord, notez le fait qui changerait la priorité.",
+    "de": "Ordnen Sie zehn fiktive Anfragen nach Dringlichkeit und Passung zum Angebot. Vergleichen Sie die ersten drei mit der Auswahl des Vertriebs. Halten Sie fest, welche Information die Reihenfolge ändern würde."
+  },
+  "zion-ai-chatbot-analytics": {
+    "en": "Review 20 sample chats. If eight end without a reply, check how many users returned with the same question. Count unresolved conversations separately from confirmed answers.",
+    "pt": "Revise 20 conversas de exemplo. Se oito terminarem sem resposta, confira quantos usuários voltaram com a mesma dúvida. Separe os casos pendentes das respostas confirmadas.",
+    "es": "Revisa 20 conversaciones de ejemplo. Si ocho terminan sin respuesta, comprueba cuántos usuarios volvieron con la misma pregunta. Separa los casos pendientes de las respuestas confirmadas.",
+    "fr": "Examinez 20 conversations fictives. Si huit se terminent sans réponse, vérifiez combien de personnes ont reposé la même question. Distinguez les cas en attente des réponses confirmées.",
+    "de": "Prüfen Sie 20 Beispieldialoge. Enden acht ohne Antwort, zählen Sie die Personen, die dieselbe Frage erneut gestellt haben. Erfassen Sie ungeklärte Fälle und bestätigte Antworten getrennt."
+  },
+  "zion-ai-help-desk": {
+    "en": "Compare two tickets about the same printer. One affects a single workstation and one affects the entire site. Check that each goes to the right team with its impact and next update time.",
+    "pt": "Compare dois chamados sobre a mesma impressora. Um afeta uma estação e o outro afeta toda a unidade. Confira a equipe de destino, o impacto e o horário da próxima atualização em cada caso.",
+    "es": "Compara dos solicitudes sobre la misma impresora. Una afecta a un puesto y la otra a toda la sede. Comprueba el equipo asignado, el impacto y la hora de la próxima actualización en cada caso.",
+    "fr": "Comparez deux tickets sur la même imprimante. Le premier concerne un poste, le second tout le site. Vérifiez pour chacun l’équipe responsable, l’impact et l’heure du prochain point.",
+    "de": "Vergleichen Sie zwei Meldungen zu einem Drucker. Eine betrifft einen Arbeitsplatz, die andere den ganzen Standort. Prüfen Sie jeweils das zuständige Team, die Auswirkungen und den nächsten Meldetermin."
+  },
+  "zion-performance-monitor": {
+    "en": "Compare response times before and after a release at the same traffic level. Record the median and the 95th percentile. Investigate if slow requests get worse while the median stays flat.",
+    "pt": "Compare o tempo de resposta antes e depois de uma publicação com o mesmo volume de tráfego. Registre a mediana e o percentil 95. Investigue se as solicitações lentas piorarem mesmo com a mediana estável.",
+    "es": "Compara los tiempos de respuesta antes y después de una publicación con el mismo volumen de tráfico. Registra la mediana y el percentil 95. Investiga si las solicitudes lentas empeoran aunque la mediana se mantenga.",
+    "fr": "Comparez les temps de réponse avant et après une mise en production à trafic égal. Relevez la médiane et le 95e centile. Examinez les requêtes lentes si elles se dégradent malgré une médiane stable.",
+    "de": "Vergleichen Sie die Antwortzeiten vor und nach einer Veröffentlichung bei gleicher Last. Erfassen Sie Median und 95. Perzentil. Prüfen Sie langsame Anfragen, wenn sich diese trotz stabilem Median verschlechtern."
+  },
+  "zion-security-shield": {
+    "en": "Review five sample access approvals. For each, record who approved the access, when it expires and who will review it. Assign a reviewer to any entry missing an owner.",
+    "pt": "Revise cinco exemplos de autorização de acesso. Registre quem aprovou, quando vence e quem vai revisar cada acesso. Defina um responsável para os casos sem revisor.",
+    "es": "Revisa cinco ejemplos de autorización de acceso. Anota quién aprobó cada acceso, cuándo caduca y quién lo revisará. Asigna un responsable a los casos sin revisor.",
+    "fr": "Examinez cinq exemples d’autorisation d’accès. Notez qui a approuvé chaque accès, sa date d’expiration et qui le réexaminera. Désignez un responsable pour les cas sans titulaire.",
+    "de": "Prüfen Sie fünf beispielhafte Zugriffsfreigaben. Vermerken Sie für jede Freigabe die genehmigende Person, das Ablaufdatum und den nächsten Prüfer. Klären Sie offene Zuständigkeiten."
+  },
+  "ai-chatbot-builder": {
+    "en": "Draft three answers about delivery times using a sample policy. Test a fourth question outside the policy. The assistant should ask for clarification or pass it to a person without inventing a date.",
+    "pt": "Prepare três respostas sobre prazos de entrega com uma política fictícia. Teste uma quarta pergunta fora das regras. O assistente deve pedir detalhes ou encaminhar a uma pessoa sem inventar uma data.",
+    "es": "Redacta tres respuestas sobre plazos de entrega con una política ficticia. Prueba una cuarta pregunta fuera de las reglas. El asistente debe pedir detalles o derivarla a una persona sin inventar una fecha.",
+    "fr": "Rédigez trois réponses sur les délais de livraison à partir de conditions fictives. Posez une quatrième question hors périmètre. L’assistant doit demander des précisions ou passer la main sans inventer de date.",
+    "de": "Entwerfen Sie drei Antworten zu Lieferzeiten anhand von Beispielbedingungen. Stellen Sie eine vierte Frage außerhalb dieser Regeln. Der Assistent sollte nachfragen oder an eine Person übergeben, ohne ein Datum zu erfinden."
+  },
+  "ai-customer-support-pro": {
+    "en": "Try routing three fictional requests about billing, delivery and a faulty item. Compare the selected team and the first question with a human review. Record every unnecessary transfer.",
+    "pt": "Teste a triagem de três pedidos fictícios sobre cobrança, entrega e produto com defeito. Compare a equipe escolhida e a primeira pergunta com a avaliação humana. Registre cada transferência desnecessária.",
+    "es": "Prueba tres solicitudes ficticias sobre facturación, entrega y un producto defectuoso. Compara el equipo elegido y la primera pregunta con la revisión humana. Anota cada transferencia innecesaria.",
+    "fr": "Testez trois demandes fictives concernant une facture, une livraison et un article défectueux. Comparez l’équipe retenue et la première question à l’avis d’un conseiller. Comptez les transferts inutiles.",
+    "de": "Testen Sie drei Anfragen zu Abrechnung, Lieferung und einem defekten Artikel. Vergleichen Sie die Teamwahl und die erste Rückfrage mit einer manuellen Prüfung. Zählen Sie unnötige Weiterleitungen."
+  },
+  "zion-ai-customer-support-pro": {
+    "en": "Hand a sample case from chat to email. The next agent should see the original question, checks already completed and promised reply time. Count how many facts the customer has to repeat.",
+    "pt": "Transfira um caso fictício do chat para o e-mail. O próximo atendente deve receber a pergunta original, as verificações realizadas e o prazo de resposta prometido. Conte quantas informações o cliente precisa repetir.",
+    "es": "Transfiere un caso ficticio del chat al correo. El siguiente agente debe ver la pregunta inicial, las comprobaciones realizadas y el plazo de respuesta prometido. Cuenta los datos que debe repetir el cliente.",
+    "fr": "Transférez un cas fictif du chat au courriel. Le conseiller suivant doit voir la question initiale, les vérifications effectuées et le délai annoncé. Comptez les informations que le client doit répéter.",
+    "de": "Übergeben Sie einen Beispielfall vom Chat an den E-Mail-Support. Die nächste Person benötigt die Ausgangsfrage, bisherige Prüfungen und den zugesagten Antworttermin. Zählen Sie, welche Angaben der Kunde wiederholen muss."
+  },
+  "zion-crm-intelligence": {
+    "en": "Compare two sample contacts at the same company. A shared domain alone cannot establish that they are one person. Keep separate records until a reviewer confirms the identity and activity history.",
+    "pt": "Compare dois contatos fictícios da mesma empresa. O domínio em comum não comprova que sejam a mesma pessoa. Mantenha as fichas separadas até a revisão da identidade e do histórico de atividades.",
+    "es": "Compara dos contactos ficticios de la misma empresa. Compartir dominio no demuestra que sean la misma persona. Conserva las fichas separadas hasta revisar la identidad y el historial de actividad.",
+    "fr": "Comparez deux contacts fictifs d’une même entreprise. Un domaine commun ne suffit pas à établir leur identité. Gardez les fiches séparées jusqu’à vérification de l’identité et de l’historique.",
+    "de": "Vergleichen Sie zwei fiktive Kontakte eines Unternehmens. Eine gemeinsame Domain belegt keine Personenidentität. Halten Sie die Einträge getrennt, bis Identität und bisherige Aktivitäten geprüft sind."
+  },
+  "zion-lead-magnet": {
+    "en": "Compare two versions of a guide request form with the same audience. Track completed requests and useful replies separately. Keep an extra field only if it changes how the team responds.",
+    "pt": "Compare duas versões de um formulário para solicitar um guia com o mesmo público. Conte separadamente pedidos concluídos e respostas úteis. Mantenha um campo extra apenas se mudar a resposta da equipe.",
+    "es": "Compara dos formularios para solicitar una guía con el mismo público. Cuenta por separado las solicitudes completas y las respuestas útiles. Conserva un campo adicional solo si cambia la respuesta del equipo.",
+    "fr": "Comparez deux versions d’un formulaire de demande de guide auprès du même public. Distinguez les demandes complètes des réponses utiles. Gardez un champ supplémentaire uniquement s’il modifie la réponse de l’équipe.",
+    "de": "Vergleichen Sie zwei Formulare zur Anforderung eines Leitfadens bei derselben Zielgruppe. Zählen Sie vollständige Anfragen und hilfreiche Antworten getrennt. Behalten Sie ein Zusatzfeld nur, wenn es die Antwort des Teams verändert."
+  }
+}

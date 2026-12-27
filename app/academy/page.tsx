@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Learning paths for AI, cloud, security, and modern IT operations.'
 };
 
-export default function Academy() {
+export default function Page() {
   return (
     <div>
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Academy' }]} />

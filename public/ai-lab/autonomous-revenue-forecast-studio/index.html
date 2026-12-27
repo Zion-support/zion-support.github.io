@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revenue forecast worksheet | Zion Tech Group</title>
+  <meta name="description" content="Compare confirmed orders with a weighted estimate for open quotes in one sales period. Try a fictional service pipeline in your browser.">
+  <link rel="canonical" href="https://ziontechgroup.com/ai-lab/autonomous-revenue-forecast-studio/">
+  <link rel="stylesheet" href="/assets/css/apps-pattern.css">
+  <style>
+    body { line-height: 1.55; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.12; margin: .35em 0; }
+    label { display: block; margin-top: .7rem; }
+    input { display: block; width: 100%; max-width: 17rem; margin-top: .2rem; padding: .55rem .7rem; font: inherit; border: 1px solid var(--muted); border-radius: .4rem; }
+    .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+    .metric { font-size: clamp(1.4rem, 4vw, 2rem); margin: .25rem 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="#worksheet">Skip to worksheet</a>
+    <nav class="topnav" aria-label="Main navigation"><a href="/">Zion Tech Group</a><a href="/apps/">Apps</a><a href="/en/discovery/#dq">Free Discovery</a></nav>
+    <header class="banner">
+      <h1>Revenue forecast worksheet</h1>
+      <p>What changes if a field service quote closes this month? Compare orders already confirmed with open work that might be won. Use one currency and the same reporting period for every amount.</p>
+    </header>
+    <main id="worksheet">
+      <h2>Model a sales period</h2>
+      <p>Start with the fictional figures below. Put each opportunity in one group. Enter your own win probabilities for the two open groups. Moving a quote to confirmed orders means removing it from its previous group.</p>
+      <div id="inputs" class="grid">
+        <section class="card"><h2>Confirmed orders</h2>
+          <label for="confirmed">Order total<input id="confirmed" type="number" min="0" max="1000000000000" step=".01" value="12000" required></label>
+        </section>
+        <section class="card"><h2>Quotes sent</h2>
+          <label for="quoted">Quote total<input id="quoted" type="number" min="0" max="1000000000000" step=".01" value="8000" required></label>
+          <label for="quote-chance">Win probability (%)<input id="quote-chance" type="number" min="0" max="100" step=".01" value="50" required></label>
+        </section>
+        <section class="card"><h2>In negotiation</h2>
+          <label for="negotiating">Negotiation total<input id="negotiating" type="number" min="0" max="1000000000000" step=".01" value="5000" required></label>
+          <label for="negotiation-chance">Win probability (%)<input id="negotiation-chance" type="number" min="0" max="100" step=".01" value="80" required></label>
+        </section>
+      </div>
+      <noscript><p>Enable JavaScript to recalculate. In the example, 50% of 8,000 plus 80% of 5,000 gives 8,000 in weighted open quotes. Adding 12,000 in confirmed orders gives a planning total of 20,000.</p></noscript>
+      <section class="banner" aria-labelledby="scenario">
+        <h2 id="scenario">Scenario result</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="validation"></p>
+          <div class="grid" id="totals" hidden>
+            <div>Confirmed orders<p class="metric" id="base"></p></div>
+            <div>Weighted open quotes<p class="metric" id="weighted"></p></div>
+            <div>Planning total<p class="metric" id="total"></p></div>
+          </div>
+        </div>
+        <p>Weighted open quotes equal each open group’s amount multiplied by its win probability, summed across both groups. The planning total adds confirmed orders. Invoice timing and cash collection are separate.</p>
+      </section>
+      <h2>Review the assumptions</h2>
+      <p>Change one probability to see how much of the plan depends on that stage. When reviewing a real pipeline, record the customer evidence and the date behind each stage change. The worksheet runs in your browser.</p>
+      <p><a href="/en/discovery/#dq">Start free online Discovery</a> to scope a pipeline review with Zion, or <a href="/apps/">browse the apps catalog</a>.</p>
+    </main>
+  </div>
+  <script>
+    const inputs = document.getElementById('inputs');
+    const controls = Array.from(inputs.querySelectorAll('input'));
+    const formatAmount = new Intl.NumberFormat('en', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+    const totals = document.getElementById('totals');
+    function recalculate() {
+      const invalid = controls.find(control => !control.validity.valid);
+      totals.hidden = Boolean(invalid);
+      document.getElementById('validation').textContent = invalid ? 'Enter amounts from 0 to 1 trillion and probabilities from 0 to 100, using up to two decimal places.' : '';
+      if (invalid) return;
+      const [confirmed, quoted, quoteChance, negotiating, negotiationChance] = controls.map(control => control.valueAsNumber);
+      const expected = (quoted * quoteChance + negotiating * negotiationChance) / 100;
+      document.getElementById('base').textContent = formatAmount.format(confirmed);
+      document.getElementById('weighted').textContent = formatAmount.format(expected);
+      document.getElementById('total').textContent = formatAmount.format(confirmed + expected);
+    }
+    inputs.addEventListener('input', recalculate);
+    recalculate();
+  </script>
+</body>
+</html>

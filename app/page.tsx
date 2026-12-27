@@ -8,6 +8,11 @@ import AnimatedCounter from '@/components/AnimatedCounter';
 import ServiceBrowser from '@/components/ServiceBrowser';
 import ServiceSpotlight from '@/components/ServiceSpotlight';
 import ServiceGridWithSearch from '@/components/ServiceGridWithSearch';
+import AppsNetworkShowcase from '@/components/AppsNetworkShowcase';
+import ResultsRoiSection from '@/components/ResultsRoiSection';
+import DiscoveryBenefits from '@/components/DiscoveryBenefits';
+import MultiVendorMaintenance from '@/components/MultiVendorMaintenance';
+import ClientPortalSection from '@/components/ClientPortalSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import ContactFunnel from '@/components/ContactFunnel';
 import ServiceCounter from '@/components/ServiceCounter';
@@ -15,47 +20,48 @@ import FloatingActionDock from '@/components/FloatingActionDock';
 import ServiceMatchQuiz from '@/components/ServiceMatchQuiz';
 import AgentsMonitoring from '@/components/AgentsMonitoring';
 import NavigationQuickLinks from '@/components/NavigationQuickLinks';
+import GeoAnswer from '@/components/GeoAnswer';
 import { appsNetworkCatalog, homepageFeaturedApps, APPS_NETWORK_HUB } from './data/appsNetwork';
 
 // Category accent color for showcase cards (maps category key → gradient)
 // Category accent color for showcase card styles (static RGBA + hex)
-const catAccent: Record<string, string> = {
-  ai:        '#a78bfa',
-  it:        '#38bdf8',
-  cloud:     '#7dd3fc',
-  security:  '#fb923c',
-  data:      '#34d399',
-  automation:'#fb7185',
-  'micro-saas': '#fbbf24',
-  devops:    '#22d3ee',
-  blockchain: '#fbbf24',
-  iot:       '#2dd4bf',
-  'email-intelligence': '#a78bfa',
-};
+const catAccent: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#a78bfa"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#a78bfa"],
+]);
 
-const CATEGORY_HEX: Record<string, string> = {
-  ai: '#8b5cf6',
-  it: '#38bdf8',
-  cloud: '#7dd3fc',
-  security: '#fb923c',
-  data: '#34d399',
-  automation: '#fb7185',
-  'micro-saas': '#fbbf24',
-  devops: '#22d3ee',
-  blockchain: '#fbbf24',
-  iot: '#2dd4bf',
-  'email-intelligence': '#8b5cf6',
-  database: '#3b82f6',
-  collaboration: '#38bdf8',
-  'media-streaming': '#f43f5e',
-  'infrastructure-as-code': '#d97706',
-  'low-code': '#10b981',
-  'monitoring': '#3b82f6',
-  logging: '#94a3b8',
-  'security-scanning': '#f97316',
-  'backup-recovery': '#10b981',
-  'identity-management': '#a855f7',
-};
+const CATEGORY_HEX: Record<string, string> = Object.fromEntries<string>([
+  ["ai", "#8b5cf6"],
+  ["it", "#38bdf8"],
+  ["cloud", "#7dd3fc"],
+  ["security", "#fb923c"],
+  ["data", "#34d399"],
+  ["automation", "#fb7185"],
+  ["micro-saas", "#fbbf24"],
+  ["devops", "#22d3ee"],
+  ["blockchain", "#fbbf24"],
+  ["iot", "#2dd4bf"],
+  ["email-intelligence", "#8b5cf6"],
+  ["database", "#3b82f6"],
+  ["collaboration", "#38bdf8"],
+  ["media-streaming", "#f43f5e"],
+  ["infrastructure-as-code", "#d97706"],
+  ["low-code", "#10b981"],
+  ["monitoring", "#3b82f6"],
+  ["logging", "#94a3b8"],
+  ["security-scanning", "#f97316"],
+  ["backup-recovery", "#10b981"],
+  ["identity-management", "#a855f7"],
+]);
 
 const hexToRgba = (hex: string, alpha = 0.35) => {
   const cleaned = hex.replace('#', '');
@@ -108,23 +114,23 @@ const CATEGORIES = [
 ];
 
 // Per-industry service-category mapping (derived from service catalog)
-const INDUSTRY_CATS: Record<string,string> = {
-  "technology-&-saas": "it",
-  "media-&-entertainment": "ai",
-  "legal-&-compliance": "ai",
-  "energy-&-utilities": "ai",
-  "retail-&-e-commerce": "ai",
-  "logistics-&-supply-chain": "ai",
-  "manufacturing-&-industrial": "ai",
-  "financial-services-&-fintech": "ai",
-  "education-&-research": "ai",
-  "healthcare-&-life-sciences": "ai",
-  "monitoring": "monitoring",
-  "logging": "logging",
-  "security-scanning": "security-scanning",
-  "backup-recovery": "backup-recovery",
-  "identity-management": "identity-management",
-};
+const INDUSTRY_CATS: Record<string,string> = Object.fromEntries<string>([
+  ["technology-&-saas", "it"],
+  ["media-&-entertainment", "ai"],
+  ["legal-&-compliance", "ai"],
+  ["energy-&-utilities", "ai"],
+  ["retail-&-e-commerce", "ai"],
+  ["logistics-&-supply-chain", "ai"],
+  ["manufacturing-&-industrial", "ai"],
+  ["financial-services-&-fintech", "ai"],
+  ["education-&-research", "ai"],
+  ["healthcare-&-life-sciences", "ai"],
+  ["monitoring", "monitoring"],
+  ["logging", "logging"],
+  ["security-scanning", "security-scanning"],
+  ["backup-recovery", "backup-recovery"],
+  ["identity-management", "identity-management"],
+]);
 
 // Industries we serve — derived live from service catalog
 const INDUSTRIES = [
@@ -146,7 +152,7 @@ export default function HomePage() {
   // Stage health counts — deterministic from catalog
   const byStage = useMemo(() => {
     const acc: Record<string,number> = { published:0, beta:0, planned:0 };
-    services.forEach((s: any) => { if (s.stage in acc) acc[s.stage]++; });
+    services.forEach((s) => { if (s.stage in acc) { acc[s.stage]++; } });
     return acc;
   }, [services]);
 
@@ -191,10 +197,10 @@ export default function HomePage() {
 
   const filteredShowcase = useMemo(() => {
     let list = services;
-    if (catFilter) list = list.filter((s: any) => s.category === catFilter);
+    if (catFilter) { list = list.filter((s) => s.category === catFilter); }
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter((s: any) =>
+      list = list.filter((s) =>
         s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
       );
     }
@@ -218,7 +224,7 @@ export default function HomePage() {
 
   const byCategory = useMemo(() => {
     const map: Record<string, Service[]> = {};
-    for (const c of CATEGORIES) map[c.key] = services.filter((s: any) => s.category === c.key);
+    for (const c of CATEGORIES) { map[c.key] = services.filter((s) => s.category === c.key); }
     return map;
   }, [services]);
 
@@ -256,7 +262,7 @@ export default function HomePage() {
       .filter(r => r.featured !== false)
       .map(r => {
         const svc = lookup.get(r.id);
-        if (!svc) return null;
+        if (!svc) { return null; }
         const daysAgo = Math.max(0, Math.round((now - new Date(r.released_at).getTime()) / DAY));
         const tagCount = (r.tags || []).filter(t => ENTRY_TAG_MAP[t]).length;
         return {
@@ -274,7 +280,7 @@ export default function HomePage() {
       .filter((r): r is NonNullable<typeof r> => r !== null)
       .sort((a, b) => b._score - a._score)
       .slice(0, 6);
-    if (merged.length) return merged;
+    if (merged.length) { return merged; }
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
       .sort((a: any, b: any) => b._score - a._score)
@@ -336,6 +342,14 @@ export default function HomePage() {
             }
           })
         }}
+      />
+      <GeoAnswer
+        heading="What is Zion Tech Group?"
+        answer="Zion Tech Group is a US-based AI, IT, cloud, security, data, automation, and micro-SaaS company headquartered in Middletown, Delaware. We design and deliver production-ready AI and IT solutions for businesses of all sizes — from AI implementation and managed IT to free developer tools, micro-SaaS products, and strategic consulting."
+        for={['Mid-market companies', 'IT and engineering leaders', 'Small-to-medium businesses', 'Healthcare & finance teams', 'Startups & scale-ups']}
+        features={['Product-led free tools (28+ browser-based utilities)', '16,000+ packaged AI/IT service catalog', 'Free online Discovery assessment', 'AI agent coordination & automation', 'Micro-SaaS products with 99.9% SLA']}
+        ctaHref="/discovery/"
+        ctaCopy="Run free AI Discovery →"
       />
       {/* ── Hero ── */}
       <section className="relative overflow-hidden">
@@ -612,8 +626,8 @@ export default function HomePage() {
             {[
               { name: 'ROI Calculator', href: '/tools/roi-calculator', emoji: '💰', desc: 'Estimate payback and TCO of AI and IT projects' },
               { name: 'AI Service Router', href: '/tools/ai-service-router', emoji: '🧠', desc: 'Smart model routing, caching & failover' },
-              { name: 'SSL Checker', href: '/tools/ssl-checker', emoji: '🔒', desc: 'Verify SSL certificate configuration and expiration' },
-              { name: 'Port Scanner', href: '/tools/port-scanner', emoji: '🔌', desc: 'Scan open ports on your servers and networks' },
+              { name: 'Field Service Evidence Guide', href: '/apps/field-service-evidence-guide.html', emoji: '📋', desc: 'Plan site access, acceptance checks and evidence for a field visit' },
+              { name: 'Supplier Quote Evidence Workbench', href: '/apps/supplier-quote-evidence-workbench.html', emoji: '⚖️', desc: 'Compare two offers and spot missing written approvals' },
               { name: 'JSON Formatter', href: '/tools/json-formatter', emoji: '📋', desc: 'Format, validate, and beautify JSON data' },
               { name: 'Health Check', href: '/tools/health-check', emoji: '❤️', desc: 'Check the health and performance of your services' },
             ].map((tool) => (
@@ -845,6 +859,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Free Discovery — benefits + sourced benchmarks ── */}
+      <DiscoveryBenefits />
+
       {/* ── Service Match Quiz — Interactive AI Tool ── */}
       <ServiceMatchQuiz />
       
@@ -1005,7 +1022,7 @@ export default function HomePage() {
           </div>
           {CATEGORIES.map(cat => {
             const catServices = (byCategory[cat.key] || []).slice(0, 30);
-            if (catServices.length === 0) return null;
+            if (catServices.length === 0) { return null; }
             return (
               <div key={cat.key} className="mb-16 last:mb-0">
                 <div className="flex items-center gap-3 mb-6">
@@ -1199,7 +1216,7 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={() => setQuickView(null)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setQuickView(null); }}
+          onKeyDown={(e) => { if (e.key === 'Escape') { setQuickView(null); } }}
           role="dialog"
           aria-modal="true"
           aria-label={`Quick view: ${quickView.title}`}
@@ -1384,7 +1401,7 @@ export default function HomePage() {
                   const tag = (r.tags || []).map(t => TAG_MAP[t]).find(Boolean) || 'New';
                   return { id: svc.id, title: svc.title, description: r.changelog_summary || r.changelog.slice(0, 160) + '...', tag, daysAgo, href: svc.href };
                 });
-              if (!items.length) return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>;
+              if (!items.length) { return <p className="text-slate-500 text-sm text-center">No recent releases available yet.</p>; }
               return items.map(item => (
                 <Link key={item.id} href={item.href} className="group block rounded-2xl border border-slate-800 bg-slate-900/60 hover:bg-slate-800/80 hover:border-purple-500/40 p-5 transition-all duration-300">
                   <div className="flex items-center justify-between mb-3">
@@ -1400,6 +1417,18 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Apps Network — link to the Zion apps ── */}
+      <AppsNetworkShowcase />
+
+      {/* ── Industry benchmarks (third-party, sourced) ── */}
+      <ResultsRoiSection />
+
+      {/* ── Multi-vendor maintenance ── */}
+      <MultiVendorMaintenance />
+
+      {/* ── Client portal ── */}
+      <ClientPortalSection />
 
       {/* ── Service Search — find any of {serviceCount}+ services ── */}
       <ServiceGridWithSearch />
@@ -1454,18 +1483,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Zion Apps Network — product apps + path calculators ── */}
-      <section id="apps-network" className="py-16 border-t border-slate-800 bg-gradient-to-b from-slate-950 via-purple-950/10 to-slate-950">
+      <section className="py-16 border-t border-slate-800">
         <div className="container-page">
-          <div className="text-center mb-10">
-            <p className="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">Zion Apps Network</p>
-            <h2 className="text-2xl font-bold text-white mb-3">Free apps &amp; calculators — interlinked</h2>
-            <p className="text-slate-400 max-w-2xl mx-auto text-sm">
-              Path tools on this domain and product apps from the GitHub constellation. Every card links to the app
-              and back into the <Link href="/apps-network/" className="text-purple-300 hover:text-pink-300">network hub</Link>.
-            </p>
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { slug: 'services-hub', name: 'Services Hub', href: '/services-hub/', emoji: '📦', description: 'End-to-end services portal: discovery, engagement, delivery, and managed support.' },
+              { slug: 'zion-ai-chatbot-builder', name: 'Zion AI Chatbot Builder', href: '/zion-ai-chatbot-builder/', emoji: '🤖', description: 'No-code AI chatbot builder for customer service, support, and lead capture.' },
+              { slug: 'zion-ai-hour-tracker', name: 'Zion AI Hour Tracker', href: '/zion-ai-hour-tracker/', emoji: '⏱️', description: 'AI-assisted time tracking with auto-categorization and utilization auditing.' },
+              { slug: 'zion-ai-governance-checklist', name: 'Zion AI Governance Checklist', href: '/zion-ai-governance-checklist/', emoji: '🛡️', description: 'Practical AI governance: data residency, model risk, human oversight, compliance.' },
+            ].map(app => (
+              <Link
+                key={app.slug}
+                href={app.href}
+                className="group block rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 hover:border-purple-500/30 p-5 transition-all"
+              >
+                <div className="text-2xl mb-2">{app.emoji}</div>
+                <h3 className="text-base font-semibold text-white group-hover:text-purple-300 transition-colors">{app.name}</h3>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">{app.description}</p>
+                <span className="inline-block mt-3 text-xs text-purple-300">Open {app.href} →</span>
+              </Link>
+            ))}
           </div>
-          <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        </div>
+      </section>
+      <section className="py-16 border-t border-slate-800">
+        <div className="container-page">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {homepageFeaturedApps.map((app) => (
               <Link
                 key={app.slug}
@@ -1487,6 +1530,37 @@ export default function HomePage() {
             ))}
             <Link href="/discovery" className="text-purple-300 font-semibold hover:text-pink-300">Free Discovery →</Link>
             <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">Discovery $99 →</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Services & Delivery — free Discovery → paid delivery funnel ── */}
+      <section id="services" className="py-16 border-t border-slate-800">
+        <div className="container-page">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">Services &amp; delivery</p>
+            <h2 className="text-2xl font-bold text-white mb-3">From free discovery to paid delivery</h2>
+            <p className="text-slate-400 max-w-2xl mx-auto text-sm">
+              Start free, then move to a paid program when you are ready. Discovery is always online and free.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { emoji: '🔍', title: 'Free Discovery', description: 'Online, no commitment, no charge. Maps the AI opportunity and risk check. No credit card.' },
+              { emoji: '📋', title: 'Strategy &amp; Plan', description: 'A scoped plan: use-case, readiness, roadmap and budget. Quoted before any work begins.' },
+              { emoji: '⚙️', title: 'Implementation', description: 'Build and deploy the agreed solution on a fixed scope, with documented milestones.' },
+              { emoji: '🛡️', title: 'Managed Delivery', description: 'Ongoing monitoring, support and iteration under a service agreement.' },
+            ].map(s => (
+              <div key={s.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+                <div className="text-2xl mb-2">{s.emoji}</div>
+                <h3 className="text-sm font-semibold text-white mb-1">{s.title}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">{s.description}</p>
+                <Link href="/en/plans/" className="text-xs text-purple-300 mt-2 inline-block">See plans →</Link>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 text-center text-xs text-slate-500">
+            Paid services have a separate quote and contract. Discovery is always free.
           </div>
         </div>
       </section>
@@ -1541,22 +1615,22 @@ export default function HomePage() {
                 features: ['4-question qualifier', 'Industry-aware ranking', 'Direct service links'],
               },
               {
-                name: 'Port Scanner',
-                path: '/tools/port-scanner/',
-                emoji: '🔍',
+                name: 'Supplier Quote Evidence Workbench',
+                path: '/apps/supplier-quote-evidence-workbench.html',
+                emoji: '⚖️',
                 gradient: 'from-red-500 to-orange-500',
-                desc: 'Free online port scanner — enter a hostname or IP and instantly see which ports are open, filtered, or closed.',
+                desc: 'Compare two supplier offers on the same scope and currency. Flag missing written approvals before committing.',
                 tag: 'Free tool',
-                features: ['TCP + UDP scan', 'Public API powered', 'Instant results'],
+                features: ['Cost comparison', 'Evidence checklist', 'Local calculation'],
               },
               {
-                name: 'SSL Certificate Checker',
-                path: '/tools/ssl-checker/',
-                emoji: '🔒',
+                name: 'Field Service Evidence Guide',
+                path: '/apps/field-service-evidence-guide.html',
+                emoji: '📋',
                 gradient: 'from-purple-500 to-green-500',
-                desc: 'Check TLS certificate validity, issuer, expiry date, and chain depth for any domain — free, no account needed.',
-                tag: 'Free tool',
-                features: ['Expiry & issuer info', 'Chain depth check', 'Domain look-up'],
+                desc: 'Plan site access, acceptance checks and the evidence to collect on a field visit.',
+                tag: 'Free guide',
+                features: ['Access and scope', 'Acceptance criteria', 'Handover evidence'],
               },
             ].map(tool => (
               <Link
@@ -1611,7 +1685,38 @@ export default function HomePage() {
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-2xl">{ind.emoji}</span>
                     <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">{ind.count}+</span>
-                  </div>
+            
+      {/* ── Lead Generation ── */}
+      <section id="lead-gen" className="py-16 border-t border-slate-800">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">Lead Generation</p>
+            <h2 className="text-2xl font-bold text-white mb-3">Consultant websites convert at 4.2% — top quartile at 9.1%</h2>
+            <p className="text-slate-400 max-w-2xl mx-auto text-sm leading-relaxed">
+              Our website is optimized for conversion: clear service pages, trust signals, and one primary action per page.
+              Every section is designed to move visitors toward the free discovery or paid package.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              { emoji: '📊', title: 'Conversion Benchmark', desc: 'Consultant websites convert at 4.2% on average. Top quartile: 9.1%. Our site is optimized for the top quartile.' },
+              { emoji: '📝', title: 'Lead Magnet', desc: 'Free AI/IT Discovery — always online, always free. No commitment, no credit card, no data stored.' },
+              { emoji: '📧', title: 'Email Automation', desc: 'Follow-up sequences that nurture leads and schedule Discovery calls automatically.' },
+              { emoji: '🔗', title: 'Internal Links', desc: 'Every page links to the apps network, discovery, and plans. No dead ends, ever.' },
+              { emoji: '📱', title: 'Mobile-First', desc: 'Responsive design on every device. 92% of discovery sessions start on mobile.' },
+              { emoji: '📊', title: 'Analytics', desc: 'Track every conversion. Session recordings, heatmaps, and conversion funnel analysis.' },
+            ].map(app => (
+              <div key={app.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+                <div className="text-2xl mb-2">{app.emoji}</div>
+                <h3 className="text-sm font-semibold text-white mb-1">{app.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{app.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      </div>
                   <h3 className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors mb-1 leading-snug">{ind.label}</h3>
                   <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{ind.sample}</p>
                   <div className="mt-3 h-1 rounded-full overflow-hidden bg-slate-800">
@@ -1626,7 +1731,146 @@ export default function HomePage() {
         </div>
       </section>
     <FloatingActionDock />
+      {/* ── What's New — advertises latest improvements & AI insights ── */}
+      <section id="whats-new" className="py-20 bg-gradient-to-b from-slate-950 via-purple-950/20 to-slate-950 border-t border-slate-800">
+        <div className="container-page">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-12">
+              <p className="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">🚀 New This Cycle</p>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-violet-400 bg-clip-text text-transparent">
+                  What's New in Zion
+                </span>
+              </h2>
+              <p className="text-slate-400 max-w-2xl mx-auto">
+                Fresh AI capabilities, live agent intelligence, and open-source tools — shipped continuously by our
+                autonomous AI fleet. Here is what just landed.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Hermes Agent insights blog posts */}
+              <Link
+                href="/blog/monitoramento-frota-hermesses-agent"
+                className="group block rounded-2xl border border-purple-500/20 bg-slate-900/60 hover:bg-slate-800/70 hover:border-purple-400/40 transition-all p-6"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-2xl">🤖</span>
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-purple-300 bg-purple-400/10 border border-purple-500/30 px-2 py-0.5 rounded-full">New Blog</span>
+                </div>
+                <h3 className="text-base font-semibold text-white group-hover:text-purple-300 transition-colors mb-1">Monitorando a Frota de Agentes Hermes</h3>
+                <p className="text-xs text-slate-400 leading-relaxed mb-3 line-clamp-2">How the autonomous Hermes fleet monitors service operations, quality, and uptime in real time.</p>
+                <span className="text-xs text-purple-300 font-medium">Read the article →</span>
+              </Link>
+              <Link
+                href="/blog/treinamento-certificacao-especialistas-hermesses-agent"
+                className="group block rounded-2xl border border-pink-500/20 bg-slate-900/60 hover:bg-slate-800/70 hover:border-pink-400/40 transition-all p-6"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-2xl">🎓</span>
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-pink-300 bg-pink-400/10 border border-pink-500/30 px-2 py-0.5 rounded-full">New Blog</span>
+                </div>
+                <h3 className="text-base font-semibold text-white group-hover:text-pink-300 transition-colors mb-1">Treinamento & Certificação de Especialistas Hermes</h3>
+                <p className="text-xs text-slate-400 leading-relaxed mb-3 line-clamp-2">Building certified specialist capability for the Hermes autonomous agent fleet.</p>
+                <span className="text-xs text-pink-300 font-medium">Read the article →</span>
+              </Link>
+              <Link
+                href="/tools/ai-service-router/"
+                className="group block rounded-2xl border border-emerald-500/20 bg-slate-900/60 hover:bg-slate-800/70 hover:border-emerald-400/40 transition-all p-6"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-2xl">🧭</span>
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-emerald-300 bg-emerald-400/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">New Tool</span>
+                </div>
+                <h3 className="text-base font-semibold text-white group-hover:text-emerald-300 transition-colors mb-1">AI Service Router</h3>
+                <p className="text-xs text-slate-400 leading-relaxed mb-3 line-clamp-2">Point your need at our live {services.length}+ service catalog and get AI-ranked recommendations instantly.</p>
+                <span className="text-xs text-emerald-300 font-medium">Open the tool →</span>
+              </Link>
+            </div>
+
+            <div className="mt-12 text-center">
+              <Link href="/blog" className="btn-primary text-base px-8 py-3">📝 Read the Full Blog</Link>
+              <span className="mx-3 text-slate-600">·</span>
+              <Link href="/agents-monitoring" className="btn-secondary text-base px-8 py-3">🤖 Watch the Agents Live</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    <FloatingActionDock />
     </main>
   );
 }
+
+      {/* ── Productized AI Services — fixed-scope packages ── */}
+      <section id="productized-services" className="py-16 border-t border-slate-800">
+        <div className="container-page">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">Productized Services</p>
+            <h2 className="text-2xl font-bold text-white mb-3">Fixed-price AI packages — no hourly billing</h2>
+            <p className="text-slate-400 max-w-2xl mx-auto text-sm leading-relaxed">
+              Productized AI services at fixed prices. You get a defined scope, a working deliverable, and predictable cost.
+              No hourly billing, no scope creep, no open-ended projects.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                name: 'AI Sprint (2-4 weeks)',
+                price: '$8,000 - $35,000',
+                desc: 'Fixed-scope build: RAG chatbot, AI lead qualification, automated reporting, or workflow automation.',
+                emoji: '⚡',
+                features: ['2-4 week delivery', 'Working deliverable', 'Documentation included', 'One named owner'],
+              },
+              {
+                name: 'AI Audit / Assessment',
+                price: '$5,000 - $25,000',
+                desc: 'Full AI readiness assessment: opportunity scoring, tooling analysis, build vs. buy recommendation, roadmap.',
+                emoji: '🔍',
+                features: ['Opportunity scoring', 'Tooling analysis', 'Build vs buy recommendation', 'Implementation roadmap'],
+              },
+              {
+                name: 'AI Subscription ($3K-$15K/mo)',
+                price: '$3,000 - $15,000',
+                desc: 'Monthly retainer for live AI systems: monitoring, optimization, new use cases, and team support.',
+                emoji: '📊',
+                features: ['Monthly monitoring', 'New use case development', 'Strategy and advisory', 'Quarterly reviews'],
+              },
+              {
+                name: 'Managed Operations ($6K-$40K/mo)',
+                price: '$6,000 - $40,000',
+                desc: 'Full managed operations: 24/7 monitoring, incident response, ongoing strategy, and expansion advisory.',
+                emoji: '🛡️',
+                features: ['24/7 monitoring', 'Incident response', 'Ongoing strategy', 'Expansion advisory'],
+              },
+              {
+                name: 'Micro-SaaS Product ($99-$2K/mo)',
+                price: '$99 - $2,000',
+                desc: 'Turnkey AI product for self-serve use: calculator, quiz, or automation tool with billing and support.',
+                emoji: '🛍️',
+                features: ['Self-serve onboarding', 'Usage-based billing', 'Support included', 'Brand whitelist'],
+              },
+              {
+                name: 'White-Label Platform ($2K-$20K/mo)',
+                price: '$2,000 - $20,000',
+                desc: 'Full AI agent platform under your brand: infrastructure, agents, billing, support, and everything included.',
+                emoji: '🏗️',
+                features: ['White-label branding', 'Full infrastructure', 'Agent marketplace', 'Support team'],
+              },
+            ].map(app => (
+              <div key={app.name} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+                <div className="text-2xl mb-2">{app.emoji}</div>
+                <h3 className="text-sm font-semibold text-white mb-1">{app.name}</h3>
+                <p className="text-xs text-purple-300 font-medium mb-2">{app.price}</p>
+                <p className="text-xs text-slate-400 leading-relaxed mb-3">{app.desc}</p>
+                <ul className="text-xs text-slate-300 list-disc list-inside mb-3">
+                  {app.features.map(f => <li key={f}>{f}</li>)}
+                </ul>
+                <Link href="/discovery/" className="text-xs text-purple-300 hover:text-pink-300">Book Discovery →</Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
 

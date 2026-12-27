@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planejador de pilotos de automação — Zion Tech Group</title><meta name="description" content="Crie e baixe um plano de automação de 30 dias com metas mensuráveis, revisão humana e critérios para interromper o teste."><link rel="canonical" href="https://ziontechgroup.com/automation-pilot-planner/"><link rel="alternate" hreflang="en" href="https://ziontechgroup.com/en/automation-pilot-planner/"><link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/automation-pilot-planner/"><link rel="alternate" hreflang="es" href="https://ziontechgroup.com/es/automation-pilot-planner/"><link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/fr/automation-pilot-planner/"><link rel="alternate" hreflang="de" href="https://ziontechgroup.com/de/automation-pilot-planner/"><link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/en/automation-pilot-planner/"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/pilot-planner.css"></head>
+<body data-pilot-release="2026-12-13-pilot-planner-locales">
+<a class="skip" href="#inputs">Ir para o planejador</a>
+<header class="pilot"><a href="/pt/">Zion Tech Group</a><nav aria-label="Planejador de pilotos de automação"><a href="/en/automation-pilot-planner/" hreflang="en" lang="en">English</a> <a href="/automation-pilot-planner/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a> <a href="/es/automation-pilot-planner/" hreflang="es" lang="es">Español</a> <a href="/fr/automation-pilot-planner/" hreflang="fr" lang="fr">Français</a> <a href="/de/automation-pilot-planner/" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main class="pilot">
+<p class="eyebrow">Ferramenta gratuita · 30 dias</p><h1>Planejador de pilotos de automação</h1>
+<p>Escolha um processo, registre o desempenho atual e defina quem vai revisar o resultado. O planejador cria um rascunho para a equipe avaliar antes de autorizar qualquer mudança.</p>
+<p class="privacy">Os dados ficam nesta página. Trocar de idioma ou recarregar limpa os campos. Os arquivos baixados ficam no dispositivo. Evite dados confidenciais em computadores compartilhados.</p>
+<section id="inputs" tabindex="-1"><h2>Dados do piloto</h2>
+<button type="button" id="sample">Usar o exemplo de atendimento em campo</button>
+<div class="fields">
+<div class="field process"><label for="process">Processo ou problema</label><input id="process" maxlength="1000" placeholder="Triagem de 20 chamados de campo fictícios"></div>
+<div class="field baseline"><label for="baseline">Situação inicial</label><input id="baseline" maxlength="1000" placeholder="Média de 15 minutos por chamado"></div>
+<div class="field owner"><label for="owner">Responsável</label><input id="owner" maxlength="1000" placeholder="Responsável pelo atendimento de campo"></div>
+<div class="field systems"><label for="systems">Sistemas envolvidos</label><input id="systems" maxlength="1000" placeholder="Caixa de testes e fila de chamados"></div>
+<div class="field risk"><label for="risk">Risco principal</label><select id="risk"><option>Baixo — recomendação sem ação automática</option><option>Médio — ação com aprovação humana</option><option>Alto — dados sensíveis, finanças ou produção</option></select></div>
+<div class="field metric"><label for="metric">Meta de sucesso</label><input id="metric" maxlength="1000" placeholder="Média de até 10 minutos por chamado"></div>
+<div class="field stop"><label for="stop">Quando interromper o piloto</label><input id="stop" maxlength="1000" placeholder="Parar se um chamado urgente passar despercebido"></div></div>
+<button id="build" type="button">Gerar plano piloto</button></section>
+<section id="result" hidden><h2>Rascunho do plano de 30 dias</h2><pre id="plan" tabindex="0"></pre><div class="actions"><button id="copy" type="button">Copiar plano</button><button id="download" type="button">Baixar .txt</button></div></section>
+<p id="status" role="status" aria-live="polite"></p><section><h2>Ferramentas e exemplos</h2><ul><li><a href="/pt/discovery/#dq">Discovery gratuito</a></li>
+<li><a href="/apps/field-service-evidence-guide.pt-br.html">Guia de evidências de campo</a></li>
+<li><a href="/pt/apps-network/">Catálogo de apps</a></li>
+<li><a href="/ai-opportunity-mapper/">Mapa de oportunidades de automação</a></li>
+<li><a href="/apps/discovery-to-action.html">Depois do Discovery</a></li>
+<li><a href="/pt/roi-calc/">Calculadora de retorno do investimento</a></li>
+<li><a href="/pt/ai-governance-checklist/">Lista de governança de IA</a></li>
+<li><a href="/zion-app-network/app-to-pilot-paths-2026-pt-br.html#pilot-acceptance-example">Quando interromper o piloto</a></li>
+<li><a href="/zion-app-network/home-pt.html">Ferramentas e guias</a></li></ul></section>
+<nav aria-label="Guia de evidências por idioma">
+  <a href="/apps/field-service-evidence-guide.html">EN</a>
+  <a href="/apps/field-service-evidence-guide.pt-br.html">PT-BR</a>
+  <a href="/apps/field-service-evidence-guide.es.html">ES</a>
+  <a href="/apps/field-service-evidence-guide.fr.html">FR</a>
+  <a href="/apps/field-service-evidence-guide.de.html">DE</a>
+</nav></main>
+<footer class="pilot">© 2026 Zion Tech Group · <a href="mailto:commercial@ziontechgroup.com">commercial@ziontechgroup.com</a></footer>
+<script id="pilot-copy" type="application/json">{"lang":"pt","defaults":["Processo prioritário","Medir na primeira semana","Responsável a definir","Sistemas atuais","Risco a classificar","Meta a definir","Condição de interrupção a definir"],"result":"Rascunho do plano de 30 dias","labels":["Processo ou problema","Situação inicial","Responsável","Sistemas envolvidos","Risco principal","Meta de sucesso","Quando interromper o piloto"],"stages":["DIAS 1–5 — SITUAÇÃO INICIAL E ESCOPO","Confirme o responsável e quem usa o processo. Meça volume, tempo, erros e cumprimento dos prazos. Registre entradas, saídas e exceções. Escolha apenas um fluxo.","DIAS 6–10 — CONTROLES","Defina quem revisa o trabalho e conceda apenas as permissões necessárias. Separe os testes da produção. Registre decisões e como reverter as mudanças. Valide a condição de interrupção.","DIAS 11–20 — PILOTO","Use uma amostra pequena e aprovada. Compare o processo proposto com o atual. Revise as exceções diariamente com o responsável e mantenha o escopo até confirmar a estabilidade.","DIAS 21–25 — MEDIÇÃO","Compare os resultados com a situação inicial e a meta. Registre riscos, falhas, horas poupadas e custos. Separe estimativas de economias comprovadas.","DIAS 26–30 — DECISÃO","Interrompa se ocorrer a condição de parada ou se o benefício não ficar demonstrado. Ajuste o plano se ainda houver falhas de qualidade ou de controle. Se a meta for atingida e os riscos estiverem controlados, solicite aprovação antes de implementar."],"next":"Próximo passo gratuito","discoveryURL":"https://ziontechgroup.com/pt/discovery/#dq","guideURL":"https://ziontechgroup.com/apps/field-service-evidence-guide.pt-br.html","copy":"Copiar plano","empty":"Gere um plano primeiro.","copied":"Copiado","failed":"Não foi possível copiar automaticamente. Copie o texto selecionado ou baixe o arquivo."}</script>
+<script>(function runtime(){
+ const c=JSON.parse(document.getElementById('pilot-copy').textContent);let latest='';const get=id=>document.getElementById(id),status=get('status');
+ const sample=get('sample');
+ if(sample){
+   const inputs=document.querySelectorAll('#inputs input');
+   function changed(){
+     sample.disabled=Array.from(inputs).some(input=>input.value.length>0)||get('risk').selectedIndex!==0;
+     latest='';
+     get('result').hidden=true;
+     status.textContent='';
+   }
+   get('inputs').addEventListener('input',changed);
+   sample.onclick=()=>{
+     if(sample.disabled)return;
+     for(const input of inputs) input.value=input.placeholder;
+     get('risk').selectedIndex=1;
+     changed();
+     get('process').focus();
+   };
+   changed();
+ }
+ get('build').onclick=()=>{const values=['process','baseline','owner','systems','risk','metric','stop'].map((id,i)=>get(id).value.trim()||c.defaults[i]);latest=c.result+'\n'+c.labels.map((t,i)=>t+': '+values[i]).join('\n')+'\n\n'+c.stages.join('\n\n')+'\n\n'+c.next+'\n'+c.discoveryURL+'\n'+c.guideURL;get('plan').textContent=latest;get('result').hidden=false;get('plan').focus?.({preventScroll:true});get('copy').textContent=c.copy;status.textContent='';get('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+ get('copy').onclick=async()=>{if(!latest){status.textContent=c.empty;return;}try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard');await navigator.clipboard.writeText(latest);status.textContent=c.copied;get('copy').textContent=c.copied;}catch{status.textContent=c.failed;const selection=window.getSelection();if(selection){const range=document.createRange();range.selectNodeContents(get('plan'));selection.removeAllRanges();selection.addRange(range);}}};
+ get('download').onclick=()=>{if(!latest){status.textContent=c.empty;return;}const a=document.createElement('a'),url=URL.createObjectURL(new Blob([latest],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='zion-automation-pilot-plan-'+c.lang+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+})();</script>
+</body></html>

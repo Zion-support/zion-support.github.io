@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { APPS_NETWORK_HUB, appsNetworkBySlug, relatedApps } from '../data/appsNetwork';
+import { relatedApps } from '../data/appsNetwork';
 
 export const metadata: Metadata = {
   title: 'Agent Brief — Zion Tech Group',
@@ -37,7 +37,7 @@ export default function Page() {
               href="/discovery/"
               className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
             >
-              Discovery $99
+              Free online Discovery
             </Link>
           </div>
         </div>
@@ -77,12 +77,11 @@ export default function Page() {
           <div className="rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-slate-900 p-6">
             <h3 className="text-xl font-semibold text-white">Need this capability in production?</h3>
             <p className="text-slate-400 text-sm mt-2 max-w-2xl">
-              Start with a $99 Discovery — one process, one report, one 30-minute session — then
-              Consulting, Starter, or Growth.
+              Use your process brief to describe one recurring task in the free online questionnaire. Include who owns it and what a better outcome would look like.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/discovery/" className="text-purple-300 font-semibold hover:text-pink-300">
-                Book Discovery →
+                Start free Discovery →
               </Link>
               <Link href="/en/plans/" className="text-slate-400 hover:text-white">
                 Official plans
