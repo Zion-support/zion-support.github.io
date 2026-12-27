@@ -17,21 +17,19 @@ const candidates = [
 const existing = candidates.filter((filePath) => fs.existsSync(filePath));
 
 if (existing.length === 0) {
-  console.log('sitemap validate pending_run=none');
+  process.stdout.write('sitemap validate pending_run=none\n');
   process.exit(0);
 }
-
-let sitemapContent = '';
 
 for (const filePath of existing) {
   const buf = fs.readFileSync(filePath);
   const unzipped = filePath.endsWith('.gz') ? zlib.gunzipSync(buf) : buf;
-  sitemapContent += unzipped.toString('utf8');
+  const sitemapContent = unzipped.toString('utf8');
+
+  if (!/<urlset[\s>]/.test(sitemapContent) && !/<sitemapindex[\s>]/.test(sitemapContent)) {
+    console.error(`sitemap validate failed: missing urlset/sitemapindex in ${path.relative(repo, filePath)}`);
+    process.exit(1);
+  }
 }
 
-if (!/<urlset[\s>]/.test(sitemapContent) && !/<sitemapindex[\s>]/.test(sitemapContent)) {
-  console.error('sitemap validate failed: missing urlset/sitemapindex');
-  process.exit(1);
-}
-
-console.log(`sitemap validate ok files=${existing.length}`);
+process.stdout.write(`sitemap validate ok files=${existing.length}\n`);
