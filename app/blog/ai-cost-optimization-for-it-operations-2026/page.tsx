@@ -5,24 +5,20 @@ export const metadata = {
 };
 
 export default function Page() {
-  const content = `<p>AI cost optimization for IT operations in 2026 focuses on removing waste without slowing delivery or increasing risk.</p>
-<h3>Effective levers</h3>
-<ul>
-<li>Resource right-sizing and scheduling</li>
-<li>Alert tuning and noise reduction</li>
-<li>Automation of repetitive operations tasks</li>
-<li>Managed services instead of overprovisioning</li>
-</ul>
-<p><a href="/contact">Request an IT cost optimization review</a></p>`;
-
-  return (
+    return (
     <article className="container-page py-20">
       <h1 className="text-4xl font-bold mb-4 text-white">AI Cost Optimization for IT Operations in 2026</h1>
       <div className="text-sm text-slate-500 mb-8">Published: 2026-07-07</div>
       <div
-        className="prose prose-invert max-w-none text-slate-300 leading-relaxed"
-        dangerouslySetInnerHTML={{ __html: content }}
-      />
+        className="prose prose-invert max-w-none text-slate-300 leading-relaxed">
+        <p>{"AI cost optimization for IT operations in 2026 focuses on removing waste without slowing delivery or increasing risk."}</p>
+        {"\n"}
+        <h3>{"Effective levers"}</h3>
+        {"\n"}
+        <ul>{"\n"}<li>{"Resource right-sizing and scheduling"}</li>{"\n"}<li>{"Alert tuning and noise reduction"}</li>{"\n"}<li>{"Automation of repetitive operations tasks"}</li>{"\n"}<li>{"Managed services instead of overprovisioning"}</li>{"\n"}</ul>
+        {"\n"}
+        <p><a href={"/contact"}>{"Request an IT cost optimization review"}</a></p>
+      </div>
     </article>
   );
 }
