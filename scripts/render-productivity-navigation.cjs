@@ -13,6 +13,7 @@ de:{lang:'de',home:'/de/',title:'Wählen Sie eine Produktivitäts- oder Prüfres
 };
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const route=(l,s)=>(l==='en'?'/':'/'+l+'/')+s+'/';
+const catalogNav=(l,current)=>l==='pt'&&current==='agent-brief'?'/pt/apps-network/#app-agent-brief':'/zion-app-network/CATALOG-NAVIGATION.html#resource-path-'+l;
 const disk=(out,u)=>path.join(out,u.replace(/^\//,'')+'index.html');
 const re=/<!--productivity-navigation:start-->[\s\S]*?<!--productivity-navigation:end-->/g;
 const protectedParts=h=>h.match(/<(form|script)\b[\s\S]*?<\/\1\s*>/gi)||[];
@@ -20,7 +21,7 @@ function block(l,current=''){
  const c=C[l];
  const resourceLinks=current?'<ul>'+slugs.map((s,i)=>'<li><a href="'+route(l,s)+'"'+(s===current?' aria-current="page"':'')+'>'+esc(c.names[i])+'</a></li>').join('')+'</ul>':'';
  const compact=current?'':' data-productivity-home-compact="'+HOME_RELEASE+'"';
- return '<!--productivity-navigation:start--><nav data-productivity-navigation="'+RELEASE+'"'+compact+' lang="'+c.lang+'" aria-label="'+esc(c.title)+'" style="clear:both;max-width:1120px;margin:1rem auto;padding:1rem;overflow-wrap:anywhere"><h3>'+esc(c.title)+'</h3><p>'+esc(c.note)+'</p>'+resourceLinks+'<p><a href="/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l+'">'+esc(c.catalog)+'</a> · <a href="/zion-app-network/CATALOG-NAVIGATION.html#resource-path-'+l+'">'+esc(c.nav)+'</a> · <a href="'+c.home+'#app-paths-home">'+esc(c.back)+'</a></p></nav><!--productivity-navigation:end-->';
+ return '<!--productivity-navigation:start--><nav data-productivity-navigation="'+RELEASE+'"'+compact+' lang="'+c.lang+'" aria-label="'+esc(c.title)+'" style="clear:both;max-width:1120px;margin:1rem auto;padding:1rem;overflow-wrap:anywhere"><h3>'+esc(c.title)+'</h3><p>'+esc(c.note)+'</p>'+resourceLinks+'<p><a href="/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l+'">'+esc(c.catalog)+'</a> · <a href="'+catalogNav(l,current)+'">'+esc(c.nav)+'</a> · <a href="'+c.home+'#app-paths-home">'+esc(c.back)+'</a></p></nav><!--productivity-navigation:end-->';
 }
 function assertHomepageCards(section,l){
  const cards=['legacy-three-promo','productivity-incident-home'].map(marker=>{
@@ -55,7 +56,7 @@ function plan(out='out'){
    const before=fs.readFileSync(f,'utf8'),after=transform(before,l,slug);
    assert.equal(transform(after,l,slug),after,'Byte-idempotence '+u);
    changes.push({file:f,real,before,after});
-   (slug?pages:homes).push({locale:C[l].lang,path:u,catalog:'/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l,nav:'/zion-app-network/CATALOG-NAVIGATION.html#resource-path-'+l});
+   (slug?pages:homes).push({locale:C[l].lang,path:u,catalog:'/zion-app-network/CATALOG-PRODUCTIVITY-REVIEW.html#'+l,nav:catalogNav(l,slug)});
   }
  }
  const manifestFile=path.join(out,'apps/productivity-navigation-publication.json');
@@ -64,7 +65,7 @@ function plan(out='out'){
   assert(fs.realpathSync(parent).startsWith(base+path.sep),'Manifest directory escapes output');
  }
  if(fs.existsSync(manifestFile)){assert(!fs.lstatSync(manifestFile).isSymbolicLink(),'Manifest must not be a symlink');assert(fs.statSync(manifestFile).isFile(),'Manifest must be a file');}
- const manifest={release:RELEASE,homeRelease:HOME_RELEASE,homes,pages,scope:'Five compact homepage catalog blocks reuse all six reviewed resource cards; 30 reciprocal six-resource navigation blocks stay unchanged. Existing cards, forms, scripts and all bytes outside owned additions preserved.',fullNetworkComplete:false};
+ const manifest={release:RELEASE,homeRelease:HOME_RELEASE,homes,pages,scope:'Five compact homepage catalog blocks reuse all six reviewed resource cards; 30 resource navigation blocks retain their reciprocal links; the PT Agent Brief catalog link points to the matching localized card. Existing cards, forms, scripts and all bytes outside owned additions preserved.',fullNetworkComplete:false};
  return {changes,manifestFile,manifest};
 }
 function apply(prepared){
