@@ -75,7 +75,9 @@ function main() {
 
   } catch (e) {
     console.error('\n❌ Error:', e.message);
-    if (e.stderr) console.error(e.stderr);
+    if (e.stderr) {
+      console.error(e.stderr);
+    }
     process.exit(1);
   } finally {
     // Clean up
