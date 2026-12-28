@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Homepage sanity check for ziontechgroup.com.
-Detects if the homepage is showing a build-failed fallback page.
+Detects HTTP failures, build-failed fallbacks, and empty homepage responses.
 """
 
 import sys
@@ -71,13 +71,31 @@ def check_homepage():
         print(f"   {text[:500]}")
         return 1
 
-    # Check for Next.js specific error patterns
-    title = soup.title.string if soup.title else "no title"
+    if status != 200:
+        print(f"⚠️  UNEXPECTED HTTP STATUS ({status}); expected 200")
+        return 1
+
+    # A title or script alone is not evidence that the homepage rendered.
+    title = soup.title.get_text(separator=" ", strip=True) if soup.title else ""
+    if not title:
+        print("⚠️  MISSING OR EMPTY PAGE TITLE")
+        return 1
+
     print(f"Page Title: {title}")
     print()
 
-    if "error" in title.lower() and status == 200:
+    if "error" in title.lower():
         print(f"⚠️  Suspicious title on 200 response: '{title}'")
+        return 1
+
+    body = soup.body
+    if body:
+        for element in body.select("script, style, template, noscript, [hidden]"):
+            # A selected node may already have been removed with its parent.
+            if element.parent is not None:
+                element.decompose()
+    if not body or body.has_attr("hidden") or not body.get_text(separator=" ", strip=True):
+        print("⚠️  NO VISIBLE PAGE BODY TEXT")
         return 1
 
     print("✅ Homepage OK — no build-failed fallback detected")
