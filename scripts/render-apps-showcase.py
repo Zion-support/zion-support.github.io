@@ -730,11 +730,13 @@ def connect_planning_tools(source, locale):
 def scope_change_promotion(locale):
     c = COPY[locale]
     copy = c['scopeChangePromotion']
-    route = resource_routes(locale)[1] + '#scope-change-example'
+    route = resource_routes(locale)[1]
     return (
         f'<p class="scope-change-promotion">{e(copy["body"])} '
-        f'<a href="{e(route)}" hreflang="{c["lang"]}" '
-        f'style="color:#c4b5fd">{e(copy["label"])}</a></p>'
+        f'<a href="{e(route)}#scope-change-example" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(copy["label"])}</a> · '
+        f'<a href="{e(route)}#checklist-title" hreflang="{c["lang"]}" '
+        f'style="color:#c4b5fd">{e(c["visitChecklistLink"])}</a></p>'
     )
 
 

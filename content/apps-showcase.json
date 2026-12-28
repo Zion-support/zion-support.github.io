@@ -1,5 +1,6 @@
 {
   "en": {
+    "visitChecklistLink": "Open the 12-point visit checklist",
     "nextStepGuide": "Choose your next step after Discovery",
     "lang": "en",
     "name": "English",
@@ -125,6 +126,7 @@
     }
   },
   "pt": {
+    "visitChecklistLink": "Abrir o checklist de visita com 12 itens",
     "nextStepGuide": "Escolha seu próximo passo após o Discovery",
     "lang": "pt-BR",
     "name": "Português",
@@ -250,6 +252,7 @@
     }
   },
   "es": {
+    "visitChecklistLink": "Abrir la lista de visita de 12 puntos",
     "nextStepGuide": "Elija su siguiente paso después de Discovery",
     "lang": "es",
     "name": "Español",
@@ -375,6 +378,7 @@
     }
   },
   "fr": {
+    "visitChecklistLink": "Ouvrir la liste de contrôle de visite en 12 points",
     "nextStepGuide": "Choisissez votre prochaine étape après Discovery",
     "lang": "fr",
     "name": "Français",
@@ -500,6 +504,7 @@
     }
   },
   "de": {
+    "visitChecklistLink": "Checkliste für den Vor-Ort-Einsatz mit 12 Punkten öffnen",
     "nextStepGuide": "Wählen Sie Ihren nächsten Schritt nach Discovery",
     "lang": "de",
     "name": "Deutsch",
