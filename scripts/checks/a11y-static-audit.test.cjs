@@ -24,9 +24,10 @@ function runAudit(options = {}) {
     }
   };
   const page = {
+    url() { return options.redirect || state.visits.at(-1)?.url; },
     goto(url, settings) {
       state.visits.push({ url, settings });
-      return options.failAt === 'goto' ? Promise.reject(primaryError) : Promise.resolve();
+      return options.failAt === 'goto' ? Promise.reject(primaryError) : Promise.resolve({ ok: () => options.httpOk !== false });
     },
   };
   const browser = {
@@ -94,10 +95,11 @@ function runAudit(options = {}) {
   };
   const completion = runInNewContext(source, {
     require: fakeRequire,
+    URL,
     process: {
       env: {
         A11Y_BASE_URL: 'http://audit.invalid', A11Y_PAGES: '/,/contact/',
-        GITHUB_OUTPUT: 'output', GITHUB_STEP_SUMMARY: 'summary', ...options.env,
+        GITHUB_OUTPUT: 'output', GITHUB_STEP_SUMMARY: 'summary', GITHUB_SHA: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', ...options.env,
       },
       stdout: { write(text) { state.stdout += text; } },
       exit(code) { state.exitCode = code; },
@@ -190,3 +192,40 @@ test('falsy primary rejection is still retained if browser cleanup fails', () =>
     assert.equal(result.exitCode, 1);
     assert.equal(result.errors.at(-1)[1].cause, false);
   }));
+
+test('PR72775 unique assertions: default localhost and unknown impact', () => runAudit({env:{A11Y_BASE_URL:undefined},violations:[{id:'image-alt',nodes:[{}],help:'fixture'}]}).then(r => {
+  const report=JSON.parse(r.files.get('a11y-results/axe-report.json'));
+  assert.equal(report.baseUrl,'http://localhost:3000');
+  assert.equal(report.violations[0].impact,'unknown');
+  assert.equal(r.exitCode,0);
+}));
+for(const failAt of ['launch','newContext','newPage','goto','analyze','write']) {
+  test('PR72775 unique assertion: no legacy report on '+failAt, () => runAudit({failAt}).then(r => {
+    assert.equal(r.files.has('a11y-results/axe-report.json'),false);
+    assert.equal(r.exitCode,1);
+  }));
+}
+test('versioned successful result records complete per-route counts and provenance', () => runAudit({violations:[{id:'image-alt',nodes:[{}],help:'fixture'}]}).then(r => {
+  const evidence=JSON.parse(r.files.get('a11y-results/axe-outcomes-v1.json'));
+  assert.equal(evidence.schemaVersion,1);
+  assert.equal(evidence.status,'complete');
+  assert.deepEqual(evidence.provenance,{revision:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',runId:'123',runAttempt:'1'});
+  assert.deepEqual(evidence.expectedRoutes,['/','/contact/']);
+  assert.deepEqual(evidence.outcomes,[{route:'/',status:'complete',violations:1},{route:'/contact/',status:'complete',violations:1}]);
+}));
+for (const options of [{httpOk:false},{redirect:'http://audit.invalid/other/'},{failAt:'goto'},{failAt:'analyze'}]) {
+  test('failed route cannot be recorded as zero or complete: '+JSON.stringify(options),() => runAudit(options).then(r => {
+    const evidence=JSON.parse(r.files.get('a11y-results/axe-outcomes-v1.json'));
+    assert.equal(r.exitCode,1);
+    assert.equal(evidence.status,'error');
+    assert.equal(evidence.outcomes[0].status,'error');
+    assert.equal(evidence.outcomes[1].status,'not-run');
+    assert.equal(Object.hasOwn(evidence.outcomes[0],'violations'),false);
+  }));
+}
+test('cleanup failure cannot yield complete evidence',() => runAudit({closeFails:true}).then(r => {
+  const evidence=JSON.parse(r.files.get('a11y-results/axe-outcomes-v1.json'));
+  assert.equal(r.exitCode,1);
+  assert.equal(evidence.status,'error');
+  assert.equal(evidence.failureStage,'cleanup');
+}));

@@ -74,6 +74,15 @@ jobs:
           kill $SERVER_PID || true
           exit $STATUS
 
+      - name: Upload versioned accessibility outcomes
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: accessibility-audit-outcomes-v1-attempt-${{ github.run_attempt }}
+          path: a11y-results/axe-outcomes-v1.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Comment on PR
         if: github.event_name == 'pull_request'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
