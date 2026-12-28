@@ -1,8 +1,4 @@
 export default function Page() {
-  const serviceSlug = "ai-email-reply-intelligence";
-  const title = "AI Email Reply Intelligence";
-  const summary = "Automated email response drafting, triage, and intent detection for revenue and support teams.";
-  const keywords = ["email AI", "reply intelligence", "support triage", "automated responses", "enterprise email automation"];
   return (
     <>
       <main className="min-h-screen">
