@@ -39,16 +39,18 @@ interface HealthReport {
   slow_pages: Array<{ url: string; status: number; load_time_ms: number; ok: boolean }>;
 }
 
+const MICRO_SAAS_CATEGORY = 'micro-saas';
+
 const CATEGORY_COLORS: Record<string, string> = {
   ai: '#a78bfa', it: '#38bdf8', cloud: '#7dd3fc', security: '#fb923c',
-  data: '#34d399', automation: '#fb7185', 'micro-saas': '#fbbf24',
+  data: '#34d399', automation: '#fb7185', [MICRO_SAAS_CATEGORY]: '#fbbf24',
   devops: '#22d3ee', blockchain: '#fbbf24', iot: '#2dd4bf',
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
   ai: '🧠 AI Services', it: '🖥️ IT Services', cloud: '☁️ Cloud Services',
   security: '🔐 Security', data: '📊 Data & Analytics', automation: '🤖 Automation',
-  'micro-saas': '🚀 Micro-SaaS', devops: '⚙️ DevOps', blockchain: '⛓️ Blockchain',
+  [MICRO_SAAS_CATEGORY]: '🚀 Micro-SaaS', devops: '⚙️ DevOps', blockchain: '⛓️ Blockchain',
   iot: '📡 IoT & Edge',
 };
 
