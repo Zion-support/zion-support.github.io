@@ -15,7 +15,7 @@ const BENEFITS: { emoji: string; title: string; desc: string }[] = [
   { emoji: '🆓', title: 'Free and no commitment', desc: 'The discovery is online and free; use it before any decision.' },
 ];
 
-export default function DiscoveryBenefits() {
+export default function discoveryBenefits() {
   return (
     <section className="py-20 bg-slate-900/20 border-t border-slate-800/60">
       <div className="container-page">
@@ -45,7 +45,7 @@ export default function DiscoveryBenefits() {
         </div>
 
         <div className="text-center mb-6">
-          <Link href="/dashboard" className="btn-primary text-lg px-8">
+          <Link href="/en/discovery/" className="btn-primary text-lg px-8">
             Start the free discovery →
           </Link>
           <p className="text-slate-500 text-xs mt-3">
