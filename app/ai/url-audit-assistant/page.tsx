@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'URL Audit Assistant',
   description: 'Audit your website URLs for broken links and issues',
 };
 
-export default function UrlAuditAssistantPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950 py-20">
       <div className="container-page text-center">
