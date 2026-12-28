@@ -5,6 +5,6 @@ export const metadata: Metadata = {
   description: 'Join Zion Tech Group and build the future of enterprise technology.',
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
+export default function pageLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

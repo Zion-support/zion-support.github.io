@@ -5,6 +5,6 @@ export const metadata: Metadata = {
   description: 'Industry-specific AI, IT, and Micro-SaaS solutions for enterprise.',
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
+export default function pageLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
