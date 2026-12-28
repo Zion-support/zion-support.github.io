@@ -776,7 +776,8 @@ def render(locale, is_home=False, *, is_catalog=False):
         cards += f'<section class="path" aria-labelledby="path-{group}"><div class="path-heading"><span aria-hidden="true">0{group+1}</span><h3 id="path-{group}">{e(c["groups"][group])}</h3></div><div class="cards">'
         for i in range(group*2, group*2+2):
             name, description, kind = c['cards'][i]
-            cards += f'<article class="resource"><p class="kind">{e(kind)}</p><h4>{e(name)}</h4><p>{e(description)}</p><a href="{routes[i]}" hreflang="{c["lang"]}">{e(c["open"])} <span aria-hidden="true">↗</span></a></article>'
+            label = f' aria-label="{e(c["open"] + ": " + name)}"' if is_home and locale != "en" else ""
+            cards += f'<article class="resource"><p class="kind">{e(kind)}</p><h4>{e(name)}</h4><p>{e(description)}</p><a href="{routes[i]}" hreflang="{c["lang"]}"{label}>{e(c["open"])} <span aria-hidden="true">↗</span></a></article>'
         cards += '</div></section>'
     steps = ''.join(f'<li><span aria-hidden="true">0{i+1}</span><p>{e(s)}</p></li>' for i,s in enumerate(c['steps']))
     backlog_guide = ''
