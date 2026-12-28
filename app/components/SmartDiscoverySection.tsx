@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { allServices, type Service } from '../data/servicesData';
-import { CATEGORIES } from '../constants/categories';
 
 // Industry definitions
 const INDUSTRIES = [
@@ -15,7 +14,7 @@ const INDUSTRIES = [
   { key: 'technology', label: 'Technology & SaaS', emoji: '💻', color: 'from-green-500 to-emerald-600', description: 'DevOps automation, API management, microservices' },
 ];
 
-export default function SmartDiscoverySection() {
+export default function smartDiscoverySection() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   
@@ -181,6 +180,12 @@ export default function SmartDiscoverySection() {
             className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-xl font-semibold text-sm hover:from-purple-500 hover:to-pink-500 transition-all"
           >
             View Full Service Catalog →
+          </Link>
+          <Link
+            href="/en/discovery/"
+            className="mt-4 block text-sm font-semibold text-purple-300 hover:text-white"
+          >
+            Start the free online Discovery
           </Link>
         </div>
       </div>
