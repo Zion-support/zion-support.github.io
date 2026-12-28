@@ -70,7 +70,7 @@ export default function V996V1000Showcase() {
   const [analysisResult, setAnalysisResult] = useState<Record<string, unknown> | null>(null);
 
   const runDemo = () => {
-    if (!demoEmail.trim()) return;
+    if (!demoEmail.trim()) {return;}
     // Simulated V1000 orchestrator analysis
     const hasUrgency = /\b(urgent|asap|immediately|critical|deadline)\b/i.test(demoEmail);
     const hasAttachments = /\b(attach|enclosed|\.pdf|\.docx?|\.xlsx?)\b/i.test(demoEmail);
@@ -80,15 +80,15 @@ export default function V996V1000Showcase() {
     const recipients = (demoEmail.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || []).length;
 
     let category = 'GENERAL';
-    if (hasUrgency) category = 'URGENT_ACTION';
-    if (hasNegotiation) category = 'NEGOTIATION';
-    if (hasMeeting) category = 'MEETING_COORDINATION';
-    if (hasAttachments && hasQuestions) category = 'REVIEW_REQUEST';
+    if (hasUrgency) {category = 'URGENT_ACTION';}
+    if (hasNegotiation) {category = 'NEGOTIATION';}
+    if (hasMeeting) {category = 'MEETING_COORDINATION';}
+    if (hasAttachments && hasQuestions) {category = 'REVIEW_REQUEST';}
 
     const replyAllRequired = recipients > 1 || ['THREAD_CONTINUATION', 'MEETING_COORDINATION', 'REVIEW_REQUEST'].includes(category);
     const enginesActivated = ['V996'];
-    if (demoEmail.length > 50) enginesActivated.push('V997');
-    if (hasAttachments) enginesActivated.push('V998');
+    if (demoEmail.length > 50) {enginesActivated.push('V997');}
+    if (hasAttachments) {enginesActivated.push('V998');}
     enginesActivated.push('V999');
 
     setAnalysisResult({
