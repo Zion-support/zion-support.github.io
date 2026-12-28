@@ -15,7 +15,7 @@ const INDUSTRIES = [
   { key: 'technology', label: 'Technology & SaaS', emoji: '💻', color: 'from-green-500 to-emerald-600', description: 'DevOps automation, API management, microservices' },
 ];
 
-export default function SmartDiscoverySection() {
+const SMART_DISCOVERY_SECTION = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
   
@@ -186,4 +186,6 @@ export default function SmartDiscoverySection() {
       </div>
     </section>
   );
-}
+};
+
+export default SMART_DISCOVERY_SECTION;
