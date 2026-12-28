@@ -139,7 +139,23 @@ jobs:
           const body = sections.join('\n\n');
           const { owner, repo } = context.repo;
           if (context.eventName === 'pull_request') {
-            await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body });
+            const marker = '<!-- zion-custom-eslint-failure -->';
+            const issue = { owner, repo, issue_number: context.issue.number };
+            const comments = await github.paginate(github.rest.issues.listComments, issue);
+            const authored = comments.filter(comment => comment.user?.login === 'github-actions[bot]');
+            const legacyRunPrefix = `[Workflow run](${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/`;
+            const latest = candidates => candidates.reduce((result, candidate) =>
+              !result || candidate.id > result.id ? candidate : result, null);
+            const existing = latest(authored.filter(comment => comment.body?.startsWith(marker)))
+              || latest(authored.filter(comment => comment.body?.startsWith('ESLint reported **')
+                && comment.body.includes('The workflow allows zero warnings.')
+                && comment.body.includes(legacyRunPrefix)));
+            const report = `${marker}\n\n### Latest failed Custom ESLint run\n\n${body}`;
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: report });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body: report });
+            }
           } else {
             const title = '🚨 Custom ESLint Rules Violations on Main';
             const labels = ['eslint-autonomous', 'code-quality'];
