@@ -51,16 +51,16 @@ export default function SearchPage() {
     let list = services;
 
     if (selectedCategory) {
-      list = list.filter((s: any) => s.category === selectedCategory);
+      list = list.filter((s) => s.category === selectedCategory);
     }
 
     if (selectedIndustry) {
-      list = list.filter((s: any) => s.industry?.toLowerCase().includes(selectedIndustry.toLowerCase()));
+      list = list.filter((s) => s.industry?.toLowerCase().includes(selectedIndustry.toLowerCase()));
     }
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      list = list.filter((s: any) =>
+      list = list.filter((s) =>
         s.title.toLowerCase().includes(q) ||
         s.description.toLowerCase().includes(q) ||
         s.tags?.some((t: string) => t.toLowerCase().includes(q))
@@ -271,7 +271,7 @@ export default function SearchPage() {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredServices.map((service: any) => (
+                {filteredServices.map((service) => (
                   <Link
                     key={service.id}
                     href={service.href}
