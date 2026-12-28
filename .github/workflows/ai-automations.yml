@@ -77,6 +77,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --prefer-offline --no-audit --fund=false
       - name: Build site
+        env:
+          NODE_OPTIONS: '--max-old-space-size=12288'
         run: |
           set -euo pipefail
           npm run rsc:guard
