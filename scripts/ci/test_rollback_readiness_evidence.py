@@ -83,9 +83,15 @@ class RollbackEvidenceTests(unittest.TestCase):
         bootstrap = textwrap.dedent("""
             import io, json, os, subprocess, urllib.request
             responses = json.loads(os.environ['OFFLINE_RESPONSES'])
+            import time
+            time.sleep = lambda seconds: None
             def fake_gh(args, **kwargs):
                 assert args[:2] == ['gh', 'api'], args
                 value = responses[args[2]]
+                if isinstance(value, list):
+                    value = value.pop(0)
+                if isinstance(value, str) and value.startswith('HTTP '):
+                    raise subprocess.CalledProcessError(1, args, stderr=f'gh: Server Error ({value})')
                 if value == 'API_FAILURE':
                     raise subprocess.CalledProcessError(1, args)
                 return json.dumps(value)
@@ -121,6 +127,31 @@ class RollbackEvidenceTests(unittest.TestCase):
         result, report = self.run_validator(data)
         self.assert_blocked(result, report, "validator_error")
         self.assertEqual(report["validation_stage"], "listing_verifiers")
+
+    def test_transient_jobs_502_recovers(self):
+        data = fixtures()
+        path = jobs_path(10)
+        data[path] = ['HTTP 502', data[path]]
+        result, report = self.run_validator(data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["validation_status"], "verified")
+        self.assertEqual(report["rollback_candidate_sha"], DEPLOYED_SHA)
+
+    def test_persistent_jobs_502_stays_blocked(self):
+        data = fixtures()
+        data[jobs_path(10)] = ['HTTP 502'] * 3
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "validator_error")
+        self.assertIn("CalledProcessError", report["failure_reason"])
+        self.assertEqual(result.stderr.count('Retrying.'), 2)
+
+    def test_jobs_403_is_not_retried(self):
+        data = fixtures()
+        path = jobs_path(10)
+        data[path] = ['HTTP 403', data[path]]
+        result, report = self.run_validator(data)
+        self.assert_blocked(result, report, "validator_error")
+        self.assertNotIn('Retrying.', result.stderr)
 
     def test_missing_publication_preserves_hold_ledger(self):
         data = fixtures()
