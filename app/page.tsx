@@ -210,14 +210,14 @@ export default function HomePage() {
   // Dynamic popular services — changes automatically when catalog updates
   const popularServices = useMemo(() =>
     services
-      .filter((s: any) => s.popular == true)
+      .filter((s) => s.popular == true)
       .map(s => ({
         ...s,
         _score: (s.features?.length || 0) * 3
               + (s.benefits?.length || 0) * 2
               + (s.description || '').length * 0.3
       }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 50),
     [services]
   );
@@ -243,7 +243,7 @@ export default function HomePage() {
     if (!releaseNotes.length) {
       return allServices
         .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-        .sort((a: any, b: any) => b._score - a._score)
+        .sort((a, b) => b._score - a._score)
         .slice(0, 6)
         .map(toCard);
     }
@@ -283,7 +283,7 @@ export default function HomePage() {
     if (merged.length) { return merged; }
     return allServices
       .map((s) => ({ ...toCard(s), _score: (s.features?.length || 0) * 3 + (s.benefits?.length || 0) * 2 + (s.description || '').length * 0.3 }))
-      .sort((a: any, b: any) => b._score - a._score)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 6)
       .map(toCard);
   }, [allServices, releaseNotes]);
@@ -982,9 +982,9 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {CATEGORIES.map(cat => {
-              const catServices = services.filter((s: any) => s.category === cat.key);
+              const catServices = services.filter((s) => s.category === cat.key);
               const n = catServices.length;
-              const catCounts: number[] = CATEGORIES.map(c => services.filter((s: any) => s.category === c.key).length);
+              const catCounts: number[] = CATEGORIES.map(c => services.filter((s) => s.category === c.key).length);
               const maxN = Math.max(...(catCounts.length > 0 ? catCounts : [1]));
               const pct = maxN > 0 ? (n / maxN) * 100 : 0;
               return (
@@ -1033,7 +1033,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {catServices.map((service: any) => {
+                  {catServices.map((service) => {
                     const benefit = (service.benefits && service.benefits.length > 0)
                       ? service.benefits[0] : '';
                     return (
@@ -1193,7 +1193,7 @@ export default function HomePage() {
                 slug: '/blog/cyber-incident-response-retainer-ready-before-breach/',
                 emoji: '🛡️',
               },
-            ].map((post: any) => (
+            ].map((post) => (
               <Link key={post.slug} href={post.slug} className="glass-card flex flex-col gap-3 p-6 hover:border-purple-500/40 group">
                 <span className="text-3xl">{post.emoji}</span>
                 <div>
