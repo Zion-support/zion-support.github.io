@@ -1,1 +1,1 @@
-export default function FieldPerformanceCollector() { return null; }
+export default function fieldPerformanceCollector() { return null; }

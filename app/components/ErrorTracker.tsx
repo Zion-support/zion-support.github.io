@@ -1,1 +1,1 @@
-export default function ErrorTracker() { return null; }
+export default function errorTracker() { return null; }
