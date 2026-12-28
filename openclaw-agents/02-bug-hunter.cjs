@@ -85,7 +85,7 @@ function findReactIssues(dir) {
   const ignore = ['node_modules', '.next'];
   
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ignore.includes(item.name)) continue;
+    if (ignore.includes(item.name)) {continue;}
     const full = path.join(dir, item.name);
     if (item.isDirectory()) {
       files.push(...findReactIssues(full));
