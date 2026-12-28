@@ -13,7 +13,6 @@ const CATEGORIES = [
   { id: 'security', label: 'Security & Compliance',  emoji: '🔐' },
 ];
 
-const DEBOUNCE_MS = 250;   // quick reaction, not instant
 const MAX_RESULTS = 12;    // dropdown cap
 
 export default function ServiceGridWithSearch() {
@@ -32,7 +31,7 @@ export default function ServiceGridWithSearch() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Debounced results — recompute on every render but guarded by length ≤ MAX_RESULTS
+  // Memoize results by query and category, with the dropdown limited to MAX_RESULTS.
   const results = useMemo<SearchService[]>(() => {
     const q = query.toLowerCase().trim();
     return searchServices
