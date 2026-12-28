@@ -2,7 +2,7 @@
 export const metadata = { title: "Government & Public Sector", description: "Digital transformation for government agencies." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "🏛️", name: "Digital Citizen Services", href: "/digital-transformation", desc: "Online portals, digital forms, automated workflows." },
             { icon: "📊", name: "Public Data Analytics", href: "/data-analytics", desc: "Population analytics, resource allocation, policy modeling." },

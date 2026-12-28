@@ -12,7 +12,7 @@ const industries = [
   { name: 'Insurance',                     desc: 'Claims automation, underwriting AI, fraud prevention.', path: '/services?category=ai' },
 ];
 
-export default function SolutionsPage() {
+export default function Page() {
   return (
     <div className="container-page py-16">
       <h1 className="text-4xl font-bold text-white mb-4">Industry Solutions</h1>

@@ -2,7 +2,7 @@
 export const metadata = { title: "E-Commerce & Retail", description: "AI-powered solutions for online and brick-and-mortar retail." };
 import Link from 'next/link';
 
-export default function SolutionPage() {
+export default function Page() {
   const services = [
             { icon: "🛒", name: "Recommendation Engine", href: "/ai-recommendation-engine", desc: "Personalized product recommendations with 340% conversion lift." },
             { icon: "💰", name: "Dynamic Pricing", href: "/ai-price-optimizer", desc: "AI-powered pricing optimization based on demand." },
