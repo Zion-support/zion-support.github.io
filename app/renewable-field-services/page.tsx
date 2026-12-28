@@ -1,8 +1,8 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 
 const app = 'renewable-field-services';
 
-export async function generateMetadata(): Promise<Metadata> {
+export function generateMetadata(): Metadata {
   return {
     title: `${app.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} — Zion Tech Group`,
     description: 'AI-powered solution for your business.',

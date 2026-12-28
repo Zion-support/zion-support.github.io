@@ -1,11 +1,10 @@
 import ProductPageLayout from '@/components/ProductPageLayout';
 import type { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Zion AI Field Service Manager',
   description:
     'Optimize field technician scheduling, routing, and job completion with AI-driven dispatch and real-time updates.',
-
 };
 
 export default function Page() {
