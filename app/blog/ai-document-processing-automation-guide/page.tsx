@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical AI document processing automation guide covering ingestion, extraction, validation, routing, and compliance outcomes.',
 }
 
-export default function AiDocumentProcessingAutomationGuidePage() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI Document Processing Automation Guide for Enterprises</h1>

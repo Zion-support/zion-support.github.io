@@ -6,7 +6,7 @@ export const metadata = {
 
 };
 
-export default function ManagedAIOpsBlog() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       <section className="max-w-4xl mx-auto px-4 pt-24 pb-16">

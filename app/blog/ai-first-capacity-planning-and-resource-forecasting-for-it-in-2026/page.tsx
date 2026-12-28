@@ -6,7 +6,7 @@ export const metadata = {
   description: 'A practical guide to AI-first capacity planning and resource forecasting for IT in 2026, including demand sensing, headcount planning, and budget-safe scaling.',
 }
 
-export default function AiFirstCapacityPlanningAndResourceForecastingForITIn2026Page() {
+export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-6 py-16 leading-relaxed">
       <h1 className="text-4xl font-bold mb-6">AI-First Capacity Planning and Resource Forecasting for IT in 2026</h1>

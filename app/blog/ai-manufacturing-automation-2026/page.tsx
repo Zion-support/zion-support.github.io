@@ -3,7 +3,7 @@ export const metadata = {
   description: 'How AI-powered manufacturing automation reduces downtime by 40%, improves quality by 30%, and accelerates Industry 4.0 transformation.',
 };
 
-export default function BlogPost() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-950">
       <div className="container-page py-20">
