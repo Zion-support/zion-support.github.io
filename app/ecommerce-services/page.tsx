@@ -1,12 +1,10 @@
-import { Metadata } from "next";
-
 export const metadata = {
   title: "E-Commerce Services | Zion Tech Group",
   description: "E-commerce platforms — Shopify, WooCommerce, custom storefronts, and payment integration",
 
 };
 
-export default function CategoryPage() {
+export default function categoryPage() {
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#020617" }}>
       <div style={{ textAlign: "center", padding: "2rem" }}>

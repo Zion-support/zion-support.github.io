@@ -1,12 +1,10 @@
-import { Metadata } from "next";
-
 export const metadata = {
   title: "Blockchain & Web3 Services | Zion Tech Group",
   description: "Blockchain development, smart contracts, DeFi, NFT platforms, and Web3 infrastructure",
 
 };
 
-export default function CategoryPage() {
+export default function categoryPage() {
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#020617" }}>
       <div style={{ textAlign: "center", padding: "2rem" }}>

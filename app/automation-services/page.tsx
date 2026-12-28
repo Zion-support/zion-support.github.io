@@ -1,12 +1,10 @@
-import { Metadata } from "next";
-
 export const metadata = {
   title: "Automation Services | Zion Tech Group",
   description: "Enterprise automation solutions — RPA, workflow automation, and intelligent process automation",
 
 };
 
-export default function CategoryPage() {
+export default function categoryPage() {
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#020617" }}>
       <div style={{ textAlign: "center", padding: "2rem" }}>
