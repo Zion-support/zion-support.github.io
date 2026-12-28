@@ -13,11 +13,22 @@ const canonicalScript=inlineApplications(canonicalHtml)[0];
 // Independent question contract: seven groups and the participant's name/email.
 const groups={industry:['field-service','healthcare','finance','energy','retail','other'],challenge:['support','sla','costs','sales','data'],size:['1-10','11-100','101-1000','1000+'],speed:['days','weeks','quarter'],aiuse:['none','some','many'],outcome:['save-time','cut-costs','grow-revenue','reduce-risk'],deploy:['saas','cloud','onprem']};
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1],m[3]]));
+function checkQuestionnaireFocusTarget(html, label){
+ const form=html.match(/<form\b[^>]*\bid="dq"[^>]*>/)?.[0];
+ assert.ok(form,'Questionnaire fragment exists: '+label);
+ const attrs=attributes(form);
+ assert.equal(attrs.tabindex,'-1','Fragment target can receive focus without adding a tab stop: '+label);
+ assert.equal(attrs['aria-labelledby'],'dq-title','Form name comes from the local heading: '+label);
+ assert.equal((html.match(/\bid="dq-title"/g)||[]).length,1,'Unique questionnaire heading: '+label);
+ assert.match(html,/<h2\b[^>]*\bid="dq-title"[^>]*>\s*[^<\s][^<]*<\/h2>/,'Nonempty questionnaire heading: '+label);
+}
+checkQuestionnaireFocusTarget(canonicalHtml,'canonical pt-BR');
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
 async function check(l,file){
  const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
  if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
  assert.match(html,new RegExp('<html lang="'+expected+'"'));
+ checkQuestionnaireFocusTarget(html,l);
  assert.equal((html.match(/<form\b[^>]*id="dq"/g)||[]).length,1);
  assert.equal((html.match(/<form\b/gi)||[]).length,1,'Only one questionnaire handler target: '+l);
  assert.equal((html.match(/\bid="dq-results"/g)||[]).length,1,'Unique result region: '+l);
