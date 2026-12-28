@@ -15,13 +15,13 @@ export function recommendServices(params: {
   const { budget, needs, excludeIds = [] } = params;
 
   // Budget tier mapping for scoring
-  const budgetTiers: Record<string, { min: number; max: number; weight: number }> = {
-    'Under $1,000': { min: 0, max: 1000, weight: 1 },
-    '$1,000–$5,000': { min: 1000, max: 5000, weight: 1 },
-    '$5,000–$20,000': { min: 5000, max: 20000, weight: 1 },
-    '$20,000–$100,000': { min: 20000, max: 100000, weight: 1 },
-    'Over $100,000': { min: 100000, max: Infinity, weight: 1 },
-  };
+  const budgetTiers = Object.fromEntries([
+    ['Under $1,000', { min: 0, max: 1000, weight: 1 }],
+    ['$1,000–$5,000', { min: 1000, max: 5000, weight: 1 }],
+    ['$5,000–$20,000', { min: 5000, max: 20000, weight: 1 }],
+    ['$20,000–$100,000', { min: 20000, max: 100000, weight: 1 }],
+    ['Over $100,000', { min: 100000, max: Infinity, weight: 1 }],
+  ]);
 
   const budgetTier = budgetTiers[budget] || { min: 0, max: Infinity, weight: 1 };
 
