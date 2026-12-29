@@ -65,7 +65,7 @@ const LEGAL_SERVICES = [
   },
 ];
 
-export default function LegalPage() {
+export default function Page() {
   return (
     <>
       <JsonLd

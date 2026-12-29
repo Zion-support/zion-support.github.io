@@ -65,7 +65,7 @@ const LOGISTICS_SERVICES = [
   },
 ];
 
-export default function LogisticsPage() {
+export default function Page() {
   return (
     <>
       <JsonLd

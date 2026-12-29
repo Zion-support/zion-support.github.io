@@ -115,7 +115,7 @@ const SEO_BENEFITS = [
   'Reduce post-harvest losses by 20% with optimized supply chain',
 ];
 
-export default function AgricultureIndustryPage() {
+export default function Page() {
   return (
     <>
       <JsonLd
