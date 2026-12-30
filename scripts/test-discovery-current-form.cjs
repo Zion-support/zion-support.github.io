@@ -66,7 +66,8 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     fetch:async(url,init)=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
       const rejectedMode=mode.startsWith('rejected');
-      const status=rejectedMode?(mode==='rejected-rate-limited'?429:403):mode==='http-error'?503:202;
+      const RATE_LIMITED_STATUS=429, CHALLENGE_FAILED_STATUS=403;
+      const status=rejectedMode?(mode==='rejected-rate-limited'?RATE_LIMITED_STATUS:CHALLENGE_FAILED_STATUS):mode==='http-error'?503:202;
       const response={ok:status<400,status,json:async()=>{
         if(mode==='invalid-json'){ throw new SyntaxError('Synthetic invalid JSON'); }
         if(mode==='json-pending'){ return new Promise(r=>{release=r;}); }
@@ -256,8 +257,7 @@ async function run() {
       accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
       'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
       null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response',
-      'rejected-rate-limited':'rejected','rejected-matching-id':'rejected','rejected-mismatched-id':'unrecognized-response',
-      'rejected-null-id':'unrecognized-response','accepted-missing-id':'unrecognized-response'
+      ...Object.fromEntries([['rejected-rate-limited','rejected'],['rejected-matching-id','rejected'],['rejected-mismatched-id','unrecognized-response'],['rejected-null-id','unrecognized-response'],['accepted-missing-id','unrecognized-response']])
     };
     const diagnostic = f.get('dq-mail-status').attrs;
     assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
@@ -276,13 +276,18 @@ async function run() {
       assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
       assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
       assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
-      }else assert.equal(f.get('dq-fallback').innerHTML,'',mode+' must not offer manual report email');
+      }else{
+        assert.equal(f.get('dq-fallback').innerHTML,'',mode+' must not offer manual report email');
+      }
     }
     assert.ok(status.includes(f.calls[0].data.requestId),mode+' preserves request reference');
     await f.submit();
     assert.equal(f.calls.length,retryable?2:1,mode+' retry policy');
-    if(retryable)assert.equal(f.calls[1].data.requestId,f.calls[0].data.requestId,mode+' retry keeps its reference');
-    else assert.equal(f.get('dq-fallback').innerHTML,'',mode+' suppression must not offer manual report email');
+    if(retryable){
+      assert.equal(f.calls[1].data.requestId,f.calls[0].data.requestId,mode+' retry keeps its reference');
+    }else{
+      assert.equal(f.get('dq-fallback').innerHTML,'',mode+' suppression must not offer manual report email');
+    }
     scenarios++;
   }
   {
@@ -389,14 +394,18 @@ async function run() {
     assert.equal(f.get('dq-fallback').innerHTML,'','Unverified local history must not offer manual email');scenarios++;
   }
   for(const unreadable of ['{broken JSON', JSON.stringify({version:2,phase:'unknown'}), JSON.stringify({version:1,phase:'unknown',requestId:'00000000-0000-4000-8000-000000000001',acceptedAt:'invalid'})]){
-    const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
-    assert.equal(first.calls.length,1,'A previous request may have left the browser');
-    const [key]=storage.keys();storage.set(key,unreadable);
-    const reopen=fixture('accepted',source,{storage});await reopen.submit();
-    assert.equal(reopen.calls.length,0,'Unreadable history must block a repeat request');
-    assert.equal(reopen.get('dq-fallback').innerHTML,'','Unreadable history must not offer manual report email');
-    assert.match(downloadedReport(reopen.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);
-    assert.equal(reopen.get('dq-mail-status').attrs['data-request-phase'],'local-unavailable');scenarios++;
+    try {
+      const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
+      assert.equal(first.calls.length,1,'A previous request may have left the browser');
+      const [key]=storage.keys();storage.set(key,unreadable);
+      const reopen=fixture('accepted',source,{storage});await reopen.submit();
+      assert.equal(reopen.calls.length,0,'Unreadable history must block a repeat request');
+      assert.equal(reopen.get('dq-fallback').innerHTML,'','Unreadable history must not offer manual report email');
+      assert.match(downloadedReport(reopen.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);
+      assert.equal(reopen.get('dq-mail-status').attrs['data-request-phase'],'local-unavailable');scenarios++;
+    } catch(error) {
+      throw new Error('Corrupted Discovery receipt regression failed', {cause:error});
+    }
   }
   await testRecommendationMatrix(html, 'pt');
   try {
