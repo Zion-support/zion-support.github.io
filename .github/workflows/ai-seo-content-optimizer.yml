@@ -136,8 +136,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build verification
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
         run: |
           set -euo pipefail
+          free -m
+          node -e "console.log('V8 heap limit (MiB):', Math.round(require('node:v8').getHeapStatistics().heap_size_limit / 1024 / 1024))"
           npm run rsc:guard
           npm run build
 
