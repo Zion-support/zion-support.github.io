@@ -1,18 +1,18 @@
 {
-  "timestamp": "2026-12-30T14:17:41.729Z",
-  "status": "degraded",
-  "severity": "critical",
+  "timestamp": "2026-12-30T23:35:32.778Z",
+  "status": "ok",
+  "severity": "nominal",
   "scope": "Live production route sample and latest completed Simple Static Deploy. The full Next.js application build is not measured by this snapshot.",
   "checks": {
     "pages": true,
-    "deploy": false,
+    "deploy": true,
     "build": null
   },
   "deployment": {
-    "url": "https://github.com/Zion-support/zion-support.github.io/actions/runs/52692574597",
-    "conclusion": "failure",
-    "headSha": "0cabbeb99f8b81d7b7c9740a6457934c50a2781a",
-    "completedAt": "2026-12-30T06:12:19Z"
+    "url": "https://github.com/Zion-support/zion-support.github.io/actions/runs/52768243208",
+    "conclusion": "success",
+    "headSha": "3f5e86db0fb58acf3926c551cf8ff5966ea89d81",
+    "completedAt": "2026-12-30T14:21:29Z"
   },
   "routes": [
     {
