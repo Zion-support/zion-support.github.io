@@ -1,4 +1,4 @@
-# Ensures pin-actions-weekly.yml keeps weekly pin + push-helper + token checkout wiring (grep-only).
+# Confirms the weekly workflow validates and reports without the retired pin-and-push steps.
 name: pin actions weekly workflow smoke (weekly)
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: lighthouse-production.yml anchors
+      - name: Validate the current weekly reporting workflow
         run: |
           set -euo pipefail
           f=.github/workflows/pin-actions-weekly.yml
@@ -27,6 +27,11 @@ jobs:
           grep -Fq 'group: pin-actions-weekly' "$f"
           grep -Fq 'cancel-in-progress: false' "$f"
           grep -Fq 'github.token' "$f"
-          grep -Fq 'npm run pin-actions' "$f"
-          grep -Fq 'commit-and-push-main.sh' "$f"
+          grep -Fq 'name: Validate pinned actions workflow files' "$f"
+          grep -Fq 'name: Upload results' "$f"
+          grep -Fq 'path: .github/workflows/' "$f"
+          if grep -Fq -e 'npm run pin-actions' -e 'commit-and-push-main.sh' "$f"; then
+            echo "::error::Retired pin-and-push command present in $f"
+            exit 1
+          fi
           echo "ok: $f"
