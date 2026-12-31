@@ -165,6 +165,7 @@ python3 scripts/connect-app-catalog.py out/
 node scripts/normalize-zion-contact.cjs out/
 node scripts/test-discovery-current-form.cjs out/discovery/index.html
 node scripts/test-discovery-locales.cjs out/
+node scripts/test-messaging-continuity.cjs out/
 python3 scripts/assert-no-private-ops.py out
 node scripts/verify-productivity-publication.cjs out
 
