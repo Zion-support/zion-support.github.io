@@ -1,6 +1,6 @@
-# Ensures app/robots.ts keeps static robots export + sitemap URL (pairs with public/robots.txt smoke).
+# Confirms the deployed robots.txt matches the static export source.
 
-name: app/robots.ts smoke (weekly)
+name: Deployed robots.txt parity (weekly)
 
 permissions:
   contents: read
@@ -21,14 +21,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
-      - name: robots.ts static export shape
+      - name: Compare static source with deployed robots.txt
         run: |
           set -euo pipefail
-          test -f app/robots.ts
-          test -s app/robots.ts
-          grep -Fq "export const dynamic = 'force-static'" app/robots.ts
-          grep -Fq 'export default function robots' app/robots.ts
-          grep -Fq 'MetadataRoute.Robots' app/robots.ts
-          grep -Fq "sitemap: 'https://ziontechgroup.com/sitemap.xml'" app/robots.ts
-          echo 'ok: app/robots.ts'
+          policy=public/robots.txt
+          test -s "$policy"
+          grep -Fxq 'User-agent: *' "$policy"
+          grep -Fxq 'Sitemap: https://ziontechgroup.com/sitemap.xml' "$policy"
+          grep -Fxq 'Sitemap: https://ziontechgroup.com/apps/apps-sitemap.xml' "$policy"
+
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          status=$(curl --silent --show-error --fail --proto '=https' \
+            --connect-timeout 10 --max-time 30 --output "$tmp/live" \
+            --write-out '%{http_code}' https://ziontechgroup.com/robots.txt)
+          if [[ "$status" != 200 ]]; then
+            echo "Expected HTTP 200 from /robots.txt, got $status" >&2
+            exit 1
+          fi
+
+          normalize() {
+            sed -e 's/\r$//' -e '/^[[:space:]]*$/d' "$1"
+          }
+          normalize "$policy" > "$tmp/source.normalized"
+          normalize "$tmp/live" > "$tmp/live.normalized"
+          diff -u --label 'repository: public/robots.txt' "$tmp/source.normalized" \
+            --label 'deployed: /robots.txt' "$tmp/live.normalized"
