@@ -147,7 +147,8 @@ class GuardTests(unittest.TestCase):
         for name in ('prepare-pages-out.sh', 'assert-no-private-ops.py', 'export-public-pages.py',
                      'normalize-zion-contact.cjs', 'normalize-zion-contact.test.cjs',
                      'check-legacy-redirects.cjs', 'check-legacy-redirects.test.cjs',
-                     'render-legacy-service-aliases.cjs', 'render-legacy-service-aliases.test.cjs'):
+                     'render-legacy-service-aliases.cjs', 'render-legacy-service-aliases.test.cjs',
+                     'test-messaging-continuity.cjs'):
             shutil.copyfile(source / name, root / 'scripts' / name)
         for rel in ('public/.well-known/zion-contact.json', 'content/legacy-service-aliases.json'):
             target = root / rel
@@ -192,6 +193,26 @@ fi
             file = root / 'public' / rel
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text('<p>+1 302 464 0950</p>eVqcN6fck5dtfxZdW04ZR26' + 'x' * 6000)
+        # Exercise the actual messaging contract against a minimal public fixture.
+        messaging = root / 'public/services/api-integration-enterprise/index.html'
+        messaging.parent.mkdir(parents=True)
+        messaging.write_text(
+            '<link rel="canonical" href="https://ziontechgroup.com/services/api-integration-enterprise/">'
+            '<section id="messaging-continuity-discovery" lang="en">'
+            '<h2>Messaging Continuity Discovery</h2>'
+            '<p>ActiveMQ 5.18: March 15, 2027; RabbitMQ 3.13: June 15, 2027.'
+            ' Clusters lose network access; implementation quoted separately.</p>'
+            '<a href="/en/discovery/">Free online Discovery</a>'
+            '<a href="https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/activemq-version-management.html">AWS ActiveMQ</a>'
+            '<a href="https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/rabbitmq-313-end-of-support.html">AWS RabbitMQ</a>'
+            '</section>'
+        )
+        english_discovery = root / 'public/en/discovery/index.html'
+        english_discovery.parent.mkdir(parents=True)
+        english_discovery.write_text(
+            '<link rel="canonical" href="https://ziontechgroup.com/en/discovery/">'
+            '<h1>Free online AI &amp; IT Discovery</h1>'
+        )
         (root / 'public/services/index.html').write_text('<h1>Synthetic services catalog</h1>')
         for route in ('why-ai-consulting-firm', 'enterprise-ai-services', 'stripe'):
             file = root / 'public' / route / 'index.html'
@@ -265,6 +286,7 @@ fi
             'scripts/normalize-zion-contact.cjs out/',
             'scripts/test-discovery-current-form.cjs out/discovery/index.html',
             'scripts/test-discovery-locales.cjs out/',
+            'scripts/test-messaging-continuity.cjs out/',
             'scripts/verify-productivity-publication.cjs out',
         ])
         aliases = json.loads((root / 'content/legacy-service-aliases.json').read_text())
