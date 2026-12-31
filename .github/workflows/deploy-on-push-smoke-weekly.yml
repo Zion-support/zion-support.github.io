@@ -22,17 +22,17 @@ jobs:
           f=.github/workflows/deploy-on-push.yml
           test -f "$f"
           test -s "$f"
-          grep -Fq -- 'name: Deploy on Push' "$f"
-          grep -Fq -- 'workflow_run:' "$f"
-          grep -Fq -- '- CI/CD Pipeline' "$f"
-          grep -Fq -- 'workflow_dispatch:' "$f"
-          grep -Fq -- 'github.token' "$f"
-          grep -Fq -- 'bash scripts/prepare-pages-out.sh' "$f"
-          grep -Fq -- 'diagnostic-static-out-' "$f"
-          grep -Fq -- 'needs: build' "$f"
-          grep -Fq -- 'Independent live-site smoke test' "$f"
-          grep -Fq -- 'npm run deploy:watchdog' "$f"
-          grep -Fq -- 'uses: ./.github/workflows/canonical-pages.yml' .github/workflows/gh-pages.yml
+          grep -Fq -- 'name: Deploy on Push' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Eq -- '^[[:space:]]*workflow_run:[[:space:]]*$' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- '- CI/CD Pipeline' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'workflow_dispatch:' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'github.token' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'bash scripts/prepare-pages-out.sh' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'diagnostic-static-out-' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'needs: build' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'Independent live-site smoke test' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Fq -- 'npm run deploy:watchdog' <(sed '/^[[:space:]]*#/d' "$f")
+          grep -Eq -- '^[[:space:]]*uses:[[:space:]]+\./\.github/workflows/canonical-pages\.yml[[:space:]]*$' <(sed '/^[[:space:]]*#/d' .github/workflows/gh-pages.yml)
           if grep -Eq '^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*['"'"'"]?(actions/(deploy-pages|upload-pages-artifact)|\./\.github/workflows/canonical-pages\.yml)|commit-and-push-main\.sh|deploy:status:generate' "$f"; then
             echo 'ERROR: Deploy on Push must remain diagnostic-only' >&2
             exit 1
