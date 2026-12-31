@@ -106,6 +106,39 @@ def validate_page(text, locale, family):
     return page
 
 
+def network_route(locale):
+    return ('/' if locale == 'en' else '/' + locale + '/') + 'apps-network/'
+
+
+def validate_full_catalog(text, locale):
+    page = Page(text)
+    canonical = ORIGIN + network_route(locale)
+    language = LANGUAGES[locale]
+    assert [tag.get('lang') for tag in page.find('html')] == [language], 'Full catalog document language'
+    assert [tag.get('href') for tag in page.find('link')
+            if tag.get('rel') == 'canonical'] == [canonical], 'Full catalog canonical'
+    # Unlike the institutional homepages, the full catalog uses "pt" in
+    # hreflang while the actual document and its structured data are pt-BR.
+    expected = {key: ORIGIN + network_route(key) for key in LANGUAGES}
+    expected['x-default'] = ORIGIN + network_route('en')
+    alternates = [tag for tag in page.find('link') if tag.get('rel') == 'alternate']
+    assert len(alternates) == len(expected) and {
+        tag.get('hreflang'): tag.get('href') for tag in alternates
+    } == expected, 'Full catalog reciprocal alternates'
+    collections = [(schema.get('url'), schema.get('inLanguage')) for schema in page.schemas
+                   if isinstance(schema, dict) and schema.get('@type') == 'CollectionPage']
+    assert collections == [(canonical, language)], 'Full catalog collection metadata'
+
+
+def validate_home_catalog_cta(text, locale):
+    page = Page(text)
+    language = LANGUAGES[locale]
+    assert [tag.get('lang') for tag in page.find('html')] == [language], 'Homepage document language'
+    ctas = [(tag.get('href'), tag.get('hreflang')) for tag in page.find('a')
+            if 'data-home-app-catalog' in tag]
+    assert ctas == [(network_route(locale), language)], 'Homepage CTA must open the local full catalog'
+
+
 def sitemap_locations(text, kind):
     root = ET.fromstring(text)
     assert root.tag == NS + kind, 'Sitemap document type'
@@ -143,6 +176,39 @@ class CurrentDirectoryContract(unittest.TestCase):
             for family in ('home', 'catalog', 'showcase'):
                 with self.subTest(locale=locale, family=family):
                     validate_page(self.source(locale, family), locale, family)
+
+    def test_full_catalogs_have_reciprocal_alternates_and_canonical_language(self):
+        for locale in LANGUAGES:
+            with self.subTest(locale=locale):
+                # Testing every real destination independently enforces reciprocity:
+                # e.g. the ES catalog must return the PT alternate pointing back.
+                text = (PUBLIC / network_route(locale).lstrip('/') / 'index.html').read_text(encoding='utf-8')
+                validate_full_catalog(text, locale)
+
+    def test_corporate_catalog_ctas_open_the_same_language_full_catalog(self):
+        for locale in LANGUAGES:
+            with self.subTest(locale=locale):
+                validate_home_catalog_cta(self.source(locale, 'home'), locale)
+        # The independent English root landing is not a member of the /en/
+        # alternate cluster, but its CTA must still open the English catalog.
+        validate_home_catalog_cta((PUBLIC / 'index.html').read_text(encoding='utf-8'), 'en')
+
+    def test_catalog_cta_rejects_legacy_route_and_wrong_language(self):
+        text = self.source('pt', 'home')
+        original = 'data-home-app-catalog href="/pt/apps-network/" hreflang="pt-BR"'
+        self.assertIn(original, text)
+        for wrong in ('/pt/apps/', '/es/apps-network/'):
+            with self.subTest(destination=wrong), self.assertRaisesRegex(AssertionError, 'Homepage CTA'):
+                validate_home_catalog_cta(text.replace(original, original.replace('/pt/apps-network/', wrong)), 'pt')
+
+    def test_catalog_rejects_missing_or_duplicate_return_alternate(self):
+        text = (PUBLIC / 'es/apps-network/index.html').read_text(encoding='utf-8')
+        alternate = '<link rel="alternate" hreflang="pt" href="https://ziontechgroup.com/pt/apps-network/">'
+        self.assertIn(alternate, text)
+        for replacement in ('', alternate * 2):
+            with self.subTest(duplicate=bool(replacement)), self.assertRaisesRegex(AssertionError, 'reciprocal alternates'):
+                validate_full_catalog(text.replace(alternate, replacement), 'es')
+
 
     def test_catalog_renderer_preserves_the_published_route_family(self):
         for locale in ('pt', 'es', 'fr', 'de'):
