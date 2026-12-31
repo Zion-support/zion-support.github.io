@@ -35,4 +35,3 @@ for (const slug of slugs) {
     assert.doesNotThrow(() => JSON.parse(payload), file + ': invalid JSON-LD');
   }
 }
-console.log('JSON-LD: ' + slugs.length + '/' + slugs.length + ' public blog pages parse');
