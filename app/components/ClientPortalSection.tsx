@@ -15,7 +15,7 @@ const STATS: { metric: string; note: string; source: string; url: string }[] = [
   { metric: '80%', note: 'reduction in support calls after introducing a portal (Dell)', source: 'Fieldcode', url: 'https://fieldcode.com/en/resources/blog/how-to-maximize-self-service-and-remote-solutions-with-fsm-customer-portals' },
 ];
 
-export default function ClientPortalSection() {
+export default function clientPortalSection() {
   return (
     <section className="py-20 bg-slate-900/20 border-t border-slate-800/60">
       <div className="container-page">

@@ -24,7 +24,7 @@ type GeoAnswerProps = {
   cardOnly?: boolean;
 };
 
-export default function GeoAnswer({
+export default function geoAnswer({
   heading,
   answer,
   for: whoFor,
