@@ -37,7 +37,7 @@ def make_run(run_id, conclusion="success", event="workflow_run", status="complet
     }
 
 
-def execute_report(overrides=None, api_error=None):
+def execute_report(overrides=None, api_error=None, ref="refs/heads/main", sha="a"*40):
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "          python3 - <<'PY'\n"
     if workflow.count(marker) != 1:
@@ -73,6 +73,8 @@ def execute_report(overrides=None, api_error=None):
             with patch.dict(os.environ, {
                 "GITHUB_REPOSITORY": REPOSITORY,
                 "GITHUB_STEP_SUMMARY": str(summary),
+                "GITHUB_REF": ref,
+                "GITHUB_SHA": sha,
             }), patch("subprocess.check_output", side_effect=fake_api), contextlib.redirect_stdout(io.StringIO()):
                 code = 0
                 try:
@@ -172,6 +174,65 @@ class ScoreboardEvidenceTests(unittest.TestCase):
         code, report, _ = execute_report(fixtures)
         self.assertEqual(code, 1)
         self.assertEqual(report["overall"], "red")
+        self.assertEqual(report["critical_terminal_failures"], 1)
+
+    def test_exact_main_snapshot_scope_for_all_green(self):
+        code, report, summary = execute_report()
+        self.assertEqual(code, 0)
+        self.assertEqual(report["main_snapshot_sha"], "a"*40)
+        self.assertEqual(report["green_evidence_scope_counts"], {
+            "exact-main-snapshot": 7, "other-main-sha": 0, "unavailable": 0,
+        })
+        self.assertTrue(all(row["evidence_scope"] == "exact-main-snapshot" for row in report["signals"]))
+        self.assertIn("**7/7**", summary)
+        self.assertIn("does not establish Pages deployment freshness", summary)
+
+    def test_historical_successes_are_green_but_not_exact_snapshot_coverage(self):
+        code, report, summary = execute_report({
+            name: [dict(make_run(100+i), head_sha=hex(i+11)[2:]*40)]
+            for i, name in enumerate(OTHER_WORKFLOWS)
+        })
+        self.assertEqual(code, 0)
+        self.assertEqual(report["critical_terminal_failures"], 0)
+        self.assertEqual(report["overall"], "no-terminal-failure")
+        self.assertEqual(report["green_evidence_scope_counts"], {
+            "exact-main-snapshot": 4, "other-main-sha": 3, "unavailable": 0,
+        })
+        for name in OTHER_WORKFLOWS:
+            self.assertEqual(signal(report, name)["state"], "green")
+            self.assertEqual(signal(report, name)["evidence_scope"], "other-main-sha")
+        self.assertIn("**4/7**", summary)
+        self.assertIn("historical/non-exact): **3**", summary)
+
+    def test_missing_invalid_or_non_main_reference_does_not_claim_exact_coverage(self):
+        for ref, sha in (("refs/heads/other", "a"*40), ("refs/heads/main", ""), ("refs/heads/main", "invalid")):
+            with self.subTest(ref=ref, sha=sha):
+                code, report, summary = execute_report(ref=ref, sha=sha)
+                self.assertEqual(code, 0)
+                self.assertIsNone(report["main_snapshot_sha"])
+                self.assertEqual(report["green_evidence_scope_counts"], {
+                    "exact-main-snapshot": 0, "other-main-sha": 0, "unavailable": 7,
+                })
+                self.assertIn("Main trigger SHA: `unavailable`", summary)
+
+    def test_missing_run_sha_cannot_count_as_exact_green(self):
+        name = CRITICAL_CONSUMERS[0]
+        code, report, _ = execute_report({
+            name: [dict(make_run(101), head_sha=None)],
+        })
+        self.assertEqual(code, 0)
+        self.assertEqual(signal(report, name)["state"], "green")
+        self.assertEqual(signal(report, name)["evidence_scope"], "unavailable")
+        self.assertEqual(report["green_evidence_scope_counts"]["unavailable"], 1)
+
+    def test_historical_red_remains_a_terminal_failure(self):
+        name = CRITICAL_CONSUMERS[0]
+        code, report, _ = execute_report({
+            name: [dict(make_run(101, "failure"), head_sha="b"*40)],
+        })
+        self.assertEqual(code, 1)
+        self.assertEqual(signal(report, name)["state"], "red")
+        self.assertEqual(signal(report, name)["evidence_scope"], "other-main-sha")
         self.assertEqual(report["critical_terminal_failures"], 1)
 
     def test_api_errors_propagate(self):
