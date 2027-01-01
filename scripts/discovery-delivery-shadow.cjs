@@ -82,6 +82,13 @@ function locateAttempt(submissions, observation) {
   return target.attempts[checkAttempt(attempt, target.current) - 1];
 }
 
+function hasDeliveryConflict(evidence, idConflict, reasons) {
+  return idConflict || reasons.size > 1 ||
+    (evidence.confirmedNotSent && (evidence.requestAccepted || evidence.smtpAccepted || evidence.smtpDelayed ||
+      evidence.smtpBounced || evidence.mailboxConfirmed)) ||
+    (evidence.mailboxConfirmed && evidence.smtpBounced);
+}
+
 function readState(lane) {
   const facts = new Set();
   const reasons = new Set();
@@ -104,10 +111,7 @@ function readState(lane) {
     confirmedNotSent: facts.has('confirmed-not-sent'),
     unknown: facts.has('unknown'),
   };
-  const conflict = idConflict || reasons.size > 1 ||
-    (evidence.confirmedNotSent && (evidence.requestAccepted || evidence.smtpAccepted || evidence.smtpDelayed ||
-      evidence.smtpBounced || evidence.mailboxConfirmed)) ||
-    (evidence.mailboxConfirmed && evidence.smtpBounced);
+  const conflict = hasDeliveryConflict(evidence, idConflict, reasons);
   let status = 'awaiting-evidence';
   if (conflict) {status = 'conflict';}
   else if (evidence.mailboxConfirmed) {status = 'mailbox-confirmed';}
