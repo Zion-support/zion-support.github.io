@@ -46,7 +46,7 @@ export default function AdvancedAutonomousWave() {
   }, []);
 
   const executeWave = () => {
-    if (wave?.status === 'completed' || wave.status === 'autonomous' || isExecuting) return;
+    if (wave?.status === 'completed' || wave.status === 'autonomous' || isExecuting) {return;}
     
     setIsExecuting(true);
     const timeout = setTimeout(() => {
@@ -57,7 +57,7 @@ export default function AdvancedAutonomousWave() {
     return () => clearTimeout(timeout);
   };
 
-  if (!wave) return null;
+  if (!wave) {return null;}
 
   return (
     <div className="p-6 bg-white rounded-xl shadow-lg border border-indigo-100">
