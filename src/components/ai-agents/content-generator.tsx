@@ -19,7 +19,9 @@ export default function AIContentGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
 
   const generateContent = async () => {
-    if (!topic.trim()) return;
+    if (!topic.trim()) {
+      return;
+    }
     setIsGenerating(true);
 
     await new Promise(resolve => setTimeout(resolve, 2500));

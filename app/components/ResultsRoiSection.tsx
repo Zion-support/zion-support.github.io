@@ -10,7 +10,7 @@ const BENCHMARKS: { metric: string; source: string; url: string; note: string }[
   { metric: '47% / 19x', source: 'FieldProxy', url: 'https://www.fieldproxy.ai/resources/blog/field-service-ai-success-stories-2026', note: 'median revenue growth and ROI across AI field service adopters' },
 ];
 
-export default function ResultsRoiSection() {
+export default function resultsRoiSection() {
   return (
     <section className="py-20 bg-slate-900/20 border-t border-slate-800/60">
       <div className="container-page">

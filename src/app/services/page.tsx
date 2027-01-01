@@ -40,7 +40,9 @@ export default function Services() {
 
         {categories.map(cat => {
           const services = allServices.filter(s => s.category === cat.key).sort((a, b) => a.title.localeCompare(b.title));
-          if (services.length === 0) return null;
+          if (services.length === 0) {
+            return null;
+          }
           return (
             <div key={cat.key} className="mb-10">
               <h2 className="text-xl font-semibold text-slate-200 mb-4">{cat.label} — {services.length} services</h2>

@@ -79,7 +79,9 @@ export default function AutonomousInnovationEngine() {
   const [aiSuggestions, setAISuggestions] = useState<string[]>([]);
 
   const analyzeIdea = async (ideaId: string) => {
-    if (!ideaId) return;
+    if (!ideaId) {
+      return;
+    }
     
     setLoading(true);
     

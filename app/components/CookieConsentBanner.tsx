@@ -1,1 +1,1 @@
-export default function CookieConsentBanner() { return null; }
+export default function cookieConsentBanner() { return null; }

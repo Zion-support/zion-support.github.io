@@ -76,19 +76,19 @@ const QUESTIONS = [
 ];
 
 // ── Industry → category mapping ──
-const INDUSTRY_CATS: Record<string, string> = {
-  'technology-&-saas': 'it',
-  'financial-services-&-fintech': 'ai',
-  'healthcare-&-life-sciences': 'ai',
-  'retail-&-e-commerce': 'ai',
-  'manufacturing-&-industrial': 'automation',
-  'education-&-research': 'ai',
-  'logistics-&-supply-chain': 'data',
-  'media-&-entertainment': 'ai',
-  'energy-&-utilities': 'data',
-  'legal-&-compliance': 'ai',
-  'other': 'ai',
-};
+const INDUSTRY_CATS: Record<string, string> = Object.fromEntries([
+  ['technology-&-saas', 'it'],
+  ['financial-services-&-fintech', 'ai'],
+  ['healthcare-&-life-sciences', 'ai'],
+  ['retail-&-e-commerce', 'ai'],
+  ['manufacturing-&-industrial', 'automation'],
+  ['education-&-research', 'ai'],
+  ['logistics-&-supply-chain', 'data'],
+  ['media-&-entertainment', 'ai'],
+  ['energy-&-utilities', 'data'],
+  ['legal-&-compliance', 'ai'],
+  ['other', 'ai'],
+]);
 
 // ── Challenge → category boost ──
 const CHALLENGE_BOOST: Record<string, string[]> = {

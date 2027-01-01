@@ -146,9 +146,15 @@ export default function ResearchAutoDiscoveryAgent() {
   }, []);
 
   const getImpactColor = (score: number) => {
-    if (score >= 90) return 'bg-green-500';
-    if (score >= 75) return 'bg-yellow-500';
-    if (score >= 60) return 'bg-orange-500';
+    if (score >= 90) {
+      return 'bg-green-500';
+    }
+    if (score >= 75) {
+      return 'bg-yellow-500';
+    }
+    if (score >= 60) {
+      return 'bg-orange-500';
+    }
     return 'bg-red-500';
   };
 
