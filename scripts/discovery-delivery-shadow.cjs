@@ -82,6 +82,11 @@ function locateAttempt(submissions, observation) {
   return target.attempts[checkAttempt(attempt, target.current) - 1];
 }
 
+function hasSendEvidence(evidence) {
+  return evidence.requestAccepted || evidence.smtpAccepted || evidence.smtpDelayed ||
+    evidence.smtpBounced || evidence.mailboxConfirmed;
+}
+
 function readState(lane) {
   const facts = new Set();
   const reasons = new Set();
@@ -105,8 +110,7 @@ function readState(lane) {
     unknown: facts.has('unknown'),
   };
   const conflict = idConflict || reasons.size > 1 ||
-    (evidence.confirmedNotSent && (evidence.requestAccepted || evidence.smtpAccepted || evidence.smtpDelayed ||
-      evidence.smtpBounced || evidence.mailboxConfirmed)) ||
+    (evidence.confirmedNotSent && hasSendEvidence(evidence)) ||
     (evidence.mailboxConfirmed && evidence.smtpBounced);
   let status = 'awaiting-evidence';
   if (conflict) {status = 'conflict';}
