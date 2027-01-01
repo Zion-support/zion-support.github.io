@@ -3,7 +3,7 @@
 // Run from the repository root: node --test scripts/test-discovery-delivery-shadow.cjs
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { reconcileDeliveryShadow } = require('./discovery-delivery-shadow.cjs');
+const { reconcileDeliveryShadow, reconcileCorrelatedDeliveryFixtures } = require('./discovery-delivery-shadow.cjs');
 
 const ID = 'fixture-submission';
 const P = 'fixture-p';
@@ -290,4 +290,99 @@ test('a historical Commercial mailbox receipt cannot prove delivery for the curr
   assert.equal(lane(result, 'commercial').evidence.mailboxConfirmed, false);
   assert.equal(result.status[0].roles.commercial.attempts[0].status, 'mailbox-confirmed');
   assert.deepEqual(result.retryPlan, []);
+});
+
+function binding(recipient = P, attempt = 1, suffix = 'one') {
+  return { submissionId: ID, recipient, attempt, providerEmailId: 'fixture-email-' + suffix,
+    rfcMessageId: 'fixture-rfc-' + suffix };
+}
+
+function evidence(id, kind, laneBinding, verified = true) {
+  return { ...laneBinding, id: 'fixture-correlated-' + id, kind, verified };
+}
+
+function correlated(providerEvents = [], mailboxReceipts = [], bindings = [binding(P), binding(C)],
+  sample = submission()) {
+  return reconcileCorrelatedDeliveryFixtures({ submissions: [sample], bindings, providerEvents,
+    mailboxReceipts });
+}
+
+test('shared provider message has separate recipient outcomes, not mailbox proof', () => {
+  const p = binding(P);
+  const c = binding(C);
+  const result = correlated([evidence('p', 'email.delivered', p), evidence('c', 'email.bounced', c)]);
+  assert.equal(lane(result).status, 'smtp-accepted');
+  assert.equal(lane(result, 'commercial').status, 'smtp-bounced');
+  assert.equal(lane(result).evidence.mailboxConfirmed, false);
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('independent mailbox receipt proves only its exact recipient', () => {
+  const p = binding(P);
+  const c = binding(C);
+  const events = [evidence('p', 'email.delivered', p), evidence('c', 'email.delivered', c)];
+  const inbox = evidence('p-inbox', 'mailbox-confirmed', p);
+  const result = correlated(events, [inbox]);
+  assert.equal(lane(result).status, 'mailbox-confirmed');
+  assert.equal(lane(result, 'commercial').status, 'smtp-accepted');
+  assert.deepEqual(correlated(events.reverse(), [inbox, inbox]), result);
+});
+
+test('provider event cannot claim mailbox confirmation or be reused across recipient lanes', () => {
+  const p = binding(P);
+  const c = binding(C);
+  assert.throws(() => correlated([evidence('x', 'mailbox-confirmed', p)]), /type/);
+  assert.throws(() => correlated([evidence('x', 'email.delivered', p),
+    evidence('x', 'email.delivered', c)]), /evidence ID/);
+});
+
+test('mismatched message, RFC, request, attempt and recipient evidence is rejected', () => {
+  const p = binding(P);
+  const event = evidence('p', 'email.delivered', p);
+  for (const fields of [{ providerEmailId: 'fixture-email-other' }, { rfcMessageId: 'fixture-rfc-other' },
+    { submissionId: 'fixture-other' }, { attempt: 2 }, { recipient: 'fixture-other' }]) {
+    assert.throws(() => correlated([{ ...event, ...fields }]), /Unbound/);
+  }
+  assert.throws(() => correlated([evidence('noverify', 'email.delivered', p, false)]), /Unverified/);
+});
+
+test('historical mailbox receipt remains historical with a different current provider ID', () => {
+  const p = binding(P);
+  const old = binding(C, 1, 'old');
+  const current = binding(C, 2, 'new');
+  const sample = submission(P, C, { [C]: 2 });
+  const result = correlated([evidence('current', 'email.sent', current)],
+    [evidence('old', 'mailbox-confirmed', old)], [p, old, current], sample);
+  assert.equal(lane(result, 'commercial').status, 'request-accepted');
+  assert.equal(result.status[0].roles.commercial.attempts[0].status, 'mailbox-confirmed');
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('delivery delay and failure remain non-mailbox evidence and never imply retry', () => {
+  const p = binding(P);
+  const c = binding(C);
+  const events = [evidence('delay', 'email.delivery_delayed', p),
+    evidence('delivered', 'email.delivered', p), evidence('unknown', 'email.failed', c)];
+  const result = correlated(events);
+  assert.equal(lane(result).status, 'smtp-accepted');
+  assert.equal(lane(result, 'commercial').status, 'unknown');
+  assert.deepEqual(correlated(events.reverse()), result);
+  assert.deepEqual(result.retryPlan, []);
+});
+
+test('conflicting bindings and evidence reused between sources fail closed', () => {
+  const p = binding(P);
+  const c = binding(C);
+  assert.throws(() => correlated([], [], [p, p]), /Duplicate/);
+  assert.throws(() => correlated([], [], [p, { ...c, rfcMessageId: 'fixture-rfc-other' }]), /Conflicting/);
+  assert.throws(() => correlated([evidence('same', 'email.delivered', p)],
+    [evidence('same', 'mailbox-confirmed', p)]), /different sources/);
+});
+
+test('same synthetic mailbox for both roles is explicit and one receipt serves that alias', () => {
+  const p = binding(P);
+  const result = correlated([evidence('p', 'email.delivered', p)],
+    [evidence('inbox', 'mailbox-confirmed', p)], [p], submission(P, P));
+  assert.equal(lane(result).status, 'mailbox-confirmed');
+  assert.equal(lane(result, 'commercial').status, 'mailbox-confirmed');
 });

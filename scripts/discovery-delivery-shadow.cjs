@@ -202,4 +202,95 @@ function reconcileDeliveryShadow({
   return { status, retryPlan };
 }
 
-module.exports = { reconcileDeliveryShadow };
+
+// Normalize only fabricated transport evidence into the existing offline reducer.
+// This is a contract fixture, not a Resend adapter or deployed webhook handler.
+const PROVIDER_KINDS = new Map([
+  ['email.sent', 'request-accepted'],
+  ['email.delivered', 'smtp-accepted'],
+  ['email.delivery_delayed', 'smtp-delayed'],
+  ['email.bounced', 'smtp-bounced'],
+  ['email.failed', 'unknown'],
+  ['email.suppressed', 'unknown'],
+]);
+
+function correlationKey({ submissionId, recipient, attempt }) {
+  return JSON.stringify([submissionId, recipient, attempt]);
+}
+
+function fixtureMessageKey({ providerEmailId, rfcMessageId }) {
+  return JSON.stringify([
+    fixtureId(providerEmailId, 'Provider email ID'),
+    fixtureId(rfcMessageId, 'RFC Message-ID alias'),
+  ]);
+}
+
+function indexFixtureBindings(submissions, bindings) {
+  const declared = mapSubmissions(submissions);
+  const lanes = new Map();
+  const emails = new Map();
+  const rfc = new Map();
+  for (const binding of bindings) {
+    locateAttempt(declared, binding);
+    const key = correlationKey(binding);
+    const messageKey = fixtureMessageKey(binding);
+    const eventScope = JSON.stringify([binding.submissionId, binding.attempt, messageKey]);
+    if (lanes.has(key)) {throw new Error('Duplicate fixture lane binding');}
+    for (const [index, id] of [[emails, binding.providerEmailId], [rfc, binding.rfcMessageId]]) {
+      if (index.has(id) && index.get(id) !== eventScope) {
+        throw new Error('Conflicting fixture message binding');
+      }
+      index.set(id, eventScope);
+    }
+    lanes.set(key, messageKey);
+  }
+  return lanes;
+}
+
+function normalizeFixtureEvidence(events, lanes, source) {
+  const seen = new Map();
+  const observations = [];
+  for (const event of events) {
+    const id = fixtureId(event.id, 'Fixture evidence ID');
+    const key = correlationKey(event);
+    const messageKey = fixtureMessageKey(event);
+    if (lanes.get(key) !== messageKey) {throw new Error('Unbound fixture evidence');}
+    if (event.verified !== true) {throw new Error('Unverified fixture evidence');}
+    const kind = source === 'mailbox'
+      ? (event.kind === 'mailbox-confirmed' ? event.kind : undefined)
+      : PROVIDER_KINDS.get(event.kind);
+    if (!kind) {throw new Error('Unknown fixture evidence type');}
+    const scope = JSON.stringify([key, messageKey, kind]);
+    if (seen.has(id)) {
+      if (seen.get(id) !== scope) {throw new Error('Conflicting fixture evidence ID');}
+      continue;
+    }
+    seen.set(id, scope);
+    observations.push({ id, submissionId: event.submissionId, recipient: event.recipient,
+      attempt: event.attempt, kind });
+  }
+  return observations;
+}
+
+/**
+ * Bind fabricated recipient attempts to provider/RFC identifiers before reducing.
+ * A shared email/RFC pair may serve distinct recipients only within one submission
+ * and attempt. Each recipient needs its own event and mailbox receipt.
+ * IDs in the two evidence sources must also be distinct. No retry is authorized.
+ */
+function reconcileCorrelatedDeliveryFixtures({ submissions, bindings, providerEvents = [],
+  mailboxReceipts = [] } = {}) {
+  if (![submissions, bindings, providerEvents, mailboxReceipts].every(Array.isArray)) {
+    throw new TypeError('Supply fixture arrays');
+  }
+  const lanes = indexFixtureBindings(submissions, bindings);
+  const observations = normalizeFixtureEvidence(providerEvents, lanes, 'provider');
+  const mailbox = normalizeFixtureEvidence(mailboxReceipts, lanes, 'mailbox');
+  const eventIds = new Set(observations.map(item => item.id));
+  if (mailbox.some(item => eventIds.has(item.id))) {
+    throw new Error('Fixture evidence ID reused by different sources');
+  }
+  return reconcileDeliveryShadow({ submissions, observations: observations.concat(mailbox) });
+}
+
+module.exports = { reconcileDeliveryShadow, reconcileCorrelatedDeliveryFixtures };
