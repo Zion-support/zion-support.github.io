@@ -5,6 +5,7 @@ const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 const NAME = 'ZionAggregateObserver';
 const INTERVAL = 2048;
+const MAX_LOADERS = 64;
 const own = (object, key) => object && Object.getOwnPropertyDescriptor(object, key)?.value;
 const mapSize = Object.getOwnPropertyDescriptor(Map.prototype, 'size').get;
 const setSize = Object.getOwnPropertyDescriptor(Set.prototype, 'size').get;
@@ -39,10 +40,29 @@ function addPayload(totals, object, fields, stringKey, bufferKey) {
   const seen = new Set();
   for (const field of fields) {
     const value = own(object, field);
-    if (seen.has(value)) continue;
+    if (seen.has(value)) {continue;}
     seen.add(value);
-    if (typeof value === 'string') totals[stringKey] += value.length;
-    else if (Buffer.isBuffer(value)) totals[bufferKey] += value.length;
+    if (typeof value === 'string') {totals[stringKey] += value.length;}
+    else if (Buffer.isBuffer(value)) {totals[bufferKey] += value.length;}
+  }
+}
+function sourceMapMetrics(totals, source) {
+  for (const field of ['_sourceMapAsObject', '_innerSourceMapAsObject']) {
+    const map = own(source, field);
+    if (!map || typeof map !== 'object') {continue;}
+    totals.sourceMapObjects++;
+    const mappings = own(map, 'mappings');
+    if (typeof mappings === 'string') {totals.mapMappingsUnits += mappings.length;}
+    totals.mapSourcesCount += countArray(own(map, 'sources'));
+    const contents = own(map, 'sourcesContent');
+    if (Array.isArray(contents)) {
+      const length = Math.min(contents.length, 1024);
+      if (length < contents.length) {totals.mapContentArraysTruncated++;}
+      for (let i = 0; i < length; i++) {
+        const value = own(contents, String(i));
+        if (typeof value === 'string') {totals.mapSourceContentUnits += value.length;}
+      }
+    }
   }
 }
 function sourceMetrics(totals, source, sources) {
@@ -59,55 +79,43 @@ function sourceMetrics(totals, source, sources) {
     const raw = proto === sources.RawSource?.prototype;
     const original = proto === sources.OriginalSource?.prototype;
     const mapped = proto === sources.SourceMapSource?.prototype;
-    if (raw) totals.sourceRaw++;
-    else if (original) totals.sourceOriginal++;
-    else if (mapped) totals.sourceMap++;
+    if (raw) {totals.sourceRaw++;}
+    else if (original) {totals.sourceOriginal++;}
+    else if (mapped) {totals.sourceMap++;}
     else { totals.sourceOther++; return; }
     addPayload(totals, source, ['_value', '_valueAsString', '_valueAsBuffer'], 'sourceStringUnits', 'sourceBufferBytes');
     if (mapped) {
       addPayload(totals, source, ['_sourceMapAsString', '_sourceMapAsBuffer', '_innerSourceMapAsString', '_innerSourceMapAsBuffer'], 'sourceMapStringUnits', 'sourceMapBufferBytes');
       addPayload(totals, source, ['_originalSourceAsString', '_originalSourceAsBuffer'], 'originalSourceStringUnits', 'originalSourceBufferBytes');
-      for (const field of ['_sourceMapAsObject', '_innerSourceMapAsObject']) {
-        const map = own(source, field);
-        if (!map || typeof map !== 'object') continue;
-        totals.sourceMapObjects++;
-        const mappings = own(map, 'mappings');
-        if (typeof mappings === 'string') totals.mapMappingsUnits += mappings.length;
-        totals.mapSourcesCount += countArray(own(map, 'sources'));
-        const contents = own(map, 'sourcesContent');
-        if (Array.isArray(contents)) {
-          const length = Math.min(contents.length, 1024);
-          if (length < contents.length) totals.mapContentArraysTruncated++;
-          for (let i = 0; i < length; i++) {
-            const value = own(contents, String(i));
-            if (typeof value === 'string') totals.mapSourceContentUnits += value.length;
-          }
-        }
-      }
+      sourceMapMetrics(totals, source);
     }
     return;
   }
   totals.sourceOther++;
 }
-function moduleMetrics(totals, module, context, sources) {
+function isAppEntry(totals, module) {
   const loaders = own(module, 'loaders');
   let entry = false;
   if (Array.isArray(loaders)) {
-    if (loaders.length > 64) totals.loaderListsTruncated++;
-    for (let i = 0; i < Math.min(loaders.length, 64); i++) {
+    if (loaders.length > MAX_LOADERS) {totals.loaderListsTruncated++;}
+    for (let i = 0; i < Math.min(loaders.length, MAX_LOADERS); i++) {
       const loader = own(own(loaders, String(i)), 'loader');
       if (typeof loader === 'string' && /[/\\]next-app-loader[/\\]index\.js$/.test(loader)) { entry = true; break; }
     }
   }
+  return entry;
+}
+function moduleMetrics(totals, module, context, sources) {
+  const entry = isAppEntry(totals, module);
   const resource = own(module, 'resource');
-  if (entry) totals.appEntries++;
-  else if (typeof resource === 'string' && resource.startsWith(path.join(context, 'app') + path.sep)) totals.appSources++;
-  else if (typeof resource === 'string' && /[/\\]node_modules[/\\]/.test(resource)) totals.dependencies++;
-  else totals.otherModules++;
+  if (entry) {totals.appEntries++;}
+  else if (typeof resource === 'string' && resource.startsWith(path.join(context, 'app') + path.sep)) {totals.appSources++;}
+  else if (typeof resource === 'string' && /[/\\]node_modules[/\\]/.test(resource)) {totals.dependencies++;}
+  else {totals.otherModules++;}
   const request = own(module, 'request');
-  if (typeof request === 'string') totals.requestStringUnits += request.length;
-  if (own(module, '_ast') != null) totals.modulesWithAst++;
-  if (own(own(module, 'buildInfo'), 'snapshot') != null) totals.modulesWithSnapshot++;
+  if (typeof request === 'string') {totals.requestStringUnits += request.length;}
+  if (own(module, '_ast') != null) {totals.modulesWithAst++;}
+  if (own(own(module, 'buildInfo'), 'snapshot') != null) {totals.modulesWithSnapshot++;}
   totals.presentationalDependencyReferences += countArray(own(module, 'presentationalDependencies'));
   const pending = [module];
   let visits = 0;
@@ -117,11 +125,11 @@ function moduleMetrics(totals, module, context, sources) {
     const blocks = own(block, 'blocks');
     if (Array.isArray(blocks)) {
       totals.asyncBlocks += blocks.length;
-      for (let i = 0; i < blocks.length && pending.length < 1024; i++) pending.push(own(blocks, String(i)));
-      if (blocks.length > 1024) totals.blockWalksTruncated++;
+      for (let i = 0; i < blocks.length && pending.length < 1024; i++) {pending.push(own(blocks, String(i)));}
+      if (blocks.length > 1024) {totals.blockWalksTruncated++;}
     }
   }
-  if (pending.length) totals.blockWalksTruncated++;
+  if (pending.length) {totals.blockWalksTruncated++;}
   sourceMetrics(totals, own(module, '_source'), sources);
 }
 function snapshotCounts(compilation) {
@@ -141,7 +149,7 @@ function snapshotCounts(compilation) {
 }
 function observeCompilation(compilation, compiler, sources, emit, runtime, now) {
   const hooks = compilation.hooks;
-  if (!['succeedModule', 'stillValidModule', 'failedModule', 'finishModules'].every(key => typeof hooks?.[key]?.tap === 'function')) return false;
+  if (!['succeedModule', 'stillValidModule', 'failedModule', 'finishModules'].every(key => typeof hooks?.[key]?.tap === 'function')) {return false;}
   const compilerName = ['server', 'client', 'edge-server'].includes(compiler.name) ? compiler.name : 'other';
   const context = typeof compiler.context === 'string' ? compiler.context : '';
   const totals = empty();
@@ -158,11 +166,11 @@ function observeCompilation(compilation, compiler, sources, emit, runtime, now) 
   function completed(module, event) {
     try {
       totals[event]++;
-      if (!module || typeof module !== 'object' || seen.has(module)) return;
+      if (!module || typeof module !== 'object' || seen.has(module)) {return;}
       seen.add(module);
       totals.modulesObserved++;
       try { moduleMetrics(totals, module, context, sources); } catch { totals.observationErrors++; }
-      if (totals.modulesObserved % INTERVAL === 0) report('milestone');
+      if (totals.modulesObserved % INTERVAL === 0) {report('milestone');}
     } catch { totals.observationErrors++; }
   }
   hooks.succeedModule.tap(NAME, module => { completed(module, 'builtEvents'); });
@@ -175,7 +183,7 @@ function observeCompilation(compilation, compiler, sources, emit, runtime, now) 
 function installCompilerObserver(webpack, { emit = emitDefault, runtime = process, now = () => performance.now() } = {}) {
   const proto = webpack?.Compiler?.prototype;
   const descriptor = proto && Object.getOwnPropertyDescriptor(proto, 'newCompilation');
-  if (!descriptor?.writable || typeof descriptor.value !== 'function' || !webpack.sources) return null;
+  if (!descriptor?.writable || typeof descriptor.value !== 'function' || !webpack.sources) {return null;}
   const original = descriptor.value;
   function newCompilation(...args) {
     const compilation = Reflect.apply(original, this, args);
