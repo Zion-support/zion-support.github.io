@@ -59,6 +59,13 @@ const editions = [['', 'en'], ['.pt-br', 'pt-BR'], ['.es', 'es'], ['.fr', 'fr'],
 const costKeys = ['base', 'travel', 'freight', 'nonrecoverable', 'other'];
 const costIds = ['a', 'b'].flatMap(prefix => costKeys.map(key => `${prefix}-${key}`));
 const moneyIds = ['client-tax', ...costIds];
+const expectedSingleSupplierSell = 350;
+const expectedComparisonTaxA = 14;
+const expectedComparisonTotalA = 154;
+const expectedComparisonSellB = 175;
+const expectedComparisonTaxB = 17.5;
+const expectedComparisonTotalB = 192.5;
+const expectedComparisonDifference = 25;
 const quoteSource = fs.readFileSync('public/assets/js/supplier-quote-evidence.js', 'utf8');
 const localeSource = fs.readFileSync('public/assets/js/supplier-quote-evidence-locales.js', 'utf8');
 function worksheet(suffix, locale) {
@@ -75,12 +82,16 @@ function worksheet(suffix, locale) {
    required: /\srequired(?:\s|>)/.test(tag),
    textContent: '',
    addEventListener(event, listener) {
-    if (!listeners.has(event)) listeners.set(event, []);
+    if (!listeners.has(event)) {
+     listeners.set(event, []);
+    }
     listeners.get(event).push(listener);
    },
    dispatch(event) {
     let prevented = false;
-    for (const listener of listeners.get(event) || []) listener({target: this, preventDefault() { prevented = true; }});
+    for (const listener of listeners.get(event) || []) {
+     listener({target: this, preventDefault() { prevented = true; }});
+    }
     return prevented;
    },
   });
@@ -92,7 +103,8 @@ function worksheet(suffix, locale) {
   assert.ok(nodes.has(id), `known local element: ${id}`);
   return nodes.get(id);
  }};
- const context = {document, Intl};
+ const context = {document};
+ Object.defineProperty(context, 'Intl', {value: Intl, writable: true, enumerable: true, configurable: true});
  context.window = context;
  vm.createContext(context);
  vm.runInContext(localeSource, context, {timeout: 1000});
@@ -101,7 +113,9 @@ function worksheet(suffix, locale) {
   submit() {assert.equal(document.getElementById('quote-form').dispatch('submit'), true);}};
 }
 function setQuote(app, prefix, base) {
- for (const key of costKeys) app.node(`${prefix}-${key}`).value = '0';
+ for (const key of costKeys) {
+  app.node(`${prefix}-${key}`).value = '0';
+ }
  app.node(`${prefix}-base`).value = base;
 }
 function reportIsBlocked(app) {
@@ -146,13 +160,13 @@ for (const [suffix, locale] of editions) {
   app.submit();
   const money = n => new Intl.NumberFormat(locale, {style:'currency',currency:'USD'}).format(n);
   assert.equal(app.node('export').disabled, false);
-  assert.ok(app.node('output').textContent.includes(money(350)));
+  assert.ok(app.node('output').textContent.includes(money(expectedSingleSupplierSell)));
   assert.match(app.node('output').textContent, /HOLD|PENDENTE|PENDIENTE|ATTENTE|WARTEN|OFFEN|Planung/i);
   assert.equal(app.node('supplier-b').disabled, true);
   app.node('a-travel').value = '';
   app.node('quote-form').dispatch('input');
   assert.equal(app.node('export').disabled, true);
-  assert.ok(!app.node('output').textContent.includes(money(350)));
+  assert.ok(!app.node('output').textContent.includes(money(expectedSingleSupplierSell)));
   app.submit();
   reportIsBlocked(app);
  });
@@ -176,15 +190,23 @@ for (const [suffix, locale] of editions) {
   app.node('client-tax').value = '10';
   app.node('include-b').checked = true;
   app.node('include-b').dispatch('change');
-  for (const prefix of ['a', 'b']) for (const gate of gates) app.node(`${prefix}-${gate}`).checked = true;
+  for (const prefix of ['a', 'b']) {
+   for (const gate of gates) {
+    app.node(`${prefix}-${gate}`).checked = true;
+   }
+  }
   app.submit();
   const report = app.node('output').textContent;
   const money = n => new Intl.NumberFormat(locale, {style:'currency',currency:'USD'}).format(n);
   assert.equal(app.node('export').disabled, false);
-  for (const value of [140, 14, 154, 175, 17.5, 192.5, 25]) assert.ok(report.includes(money(value)), `value ${value}`);
+  for (const value of [expectedBaseSell, expectedComparisonTaxA, expectedComparisonTotalA, expectedComparisonSellB, expectedComparisonTaxB, expectedComparisonTotalB, expectedComparisonDifference]) {
+   assert.ok(report.includes(money(value)), `value ${value}`);
+  }
   // Pure calculation independently enforces the manual-review guard, even with every declaration checked.
   const ready = {...row};
-  for (const gate of gates) ready[gate] = true;
+  for (const gate of gates) {
+   ready[gate] = true;
+  }
   assert.match(calculate(ready, minimumMarkup, 10, 'USD').status, /owner review/);
  });
 }
