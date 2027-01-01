@@ -54,3 +54,137 @@ test('every declared gate required; even complete gates are not authorization',(
 });
 test('tool source never calls network or persistent storage',()=>{const t=fs.readFileSync('public/assets/js/supplier-quote-evidence.js','utf8');assert.doesNotMatch(t,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/);});
 
+// Exact standalone HTML defaults and shared event-driven script in an isolated VM.
+const editions = [['', 'en'], ['.pt-br', 'pt-BR'], ['.es', 'es'], ['.fr', 'fr'], ['.de', 'de']];
+const costKeys = ['base', 'travel', 'freight', 'nonrecoverable', 'other'];
+const costIds = ['a', 'b'].flatMap(prefix => costKeys.map(key => `${prefix}-${key}`));
+const moneyIds = ['client-tax', ...costIds];
+const quoteSource = fs.readFileSync('public/assets/js/supplier-quote-evidence.js', 'utf8');
+const localeSource = fs.readFileSync('public/assets/js/supplier-quote-evidence-locales.js', 'utf8');
+function worksheet(suffix, locale) {
+ const source = fs.readFileSync(`public/apps/supplier-quote-evidence-workbench${suffix}.html`, 'utf8');
+ const nodes = new Map();
+ for (const [tag] of source.matchAll(/<[a-z][^>]*\bid="[^"]+"[^>]*>/gi)) {
+  const id = /\bid="([^"]+)"/.exec(tag)[1];
+  const listeners = new Map();
+  nodes.set(id, {
+   value: /\bvalue="([^"]*)"/.exec(tag)?.[1] ?? '',
+   checked: /\schecked(?:\s|>)/.test(tag),
+   hidden: /\shidden(?:\s|>)/.test(tag),
+   disabled: /\sdisabled(?:\s|>)/.test(tag),
+   required: /\srequired(?:\s|>)/.test(tag),
+   textContent: '',
+   addEventListener(event, listener) {
+    if (!listeners.has(event)) listeners.set(event, []);
+    listeners.get(event).push(listener);
+   },
+   dispatch(event) {
+    let prevented = false;
+    for (const listener of listeners.get(event) || []) listener({target: this, preventDefault() { prevented = true; }});
+    return prevented;
+   },
+  });
+ }
+ const firstCurrency = /<select id="currency"[^>]*>\s*<option>([^<]+)<\/option>/.exec(source);
+ assert.ok(firstCurrency);
+ nodes.get('currency').value = firstCurrency[1];
+ const document = {documentElement: {lang: locale}, getElementById(id) {
+  assert.ok(nodes.has(id), `known local element: ${id}`);
+  return nodes.get(id);
+ }};
+ const context = {document, Intl};
+ context.window = context;
+ vm.createContext(context);
+ vm.runInContext(localeSource, context, {timeout: 1000});
+ vm.runInContext(quoteSource, context, {timeout: 1000});
+ return {node: id => document.getElementById(id), locale, source,
+  submit() {assert.equal(document.getElementById('quote-form').dispatch('submit'), true);}};
+}
+function setQuote(app, prefix, base) {
+ for (const key of costKeys) app.node(`${prefix}-${key}`).value = '0';
+ app.node(`${prefix}-base`).value = base;
+}
+function reportIsBlocked(app) {
+ assert.equal(app.node('export').disabled, true);
+ assert.ok(app.node('errors').textContent);
+}
+for (const unknownTax of ['', ' ', null, undefined]) {
+ test(`unknown client tax ${String(unknownTax)} rejected before coercion`, () => {
+  assert.throws(() => calculate(row, minimumMarkup, unknownTax, 'USD'));
+ });
+}
+for (const [suffix, locale] of editions) {
+ test(`${locale}: fresh cost and client-tax inputs have no assumed zero`, () => {
+  const app = worksheet(suffix, locale);
+  assert.deepEqual(moneyIds.map(id => app.node(id).value), Array(moneyIds.length).fill(''));
+  assert.equal(app.node('markup').value, '40');
+  assert.equal(app.node('currency').value, 'USD');
+  assert.equal(app.node('include-b').checked, false);
+  assert.equal(app.node('supplier-b').disabled, true);
+  assert.equal(app.node('supplier-b').hidden, true);
+  assert.equal(costIds.filter(id => id.startsWith('b-')).some(id => app.node(id).required), false);
+  assert.equal(app.node('export').disabled, true);
+ });
+ test(`${locale}: only A base cannot generate or export report`, () => {
+  const app = worksheet(suffix, locale);
+  app.node('a-base').value = '250';
+  app.node('client-tax').value = '0';
+  app.submit();
+  reportIsBlocked(app);
+ });
+ test(`${locale}: known A costs but unknown client tax block report`, () => {
+  const app = worksheet(suffix, locale);
+  setQuote(app, 'a', '250');
+  app.node('client-tax').value = '';
+  app.submit();
+  reportIsBlocked(app);
+ });
+ test(`${locale}: explicit zero costs and tax permit A, ignored B stays disabled`, () => {
+  const app = worksheet(suffix, locale);
+  setQuote(app, 'a', '250');
+  app.node('client-tax').value = '0';
+  app.submit();
+  const money = n => new Intl.NumberFormat(locale, {style:'currency',currency:'USD'}).format(n);
+  assert.equal(app.node('export').disabled, false);
+  assert.ok(app.node('output').textContent.includes(money(350)));
+  assert.match(app.node('output').textContent, /HOLD|PENDENTE|PENDIENTE|ATTENTE|WARTEN|OFFEN|Planung/i);
+  assert.equal(app.node('supplier-b').disabled, true);
+  app.node('a-travel').value = '';
+  app.node('quote-form').dispatch('input');
+  assert.equal(app.node('export').disabled, true);
+  assert.ok(!app.node('output').textContent.includes(money(350)));
+  app.submit();
+  reportIsBlocked(app);
+ });
+ test(`${locale}: enabled B with only base cannot generate a comparison`, () => {
+  const app = worksheet(suffix, locale);
+  setQuote(app, 'a', '250');
+  app.node('client-tax').value = '0';
+  app.node('include-b').checked = true;
+  app.node('include-b').dispatch('change');
+  assert.equal(app.node('supplier-b').disabled, false);
+  assert.equal(app.node('supplier-b').hidden, false);
+  app.node('b-base').value = '100';
+  app.submit();
+  reportIsBlocked(app);
+ });
+ test(`${locale}: explicit B zeros, tax separately calculated and reviewed gates not authorization`, () => {
+  const app = worksheet(suffix, locale);
+  setQuote(app, 'a', '100');
+  setQuote(app, 'b', '100');
+  app.node('b-travel').value = '25';
+  app.node('client-tax').value = '10';
+  app.node('include-b').checked = true;
+  app.node('include-b').dispatch('change');
+  for (const prefix of ['a', 'b']) for (const gate of gates) app.node(`${prefix}-${gate}`).checked = true;
+  app.submit();
+  const report = app.node('output').textContent;
+  const money = n => new Intl.NumberFormat(locale, {style:'currency',currency:'USD'}).format(n);
+  assert.equal(app.node('export').disabled, false);
+  for (const value of [140, 14, 154, 175, 17.5, 192.5, 25]) assert.ok(report.includes(money(value)), `value ${value}`);
+  // Pure calculation independently enforces the manual-review guard, even with every declaration checked.
+  const ready = {...row};
+  for (const gate of gates) ready[gate] = true;
+  assert.match(calculate(ready, minimumMarkup, 10, 'USD').status, /owner review/);
+ });
+}

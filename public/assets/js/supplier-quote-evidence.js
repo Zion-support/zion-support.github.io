@@ -15,6 +15,9 @@ function calculate(row, markup, taxRate, currency) {
   throw new Error('Choose a supported currency.');
  }
  const rate = Number(markup);
+ if (taxRate === null || taxRate === undefined || (typeof taxRate === 'string' && taxRate.trim() === '')) {
+  throw new Error('Client tax rate must be between 0% and 100%.');
+ }
  const tax = Number(taxRate);
  if (!Number.isFinite(rate) || rate < minimumMarkup || rate > maximumMarkup) {
   throw new Error('Markup must be between 40% and 500%.');
