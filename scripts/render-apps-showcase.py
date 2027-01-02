@@ -52,8 +52,18 @@ def home_discovery_preview(locale):
             f'<p>{e(example)}</p><p>{e(note)}</p></details>')
 
 
+# Only the two English homepage layouts have a sticky header. Reserve space for
+# the wrapped mobile navigation without moving the sample in the normal layout.
+ENGLISH_HOME_DISCOVERY_ANCHOR_STYLE = (
+    '<style id="zion-discovery-preview-anchor-styles">'
+    '#discovery-preview{scroll-margin-block-start:15rem}'
+    '@media(max-width:360px){#discovery-preview{scroll-margin-block-start:18rem}}'
+    '</style>'
+)
+
+
 def add_english_home_discovery_preview(content, *, root):
-    """Keep the sample owned by the renderer in the two legacy home layouts."""
+    """Keep the sample and its anchor clearance owned in the two legacy home layouts."""
     owned = r'(?m)^[ \t]*<details id="discovery-preview">[\s\S]*?</details>\n'
     assert content.count('id="discovery-preview"') <= 1, 'Duplicate homepage Discovery sample'
     base = re.sub(owned, '', content)
@@ -74,7 +84,12 @@ def add_english_home_discovery_preview(content, *, root):
     candidates = list(re.finditer(action, base[scopes[0].end():boundary]))
     assert len(candidates) == 1, 'Unique Discovery CTA container'
     index = scopes[0].end() + candidates[0].start()
-    return base[:index] + indent + home_discovery_preview('en') + '\n' + base[index:]
+    rebuilt = base[:index] + indent + home_discovery_preview('en') + '\n' + base[index:]
+    anchor_style = r'<style id="zion-discovery-preview-anchor-styles">[\s\S]*?</style>\n?'
+    assert len(re.findall(anchor_style, rebuilt)) <= 1, 'Unique Discovery sample anchor style'
+    rebuilt = re.sub(anchor_style, '', rebuilt)
+    assert rebuilt.count('</head>') == 1, 'Unique English homepage head'
+    return rebuilt.replace('</head>', ENGLISH_HOME_DISCOVERY_ANCHOR_STYLE + '\n</head>', 1)
 
 
 def showcase(locale):
