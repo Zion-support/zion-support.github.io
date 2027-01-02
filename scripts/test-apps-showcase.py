@@ -253,6 +253,38 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(Page(source[start:end]).find('a')[-1]['hreflang'], m.COPY[locale]['lang'])
                 self.assertEqual(m.connect_readiness_self_assessment(source, locale), source)
 
+    def test_forecast_example_stays_adjacent_to_existing_pilot_readiness(self):
+        routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
+                  'fr': 'index-fr.html', 'de': 'index-de.html'}
+        prefixes = {'en': 'Fictional example:', 'pt': 'Exemplo fictício:',
+                    'es': 'Ejemplo ficticio:', 'fr': 'Exemple fictif :', 'de': 'Fiktives Beispiel:'}
+        files = m.files()
+        paths = {'public' + m.home(code) + 'index.html': code for code in routes}
+        paths['public/index.html'] = 'en'
+        marker = '<p data-home-forecast-accuracy>'
+        for path, locale in paths.items():
+            with self.subTest(path=path):
+                source = files[path]
+                self.assertEqual(source.count(marker), 1)
+                self.assertEqual(source.count('/forecast-accuracy-ai/'), 1)
+                lead, block = source.split(marker)
+                link, closing, rest = block.partition('</p>')
+                self.assertTrue(rest.startswith('<p data-home-readiness>'))
+                self.assertIn('data-home-guide="discovery-first-win-guide"', lead.rsplit('<article', 1)[-1])
+                self.assertTrue(link.split('>', 1)[1].startswith(prefixes[locale]))
+                expected = {'href': '/forecast-accuracy-ai/' + routes[locale] + '#accuracy-example',
+                            'hreflang': m.COPY[locale]['lang']}
+                self.assertEqual(Page(link).find('a'), [expected])
+                without = lead + rest
+                self.assertEqual(m.connect_forecast_accuracy_example(without, locale), source)
+                self.assertEqual(m.connect_forecast_accuracy_example(source, locale), source)
+                self.assertEqual([x for x in Page(source).find('a') if x != expected], Page(without).find('a'))
+                self.assertEqual(m.protected_parts(without), m.protected_parts(source))
+                with self.assertRaisesRegex(AssertionError, 'Homepage forecast ownership'):
+                    m.connect_forecast_accuracy_example(lead + (marker + link + closing) * 2 + rest,
+                                                        locale)
+        self.assertFalse(any(marker in body for path, body in files.items() if path not in paths))
+
     def test_homepage_smart_dispatch_fictional_example_follows_existing_field_ticket_link(self):
         routes = {'en': '', 'pt': 'index-pt-br.html', 'es': 'index-es.html',
                   'fr': 'index-fr.html', 'de': 'index-de.html'}
