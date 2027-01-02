@@ -6,8 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog_navigation import QUIZ_LINKS, PROJECTS, PRACTICE, STOCK, TRAVEL, SUPPORT, CONSULTING_BRL, FIELD_CHECKS, CALCULATORS
-from html import unescape
+from catalog_navigation import QUIZ_LINKS, PROJECTS, PRACTICE, STOCK, TRAVEL, SUPPORT, CONSULTING_BRL, FIELD_CHECKS, CALCULATORS, FINDER
+from html import escape, unescape
 
 ROOT = Path(sys.argv[1])
 LANG = {'en': 'en', 'pt': 'pt-BR', 'es': 'es', 'fr': 'fr', 'de': 'de'}
@@ -103,6 +103,9 @@ for lang, hub in hubs.items():
     assert (collection, '') in hub.links, hub.url
     finder = f'/zion-app-network/projects-{lang}.html'
     assert (finder, '') in hub.links, lang
+    finder_label = FINDER[lang]['find']
+    assert finder_label.strip() and not any(ch.isdecimal() for ch in finder_label), lang
+    assert hub.source.count(f'<a class="btn alt" href="{finder}">{escape(finder_label)}</a>') == 1, hub.url
     practice = f'/zion-app-network/collections-{lang}.html'
     assert (practice, '') in hub.links, hub.url
     field_quiz = f'/zion-app-network/practice/field-{lang}.html'
@@ -215,6 +218,8 @@ for lang, hub in hubs.items():
     for home in [f'/{lang}/'] + (['/'] if lang == 'en' else []):
         page = Page(home, lang)
         assert page.ids['project-finder'] == 1 and (finder, '') in page.links, home
+        finder_panel = page.source.split('id="project-finder"', 1)[1].split('</article>', 1)[0]
+        assert finder_panel.count(f'<a href="{finder}">{escape(finder_label)}</a>') == 1, home
         assert (finder, 'case-3') in page.links and (hub.cards['cloud-cost-estimator'], 'task-example') in page.links, home
         assert page.ids['pilot-planner-start'] == 1 and (planner, '') in page.links, home
         assert (mapper, '') in page.links, home
