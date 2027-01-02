@@ -14,6 +14,17 @@ const canonicalScript=inlineApplications(canonicalHtml)[0];
 const groups={industry:['field-service','healthcare','finance','energy','retail','other'],challenge:['support','sla','costs','sales','data'],size:['1-10','11-100','101-1000','1000+'],speed:['days','weeks','quarter'],aiuse:['none','some','many'],outcome:['save-time','cut-costs','grow-revenue','reduce-risk'],deploy:['saas','cloud','onprem']};
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(m=>[m[1],m[3]]));
 const files=locales.map(l=>[l,path.join(root,l,'discovery/index.html')]);
+function mockDeliveryResponse(mode,body){
+ const CHALLENGE_FAILED_STATUS=403, ACCEPTED_STATUS=202;
+ if(mode==='uncertain'){
+  throw Error('offline fixture');
+ }
+ if(mode.startsWith('rejected')){
+  return{status:CHALLENGE_FAILED_STATUS,json:()=>Promise.resolve({success:false,status:'rejected',code:'challenge_failed',
+   ...(mode==='rejected-mismatched-id'?{requestId:'00000000-0000-4000-8000-000000000001'}:{})})};
+ }
+ return{status:ACCEPTED_STATUS,json:()=>Promise.resolve({success:true,status:'accepted',...(mode==='accepted'?{requestId:body.requestId}:{})})};
+}
 async function check(l,file){
  const html=fs.readFileSync(file,'utf8'),expected=l==='pt'?'pt-BR':l;
  if(sourceParity)assert.equal(html,l==='pt'?canonicalHtml:renderer.page(l,canonicalScript),'Committed questionnaire differs from its authored generator: '+file);
@@ -61,9 +72,9 @@ async function check(l,file){
  const statuses=l==='pt'?{
   accepted:'Solicitação aceita pelo serviço de e-mail. A entrega nas caixas do cliente e do Commercial ainda não foi confirmada.',
   rejected:'O serviço recusou a solicitação. Você pode tentar novamente ou usar o envio manual.',
-  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail antes de usar o envio manual.'
+  uncertain:'Não foi possível confirmar a aceitação. A solicitação pode ter sido recebida; nenhum reenvio automático será feito. Confira seu e-mail e guarde o resumo e a referência.'
  }:{accepted:renderer.C[l].ui[5],rejected:renderer.C[l].ui[6],uncertain:renderer.C[l].ui[3]};
- for(const mode of ['accepted','rejected','uncertain']){
+ for(const mode of ['accepted','rejected','rejected-mismatched-id','accepted-missing-id','uncertain']){
   let handler,calls=0,lastPayload;const nodes=new Map(),button={disabled:false},storage=new Map();
   const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',hidden:true,attrs:{},scrollIntoView(){},querySelector(){return button;},querySelectorAll(selector){assert.equal(selector,'input[type="radio"]:checked');return selectedInputs();},reportValidity(){return true;},addEventListener(t,f){handler=f;},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);};
   const selectedInputs=()=>[...html.matchAll(/<label><input type="radio" name="([^"]+)" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
@@ -82,8 +93,7 @@ async function check(l,file){
     assert.deepEqual(Object.keys(body).sort(),['industry','challenge','size','speed','aiuse','outcome','deploy','name','email','locale','requestId','turnstileToken'].sort(),'Only structured participant/answer/challenge fields');
     assert.equal(body.email,answers.email);assert.equal(body.locale,l);assert.equal(body.turnstileToken,'synthetic-token');
     assert.match(body.requestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    if(mode==='uncertain')throw Error('offline fixture');
-    return{status:mode==='accepted'?202:400,json:async()=>({success:mode==='accepted',status:mode==='accepted'?'accepted':'rejected',requestId:body.requestId})};
+    return mockDeliveryResponse(mode,body);
    }
   });
   await handler({preventDefault(){}});assert.equal(calls,1);assert.equal(button.disabled,false);assert.equal(get('dq').attrs['aria-busy'],'false');assert.equal(get('dq-results').hidden,false);assert.match(get('dq-results').innerHTML,/<strong>.+<\/strong>/,'Resource types visible');
@@ -92,12 +102,19 @@ async function check(l,file){
   assert.equal(download[1],l==='pt'?'Baixar resumo (.txt)':renderer.C[l].ui[10],'Localized download label: '+l);
   if(l!=='pt')assert.doesNotMatch(get('dq-results').innerHTML+get('dq-mail-status').textContent+get('dq-fallback').innerHTML,/Suas recomendações|Solicitação aceita|Não foi possível|Enviar estes resultados|Referência:/,'No Portuguese state text in '+l);
   const reference=(l==='pt'?' Referência: ':renderer.C[l].ui[15])+lastPayload.requestId;
-  assert.equal(get('dq-mail-status').textContent,statuses[mode]+reference,'Honest localized delivery state: '+l+'/'+mode);
-  if(mode!=='accepted')assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  assert.equal(get('dq-mail-status').textContent,(statuses[mode]??statuses.uncertain)+reference,'Honest localized delivery state: '+l+'/'+mode);
+  if(mode==='rejected'){
+   assert.match(get('dq-fallback').innerHTML,/mailto:visitor%40example.test\?cc=commercial@ziontechgroup.com/);
+  }else{
+   assert.equal(get('dq-fallback').innerHTML,'','No manual report email after acceptance or uncertainty: '+l);
+  }
   const originalId=lastPayload.requestId;
   await handler({preventDefault(){}});assert.equal(calls,mode==='rejected'?2:1,'Retry policy '+l+'/'+mode);
   assert.equal(lastPayload.requestId,originalId,'Never rotate a logical submission ID on retry');
+  if(mode!=='rejected'){
+   assert.equal(get('dq-fallback').innerHTML,'','Duplicate suppression must hide manual report email: '+l);
+  }
  }
 
 }
-(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (15 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{for(const [l,file]of files)await check(l,file);console.log('PASS five Discovery languages: real forms, seven required groups plus name/email, free schema, reciprocal metadata, canonical runtime parity, localized UI, mocked delivery states and duplicate suppression (25 scenarios).'+(sourceParity?' Committed sources match the authored generator.':''));})().catch(e=>{console.error(e);process.exitCode=1;});

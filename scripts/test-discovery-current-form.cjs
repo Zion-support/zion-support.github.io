@@ -65,13 +65,21 @@ function fixture(mode = 'accepted', script = source, options = {}) {
     setTimeout(fn){timers.set(++serial,fn);return serial;},clearTimeout(id){timers.delete(id);},
     fetch:async(url,init)=>{
       const data=JSON.parse(init.body);calls.push({url,options:init,data});
-      const status=mode==='rejected'?400:mode==='http-error'?503:202;
+      const rejectedMode=mode.startsWith('rejected');
+      const RATE_LIMITED_STATUS=429, CHALLENGE_FAILED_STATUS=403;
+      const status=rejectedMode?(mode==='rejected-rate-limited'?RATE_LIMITED_STATUS:CHALLENGE_FAILED_STATUS):mode==='http-error'?503:202;
       const response={ok:status<400,status,json:async()=>{
         if(mode==='invalid-json'){ throw new SyntaxError('Synthetic invalid JSON'); }
         if(mode==='json-pending'){ return new Promise(r=>{release=r;}); }
         if(mode==='missing'||mode==='http-error'){ return {}; }
         if(mode==='null'){ return null; }
-        return {success:mode==='rejected'?false:mode==='string-false'?'false':mode==='string-true'?'true':true,status:mode==='rejected'?'rejected':'accepted',requestId:mode==='mismatched-id'?'00000000-0000-4000-8000-000000000001':data.requestId,...options.rejectionCode?{code:options.rejectionCode}:{}};
+        const foreignId='00000000-0000-4000-8000-000000000001';
+        if(rejectedMode){
+          return {success:false,status:'rejected',code:options.rejectionCode||(mode==='rejected-rate-limited'?'rate_limited':'challenge_failed'),
+            ...(mode==='rejected-matching-id'?{requestId:data.requestId}:mode==='rejected-mismatched-id'?{requestId:foreignId}:mode==='rejected-null-id'?{requestId:null}:{})};
+        }
+        return {success:mode==='string-false'?'false':mode==='string-true'?'true':true,status:'accepted',
+          ...(mode==='accepted-missing-id'?{}:{requestId:mode==='mismatched-id'?foreignId:data.requestId})};
       }};
       if(mode==='network'){ throw Error('Synthetic offline'); }
       if(mode==='pending'){ return new Promise(r=>{release=()=>r(response);}); }
@@ -223,7 +231,8 @@ async function run() {
     assert.equal(f.calls.length,1);
     scenarios++;
   }
-  for(const mode of ['accepted','string-true','rejected','string-false','http-error','invalid-json','missing','null','network','mismatched-id']) {
+  for(const mode of ['accepted','string-true','rejected','rejected-rate-limited','rejected-matching-id','rejected-mismatched-id','rejected-null-id','accepted-missing-id','string-false','http-error','invalid-json','missing','null','network','mismatched-id']) {
+    const retryable=['rejected','rejected-rate-limited','rejected-matching-id'].includes(mode);
     const f=fixture(mode); await f.submit();
     assert.equal(f.calls.length,1);
     assert.equal(f.calls[0].url,'https://discovery-api.ziontechgroup.com/v1/discovery');
@@ -247,27 +256,38 @@ async function run() {
     const expectedPhase = {
       accepted:'accepted','string-true':'unrecognized-response',rejected:'rejected','string-false':'unrecognized-response',
       'http-error':'unrecognized-response','invalid-json':'body',missing:'unrecognized-response',
-      null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response'
+      null:'unrecognized-response',network:'request','mismatched-id':'unrecognized-response',
+      ...Object.fromEntries([['rejected-rate-limited','rejected'],['rejected-matching-id','rejected'],['rejected-mismatched-id','unrecognized-response'],['rejected-null-id','unrecognized-response'],['accepted-missing-id','unrecognized-response']])
     };
     const diagnostic = f.get('dq-mail-status').attrs;
     assert.deepEqual(Object.keys(diagnostic).sort(), ['data-elapsed-ms','data-http-class','data-request-phase']);
     assert.equal(diagnostic['data-request-phase'], expectedPhase[mode]);
-    assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode==='rejected'?'4xx':'2xx');
+    assert.equal(diagnostic['data-http-class'], mode==='network'?'none':mode==='http-error'?'5xx':mode.startsWith('rejected')?'4xx':'2xx');
     assert.match(diagnostic['data-elapsed-ms'], /^[0-9]+$/);
     if(mode==='accepted'){
       assert.match(status,/aceita pelo serviço/);
       assert.match(status,/ainda não foi confirmada/);
     } else {
       assert.doesNotMatch(status,/Solicitação aceita/);
+      if(retryable){
       const href = f.get('dq-fallback').innerHTML.match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&');
       const manual = new URL(href);
       assert.equal(manual.pathname,'client%40example.test');
       assert.equal(manual.searchParams.get('cc'),'commercial@ziontechgroup.com');
       assert.equal(manual.searchParams.get('subject'),'Resultados do Discovery gratuito de IA');
       assert.equal(manual.searchParams.get('body'),downloadedReport(f.get('dq-results').innerHTML)+'\n\nReferência: '+f.calls[0].data.requestId);
+      }else{
+        assert.equal(f.get('dq-fallback').innerHTML,'',mode+' must not offer manual report email');
+      }
     }
+    assert.ok(status.includes(f.calls[0].data.requestId),mode+' preserves request reference');
     await f.submit();
-    assert.equal(f.calls.length,mode==='rejected'?2:1,mode+' retry policy');
+    assert.equal(f.calls.length,retryable?2:1,mode+' retry policy');
+    if(retryable){
+      assert.equal(f.calls[1].data.requestId,f.calls[0].data.requestId,mode+' retry keeps its reference');
+    }else{
+      assert.equal(f.get('dq-fallback').innerHTML,'',mode+' suppression must not offer manual report email');
+    }
     scenarios++;
   }
   {
@@ -296,6 +316,7 @@ async function run() {
     f.release({success:true});await flush();
     assert.deepEqual(f.get('dq-mail-status').attrs,diagnostic,'late response cannot change diagnostics');
     assert.equal(f.get('dq-mail-status').textContent,status,'late response cannot change timeout state');
+    assert.equal(f.get('dq-fallback').innerHTML,'',mode+' timeout must not offer manual report email');
     await f.submit();assert.equal(f.calls.length,1);
     scenarios++;
   }
@@ -330,6 +351,7 @@ async function run() {
     assert.match([...storage.keys()][0],/^zion-discovery-request-v1:[0-9a-f]{64}$/);
     const reload=fixture('accepted',source,{storage});await reload.submit();
     assert.equal(reload.calls.length,0,'Reload does not resend '+mode);
+    assert.equal(reload.get('dq-fallback').innerHTML,'','Reload suppression must not offer manual report email');
     assert.ok(reload.get('dq-mail-status').textContent.includes(saved.requestId));scenarios++;
   }
   {
@@ -368,7 +390,22 @@ async function run() {
   }
   for(const options of [{storageFails:true},{noLocks:true},{token:''}]){
     const f=fixture('accepted',source,options);await f.submit();assert.equal(f.calls.length,0);
-    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);scenarios++;
+    assert.match(downloadedReport(f.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);
+    assert.equal(f.get('dq-fallback').innerHTML,'','Unverified local history must not offer manual email');scenarios++;
+  }
+  for(const unreadable of ['{broken JSON', JSON.stringify({version:2,phase:'unknown'}), JSON.stringify({version:1,phase:'unknown',requestId:'00000000-0000-4000-8000-000000000001',acceptedAt:'invalid'})]){
+    try {
+      const storage=new Map(),first=fixture('network',source,{storage});await first.submit();
+      assert.equal(first.calls.length,1,'A previous request may have left the browser');
+      const [key]=storage.keys();storage.set(key,unreadable);
+      const reopen=fixture('accepted',source,{storage});await reopen.submit();
+      assert.equal(reopen.calls.length,0,'Unreadable history must block a repeat request');
+      assert.equal(reopen.get('dq-fallback').innerHTML,'','Unreadable history must not offer manual report email');
+      assert.match(downloadedReport(reopen.get('dq-results').innerHTML),/DISCOVERY GRATUITO DE IA/);
+      assert.equal(reopen.get('dq-mail-status').attrs['data-request-phase'],'local-unavailable');scenarios++;
+    } catch(error) {
+      throw new Error('Corrupted Discovery receipt regression failed', {cause:error});
+    }
   }
   await testRecommendationMatrix(html, 'pt');
   try {
