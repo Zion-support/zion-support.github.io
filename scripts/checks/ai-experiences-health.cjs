@@ -9,6 +9,18 @@ const https = require('https');
 const BASE = process.env.SITE_BASE_URL || 'https://ziontechgroup.com';
 const REPORT_DIR = path.join(process.cwd(), 'automation', 'reports');
 const LOG_DIR = path.join(process.cwd(), 'automation', 'logs');
+const REQUEST_TIMEOUT_MS = 15000;
+const HTTP_OK = 200;
+const HTTP_MOVED_PERMANENTLY = 301;
+const HTTP_FOUND = 302;
+const HTTP_TEMPORARY_REDIRECT = 307;
+const HTTP_PERMANENT_REDIRECT = 308;
+const REDIRECT_STATUSES = new Set([
+  HTTP_MOVED_PERMANENTLY, HTTP_FOUND, HTTP_TEMPORARY_REDIRECT, HTTP_PERMANENT_REDIRECT,
+]);
+const BODY_PREVIEW_LENGTH = 5000;
+const LABEL_PREVIEW_LENGTH = 80;
+const LOG_SEPARATOR_LENGTH = 70;
 
 // AI experience routes to check (from smoke-routes.txt + live site)
 const AI_ROUTES = [
@@ -72,15 +84,22 @@ const AI_ROUTES = [
   '/ai-lab/rollout-blueprint',
 ];
 
-function httpGet(url, timeout = 15000, redirects = 0) {
-  return new Promise((resolve) => {
+function httpGet(url, timeout = REQUEST_TIMEOUT_MS, redirects = 0) {
+  return new Promise((resolve, reject) => {
     const start = Date.now();
-    const req = https.get(url, { timeout, headers: { 'User-Agent': 'ZionAIHealthCheck/1.0' } }, (res) => {
+    const headers = Object.fromEntries([['User-Agent', 'ZionAIHealthCheck/1.0']]);
+    const req = https.get(url, { timeout, headers }, (res) => {
+      res.on('error', reject);
+      res.on('aborted', () => reject(new Error('Response aborted')));
       // Follow redirects (301, 302, 307, 308) up to 5 times
-      if ([301, 302, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 5) {
+      if (REDIRECT_STATUSES.has(res.statusCode) && res.headers.location && redirects < 5) {
         res.resume();
-        const nextUrl = new URL(res.headers.location, url).href;
-        httpGet(nextUrl, timeout, redirects + 1).then(resolve);
+        try {
+          const nextUrl = new URL(res.headers.location, url).href;
+          httpGet(nextUrl, timeout, redirects + 1).then(resolve, reject);
+        } catch (error) {
+          reject(error);
+        }
         return;
       }
       let body = '';
@@ -90,7 +109,7 @@ function httpGet(url, timeout = 15000, redirects = 0) {
           status: res.statusCode || 0,
           url: url,
           redirect: redirects > 0,
-          body: body.slice(0, 5000),
+          body: body.slice(0, BODY_PREVIEW_LENGTH),
           elapsed: Date.now() - start,
         });
       });
@@ -112,7 +131,7 @@ function extractCanonical(html) {
 
 function extractH1(html) {
   const m = html.match(/<h1[^>]*>([^]+?)<\/h1>/i);
-  return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, LABEL_PREVIEW_LENGTH) : '';
 }
 
 async function main() {
@@ -121,12 +140,12 @@ async function main() {
   fs.mkdirSync(LOG_DIR, { recursive: true });
 
   const logLines = [];
-  const log = (msg) => { console.log(msg); logLines.push(msg); };
+  const log = (msg) => { process.stdout.write(`${msg}\n`); logLines.push(msg); };
 
-  log('=' .repeat(70));
+  log('=' .repeat(LOG_SEPARATOR_LENGTH));
   log(`AI Experiences Health Check — ${new Date().toISOString()}`);
   log(`Base URL: ${BASE}`);
-  log('=' .repeat(70));
+  log('=' .repeat(LOG_SEPARATOR_LENGTH));
   log('');
 
   const results = [];
@@ -135,7 +154,14 @@ async function main() {
 
   for (const route of AI_ROUTES) {
     const url = BASE + route;
-    const resp = await httpGet(url);
+    const start = Date.now();
+    let resp;
+    try {
+      resp = await httpGet(url);
+    } catch (error) {
+      // A broken redirect or response stream is a failed route, not a lost report.
+      resp = { status: 0, error: error.message, elapsed: Date.now() - start };
+    }
     const title = resp.body ? extractTitle(resp.body) : '';
     const canonical = resp.body ? extractCanonical(resp.body) : '';
     const h1 = resp.body ? extractH1(resp.body) : '';
@@ -144,9 +170,9 @@ async function main() {
       route,
       url,
       status: resp.status,
-      ok: resp.status === 200,
+      ok: resp.status === HTTP_OK,
       redirect: resp.redirect,
-      title: title.slice(0, 80),
+      title: title.slice(0, LABEL_PREVIEW_LENGTH),
       canonical,
       h1,
       elapsed: resp.elapsed,
@@ -159,7 +185,7 @@ async function main() {
     log(`${mark} [${statusStr}] ${route} (${resp.elapsed}ms)`);
     if (item.ok) {
       okCount++;
-      log(`   title: ${title ? title.slice(0, 80) : '(none)'}`);
+      log(`   title: ${title ? title.slice(0, LABEL_PREVIEW_LENGTH) : '(none)'}`);
     } else {
       failCount++;
       log(`   error: ${resp.error || resp.status}`);
