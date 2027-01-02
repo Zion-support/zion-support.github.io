@@ -5,7 +5,7 @@ export const metadata = {
   description: 'A concise disaster recovery playbook covering RTO, RPO, backups, and restore validation.',
 };
 
-export default function DisasterRecoveryPlaybook() {
+export default function disasterRecoveryPlaybook() {
   return (
     <div className="min-h-screen bg-slate-950 text-white p-8">
       <div className="mx-auto max-w-5xl">

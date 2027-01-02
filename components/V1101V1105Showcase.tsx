@@ -53,62 +53,62 @@ const engines = [
 export default function V1101V1105Showcase() {
   const [activeEngine, setActiveEngine] = useState(0);
   const [demoInput, setDemoInput] = useState('');
-  const [demoResult, setDemoResult] = useState<any>(null);
+  const [demoResult, setDemoResult] = useState<Record<string, unknown> | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const runDemo = () => {
     setIsProcessing(true);
     setTimeout(() => {
       const engine = engines[activeEngine];
-      const results: Record<string, any> = {
+      const results: Record<string, Record<string, unknown>> = {
         v1101: {
-          context_brief: {
-            relationship_stage: demoInput.length > 100 ? 'established' : 'developing',
-            total_interactions: 12,
-            topics_discussed: ['project', 'budget', 'timeline'],
-            average_sentiment: 0.42,
-            days_since_last_contact: 3,
-            pending_actions: ['Send proposal update', 'Schedule review call']
+          "context_brief": {
+            "relationship_stage": demoInput.length > 100 ? 'established' : 'developing',
+            "total_interactions": 12,
+            "topics_discussed": ['project', 'budget', 'timeline'],
+            "average_sentiment": 0.42,
+            "days_since_last_contact": 3,
+            "pending_actions": ['Send proposal update', 'Schedule review call']
           },
           recommendation: 'Established relationship - personalize with shared context',
-          reply_all: true
+          "reply_all": true
         },
         v1102: {
-          deal_signals: demoInput.toLowerCase().includes('budget') ? [{ type: 'budget_confirmed', strength: 'high' }] : [],
-          revenue_mentions: demoInput.match(/\$[\d,]+/) ? [{ amount: 75000 }] : [],
-          crm_stage: demoInput.toLowerCase().includes('approved') ? 'negotiation' : 'proposal',
+          "deal_signals": demoInput.toLowerCase().includes('budget') ? [{ type: 'budget_confirmed', strength: 'high' }] : [],
+          "revenue_mentions": demoInput.match(/\$[\d,]+/) ? [{ amount: 75000 }] : [],
+          "crm_stage": demoInput.toLowerCase().includes('approved') ? 'negotiation' : 'proposal',
           tags: ['hot_lead', 'revenue_discussed'],
-          next_action: 'Send contract for signature',
-          reply_all: true
+          "next_action": 'Send contract for signature',
+          "reply_all": true
         },
         v1103: {
-          tasks_extracted: [
+          "tasks_extracted": [
             { id: 'TASK-1001', description: 'Review project timeline', priority: 'high', deadline: 'Friday', assignee: 'team' },
             { id: 'TASK-1002', description: 'Update documentation', priority: 'medium', deadline: 'end of month', assignee: 'unassigned' }
           ],
-          total_tasks: 2,
-          critical_count: 0,
-          reply_all: true
+          "total_tasks": 2,
+          "critical_count": 0,
+          "reply_all": true
         },
         v1104: {
-          detected_language: { language: 'es', name: 'Spanish', confidence: 0.92 },
-          needs_translation: true,
-          cultural_guidance: {
+          "detected_language": { language: 'es', name: 'Spanish', confidence: 0.92 },
+          "needs_translation": true,
+          "cultural_guidance": {
             formality: 'high',
             greeting: 'Estimado/a',
             closing: 'Saludos cordiales',
             tips: ['Personal relationships are important', 'Expect longer greetings']
           },
-          reply_all: true
+          "reply_all": true
         },
         v1105: {
-          phishing_score: demoInput.toLowerCase().includes('urgent') ? 65 : 8,
-          risk_level: demoInput.toLowerCase().includes('urgent') ? 'high' : 'safe',
-          sender_reputation: demoInput.toLowerCase().includes('urgent') ? 25 : 87,
-          url_analysis: [{ suspicious: demoInput.includes('http') && demoInput.includes('click') }],
-          social_engineering: demoInput.toLowerCase().includes('urgent') ? { tactics: ['urgency', 'fear'] } : { tactics: [] },
+          "phishing_score": demoInput.toLowerCase().includes('urgent') ? 65 : 8,
+          "risk_level": demoInput.toLowerCase().includes('urgent') ? 'high' : 'safe',
+          "sender_reputation": demoInput.toLowerCase().includes('urgent') ? 25 : 87,
+          "url_analysis": [{ suspicious: demoInput.includes('http') && demoInput.includes('click') }],
+          "social_engineering": demoInput.toLowerCase().includes('urgent') ? { tactics: ['urgency', 'fear'] } : { tactics: [] },
           recommendation: demoInput.toLowerCase().includes('urgent') ? 'QUARANTINE - Verify sender through alternate channel' : 'CLEAR - No phishing indicators',
-          reply_all: false
+          "reply_all": false
         }
       };
       setDemoResult(results[engine.id]);

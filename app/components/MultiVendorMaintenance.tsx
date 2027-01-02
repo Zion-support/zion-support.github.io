@@ -7,7 +7,7 @@ const POINTS: { emoji: string; title: string; desc: string }[] = [
   { emoji: '📦', title: 'Pre-positioned parts', desc: 'Critical spares aligned to your response targets and site locations.' },
 ];
 
-export default function MultiVendorMaintenance() {
+export default function multiVendorMaintenance() {
   return (
     <section className="py-20 bg-gradient-to-b from-slate-950 via-slate-900/40 to-slate-950 border-t border-slate-800/60">
       <div className="container-page">

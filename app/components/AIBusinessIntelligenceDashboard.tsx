@@ -260,13 +260,13 @@ export default function AIBusinessIntelligenceDashboard() {
         {/* Tab Navigation */}
         <div className="flex justify-center gap-4 mb-8">
           {[
-            { id: 'overview', label: 'Overview', icon: '📊' },
-            { id: 'email', label: 'Email Intelligence', icon: '📧' },
-            { id: 'services', label: 'Services Analytics', icon: '🚀' },
+            { id: 'overview' as const, label: 'Overview', icon: '📊' },
+            { id: 'email' as const, label: 'Email Intelligence', icon: '📧' },
+            { id: 'services' as const, label: 'Services Analytics', icon: '🚀' },
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`px-6 py-3 rounded-lg font-semibold transition-all ${
                 activeTab === tab.id
                   ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-lg'

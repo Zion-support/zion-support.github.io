@@ -15,7 +15,7 @@ const quickActions = [
   { label: 'WhatsApp', href: 'https://wa.me/13024640950', icon: '💬' },
 ];
 
-export default function ContactPage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       <div className="max-w-5xl mx-auto px-4 py-16">

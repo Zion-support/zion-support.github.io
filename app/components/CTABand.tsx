@@ -1,5 +1,5 @@
 import ServiceCTA from './ServiceCTA';
 
-const CTABand = ServiceCTA;
+const ctaBand = ServiceCTA;
 
-export default CTABand;
+export default ctaBand;

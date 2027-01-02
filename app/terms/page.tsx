@@ -16,7 +16,7 @@ const sections = [
   { title: 'Contact', body: 'Questions? Contact kleber@ziontechgroup.com or https://ziontechgroup.com/contact.' },
 ];
 
-export default function TermsOfServicePage() {
+export default function termsOfServicePage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Terms of Service</h1>

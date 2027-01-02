@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/free-consultation/' },
 };
 
-export default function FreeConsultationPage() {
+export default function freeConsultationPage() {
   return (
     <main className="py-20">
       <div className="container-page">

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/services' },
 };
 
-export default function ServicesLayout({ children }: { children: React.ReactNode }) {
+export default function servicesLayout({ children }: { children: React.ReactNode }) {
   const payload = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',

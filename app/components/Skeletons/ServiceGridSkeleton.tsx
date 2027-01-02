@@ -11,7 +11,7 @@ export default function ServiceGridSkeleton() {
           <div className="h-4 w-96 mx-auto rounded-full bg-slate-800/70 animate-pulse mt-3" />
         </div>
         <div className="flex flex-wrap gap-2 mb-4">
-          {Array.from({ length: 7 }).map((_, i) => (
+          {Array.from({ length: 7 }).map((unused, i) => (
             <div key={i} className="h-9 w-24 rounded-full bg-slate-800/70 animate-pulse" />
           ))}
         </div>
@@ -19,7 +19,7 @@ export default function ServiceGridSkeleton() {
           <div className="h-12 w-full rounded-xl bg-slate-800/70 animate-pulse" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {Array.from({ length: 9 }).map((_, i) => (
+          {Array.from({ length: 9 }).map((unused, i) => (
             <div key={i} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
               <div className="h-4 w-24 rounded-full bg-slate-800/70 animate-pulse mb-4" />
               <div className="h-5 w-56 rounded-full bg-slate-800/70 animate-pulse mb-3" />

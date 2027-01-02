@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 
-export default function DemoHub() {
+export default function demoHub() {
   useEffect(() => {
     const btn = document.getElementById('summarize');
     const out = document.getElementById('summary');

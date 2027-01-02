@@ -24,7 +24,7 @@ export default function AutonomousLearningEngine() {
     loadEngine();
   }, []);
 
-  if (!engine) return null;
+  if (!engine) { return null; }
 
   return (
     <div className="p-6 bg-white rounded-xl shadow-lg">

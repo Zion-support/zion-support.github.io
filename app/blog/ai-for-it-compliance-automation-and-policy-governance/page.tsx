@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiComplianceAutomationPage() {
+export default function aiComplianceAutomationPage() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>AI for IT Compliance Automation and Policy Governance</h1>

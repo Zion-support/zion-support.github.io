@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { allServices } from '../data/servicesData';
+import { allServices, type Service } from '../data/servicesData';
 
 interface SelectedService {
   id: string;
@@ -23,7 +23,7 @@ export default function ServiceConfigurator() {
     )
     .slice(0, 15);
 
-  const addService = (service: any) => {
+  const addService = (service: Service) => {
     if (!selectedServices.find(s => s.id === service.id)) {
       setSelectedServices([
         ...selectedServices,

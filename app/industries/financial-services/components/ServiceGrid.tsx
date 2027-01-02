@@ -125,7 +125,7 @@ const services = [
   },
 ];
 
-export default function FinancialServicesGrid() {
+export default function financialServicesGrid() {
   const categoryLabels: Record<string, string> = {
     ai: 'AI Services',
     security: 'Security',

@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiDrivenSupplyChainRiskManagementForOperationsLeadersPage() {
+export default function aiDrivenSupplyChainRiskManagementForOperationsLeadersPage() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>Making Supply Chains Predictable, Not Just Connected</h1>

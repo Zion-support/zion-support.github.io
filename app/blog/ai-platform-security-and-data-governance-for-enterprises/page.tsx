@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiPlatformSecurityAndDataGovernanceForEnterprisesPage() {
+export default function aiPlatformSecurityAndDataGovernanceForEnterprisesPage() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>Secure AI Platforms Without Slowing Delivery</h1>

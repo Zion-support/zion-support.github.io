@@ -66,26 +66,26 @@ const RELATED_CATEGORIES: Record<string, string[]> = {
 
 // ── Featured service selection per category ───────────────────────────────────
 function getFeaturedForCategory(catKey: string, services: Service[]): Service[] {
-  const catServices = services.filter((s: any) => s.category === catKey);
+  const catServices = services.filter((s: Service) => s.category === catKey);
   if (catServices.length === 0) {return [];}
 
-  const popular = catServices.filter((s: any) => s.popular === true);
+  const popular = catServices.filter((s: Service) => s.popular === true);
   const featured = popular.length >= 2 ? popular : catServices;
   return featured.slice(0, 3);
 }
 
 // ── Trending: top popular services across all categories ──────────────────────
 function getTrendingServices(services: Service[]): Service[] {
-  const popular = services.filter((s: any) => s.popular === true);
+  const popular = services.filter((s) => s.popular === true);
   return popular
-    .map((s: any) => ({
+    .map((s) => ({
       ...s,
       _score:
         (s.features?.length || 0) * 3 +
         (s.benefits?.length || 0) * 2 +
         (s.description || '').length * 0.3,
     }))
-    .sort((a: any, b: any) => b._score - a._score)
+    .sort((a, b) => b._score - a._score)
     .slice(0, 8);
 }
 
@@ -110,7 +110,7 @@ export default function ServicesHubPage() {
 
   // Group services by category from CATEGORIES (not the data's category field)
   const byCategory = CATEGORIES.reduce<Record<string, Service[]>>((acc, cat) => {
-    acc[cat.key] = services.filter((s: any) => s.category === cat.key);
+    acc[cat.key] = services.filter((s) => s.category === cat.key);
     return acc;
   }, {});
 
@@ -324,7 +324,7 @@ export default function ServicesHubPage() {
                     {hasServices && featured.length > 0 && (
                       <div className="mt-4 space-y-2 border-t border-slate-700/30 pt-3">
                         { featured.slice(0, 2)
-                          .map((svc: any) => (
+                          .map((svc) => (
                             <div
                               key={svc.id}
                               className="flex items-center gap-2 text-xs text-slate-400 group-hover:text-purple-300 transition-colors"
@@ -424,7 +424,7 @@ export default function ServicesHubPage() {
 
                   {/* Featured cards */}
                   <div className="p-4 space-y-3">
-                    {featured.map((svc: any) => {
+                    {featured.map((svc) => {
                       const pricingKeys = Object.keys(svc.pricing || {});
                       const price = pricingKeys.length > 0
                         ? `$${svc.pricing[pricingKeys[0]]}/mo`
@@ -508,7 +508,7 @@ export default function ServicesHubPage() {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {trending.map((svc: any, idx: number) => {
+            {trending.map((svc, idx: number) => {
               const catMeta = CATEGORIES.find((c) => c.key === svc.category);
               const catColor = catMeta?.color || 'from-purple-500 to-indigo-500';
               const pricingKeys = Object.keys(svc.pricing || {});
@@ -606,7 +606,7 @@ export default function ServicesHubPage() {
               href="/services/?sort=popular"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-600/10 border border-purple-500/25 text-purple-300 hover:bg-purple-600/20 hover:border-purple-500/40 transition-all text-sm font-medium"
             >
-              🔥 View All Popular Services ({services.filter((s: any) => s.popular).length} available)
+              🔥 View All Popular Services ({services.filter((s) => s.popular).length} available)
             </Link>
           </div>
         </div>

@@ -11,7 +11,7 @@ const engines = [
   { version: 'V1000', icon: '🏆', name: 'Intelligence Orchestrator', desc: 'Master orchestrator coordinating all 1000 engines case-by-case.' },
 ];
 
-export default function EmailIntelligencePage() {
+export default function emailIntelligencePage() {
   return (
     <main className="min-h-screen bg-gray-950 text-white">
       {/* Hero */}

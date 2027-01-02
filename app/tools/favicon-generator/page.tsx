@@ -1,4 +1,4 @@
-export default function FaviconGeneratorPlaceholder() {
+export default function faviconGeneratorPlaceholder() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-4">
       <div className="max-w-xl text-center">

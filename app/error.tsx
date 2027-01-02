@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 
-export default function ErrorPage({
+export default function errorPage({
   error,
   reset,
 }: {

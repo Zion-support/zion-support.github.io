@@ -5,7 +5,7 @@ import { useState } from 'react';
 export default function VoiceVideoShowcase() {
   const [activeTab, setActiveTab] = useState<'voice' | 'video' | 'analytics'>('voice');
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentMessage, setCurrentMessage] = useState<any>(null);
+  const [currentMessage, setCurrentMessage] = useState<(typeof voiceMessages)[number] | null>(null);
 
   const voiceMessages = [
     {
@@ -121,13 +121,13 @@ export default function VoiceVideoShowcase() {
         {/* Tabs */}
         <div className="flex flex-wrap justify-center gap-3 mb-8">
           {[
-            { id: 'voice', label: '🎙️ Voice Messages', count: voiceMessages.length },
-            { id: 'video', label: '🎥 Video Messages', count: videoMessages.length },
-            { id: 'analytics', label: '📊 Analytics', count: null }
+            { id: 'voice' as const, label: '🎙️ Voice Messages', count: voiceMessages.length },
+            { id: 'video' as const, label: '🎥 Video Messages', count: videoMessages.length },
+            { id: 'analytics' as const, label: '📊 Analytics', count: null }
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 activeTab === tab.id
                   ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'

@@ -7,6 +7,6 @@ export const metadata: Metadata = {
     'Answers to the most common questions about our AI services, IT solutions, consulting, and micro-SaaS products.',
 };
 
-export default function FaqLayout({ children }: { children: React.ReactNode }) {
+export default function faqLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

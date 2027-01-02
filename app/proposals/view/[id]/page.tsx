@@ -52,12 +52,12 @@ export default async function ProposalViewPage({
       const companyName = data.companyName || 'Zion Tech Group';
 
       const allServicesPath = path.join(process.cwd()!, 'app', 'data', 'servicesData.json');
-      const allServices: any[] = JSON.parse(fs.readFileSync(allServicesPath, 'utf-8'));
+      const allServices: Array<{ id: string; title: string; category: string; pricing?: { basic?: string } }> = JSON.parse(fs.readFileSync(allServicesPath, 'utf-8'));
       const services = (data.selectedServices || [])
-        .map((sid: string) => allServices.find((s: any) => s.id === sid))
+        .map((sid: string) => allServices.find((s) => s.id === sid))
         .filter(Boolean);
 
-      const rows = services.map((s: any) =>
+      const rows = services.map((s: (typeof allServices)[number]) =>
         `<tr><td style="padding:8px;border:1px solid #ddd;">${s.title}</td><td style="padding:8px;border:1px solid #ddd;">${s.category}</td><td style="padding:8px;border:1px solid #ddd;">$${s.pricing?.basic || 'Custom'}/mo</td></tr>`
       ).join('');
       const needsList = (data.needs || []).map((n: string) => `<li>${n}</li>`).join('');

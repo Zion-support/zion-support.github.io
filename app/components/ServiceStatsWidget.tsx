@@ -14,6 +14,9 @@ interface ServiceStats {
   unique_service_ids: number;
 }
 
+// The catalog JSON uses this hyphenated category slug.
+const MICRO_SAAS_CATEGORY = 'micro-saas';
+
 const CATEGORY_META: Record<string, { label: string; emoji: string; color: string }> = {
   ai: { label: 'AI Services', emoji: '🧠', color: 'from-purple-500 to-indigo-500' },
   it: { label: 'IT Services', emoji: '🖥️', color: 'from-blue-500 to-cyan-500' },
@@ -21,13 +24,13 @@ const CATEGORY_META: Record<string, { label: string; emoji: string; color: strin
   security: { label: 'Security', emoji: '🔐', color: 'from-red-500 to-orange-500' },
   data: { label: 'Data & Analytics', emoji: '📊', color: 'from-green-500 to-emerald-500' },
   automation: { label: 'Automation', emoji: '🤖', color: 'from-pink-500 to-rose-500' },
-  'micro-saas': { label: 'Micro-SaaS', emoji: '🚀', color: 'from-amber-500 to-orange-500' },
+  [MICRO_SAAS_CATEGORY]: { label: 'Micro-SaaS', emoji: '🚀', color: 'from-amber-500 to-orange-500' },
   devops: { label: 'DevOps', emoji: '⚙️', color: 'from-cyan-500 to-blue-500' },
   blockchain: { label: 'Blockchain', emoji: '⛓️', color: 'from-yellow-500 to-amber-600' },
   iot: { label: 'IoT & Edge', emoji: '📡', color: 'from-teal-500 to-green-500' },
 };
 
-export default function ServiceStatsWidget() {
+export default function serviceStatsWidget() {
   const [stats, setStats] = useState<ServiceStats | null>(null);
 
   useEffect(() => {

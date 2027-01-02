@@ -44,7 +44,7 @@ const benefits = [
   },
 ];
 
-export default function FinancialServicesBenefits() {
+export default function financialServicesBenefits() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
       {benefits.map((benefit, index) => (

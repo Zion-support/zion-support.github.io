@@ -6,6 +6,6 @@ export const metadata = {
 
 };
 
-export default function FreeAiToolsAlias() {
+export default function freeAiToolsAlias() {
   redirect('/free-tools-hub/');
 }

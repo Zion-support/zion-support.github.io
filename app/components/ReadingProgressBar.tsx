@@ -1,1 +1,1 @@
-export default function ReadingProgressBar() { return null; }
+export default function readingProgressBar() { return null; }

@@ -2,7 +2,7 @@
 import { escapeJsonLd } from '@/utils/serialize-json-ld';
 
 
-export default function BreadcrumbSchema({ path, title }: { path: string; title: string }) {
+export default function breadcrumbSchema({ path, title }: { path: string; title: string }) {
   const url = `https://ziontechgroup.com${path}`;
   const schema = {
     '@context': 'https://schema.org',

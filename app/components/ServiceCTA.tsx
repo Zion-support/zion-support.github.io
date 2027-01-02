@@ -6,7 +6,7 @@ interface ServiceCTAProps {
   serviceName?: string;
 }
 
-export default function ServiceCTA({ serviceName }: ServiceCTAProps) {
+export default function serviceCTA({ serviceName }: ServiceCTAProps) {
   return (
     <section className="mt-12 mb-16">
       <div className="glass-card text-center bg-gradient-to-br from-purple-900/20 to-pink-900/10 border-purple-500/30">

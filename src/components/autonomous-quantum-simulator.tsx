@@ -8,7 +8,9 @@ export default function AutonomousQuantumSimulator() {
   const [results, setResults] = useState<string[]>([]);
 
   const startSimulation = () => {
-    if (simulationRunning) return;
+    if (simulationRunning) {
+      return;
+    }
     
     setSimulationRunning(true);
     setProgress(0);

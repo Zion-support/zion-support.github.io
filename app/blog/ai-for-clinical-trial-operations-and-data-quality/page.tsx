@@ -4,7 +4,7 @@ export const metadata = {
 
 };
 
-export default function AiForClinicalTrialOperationsAndDataQualityPage() {
+export default function aiForClinicalTrialOperationsAndDataQualityPage() {
   return (
     <article className="prose dark:prose-invert max-w-3xl mx-auto px-4 py-10">
       <h1>Clinical Trial Operations With Stronger Data Quality</h1>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-export default function PartnerPortalPage() {
+export default function partnerPortalPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white p-8">
       <div className="mx-auto max-w-6xl">

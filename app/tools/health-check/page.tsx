@@ -69,7 +69,7 @@ export default function HealthCheckToolPage() {
     }
 
     await chk('Page Render', async () => ({ ok: true, detail: 'page.tsx hydrated' }));
-    await chk('Memory', async () => ({ ok: (performance as any).memory ? true : true, detail: 'heap available' }));
+    await chk('Memory', async () => ({ ok: (performance as Performance & { memory?: unknown }).memory ? true : true, detail: 'heap available' }));
     await chk('Next.js Runtime', async () => {
       try {
         const endpoints = ["/api/health", "/health"];

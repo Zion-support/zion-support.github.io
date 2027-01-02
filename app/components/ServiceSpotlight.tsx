@@ -92,7 +92,7 @@ export default function ServiceSpotlight({ services }: { services: FeaturedServi
         </Link>
       </div>
       <div className="flex justify-center gap-2 mt-3">
-        {services.map((_, i) => (
+        {services.map((unusedService, i) => (
           <button key={i} onClick={()=>{setDir(i>idx?'right':'left'); setIdx(i);}}
             className={`h-1.5 rounded-full transition-all duration-300 ${i===idx?'bg-sky-400 w-6':'bg-slate-600 w-1.5 hover:bg-slate-500'}`}
             aria-label={`Slide ${i+1}`} />

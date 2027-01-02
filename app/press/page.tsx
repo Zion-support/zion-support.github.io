@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function PressAlias() {
+export default function pressAlias() {
   redirect('/about');
 }

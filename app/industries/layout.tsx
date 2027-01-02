@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/industries' },
 };
 
-export default function IndustriesLayout({
+export default function industriesLayout({
   children,
 }: {
   children: React.ReactNode;

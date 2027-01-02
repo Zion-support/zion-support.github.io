@@ -5,6 +5,6 @@ export const metadata: Metadata = {
   description: 'Free network port scanner — check open ports and security posture.',
 };
 
-export default function PageLayout({ children }: { children: React.ReactNode }) {
+export default function pageLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

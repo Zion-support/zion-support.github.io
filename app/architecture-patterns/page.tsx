@@ -5,7 +5,7 @@ export const metadata = {
   description: 'Curated architecture patterns for common scales and constraints.',
 };
 
-export default function ArchitecturePatterns() {
+export default function architecturePatterns() {
   const patterns = [
     { title: 'Event-driven SaaS', points: ['API gateway','Message broker','Worker pools','Event store'] },
     { title: 'Multi-tenant platform', points: ['Tenant isolation','Schema strategy','Quota enforcement','Billing integration'] },
