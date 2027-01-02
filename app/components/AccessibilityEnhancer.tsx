@@ -1,12 +1,28 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
-export default function AccessibilityEnhancer({ children }: { children: ReactNode }) {
+const ACCESSIBILITY_ENHANCER = ({ children }: { children: ReactNode }) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        document.body.classList.add('keyboard-nav');
+      }
+    };
+    const handleMouseDown = () => {
+      document.body.classList.remove('keyboard-nav');
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleMouseDown);
     setMounted(true);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
   }, []);
 
   return (
@@ -21,19 +37,9 @@ export default function AccessibilityEnhancer({ children }: { children: ReactNod
         </a>
       )}
       {children}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            // Keyboard navigation helpers
-            document.addEventListener('keydown', function(e) {
-              if (e.key === 'Tab') document.body.classList.add('keyboard-nav');
-            });
-            document.addEventListener('mousedown', function() {
-              document.body.classList.remove('keyboard-nav');
-            });
-          `,
-        }}
-      />
     </>
   );
-}
+};
+
+export default ACCESSIBILITY_ENHANCER;
+
