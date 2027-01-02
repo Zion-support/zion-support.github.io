@@ -18,31 +18,36 @@ jobs:
     steps:
       - name: Verify Composio credential
         shell: bash
-        continue-on-error: true
         run: |
           set -euo pipefail
 
           if [ -z "${COMPOSIO_API_KEY:-}" ]; then
-            echo "::error::COMPOSIO_API_KEY secret is not set."
-            exit 0
+            echo "::error::Composio authentication gate: missing COMPOSIO_API_KEY."
+            exit 1
           fi
 
-          code=$(curl --silent --show-error --output /tmp/composio.json --write-out "%{http_code}" \
+          if ! code=$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --connect-timeout 10 --max-time 30 \
             --header "X-API-Key: ${COMPOSIO_API_KEY}" \
-            "https://backend.composio.dev/api/v3/connected_accounts?statuses=ACTIVE&limit=1")
-
-          echo "Composio connected_accounts HTTP status: $code"
+            "https://backend.composio.dev/api/v3/connected_accounts?statuses=ACTIVE&limit=1"); then
+            echo "::error::Composio authentication gate: transport failure."
+            exit 1
+          fi
 
           case "$code" in
-            2*)
-              echo "Composio authentication succeeded."
+            2[0-9][0-9])
+              echo "Composio authentication gate: healthy (HTTP $code)."
               ;;
             401|403)
-              echo "::error::Composio credential is invalid, expired, or unauthorized (HTTP $code)."
-              exit 0
+              echo "::error::Composio authentication gate: invalid or unauthorized credential (HTTP $code)."
+              exit 1
+              ;;
+            [0-9][0-9][0-9])
+              echo "::error::Composio authentication gate: unexpected HTTP $code."
+              exit 1
               ;;
             *)
-              echo "::error::Composio health probe returned unexpected HTTP $code."
-              exit 0
+              echo "::error::Composio authentication gate: unexpected malformed HTTP status."
+              exit 1
               ;;
           esac
